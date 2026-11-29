@@ -390,6 +390,20 @@ do
   check(powered:to_table()[1].pow == 100, "unexpected power")
   powered:close()
 end
+do
+  local sine = row_tools:sin("score")
+  check(math.abs(sine:to_table()[1].sin + 0.54402111088937) < 1e-12,
+    "unexpected sine")
+  sine:close()
+  local cosine = row_tools:cos("score")
+  check(math.abs(cosine:to_table()[1].cos + 0.83907152907645) < 1e-12,
+    "unexpected cosine")
+  cosine:close()
+  local tangent = row_tools:tan("score")
+  check(math.abs(tangent:to_table()[1].tan - 0.64836082745909) < 1e-12,
+    "unexpected tangent")
+  tangent:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

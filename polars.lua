@@ -2718,6 +2718,31 @@ function DataFrame:pow(column, exponent, name)
     string.format("%.17g", exponent) .. ")", "pow")
 end
 
+-- Appends the sine of a numeric column.
+function DataFrame:sin(column, name)
+  return single_numeric_expression(self, column, "SIN", "sin", name)
+end
+
+-- Appends the cosine of a numeric column.
+function DataFrame:cos(column, name)
+  return single_numeric_expression(self, column, "COS", "cos", name)
+end
+
+-- Appends the tangent of a numeric column.
+function DataFrame:tan(column, name)
+  return single_numeric_expression(self, column, "TAN", "tan", name)
+end
+
+-- Appends the arcsine of a numeric column.
+function DataFrame:asin(column, name)
+  return single_numeric_expression(self, column, "ASIN", "asin", name)
+end
+
+-- Appends the arccosine of a numeric column.
+function DataFrame:acos(column, name)
+  return single_numeric_expression(self, column, "ACOS", "acos", name)
+end
+
 local function scalar_arithmetic(self, column, value, operator, label, name,
     nonzero)
   local source = numeric_column_name(self, column, label)

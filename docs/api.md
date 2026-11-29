@@ -1789,6 +1789,53 @@ local squared = df:pow("score", 2)
 Non-numeric or unknown source columns, non-finite exponents, empty or colliding
 output names, and closed frames are errors.
 
+### `df:sin(column [, name]) -> DataFrame`
+
+Appends the sine (radians) of a numeric column, named `name` (default `"sin"`).
+
+```lua
+local values = df:sin("angle")
+```
+
+### `df:cos(column [, name]) -> DataFrame`
+
+Appends the cosine (radians) of a numeric column, named `name` (default
+`"cos"`).
+
+```lua
+local values = df:cos("angle")
+```
+
+### `df:tan(column [, name]) -> DataFrame`
+
+Appends the tangent (radians) of a numeric column, named `name` (default
+`"tan"`).
+
+```lua
+local values = df:tan("angle")
+```
+
+### `df:asin(column [, name]) -> DataFrame`
+
+Appends the arcsine of a numeric column, named `name` (default `"asin"`).
+Inputs outside `[-1, 1]` follow the SQL engine's math behavior.
+
+```lua
+local angles = df:asin("unit_value")
+```
+
+### `df:acos(column [, name]) -> DataFrame`
+
+Appends the arccosine of a numeric column, named `name` (default `"acos"`).
+Inputs outside `[-1, 1]` follow the SQL engine's math behavior.
+
+```lua
+local angles = df:acos("unit_value")
+```
+
+Non-numeric or unknown source columns, empty or colliding output names, and
+closed frames are errors.
+
 ### `df:add(column, value [, name]) -> DataFrame`
 
 Appends a numeric column named `name` (default `"add"`) containing the source

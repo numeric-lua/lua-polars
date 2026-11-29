@@ -346,7 +346,16 @@
   and preserve every earlier default;
 - validation covers non-numeric columns, non-finite exponents, colliding
   output names, and closed frames;
-- `./scripts/test.sh` passes 259 tests; `./scripts/smoke.sh` and
+- five trigonometric additions:
+  - `df:sin(column [, name])`, `df:cos(column [, name])`, and
+    `df:tan(column [, name])` append trigonometric values;
+  - `df:asin(column [, name])` and `df:acos(column [, name])` append inverse
+    trigonometric values;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown columns, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 261 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

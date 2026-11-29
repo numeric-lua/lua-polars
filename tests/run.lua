@@ -6490,6 +6490,57 @@ test("math helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed sqrt error")
 end)
 
+test("trigonometric helpers append numeric columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-1\n0\n1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local sine = df:sin("v")
+  truthy(math.abs(sine:to_table()[1].sin + 0.8414709848079) < 1e-12,
+    "unexpected sine")
+  sine:close()
+  local cosine = df:cos("v")
+  truthy(math.abs(cosine:to_table()[2].cos - 1) < 1e-12,
+    "unexpected cosine")
+  cosine:close()
+  local tangent = df:tan("v")
+  truthy(math.abs(tangent:to_table()[3].tan - 1.5574077246549) < 1e-12,
+    "unexpected tangent")
+  tangent:close()
+  local arcsine = df:asin("v", "angle")
+  truthy(math.abs(arcsine:to_table()[1].angle + 1.5707963267949) < 1e-12,
+    "unexpected arcsine")
+  arcsine:close()
+  local arccosine = df:acos("v")
+  truthy(math.abs(arccosine:to_table()[3].acos) < 1e-12,
+    "unexpected arccosine")
+  arccosine:close()
+  df:close()
+end)
+
+test("trigonometric helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "sin", "cos", "tan", "asin", "acos" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:sin("missing") end)
+  eq(ok, false, "sin accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "sin unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:cos("score") end)
+  eq(ok, false, "closed cos accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed cos error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
