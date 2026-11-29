@@ -1704,6 +1704,56 @@ local seconds = df:second("stamp")
 Non-temporal or unknown source columns, second extraction from date-only
 columns, empty or colliding output names, and closed frames are errors.
 
+### `df:epoch(column [, name]) -> DataFrame`
+
+Appends Unix epoch seconds for a `date` or `datetime` column, named `name`
+(default `"epoch"`).
+
+```lua
+local epochs = df:epoch("stamp")
+```
+
+### `df:to_date(column [, name]) -> DataFrame`
+
+Appends the `date` form of a `date` or `datetime` column, named `name`
+(default `"to_date"`).
+
+```lua
+local dates = df:to_date("stamp")
+```
+
+### `df:to_datetime(column [, name]) -> DataFrame`
+
+Appends the `datetime` form of a `date` or `datetime` column, named `name`
+(default `"to_datetime"`).
+
+```lua
+local datetimes = df:to_datetime("day")
+```
+
+### `df:strftime(column, format [, name]) -> DataFrame`
+
+Appends a formatted string for a `date` or `datetime` column, named `name`
+(default `"strftime"`). `format` must be a non-empty string and follows
+Polars' `STRFTIME` directives.
+
+```lua
+local labels = df:strftime("stamp", "%Y-%m-%d %H:%M")
+```
+
+### `df:strptime(column, format [, name]) -> DataFrame`
+
+Parses a `str` column with a non-empty `format` and appends a `datetime` column
+named `name` (default `"strptime"`).
+
+```lua
+local parsed = df:strptime("date_text", "%Y-%m-%d")
+```
+
+Non-temporal or unknown columns, `strptime` on non-string columns, empty or
+non-string formats, invalid format/data combinations reported by Polars, empty
+or colliding output names, and closed frames are errors.
+
 ### `df:drop(...) -> DataFrame`
 
 Returns a new frame without the named columns. Accepts one or more column-name

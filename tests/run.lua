@@ -5888,6 +5888,80 @@ test("aggregate and mode fills reject invalid columns", function()
     "closed fill_null_mode error")
 end)
 
+test("temporal conversion and formatting helpers append columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d,dt,s\n2024-01-02,2024-01-02 03:04:05,2024-01-02\n")
+  file:close()
+  local df = polars.read_csv(path, {
+    try_parse_dates = true,
+    dtypes = { s = "str" },
+  })
+  local date = df:to_date("dt")
+  eq(date:schema().to_date, "date")
+  eq(date:to_table()[1].to_date, "2024-01-02")
+  date:close()
+  local datetime = df:to_datetime("d", "stamp")
+  truthy(datetime:schema().stamp:match("^datetime") ~= nil,
+    "to_datetime did not produce a datetime")
+  eq(datetime:to_table()[1].stamp, "2024-01-02 00:00:00")
+  datetime:close()
+  local formatted = df:strftime("dt", "%Y-%m-%d %H:%M")
+  eq(formatted:to_table()[1].strftime, "2024-01-02 03:04")
+  formatted:close()
+  local parsed = df:strptime("s", "%Y-%m-%d")
+  truthy(parsed:schema().strptime:match("^datetime") ~= nil,
+    "strptime did not produce a datetime")
+  eq(parsed:to_table()[1].strptime, "2024-01-02 00:00:00")
+  parsed:close()
+  local epoch = df:epoch("dt")
+  eq(epoch:to_table()[1].epoch, 1704164645)
+  epoch:close()
+  df:close()
+end)
+
+test("temporal conversion and formatting reject invalid inputs", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d,dt,s\n2024-01-02,2024-01-02 03:04:05,2024-01-02\n")
+  file:close()
+  local df = polars.read_csv(path, {
+    try_parse_dates = true,
+    dtypes = { s = "str" },
+  })
+  local ok, err = pcall(function() df:to_date("s") end)
+  eq(ok, false, "to_date accepted a string column")
+  truthy(tostring(err):find("date or datetime", 1, true),
+    "to_date dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:strptime("d", "%Y-%m-%d") end)
+  eq(ok, false, "strptime accepted a date column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "strptime dtype error: " .. tostring(err))
+  for _, method in ipairs({ "strftime", "strptime" }) do
+    local column = method == "strftime" and "dt" or "s"
+    ok, err = pcall(function() df[method](df, column, "") end)
+    eq(ok, false, method .. " accepted an empty format")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " format error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, column, 42) end)
+    eq(ok, false, method .. " accepted a non-string format")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " format type error: " .. tostring(err))
+  end
+  ok, err = pcall(function() df:to_date("dt", "dt") end)
+  eq(ok, false, "to_date accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "to_date collision error: " .. tostring(err))
+  ok, err = pcall(function() df:strftime("dt", "%Y", "dt") end)
+  eq(ok, false, "strftime accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "strftime collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:epoch("dt") end)
+  eq(ok, false, "closed epoch accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed epoch error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

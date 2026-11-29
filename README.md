@@ -81,8 +81,9 @@ end
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo` derived columns,
-  `year`/`month`/`day`/`hour`/`minute`/`second` and
-  `quarter`/`week`/`weekday`/`day_of_year` date/time parts, `top_k`/`bottom_k`,
+  `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
+  `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
+  `to_date`/`to_datetime`/`strftime`/`strptime` conversions, `top_k`/`bottom_k`,
   group-by, `value_counts`, drop, rename, and with-columns that preserve
   column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
@@ -173,9 +174,9 @@ membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, and scalar-arithmetic columns, aggregate and
-mode null fills, calendar, clock, quarter, week, weekday, ordinal-day, and
-second extraction, seeded shuffle/sample/bootstrap/splits, row/column stacking,
-schema, estimated size,
+mode null fills, calendar, clock, quarter, week, weekday, ordinal-day, second,
+and epoch extraction, temporal casts and formatting, seeded
+shuffle/sample/bootstrap/splits, row/column stacking, schema, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -360,6 +361,11 @@ df:quarter("day")
 df:week("day")
 df:weekday("day")
 df:day_of_year("day")
+df:epoch("stamp")
+df:to_date("stamp")
+df:to_datetime("day")
+df:strftime("stamp", "%Y-%m-%d %H:%M")
+df:strptime("date_text", "%Y-%m-%d")
 df:is_sorted("score", false)
 df:transpose({ keep_names_as = "field" })
 df:unnest("meta", "_")

@@ -250,7 +250,18 @@
   and preserve every earlier default;
 - validation covers missing or unknown columns, non-numeric aggregate inputs,
   unsupported mode dtypes, and closed frames;
-- `./scripts/test.sh` passes 239 tests; `./scripts/smoke.sh` and
+- five temporal conversion additions:
+  - `df:to_date(column [, name])` and `df:to_datetime(column [, name])` cast
+    temporal columns;
+  - `df:strftime(column, format [, name])` formats date/datetime columns;
+  - `df:strptime(column, format [, name])` parses string columns into
+    datetimes;
+  - `df:epoch(column [, name])` appends Unix epoch seconds;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-temporal or non-string columns, empty or non-string
+  formats, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 241 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

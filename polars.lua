@@ -2611,6 +2611,47 @@ function DataFrame:second(column, name)
   return date_part_expression(self, column, "second", "second", name, true)
 end
 
+-- Appends the Unix epoch seconds of a date or datetime column.
+function DataFrame:epoch(column, name)
+  return date_part_expression(self, column, "epoch", "epoch", name, false)
+end
+
+-- Appends the date form of a date or datetime column.
+function DataFrame:to_date(column, name)
+  local source = temporal_column_name(self, column, "to_date", false)
+  return append_expression(self, name,
+    "CAST(" .. quote_identifier(source) .. " AS DATE)", "to_date")
+end
+
+-- Appends the datetime form of a date or datetime column.
+function DataFrame:to_datetime(column, name)
+  local source = temporal_column_name(self, column, "to_datetime", false)
+  return append_expression(self, name,
+    "CAST(" .. quote_identifier(source) .. " AS DATETIME)", "to_datetime")
+end
+
+-- Appends a strftime-formatted string for a date or datetime column.
+function DataFrame:strftime(column, format, name)
+  local source = temporal_column_name(self, column, "strftime", false)
+  if type(format) ~= "string" or format == "" then
+    error("strftime format must be a non-empty string", 2)
+  end
+  return append_expression(self, name,
+    "STRFTIME(" .. quote_identifier(source) .. ", " ..
+    sql_scalar_literal(format, "strftime format") .. ")", "strftime")
+end
+
+-- Appends a datetime parsed from a string column with strptime.
+function DataFrame:strptime(column, format, name)
+  local source = string_marker_column(self, column, "strptime")
+  if type(format) ~= "string" or format == "" then
+    error("strptime format must be a non-empty string", 2)
+  end
+  return append_expression(self, name,
+    "STRPTIME(" .. quote_identifier(source) .. ", " ..
+    sql_scalar_literal(format, "strptime format") .. ")", "strptime")
+end
+
 -- Distinct full rows with no argument, or distinct non-null values in a column.
 function DataFrame:n_unique(column)
   if column == nil then

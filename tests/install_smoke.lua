@@ -520,6 +520,21 @@ ordinals:close()
 local seconds = dated:second("stamp")
 check(seconds:to_table()[1].second == 5, "unexpected second value")
 seconds:close()
+local date_only = dated:to_date("stamp")
+check(date_only:to_table()[1].to_date == "2024-01-02",
+  "unexpected to_date value")
+date_only:close()
+local datetime_col = dated:to_datetime("day", "stamp2")
+check(datetime_col:to_table()[1].stamp2 == "2024-01-02 00:00:00",
+  "unexpected to_datetime value")
+datetime_col:close()
+local formatted = dated:strftime("stamp", "%Y-%m-%d %H:%M")
+check(formatted:to_table()[1].strftime == "2024-01-02 03:04",
+  "unexpected strftime value")
+formatted:close()
+local epoch = dated:epoch("stamp")
+check(epoch:to_table()[1].epoch == 1704164645, "unexpected epoch value")
+epoch:close()
 dated:close()
 os.remove(dated_path)
 
