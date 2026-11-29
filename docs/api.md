@@ -428,6 +428,45 @@ Invalid counts, fractions, ratios, or seeds, sampling a positive count from an
 empty frame, and closed frames are errors. Seeded sampling is reproducible but
 is not a cryptographic random source.
 
+### `df:split_at(index) -> DataFrame, DataFrame`
+
+Returns the rows before the 0-based `index` and the rows from `index` onward.
+`index` must be an integer from `0` through the row count; either result may be
+empty. Row order and schema are preserved.
+
+```lua
+local before, after = df:split_at(2)
+```
+
+### `df:chunks(size) -> table`
+
+Returns a list of consecutive frames with at most `size` rows each. `size` must
+be a positive integer. The final chunk may be shorter; an empty frame returns
+an empty list.
+
+```lua
+local parts = df:chunks(1000)
+for _, part in ipairs(parts) do
+  process(part)
+  part:close()
+end
+```
+
+### `df:random_split(ratios [, seed]) -> table`
+
+Shuffles rows and partitions them according to a non-empty contiguous list of
+non-negative fractions that sum to `1`. The result is a list of frames; zero
+ratios may produce empty frames. Cumulative boundaries use `floor`, and the
+final frame receives the remaining rows.
+
+```lua
+local parts = df:random_split({ 0.8, 0.2 }, 42)
+local train, test = parts[1], parts[2]
+```
+
+Invalid indexes, chunk sizes, ratio lists, non-finite or out-of-range ratios,
+ratios not summing to one, invalid seeds, and closed frames are errors.
+
 ### `df:with_row_index([name, offset]) -> DataFrame`
 
 Returns a new frame with a row-index column prepended. `name` defaults to
@@ -1967,6 +2006,10 @@ default statistics and chunk sizes.
   Polars' default 262144-row chunks; `1` writes one row per group.
 - `data_page_size`: a positive integer maximum data-page size in bytes.
   Omitted uses Polars' default 1 MiB pages.
+- `metadata`: a non-empty table of non-empty string keys to string values,
+  written as file-level Parquet key/value metadata.
+- `parallel`: a boolean, default `true`. `false` disables parallel column
+  serialization.
 
 ```lua
 df:write_parquet("out.parquet")
@@ -1976,12 +2019,15 @@ df:write_parquet("out.parquet", {
   statistics = false,
   row_group_size = 1000,
   data_page_size = 65536,
+  metadata = { source = "lua-polars" },
+  parallel = false,
 })
 ```
 
 Unknown option keys and invalid types are errors, as are unsupported codec
-names, a non-positive or fractional chunk size, closed frames, non-string or
-empty paths, and write failures.
+names, malformed or empty metadata tables, non-boolean `parallel`, a
+non-positive or fractional chunk size, closed frames, non-string or empty
+paths, and write failures.
 
 ### `df:to_json([options]) -> string`
 
@@ -2286,6 +2332,12 @@ int pl_dataframe_write_parquet_leveled(
     PlFrame *frame, const char *path, const char *compression,
     int32_t statistics, uint64_t row_group_size, uint64_t data_page_size,
     int64_t compression_level, char **err);
+int pl_dataframe_write_parquet_metadata(
+    PlFrame *frame, const char *path, const char *compression,
+    int32_t statistics, uint64_t row_group_size, uint64_t data_page_size,
+    int64_t compression_level, const char *const *metadata_keys,
+    const char *const *metadata_values, uint64_t metadata_count,
+    int32_t parallel, char **err);
 int pl_dataframe_write_json(
     PlFrame *frame, const char *path, int32_t json_lines, char **err);
 int pl_dataframe_write_json_pretty(
@@ -2536,6 +2588,11 @@ the call.
 arguments plus `int64_t compression_level`. A negative level keeps the codec
 default; zstd, gzip, and brotli validate their codec-specific ranges, while
 other codecs reject an explicit level.
+
+`pl_dataframe_write_parquet_metadata` is additive and adds parallel metadata
+key/value arrays plus a `parallel` flag. A zero count writes no custom
+metadata; otherwise both arrays must be non-null, keys must be non-empty and
+unique, and all strings are borrowed for the duration of the call.
 
 `pl_dataframe_read_json` is additive and reads a JSON array (`json_lines` zero)
 or JSON Lines (`json_lines` non-zero) with an optional projection. It borrows

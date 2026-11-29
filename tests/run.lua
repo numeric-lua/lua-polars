@@ -5962,6 +5962,144 @@ test("temporal conversion and formatting reject invalid inputs", function()
   truthy(tostring(err):find("closed", 1, true), "closed epoch error")
 end)
 
+test("Parquet metadata and parallel writes round-trip", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, {
+    compression = "zstd",
+    compression_level = 3,
+    metadata = { owner = "lua-polars", build = "test" },
+    parallel = false,
+  })
+  local loaded = polars.read_parquet(path)
+  eq(loaded:shape(), df:shape())
+  eq(loaded:to_table()[1].name, "ana")
+  loaded:close()
+  df:write_parquet(path, {
+    compression = "gzip",
+    compression_level = 1,
+    metadata = { owner = "lua-polars" },
+    parallel = true,
+  })
+  loaded = polars.read_parquet(path)
+  eq(loaded:shape(), df:shape())
+  loaded:close()
+  df:close()
+end)
+
+test("Parquet metadata and parallel options reject invalid values", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  local cases = {
+    { { metadata = 42 }, "metadata must be a table" },
+    { { metadata = {} }, "metadata must not be empty" },
+    { { metadata = { [1] = "x" } }, "metadata keys" },
+    { { metadata = { key = 42 } }, "metadata values" },
+    { { metadata = { key = "a\0b" } }, "without NUL" },
+    { { parallel = "yes" }, "parallel must be a boolean" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() df:write_parquet(path, case[1]) end)
+    eq(ok, false, "invalid Parquet option accepted")
+    truthy(tostring(err):find(case[2], 1, true),
+      "expected '" .. case[2] .. "' in: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:write_parquet(path, { metadata = { owner = "x" } })
+  end)
+  eq(ok, false, "closed write_parquet accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed metadata write error")
+end)
+
+test("split_at, chunks, and random_split partition rows", function()
+  local df = polars.read_csv(fixture)
+  local before, after = df:split_at(2)
+  eq(before:shape(), 2)
+  eq(after:shape(), 3)
+  eq(before:to_table()[2].name, "bia")
+  eq(after:to_table()[1].name, "caio")
+  before:close()
+  after:close()
+  local empty_head, all_tail = df:split_at(0)
+  eq(empty_head:shape(), 0)
+  eq(all_tail:shape(), 5)
+  empty_head:close()
+  all_tail:close()
+  local all_head, empty_tail = df:split_at(5)
+  eq(all_head:shape(), 5)
+  eq(empty_tail:shape(), 0)
+  all_head:close()
+  empty_tail:close()
+
+  local chunks = df:chunks(2)
+  eq(#chunks, 3)
+  eq(chunks[1]:shape(), 2)
+  eq(chunks[2]:shape(), 2)
+  eq(chunks[3]:shape(), 1)
+  eq(chunks[1]:to_table()[1].name, "ana")
+  eq(chunks[3]:to_table()[1].name, "eva")
+  for _, chunk in ipairs(chunks) do
+    chunk:close()
+  end
+  local empty = df:head(0)
+  local empty_chunks = empty:chunks(2)
+  eq(#empty_chunks, 0)
+  empty:close()
+
+  local parts = df:random_split({ 0.6, 0.4 }, 5)
+  eq(#parts, 2)
+  eq(parts[1]:shape(), 3)
+  eq(parts[2]:shape(), 2)
+  for _, part in ipairs(parts) do
+    part:close()
+  end
+  local single = df:random_split({ 1 }, 5)
+  eq(single[1]:shape(), 5)
+  single[1]:close()
+  local with_zero = df:random_split({ 0.5, 0.5, 0 }, 5)
+  eq(with_zero[1]:shape(), 2)
+  eq(with_zero[2]:shape(), 3)
+  eq(with_zero[3]:shape(), 0)
+  for _, part in ipairs(with_zero) do
+    part:close()
+  end
+  df:close()
+end)
+
+test("split and chunk helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { "split_at", { -1 }, "between 0 and the row count" },
+    { "split_at", { 6 }, "between 0 and the row count" },
+    { "split_at", { 1.5 }, "between 0 and the row count" },
+    { "chunks", { 0 }, "positive integer" },
+    { "chunks", { 1.5 }, "positive integer" },
+    { "random_split", { {} }, "must not be empty" },
+    { "random_split", { "x" }, "non-empty list" },
+    { "random_split", { { [1] = 0.5, [3] = 0.5 } }, "contiguous list" },
+    { "random_split", { { -0.1, 1.1 } }, "between 0 and 1" },
+    { "random_split", { { 0.2, 0.2 } }, "sum to 1" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() df[case[1]](df, unpack(case[2])) end)
+    eq(ok, false, case[1] .. " accepted invalid input")
+    truthy(tostring(err):find(case[3], 1, true),
+      "expected '" .. case[3] .. "' in: " .. tostring(err))
+  end
+  local valid_seed, seed_err = pcall(function()
+    df:random_split({ 1 }, -1)
+  end)
+  eq(valid_seed, false, "random_split accepted an invalid seed")
+  truthy(tostring(seed_err):find("seed", 1, true),
+    "random_split seed error: " .. tostring(seed_err))
+  df:close()
+  local ok, err = pcall(function() df:split_at(1) end)
+  eq(ok, false, "closed split_at accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed split_at error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

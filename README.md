@@ -60,8 +60,9 @@ end
   `rechunk = true` to consolidate the result into single-chunk columns
 - Parquet writer options: a `compression` codec (`zstd`, `snappy`, `gzip`,
   `brotli`, `lz4`, `uncompressed`), a codec-specific `compression_level`,
-  `statistics = false` to skip column statistics, and positive
-  `row_group_size`/`data_page_size` chunk controls
+  `statistics = false` to skip column statistics, positive
+  `row_group_size`/`data_page_size` chunk controls, file-level `metadata`,
+  and `parallel = false` to disable parallel column serialization
 - JSON reader options: `format = "array"` (default; alias `"json"`) or
   `"lines"`/`"ndjson"`, a `columns` name/list projection, a non-negative
   `infer_schema_length` for JSON Lines (`0` scans the whole stream), and
@@ -105,7 +106,9 @@ end
 - `take(indices)` selects rows by 1-based or negative position, while
   `shuffle([seed])`, `sample(n [, seed])`, `sample_frac(fraction [, seed])`,
   `bootstrap(n [, seed])`, and `train_test_split(ratio [, seed])` provide
-  reproducible row sampling; `is_duplicated([name])`/`is_unique([name])` append
+  reproducible row sampling, while `split_at(index)`, `chunks(size)`, and
+  `random_split(ratios [, seed])` partition rows; `is_duplicated([name])`/
+  `is_unique([name])` append
   a Boolean marker column for repeated or single-occurrence full rows,
   `null_mask([name])` appends a row-level any-null marker, and
   `gather_every(n [, offset])` returns a strided row window
@@ -176,7 +179,9 @@ capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, and scalar-arithmetic columns, aggregate and
 mode null fills, calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
-shuffle/sample/bootstrap/splits, row/column stacking, schema, estimated size,
+shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
+metadata and serialization controls, row/column stacking, schema, estimated
+size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -439,6 +444,8 @@ df:write_parquet("out.parquet", {
   statistics = false,
   row_group_size = 1000,
   data_page_size = 65536,
+  metadata = { source = "lua-polars" },
+  parallel = false,
 })
 df:write_json("out.json")
 df:write_json("pretty.json", { pretty = true })

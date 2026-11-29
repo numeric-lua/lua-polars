@@ -280,6 +280,12 @@ int pl_dataframe_write_parquet_leveled(
     PlFrame *frame, const char *path, const char *compression,
     int32_t statistics, uint64_t row_group_size, uint64_t data_page_size,
     int64_t compression_level, char **err);
+int pl_dataframe_write_parquet_metadata(
+    PlFrame *frame, const char *path, const char *compression,
+    int32_t statistics, uint64_t row_group_size, uint64_t data_page_size,
+    int64_t compression_level, const char *const *metadata_keys,
+    const char *const *metadata_values, uint64_t metadata_count,
+    int32_t parallel, char **err);
 int pl_dataframe_write_json(
     PlFrame *frame, const char *path, int32_t json_lines, char **err);
 int pl_dataframe_write_json_pretty(
@@ -805,6 +811,8 @@ local PARQUET_WRITE_OPTION_KEYS = {
   statistics = true,
   row_group_size = true,
   data_page_size = true,
+  metadata = true,
+  parallel = true,
 }
 
 -- The ABI accepts these names case-insensitively; `none`/`lz4-raw` are
@@ -869,9 +877,34 @@ local function write_parquet_options(options)
         level > MAX_SAFE_INTEGER) then
     error("write_parquet compression_level must be a non-negative integer", 3)
   end
+  local metadata = options.metadata
+  if metadata ~= nil then
+    if type(metadata) ~= "table" then
+      error("write_parquet metadata must be a table", 3)
+    end
+    if next(metadata) == nil then
+      error("write_parquet metadata must not be empty", 3)
+    end
+    for key, value in pairs(metadata) do
+      if type(key) ~= "string" or key == "" or key:find("\0", 1, true) then
+        error("write_parquet metadata keys must be non-empty strings " ..
+          "without NUL", 3)
+      end
+      if type(value) ~= "string" or value:find("\0", 1, true) then
+        error("write_parquet metadata values must be strings without NUL", 3)
+      end
+    end
+  end
+  local parallel = options.parallel
+  if parallel == nil then
+    parallel = true
+  end
+  if type(parallel) ~= "boolean" then
+    error("write_parquet parallel must be a boolean", 3)
+  end
   return canonical, statistics,
     parquet_size_option(options, "row_group_size"),
-    parquet_size_option(options, "data_page_size"), level
+    parquet_size_option(options, "data_page_size"), level, metadata, parallel
 end
 
 local JSON_FORMAT_ALIASES = {
@@ -1540,6 +1573,103 @@ function DataFrame:train_test_split(ratio, seed)
     end
   end
   return take_sampled_rows(self, train), take_sampled_rows(self, test)
+end
+
+-- Splits rows at a 0-based boundary into two frames.
+function DataFrame:split_at(index)
+  local rows = self:shape()
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 0 or index > rows then
+    error("split_at index must be an integer between 0 and the row count", 2)
+  end
+  local before = {}
+  local after = {}
+  for row = 1, index do
+    before[#before + 1] = row
+  end
+  for row = index + 1, rows do
+    after[#after + 1] = row
+  end
+  return take_sampled_rows(self, before), take_sampled_rows(self, after)
+end
+
+-- Splits rows into consecutive frames of at most `size` rows.
+function DataFrame:chunks(size)
+  if type(size) ~= "number" or size % 1 ~= 0 or size < 1 then
+    error("chunks size must be a positive integer", 2)
+  end
+  local rows = self:shape()
+  local result = {}
+  for start = 1, rows, size do
+    local finish = math.min(start + size - 1, rows)
+    local indices = {}
+    for row = start, finish do
+      indices[#indices + 1] = row
+    end
+    result[#result + 1] = self:take(indices)
+  end
+  return result
+end
+
+-- Splits shuffled rows into frames using a list of fractions summing to one.
+function DataFrame:random_split(ratios, seed)
+  if type(ratios) ~= "table" then
+    error("random_split ratios must be a non-empty list", 2)
+  end
+  local keys = {}
+  for key in pairs(ratios) do
+    if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then
+      error("random_split ratios must be a contiguous list", 2)
+    end
+    keys[#keys + 1] = key
+  end
+  if #keys == 0 then
+    error("random_split ratios must not be empty", 2)
+  end
+  table.sort(keys)
+  for index, key in ipairs(keys) do
+    if key ~= index then
+      error("random_split ratios must be a contiguous list", 2)
+    end
+  end
+  local parts = {}
+  for index = 1, #keys do
+    parts[index] = ratios[index]
+  end
+  local total = 0
+  for _, ratio in ipairs(parts) do
+    if type(ratio) ~= "number" or ratio ~= ratio or ratio < 0 or ratio > 1 then
+      error("random_split ratios must be finite numbers between 0 and 1", 2)
+    end
+    total = total + ratio
+  end
+  if math.abs(total - 1) > 1e-9 then
+    error("random_split ratios must sum to 1", 2)
+  end
+  local rows = self:shape()
+  local rng = sampling_rng(seed)
+  local indices = shuffled_indices(rows, rng)
+  local result = {}
+  local position = 1
+  local boundary = 0
+  local cumulative = 0
+  for index, ratio in ipairs(parts) do
+    cumulative = cumulative + ratio
+    local next_boundary
+    if index == #parts then
+      next_boundary = rows
+    else
+      next_boundary = math.floor(rows * cumulative + 1e-9)
+    end
+    local count = next_boundary - boundary
+    local chosen = {}
+    for offset = 0, count - 1 do
+      chosen[#chosen + 1] = indices[position + offset]
+    end
+    result[index] = take_sampled_rows(self, chosen)
+    position = position + count
+    boundary = next_boundary
+  end
+  return result
 end
 
 -- Appends a Boolean row mask that is true when any column in the row is null.
@@ -2758,10 +2888,30 @@ function DataFrame:write_parquet(path, options)
     error("write_parquet path must be a string", 2)
   end
   local compression, statistics, row_group_size, data_page_size,
-    compression_level = write_parquet_options(options)
+    compression_level, metadata, parallel = write_parquet_options(options)
   local err = ffi.new("char *[1]")
   local status
-  if compression_level ~= nil then
+  if metadata ~= nil or not parallel then
+    local keys
+    local values
+    local count = 0
+    if metadata ~= nil then
+      for _ in pairs(metadata) do
+        count = count + 1
+      end
+      keys = ffi.new("const char *[?]", count)
+      values = ffi.new("const char *[?]", count)
+      local index = 0
+      for key, value in pairs(metadata) do
+        keys[index] = key
+        values[index] = value
+        index = index + 1
+      end
+    end
+    status = lib.pl_dataframe_write_parquet_metadata(self:_require_open(),
+      path, compression, statistics and 1 or 0, row_group_size, data_page_size,
+      compression_level or -1, keys, values, count, parallel and 1 or 0, err)
+  elseif compression_level ~= nil then
     status = lib.pl_dataframe_write_parquet_leveled(self:_require_open(),
       path, compression, statistics and 1 or 0, row_group_size, data_page_size,
       compression_level, err)

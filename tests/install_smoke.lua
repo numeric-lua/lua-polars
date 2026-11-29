@@ -242,6 +242,24 @@ check(train:shape() == 3, "unexpected train split shape")
 check(test:shape() == 2, "unexpected test split shape")
 train:close()
 test:close()
+do
+  local before, after = row_tools:split_at(2)
+  check(before:shape() == 2, "unexpected split_at head shape")
+  check(after:shape() == 3, "unexpected split_at tail shape")
+  before:close()
+  after:close()
+  local chunks = row_tools:chunks(2)
+  check(#chunks == 3, "unexpected chunks count")
+  check(chunks[3]:shape() == 1, "unexpected final chunk shape")
+  for _, chunk in ipairs(chunks) do
+    chunk:close()
+  end
+  local parts = row_tools:random_split({ 0.6, 0.4 }, 5)
+  check(parts[1]:shape() == 3, "unexpected random split head shape")
+  check(parts[2]:shape() == 2, "unexpected random split tail shape")
+  parts[1]:close()
+  parts[2]:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
@@ -805,6 +823,16 @@ writer:write_parquet(parquet_out, {
 local leveled = polars.read_parquet(parquet_out)
 check(leveled:shape() == 3, "unexpected leveled Parquet shape")
 leveled:close()
+do
+  writer:write_parquet(parquet_out, {
+    compression = "zstd",
+    metadata = { owner = "lua-polars" },
+    parallel = false,
+  })
+  local metadata_parquet = polars.read_parquet(parquet_out)
+  check(metadata_parquet:shape() == 3, "unexpected metadata Parquet shape")
+  metadata_parquet:close()
+end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })
 end)

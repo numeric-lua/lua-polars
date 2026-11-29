@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use std::ptr;
 use std::sync::Arc;
 
+use polars::io::parquet::write::KeyValueMetadata;
 use polars::polars_utils::compression::{BrotliLevel, GzipLevel, ZstdLevel};
 use polars::prelude::*;
 use polars::series::ops::NullBehavior;
@@ -1780,6 +1781,44 @@ unsafe fn read_parquet_columns(
         columns.push(column);
     }
     Ok(Some(columns))
+}
+
+/// Parses parallel key/value arrays into static Parquet metadata.
+unsafe fn read_parquet_metadata(
+    keys: *const *const c_char,
+    values: *const *const c_char,
+    count: u64,
+) -> Result<Option<KeyValueMetadata>, String> {
+    if count == 0 {
+        return Ok(None);
+    }
+    if keys.is_null() || values.is_null() {
+        return Err("Parquet metadata arrays are null".to_string());
+    }
+    let count: usize = count
+        .try_into()
+        .map_err(|_| "Parquet metadata count is too large".to_string())?;
+    let keys = std::slice::from_raw_parts(keys, count);
+    let values = std::slice::from_raw_parts(values, count);
+    let mut seen = std::collections::HashSet::new();
+    let mut entries = Vec::with_capacity(count);
+    for index in 0..count {
+        let key = read_utf8(keys[index], &format!("Parquet metadata key at index {index}"))?;
+        if key.is_empty() {
+            return Err(format!(
+                "Parquet metadata key at index {index} must not be empty"
+            ));
+        }
+        if !seen.insert(key.clone()) {
+            return Err(format!("duplicate Parquet metadata key '{key}'"));
+        }
+        let value = read_utf8(
+            values[index],
+            &format!("Parquet metadata value at index {index}"),
+        )?;
+        entries.push((key, value));
+    }
+    Ok(Some(KeyValueMetadata::from_static(entries)))
 }
 
 fn read_parquet_frame(
@@ -4065,6 +4104,8 @@ struct ParquetWriteConfig {
     statistics: StatisticsOptions,
     row_group_size: Option<usize>,
     data_page_size: Option<usize>,
+    metadata: Option<KeyValueMetadata>,
+    parallel: bool,
 }
 
 impl Default for ParquetWriteConfig {
@@ -4074,6 +4115,8 @@ impl Default for ParquetWriteConfig {
             statistics: StatisticsOptions::default(),
             row_group_size: None,
             data_page_size: None,
+            metadata: None,
+            parallel: true,
         }
     }
 }
@@ -4087,12 +4130,16 @@ fn write_parquet_frame(
     let mut df = df.clone();
     let mut writer = ParquetWriter::new(file)
         .with_compression(config.compression)
-        .with_statistics(config.statistics);
+        .with_statistics(config.statistics)
+        .set_parallel(config.parallel);
     if let Some(row_group_size) = config.row_group_size {
         writer = writer.with_row_group_size(Some(row_group_size));
     }
     if let Some(data_page_size) = config.data_page_size {
         writer = writer.with_data_page_size(Some(data_page_size));
+    }
+    if let Some(metadata) = config.metadata {
+        writer = writer.with_key_value_metadata(Some(metadata));
     }
     writer
         .finish(&mut df)
@@ -4152,6 +4199,8 @@ pub unsafe extern "C" fn pl_dataframe_write_parquet_options(
             },
             row_group_size: optional_parquet_size(row_group_size, "Parquet row_group_size")?,
             data_page_size: optional_parquet_size(data_page_size, "Parquet data_page_size")?,
+            metadata: None,
+            parallel: true,
         };
         write_parquet_frame(&frame.df, &path, config)
     }));
@@ -4195,6 +4244,57 @@ pub unsafe extern "C" fn pl_dataframe_write_parquet_leveled(
             },
             row_group_size: optional_parquet_size(row_group_size, "Parquet row_group_size")?,
             data_page_size: optional_parquet_size(data_page_size, "Parquet data_page_size")?,
+            metadata: None,
+            parallel: true,
+        };
+        write_parquet_frame(&frame.df, &path, config)
+    }));
+    finish_write_with(result, err, "write_parquet")
+}
+
+/// Writes a Parquet file with compression level, metadata, and parallelism.
+///
+/// The arguments match [`pl_dataframe_write_parquet_leveled`] plus parallel
+/// metadata key/value arrays and a parallel-write flag. A negative level keeps
+/// the codec default; a zero metadata count writes no custom metadata. This
+/// entry point is additive.
+#[no_mangle]
+pub unsafe extern "C" fn pl_dataframe_write_parquet_metadata(
+    ptr: *mut PlFrame,
+    path: *const c_char,
+    compression: *const c_char,
+    statistics: i32,
+    row_group_size: u64,
+    data_page_size: u64,
+    compression_level: i64,
+    metadata_keys: *const *const c_char,
+    metadata_values: *const *const c_char,
+    metadata_count: u64,
+    parallel: i32,
+    err: *mut *mut c_char,
+) -> i32 {
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
+        let frame = frame_ref(ptr)?;
+        let path = read_path(path)?;
+        let compression_name = if compression.is_null() {
+            None
+        } else {
+            Some(read_utf8(compression, "compression")?)
+        };
+        let config = ParquetWriteConfig {
+            compression: parse_parquet_compression_level(
+                compression_name.as_deref(),
+                compression_level,
+            )?,
+            statistics: if statistics == 0 {
+                StatisticsOptions::empty()
+            } else {
+                StatisticsOptions::default()
+            },
+            row_group_size: optional_parquet_size(row_group_size, "Parquet row_group_size")?,
+            data_page_size: optional_parquet_size(data_page_size, "Parquet data_page_size")?,
+            metadata: read_parquet_metadata(metadata_keys, metadata_values, metadata_count)?,
+            parallel: parallel != 0,
         };
         write_parquet_frame(&frame.df, &path, config)
     }));

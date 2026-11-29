@@ -261,7 +261,22 @@
   and preserve every earlier default;
 - validation covers non-temporal or non-string columns, empty or non-string
   formats, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 241 tests; `./scripts/smoke.sh` and
+- five IO/row-partition additions:
+  - `df:write_parquet(..., { metadata = { key = value } })` writes file-level
+    key/value metadata;
+  - `df:write_parquet(..., { parallel = false })` disables parallel Parquet
+    column serialization;
+  - `df:split_at(index)` returns the rows before and after a 0-based boundary;
+  - `df:chunks(size)` returns consecutive frames of at most `size` rows;
+  - `df:random_split(ratios [, seed])` partitions shuffled rows by fractions
+    summing to one;
+- the new C ABI entry point is `pl_dataframe_write_parquet_metadata`; the split
+  helpers reuse the existing `take` entry point and every earlier signature and
+  default is unchanged;
+- validation covers malformed metadata tables, non-string or NUL metadata,
+  non-boolean `parallel`, invalid split indexes, sizes, ratios, seeds, and
+  closed frames;
+- `./scripts/test.sh` passes 245 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
