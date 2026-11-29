@@ -83,7 +83,9 @@ end
   `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`
-  and scalar `add`/`subtract`/`multiply`/`divide`/`modulo` derived columns,
+  scalar `add`/`subtract`/`multiply`/`divide`/`modulo`, and row-wise
+  `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
+  `modulo_columns` derived columns,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions, `top_k`/`bottom_k`,
@@ -180,8 +182,9 @@ membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
-logged, exponentiated, and scalar-arithmetic columns, aggregate and mode null
-fills, calendar, clock, quarter, week, weekday, ordinal-day, second,
+logged, exponentiated, scalar-arithmetic, and row-wise arithmetic columns,
+aggregate and mode null fills, calendar, clock, quarter, week, weekday,
+ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema, estimated
@@ -355,6 +358,11 @@ df:subtract("score", 5)
 df:multiply("score", 3)
 df:divide("score", 2)
 df:modulo("score", 4)
+df:add_columns("score", "bonus")
+df:subtract_columns("score", "bonus")
+df:multiply_columns("score", "bonus")
+df:divide_columns("score", "bonus")
+df:modulo_columns("score", "bonus")
 df:pad_left("name", 5, "x")
 df:pad_right("name", 5)
 df:repeat_str("name", 2)

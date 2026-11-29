@@ -300,6 +300,28 @@ do
     "unexpected exp value")
   exponentiated:close()
 end
+do
+  local added = row_tools:add_columns("score", "score")
+  check(added:to_table()[1].add_columns == 20,
+    "unexpected column addition")
+  added:close()
+  local subtracted = row_tools:subtract_columns("score", "score")
+  check(subtracted:to_table()[1].subtract_columns == 0,
+    "unexpected column subtraction")
+  subtracted:close()
+  local multiplied = row_tools:multiply_columns("score", "score")
+  check(multiplied:to_table()[1].multiply_columns == 100,
+    "unexpected column multiplication")
+  multiplied:close()
+  local divided = row_tools:divide_columns("score", "score")
+  check(divided:to_table()[1].divide_columns == 1,
+    "unexpected column division")
+  divided:close()
+  local modulo = row_tools:modulo_columns("score", "score")
+  check(modulo:to_table()[1].modulo_columns == 0,
+    "unexpected column modulo")
+  modulo:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

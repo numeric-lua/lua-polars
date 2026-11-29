@@ -6207,6 +6207,64 @@ test("normalization and math helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed center error")
 end)
 
+test("column arithmetic helpers append row-wise results", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\n6,3\n10,4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local added = df:add_columns("a", "b")
+  eq(added:to_table()[1].add_columns, 9)
+  eq(added:to_table()[2].add_columns, 14)
+  added:close()
+  local subtracted = df:subtract_columns("a", "b", "diff")
+  eq(subtracted:to_table()[1].diff, 3)
+  eq(subtracted:to_table()[2].diff, 6)
+  subtracted:close()
+  local multiplied = df:multiply_columns("a", "b")
+  eq(multiplied:to_table()[1].multiply_columns, 18)
+  eq(multiplied:to_table()[2].multiply_columns, 40)
+  multiplied:close()
+  local divided = df:divide_columns("a", "b")
+  eq(divided:to_table()[1].divide_columns, 2)
+  truthy(math.abs(divided:to_table()[2].divide_columns - 2.5) < 1e-12,
+    "unexpected column division")
+  divided:close()
+  local modulo = df:modulo_columns("a", "b")
+  eq(modulo:to_table()[1].modulo_columns, 0)
+  eq(modulo:to_table()[2].modulo_columns, 2)
+  modulo:close()
+  df:close()
+end)
+
+test("column arithmetic helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "add_columns", "subtract_columns",
+      "multiply_columns", "divide_columns", "modulo_columns" }) do
+    local ok, err = pcall(function() df[method](df, "name", "score") end)
+    eq(ok, false, method .. " accepted a string left column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " left dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "name") end)
+    eq(ok, false, method .. " accepted a string right column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " right dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:add_columns("score", "missing") end)
+  eq(ok, false, "add_columns accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "add_columns unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:multiply_columns("score", "score") end)
+  eq(ok, false, "closed multiply_columns accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed multiply_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

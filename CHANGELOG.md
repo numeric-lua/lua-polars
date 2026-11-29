@@ -294,7 +294,18 @@
   and preserve every earlier default;
 - validation covers non-numeric columns, colliding output names, unknown
   columns, and closed frames;
-- `./scripts/test.sh` passes 249 tests; `./scripts/smoke.sh` and
+- five row-wise column arithmetic additions:
+  - `df:add_columns(left, right [, name])`,
+    `df:subtract_columns(left, right [, name])`, and
+    `df:multiply_columns(left, right [, name])` append row-wise results;
+  - `df:divide_columns(left, right [, name])` and
+    `df:modulo_columns(left, right [, name])` append quotient and remainder
+    columns;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown operands, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 251 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

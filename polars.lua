@@ -2725,6 +2725,39 @@ function DataFrame:modulo(column, value, name)
   return scalar_arithmetic(self, column, value, "%", "modulo", name, true)
 end
 
+local function binary_arithmetic(self, left, right, operator, label, name)
+  local left_name = numeric_column_name(self, left, label)
+  local right_name = numeric_column_name(self, right, label)
+  return append_expression(self, name,
+    "(" .. quote_identifier(left_name) .. " " .. operator .. " " ..
+    quote_identifier(right_name) .. ")", label)
+end
+
+-- Appends the row-wise sum of two numeric columns.
+function DataFrame:add_columns(left, right, name)
+  return binary_arithmetic(self, left, right, "+", "add_columns", name)
+end
+
+-- Appends the row-wise difference of two numeric columns.
+function DataFrame:subtract_columns(left, right, name)
+  return binary_arithmetic(self, left, right, "-", "subtract_columns", name)
+end
+
+-- Appends the row-wise product of two numeric columns.
+function DataFrame:multiply_columns(left, right, name)
+  return binary_arithmetic(self, left, right, "*", "multiply_columns", name)
+end
+
+-- Appends the row-wise quotient of two numeric columns.
+function DataFrame:divide_columns(left, right, name)
+  return binary_arithmetic(self, left, right, "/", "divide_columns", name)
+end
+
+-- Appends the row-wise remainder of two numeric columns.
+function DataFrame:modulo_columns(left, right, name)
+  return binary_arithmetic(self, left, right, "%", "modulo_columns", name)
+end
+
 local function date_part_expression(self, column, part, label, name,
     datetime_only)
   local source = temporal_column_name(self, column, label, datetime_only)

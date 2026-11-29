@@ -1742,6 +1742,54 @@ local remainder = df:modulo("score", 4)
 Non-numeric or unknown source columns, non-finite scalars, zero divisors,
 empty or colliding output names, and closed frames are errors.
 
+### `df:add_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise sum of two numeric columns, named `name` (default
+`"add_columns"`).
+
+```lua
+local total = df:add_columns("score", "bonus")
+```
+
+### `df:subtract_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise difference of two numeric columns, named `name` (default
+`"subtract_columns"`).
+
+```lua
+local delta = df:subtract_columns("score", "bonus")
+```
+
+### `df:multiply_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise product of two numeric columns, named `name` (default
+`"multiply_columns"`).
+
+```lua
+local product = df:multiply_columns("score", "bonus")
+```
+
+### `df:divide_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise quotient of two numeric columns, named `name` (default
+`"divide_columns"`). Per-row zero divisors follow the SQL engine's behavior.
+
+```lua
+local ratio = df:divide_columns("score", "bonus")
+```
+
+### `df:modulo_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise remainder of two numeric columns, named `name` (default
+`"modulo_columns"`). Per-row zero divisors follow the SQL engine's behavior.
+
+```lua
+local remainder = df:modulo_columns("score", "bonus")
+```
+
+Non-numeric or unknown operands, empty or colliding output names, and closed
+frames are errors.
+
 ### `df:year(column [, name]) -> DataFrame`
 
 Appends the year of a `date` or `datetime` column named `name` (default
