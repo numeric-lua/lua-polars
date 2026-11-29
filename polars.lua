@@ -1431,6 +1431,117 @@ function DataFrame:take(indices)
   return new_frame(pointer, err)
 end
 
+local function sampling_rng(seed)
+  if seed == nil then
+    seed = os.time() + math.floor(os.clock() * 1000000)
+  end
+  if type(seed) ~= "number" or seed % 1 ~= 0 or seed < 0 or
+      seed > MAX_SAFE_INTEGER then
+    error("sampling seed must be a non-negative integer", 2)
+  end
+  local state = seed % 2147483646 + 1
+  return function(limit)
+    state = (state * 48271) % 2147483647
+    return (state % limit) + 1
+  end
+end
+
+local function shuffled_indices(count, rng)
+  local indices = {}
+  for index = 1, count do
+    indices[index] = index
+  end
+  for index = count, 2, -1 do
+    local swap = rng(index)
+    indices[index], indices[swap] = indices[swap], indices[index]
+  end
+  return indices
+end
+
+local function take_sampled_rows(frame, indices)
+  if #indices == 0 then
+    return frame:head(0)
+  end
+  return frame:take(indices)
+end
+
+-- Returns a new frame with all rows shuffled. The optional seed makes the
+-- order reproducible.
+function DataFrame:shuffle(seed)
+  local rows = self:shape()
+  local rng = sampling_rng(seed)
+  return take_sampled_rows(self, shuffled_indices(rows, rng))
+end
+
+-- Returns a new frame with `n` rows sampled without replacement.
+function DataFrame:sample(n, seed)
+  local rows = self:shape()
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 0 or n > rows then
+    error("sample n must be an integer between 0 and the row count", 2)
+  end
+  local rng = sampling_rng(seed)
+  if n == 0 then
+    return self:head(0)
+  end
+  local indices = shuffled_indices(rows, rng)
+  local chosen = {}
+  for index = 1, n do
+    chosen[index] = indices[index]
+  end
+  return self:take(chosen)
+end
+
+-- Returns a new frame with floor(row_count * fraction) sampled rows.
+function DataFrame:sample_frac(fraction, seed)
+  if type(fraction) ~= "number" or fraction ~= fraction or
+      fraction < 0 or fraction > 1 then
+    error("sample_frac fraction must be a finite number between 0 and 1", 2)
+  end
+  local rows = self:shape()
+  return self:sample(math.floor(rows * fraction), seed)
+end
+
+-- Returns a new frame of `n` rows sampled with replacement.
+function DataFrame:bootstrap(n, seed)
+  local rows = self:shape()
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 0 then
+    error("bootstrap n must be a non-negative integer", 2)
+  end
+  if n > 0 and rows == 0 then
+    error("bootstrap requires a non-empty frame", 2)
+  end
+  local rng = sampling_rng(seed)
+  if n == 0 then
+    return self:head(0)
+  end
+  local indices = {}
+  for index = 1, n do
+    indices[index] = rng(rows)
+  end
+  return self:take(indices)
+end
+
+-- Splits rows into training and test frames using floor(row_count * ratio).
+function DataFrame:train_test_split(ratio, seed)
+  if type(ratio) ~= "number" or ratio ~= ratio or ratio < 0 or ratio > 1 then
+    error("train_test_split ratio must be a finite number between 0 and 1", 2)
+  end
+  local rows = self:shape()
+  local rng = sampling_rng(seed)
+  local indices = shuffled_indices(rows, rng)
+  local train_count = math.floor(rows * ratio)
+  local train = {}
+  local test = {}
+  for index, value in ipairs(indices) do
+    if index <= train_count then
+      train[#train + 1] = value
+    else
+      test[#test + 1] = value
+    end
+  end
+  return take_sampled_rows(self, train), take_sampled_rows(self, test)
+end
+
 -- Appends a Boolean row mask that is true when any column in the row is null.
 -- The marker goes after the existing columns and does not change the input.
 function DataFrame:null_mask(name)

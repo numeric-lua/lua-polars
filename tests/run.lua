@@ -5707,6 +5707,127 @@ test("string indexing helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed left error")
 end)
 
+test("shuffle, sample, bootstrap, and split return seeded rows", function()
+  local df = polars.read_csv(fixture)
+  local function names(frame)
+    local result = {}
+    for index, row in ipairs(frame:to_table()) do
+      result[index] = row.name
+    end
+    return table.concat(result, ",")
+  end
+  local first = df:shuffle(42)
+  local second = df:shuffle(42)
+  eq(first:shape(), 5)
+  eq(names(first), names(second))
+  first:close()
+  second:close()
+
+  local sampled = df:sample(2, 7)
+  eq(sampled:shape(), 2)
+  local sampled_names = names(sampled)
+  local seen = {}
+  for name in sampled_names:gmatch("[^,]+") do
+    eq(seen[name], nil, "sample returned a duplicate row")
+    seen[name] = true
+  end
+  sampled:close()
+  local fraction = df:sample_frac(0.4, 7)
+  eq(fraction:shape(), 2)
+  fraction:close()
+  local none = df:sample(0, 7)
+  eq(none:shape(), 0)
+  none:close()
+
+  local boot = df:bootstrap(7, 3)
+  eq(boot:shape(), 7)
+  boot:close()
+  local boot_empty = df:bootstrap(0, 3)
+  eq(boot_empty:shape(), 0)
+  boot_empty:close()
+
+  local train, test = df:train_test_split(0.6, 5)
+  eq(train:shape(), 3)
+  eq(test:shape(), 2)
+  train:close()
+  test:close()
+  local all_train, no_test = df:train_test_split(1, 5)
+  eq(all_train:shape(), 5)
+  eq(no_test:shape(), 0)
+  all_train:close()
+  no_test:close()
+  local no_train, all_test = df:train_test_split(0, 5)
+  eq(no_train:shape(), 0)
+  eq(all_test:shape(), 5)
+  no_train:close()
+  all_test:close()
+
+  local empty = df:head(0)
+  local empty_train, empty_test = empty:train_test_split(0.5, 5)
+  eq(empty_train:shape(), 0)
+  eq(empty_test:shape(), 0)
+  empty_train:close()
+  empty_test:close()
+  empty:close()
+  df:close()
+end)
+
+test("sampling helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, value in ipairs({ -1, 1.5, 6, "2" }) do
+    local ok, err = pcall(function() df:sample(value, 1) end)
+    eq(ok, false, "sample accepted invalid n")
+    truthy(tostring(err):find("between 0 and the row count", 1, true),
+      "sample n error: " .. tostring(err))
+  end
+  for _, value in ipairs({ -0.1, 1.1, 0 / 0, "0.5" }) do
+    local ok, err = pcall(function() df:sample_frac(value, 1) end)
+    eq(ok, false, "sample_frac accepted invalid fraction")
+    truthy(tostring(err):find("between 0 and 1", 1, true),
+      "sample_frac error: " .. tostring(err))
+  end
+  for _, value in ipairs({ -1, 1.5, "2" }) do
+    local ok, err = pcall(function() df:bootstrap(value, 1) end)
+    eq(ok, false, "bootstrap accepted invalid n")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      "bootstrap error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "shuffle", "sample", "sample_frac", "bootstrap",
+      "train_test_split" }) do
+    local ok, err
+    if method == "shuffle" then
+      ok, err = pcall(function() df:shuffle(-1) end)
+    elseif method == "sample" then
+      ok, err = pcall(function() df:sample(1, -1) end)
+    elseif method == "sample_frac" then
+      ok, err = pcall(function() df:sample_frac(0.5, 1.5) end)
+    elseif method == "bootstrap" then
+      ok, err = pcall(function() df:bootstrap(1, "x") end)
+    else
+      ok, err = pcall(function() df:train_test_split(0.5, {}) end)
+    end
+    eq(ok, false, method .. " accepted an invalid seed")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " seed error: " .. tostring(err))
+  end
+  for _, value in ipairs({ -0.1, 1.1, 0 / 0, "0.5" }) do
+    local ok, err = pcall(function() df:train_test_split(value, 1) end)
+    eq(ok, false, "train_test_split accepted invalid ratio")
+    truthy(tostring(err):find("between 0 and 1", 1, true),
+      "split ratio error: " .. tostring(err))
+  end
+  local empty = df:head(0)
+  local ok, err = pcall(function() empty:bootstrap(1) end)
+  eq(ok, false, "bootstrap accepted a non-empty n on an empty frame")
+  truthy(tostring(err):find("non-empty frame", 1, true),
+    "empty bootstrap error: " .. tostring(err))
+  empty:close()
+  df:close()
+  ok, err = pcall(function() df:shuffle(1) end)
+  eq(ok, false, "closed shuffle accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed shuffle error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -102,10 +102,12 @@ end
   `max_chunks()` reports the largest chunk count, `rechunk()` consolidates each
   column into one chunk, and `shrink_to_fit()` releases excess capacity
 - `take(indices)` selects rows by 1-based or negative position, while
-  `is_duplicated([name])`/`is_unique([name])` append a Boolean marker column
-  for repeated or single-occurrence full rows, `null_mask([name])` appends a
-  row-level any-null marker, and `gather_every(n [, offset])` returns a strided
-  row window
+  `shuffle([seed])`, `sample(n [, seed])`, `sample_frac(fraction [, seed])`,
+  `bootstrap(n [, seed])`, and `train_test_split(ratio [, seed])` provide
+  reproducible row sampling; `is_duplicated([name])`/`is_unique([name])` append
+  a Boolean marker column for repeated or single-occurrence full rows,
+  `null_mask([name])` appends a row-level any-null marker, and
+  `gather_every(n [, offset])` returns a strided row window
 - `drop_nulls([columns])` with an optional column subset, `fill_null(value
   [, columns])` for scalar and column-scoped replacement,
   `fill_null_forward/backward([columns])` for direction-aware fills,
@@ -170,9 +172,10 @@ membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, and scalar-arithmetic columns, calendar,
-clock, quarter, week, weekday, ordinal-day, and second extraction, row/column
-stacking, schema, estimated size, chunk counts, rechunking, shrinking,
-head, tail, slice, row indexing, projection, row reversal, transpose,
+clock, quarter, week, weekday, ordinal-day, and second extraction, seeded
+shuffle/sample/bootstrap/splits, row/column stacking, schema, estimated size,
+chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
+projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
 distinct rows, list-column explode, filtering, sorting with null placement,
 grouping, all eager join types, column operations, SQL, JSON conversion and
@@ -363,6 +366,11 @@ df:tail(n)
 df:slice(offset, length)
 df:take({ 2, 4 })
 df:take({ -1, -2 })
+df:shuffle(42)
+df:sample(2, 42)
+df:sample_frac(0.4, 42)
+df:bootstrap(7, 42)
+local train, test = df:train_test_split(0.8, 42)
 df:with_row_index("row_id", 100)
 df:reverse()
 df:shift(1, "score")

@@ -229,7 +229,18 @@
 - validation covers non-string columns, negative or fractional counts and
   indexes, empty separators or needles, colliding output names, and closed
   frames;
-- `./scripts/test.sh` passes 235 tests; `./scripts/smoke.sh` and
+- five row-sampling additions:
+  - `df:shuffle([seed])` returns all rows in shuffled order;
+  - `df:sample(n [, seed])` samples rows without replacement;
+  - `df:sample_frac(fraction [, seed])` samples `floor(row_count * fraction)`
+    rows;
+  - `df:bootstrap(n [, seed])` samples rows with replacement;
+  - `df:train_test_split(ratio [, seed])` returns training and test frames;
+- optional integer seeds make the row order reproducible; these additions use
+  the existing `take` entry point and add no C ABI symbols;
+- validation covers invalid row counts, fractions, ratios, seeds, sampling from
+  empty frames, and closed frames;
+- `./scripts/test.sh` passes 237 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

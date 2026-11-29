@@ -376,6 +376,58 @@ local repeated = df:take({ 5, 1, 5 })
 An empty, non-contiguous, or non-list argument, zero, fractional, non-numeric,
 out-of-range, or above-`2^53 - 1` positions, and closed frames are errors.
 
+### `df:shuffle([seed]) -> DataFrame`
+
+Returns a new frame with every row in shuffled order. `seed` is an optional
+non-negative integer; the same seed produces the same order. Omitting it uses
+the current time. The input frame is unchanged.
+
+```lua
+local shuffled = df:shuffle(42)
+```
+
+### `df:sample(n [, seed]) -> DataFrame`
+
+Returns `n` distinct rows sampled without replacement. `n` must be an integer
+from `0` through the frame height. The result keeps the input schema.
+
+```lua
+local picked = df:sample(2, 42)
+```
+
+### `df:sample_frac(fraction [, seed]) -> DataFrame`
+
+Samples `floor(row_count * fraction)` rows without replacement. `fraction`
+must be a finite number between `0` and `1`.
+
+```lua
+local subset = df:sample_frac(0.4, 42)
+```
+
+### `df:bootstrap(n [, seed]) -> DataFrame`
+
+Returns `n` rows sampled with replacement. `n` must be a non-negative integer;
+a positive `n` requires a non-empty input frame.
+
+```lua
+local resampled = df:bootstrap(7, 42)
+```
+
+### `df:train_test_split(ratio [, seed]) -> DataFrame, DataFrame`
+
+Shuffles the rows and returns two new frames. The training frame receives
+`floor(row_count * ratio)` rows and the test frame receives the remainder.
+`ratio` must be finite and between `0` and `1`; either result may be empty.
+
+```lua
+local train, test = df:train_test_split(0.8, 42)
+```
+
+Sampling seeds must be non-negative integers no greater than `2^53 - 1`.
+Invalid counts, fractions, ratios, or seeds, sampling a positive count from an
+empty frame, and closed frames are errors. Seeded sampling is reproducible but
+is not a cryptographic random source.
+
 ### `df:with_row_index([name, offset]) -> DataFrame`
 
 Returns a new frame with a row-index column prepended. `name` defaults to
