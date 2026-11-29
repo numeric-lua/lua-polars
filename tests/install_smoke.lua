@@ -344,6 +344,31 @@ do
     "unexpected greater_columns marker")
   greater:close()
 end
+do
+  local anded = row_tools:and_columns("active", "active")
+  check(anded:to_table()[1].and_columns == true,
+    "unexpected and_columns marker")
+  check(anded:to_table()[3].and_columns == false,
+    "unexpected and_columns false marker")
+  anded:close()
+  local ored = row_tools:or_columns("active", "active")
+  check(ored:to_table()[1].or_columns == true, "unexpected or_columns marker")
+  ored:close()
+  local xored = row_tools:xor_columns("active", "active")
+  check(xored:to_table()[1].xor_columns == false,
+    "unexpected xor_columns marker")
+  xored:close()
+  local negated = row_tools:not_column("active")
+  check(negated:to_table()[1].not_column == false,
+    "unexpected not_column marker")
+  check(negated:to_table()[3].not_column == true,
+    "unexpected not_column true marker")
+  negated:close()
+  local ge = row_tools:greater_equal_columns("score", "score")
+  check(ge:to_table()[1].greater_equal_columns == true,
+    "unexpected greater_equal_columns marker")
+  ge:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

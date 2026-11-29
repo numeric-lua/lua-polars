@@ -1887,6 +1887,55 @@ Both operands must exist and have compatible comparison types; type mismatches
 are reported by Polars. Non-string, empty, or unknown operands, empty or
 colliding output names, and closed frames are errors.
 
+### `df:greater_equal_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"greater_equal_columns"`) for
+`left >= right`.
+
+```lua
+local greater_or_equal = df:greater_equal_columns("score", "bonus")
+```
+
+### `df:and_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise Boolean AND of two `bool` columns, named `name` (default
+`"and_columns"`). Null logic results produce false.
+
+```lua
+local both = df:and_columns("active", "verified")
+```
+
+### `df:or_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise Boolean OR of two `bool` columns, named `name` (default
+`"or_columns"`). Null logic results produce false.
+
+```lua
+local either = df:or_columns("active", "verified")
+```
+
+### `df:xor_columns(left, right [, name]) -> DataFrame`
+
+Appends the row-wise Boolean XOR of two `bool` columns, named `name` (default
+`"xor_columns"`).
+
+```lua
+local exactly_one = df:xor_columns("active", "verified")
+```
+
+### `df:not_column(column [, name]) -> DataFrame`
+
+Appends the row-wise Boolean negation of a `bool` column, named `name` (default
+`"not_column"`).
+
+```lua
+local inactive = df:not_column("active")
+```
+
+Logic helpers require `bool` columns; comparison helpers require compatible
+operand types. Non-string, empty, or unknown operands, empty or colliding
+output names, and closed frames are errors.
+
 ### `df:year(column [, name]) -> DataFrame`
 
 Appends the year of a `date` or `datetime` column named `name` (default

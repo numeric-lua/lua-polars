@@ -326,7 +326,18 @@
   and preserve every earlier default;
 - validation covers non-string, empty, or unknown operands, colliding output
   names, and closed frames;
-- `./scripts/test.sh` passes 255 tests; `./scripts/smoke.sh` and
+- five Boolean/logic additions:
+  - `df:greater_equal_columns(left, right [, name])` completes the row-wise
+    comparison family;
+  - `df:and_columns(left, right [, name])`, `df:or_columns(left, right
+    [, name])`, and `df:xor_columns(left, right [, name])` append row-wise
+    Boolean combinations;
+  - `df:not_column(column [, name])` appends a negated Boolean column;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-Boolean logic inputs, non-string or unknown
+  comparisons, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 257 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

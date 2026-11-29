@@ -2798,6 +2798,42 @@ function DataFrame:greater_columns(left, right, name)
   return column_comparison(self, left, right, ">", "greater_columns", name)
 end
 
+-- Appends a Boolean marker for left >= right.
+function DataFrame:greater_equal_columns(left, right, name)
+  return column_comparison(self, left, right, ">=", "greater_equal_columns",
+    name)
+end
+
+local function boolean_binary(self, left, right, operator, label, name)
+  local left_name = boolean_column_name(self, left, label)
+  local right_name = boolean_column_name(self, right, label)
+  return marker_frame(self, name,
+    "(" .. quote_identifier(left_name) .. " " .. operator .. " " ..
+    quote_identifier(right_name) .. ")", label)
+end
+
+-- Appends the row-wise Boolean AND of two bool columns.
+function DataFrame:and_columns(left, right, name)
+  return boolean_binary(self, left, right, "AND", "and_columns", name)
+end
+
+-- Appends the row-wise Boolean OR of two bool columns.
+function DataFrame:or_columns(left, right, name)
+  return boolean_binary(self, left, right, "OR", "or_columns", name)
+end
+
+-- Appends the row-wise Boolean XOR of two bool columns.
+function DataFrame:xor_columns(left, right, name)
+  return boolean_binary(self, left, right, "XOR", "xor_columns", name)
+end
+
+-- Appends the row-wise Boolean negation of a bool column.
+function DataFrame:not_column(column, name)
+  local source = boolean_column_name(self, column, "not_column")
+  return marker_frame(self, name,
+    "NOT " .. quote_identifier(source), "not_column")
+end
+
 local function date_part_expression(self, column, part, label, name,
     datetime_only)
   local source = temporal_column_name(self, column, label, datetime_only)

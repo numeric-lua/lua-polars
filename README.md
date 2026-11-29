@@ -90,7 +90,8 @@ end
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
-  `greater_columns` markers,
+  `greater_columns`/`greater_equal_columns` markers and
+  `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions, `top_k`/`bottom_k`,
@@ -189,8 +190,8 @@ coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
 logged, exponentiated, scalar-arithmetic, and row-wise arithmetic columns,
-row-wise column comparisons, aggregate and mode null fills, calendar, clock,
-quarter, week, weekday, ordinal-day, second,
+row-wise column comparisons and Boolean logic, aggregate and mode null fills,
+calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema, estimated
@@ -379,6 +380,11 @@ df:not_equal_columns("score", "bonus")
 df:less_columns("score", "bonus")
 df:less_equal_columns("score", "bonus")
 df:greater_columns("score", "bonus")
+df:greater_equal_columns("score", "bonus")
+df:and_columns("active", "active")
+df:or_columns("active", "active")
+df:xor_columns("active", "active")
+df:not_column("active")
 df:pad_left("name", 5, "x")
 df:pad_right("name", 5)
 df:repeat_str("name", 2)
