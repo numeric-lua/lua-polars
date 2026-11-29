@@ -1759,6 +1759,104 @@ local function numeric_column_name(frame, column, label)
   return name
 end
 
+local function selected_numeric_columns(frame, columns, label)
+  local selected = subset_columns(frame, columns, label)
+  if selected == nil then
+    error(label .. " columns must be a column name or a list of names", 2)
+  end
+  local schema = frame:schema()
+  for _, name in ipairs(selected) do
+    local dtype = schema[name]
+    if type(dtype) ~= "string" or not dtype:match("^[iuf]%d+$") then
+      error(label .. " column '" .. name .. "' must be numeric", 2)
+    end
+  end
+  return selected
+end
+
+local function fill_null_aggregate(frame, columns, function_name, label)
+  local selected = selected_numeric_columns(frame, columns, label)
+  local wanted = {}
+  for _, name in ipairs(selected) do
+    wanted[name] = true
+  end
+  local projections = {}
+  for _, name in ipairs(frame:columns()) do
+    local quoted = quote_identifier(name)
+    if wanted[name] then
+      projections[#projections + 1] = "COALESCE(" .. quoted .. ", " ..
+        function_name .. "(" .. quoted .. ") OVER ()) AS " .. quoted
+    else
+      projections[#projections + 1] = quoted
+    end
+  end
+  return frame:sql("SELECT " .. table.concat(projections, ", ") .. " FROM df")
+end
+
+-- Replaces nulls in numeric columns with the column mean.
+function DataFrame:fill_null_mean(columns)
+  return fill_null_aggregate(self, columns, "AVG", "fill_null_mean")
+end
+
+-- Replaces nulls in numeric columns with the column median.
+function DataFrame:fill_null_median(columns)
+  return fill_null_aggregate(self, columns, "MEDIAN", "fill_null_median")
+end
+
+-- Replaces nulls in numeric columns with the column minimum.
+function DataFrame:fill_null_min(columns)
+  return fill_null_aggregate(self, columns, "MIN", "fill_null_min")
+end
+
+-- Replaces nulls in numeric columns with the column maximum.
+function DataFrame:fill_null_max(columns)
+  return fill_null_aggregate(self, columns, "MAX", "fill_null_max")
+end
+
+-- Replaces nulls in selected columns with each column's most frequent value.
+function DataFrame:fill_null_mode(columns)
+  local selected = subset_columns(self, columns, "fill_null_mode")
+  if selected == nil then
+    error("fill_null_mode columns must be a column name or a list of names", 2)
+  end
+  local schema = self:schema()
+  local modes = {}
+  local wanted = {}
+  local count_name = "__lua_polars_mode_count"
+  while schema[count_name] ~= nil do
+    count_name = "_" .. count_name
+  end
+  for _, name in ipairs(selected) do
+    local dtype = schema[name]
+    local supported = dtype == "bool" or dtype == "str" or
+      (type(dtype) == "string" and dtype:match("^[iuf]%d+$") ~= nil)
+    if not supported then
+      error("fill_null_mode column '" .. name ..
+        "' must be numeric, string, or boolean", 2)
+    end
+    local counts = self:value_counts(name, { sort = true, name = count_name })
+    local rows = counts:to_table()
+    local mode = rows[1] and rows[1][name] or json.null
+    counts:close()
+    modes[name] = mode
+    wanted[name] = true
+  end
+  local projections = {}
+  for _, name in ipairs(self:columns()) do
+    local quoted = quote_identifier(name)
+    if wanted[name] and modes[name] ~= json.null then
+      local literal = sql_scalar_literal(modes[name],
+        "fill_null_mode value for '" .. name .. "'")
+      projections[#projections + 1] = "CASE WHEN " .. quoted ..
+        " IS NULL THEN " .. literal .. " ELSE " .. quoted .. " END AS " ..
+        quoted
+    else
+      projections[#projections + 1] = quoted
+    end
+  end
+  return self:sql("SELECT " .. table.concat(projections, ", ") .. " FROM df")
+end
+
 local function temporal_column_name(frame, column, label, datetime_only)
   if type(column) ~= "string" or column == "" then
     error(label .. " column must be a non-empty string", 2)

@@ -5828,6 +5828,66 @@ test("sampling helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed shuffle error")
 end)
 
+test("aggregate and mode fills replace nulls", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,s\n1,,x\n,4,\n3,6,x\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local mean = df:fill_null_mean({ "a", "b" })
+  eq(mean:to_table()[1].a, 1)
+  eq(mean:to_table()[1].b, 5)
+  eq(mean:to_table()[2].a, 2)
+  mean:close()
+  local median = df:fill_null_median("a")
+  eq(median:to_table()[2].a, 2)
+  median:close()
+  local minimum = df:fill_null_min({ "a", "b" })
+  eq(minimum:to_table()[1].b, 4)
+  minimum:close()
+  local maximum = df:fill_null_max({ "a", "b" })
+  eq(maximum:to_table()[1].b, 6)
+  maximum:close()
+  local mode = df:fill_null_mode("s")
+  eq(mode:to_table()[1].s, "x")
+  eq(mode:to_table()[2].s, "x")
+  eq(mode:to_table()[3].s, "x")
+  mode:close()
+  df:close()
+end)
+
+test("aggregate and mode fills reject invalid columns", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "fill_null_mean", "fill_null_median",
+      "fill_null_min", "fill_null_max" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted missing columns")
+    truthy(tostring(err):find("columns must be", 1, true),
+      method .. " columns error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:fill_null_mode() end)
+  eq(ok, false, "fill_null_mode accepted missing columns")
+  truthy(tostring(err):find("columns must be", 1, true),
+    "fill_null_mode columns error: " .. tostring(err))
+  ok, err = pcall(function() df:fill_null_mode("missing") end)
+  eq(ok, false, "fill_null_mode accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "fill_null_mode unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:fill_null_mean("score") end)
+  eq(ok, false, "closed fill_null_mean accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed fill_null_mean error")
+  ok, err = pcall(function() df:fill_null_mode("team") end)
+  eq(ok, false, "closed fill_null_mode accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed fill_null_mode error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

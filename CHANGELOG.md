@@ -240,7 +240,17 @@
   the existing `take` entry point and add no C ABI symbols;
 - validation covers invalid row counts, fractions, ratios, seeds, sampling from
   empty frames, and closed frames;
-- `./scripts/test.sh` passes 237 tests; `./scripts/smoke.sh` and
+- five aggregate fill additions:
+  - `df:fill_null_mean(columns)`, `df:fill_null_median(columns)`,
+    `df:fill_null_min(columns)`, and `df:fill_null_max(columns)` replace nulls
+    in selected numeric columns with the column aggregate;
+  - `df:fill_null_mode(columns)` replaces nulls with each column's most frequent
+    non-null value;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers missing or unknown columns, non-numeric aggregate inputs,
+  unsupported mode dtypes, and closed frames;
+- `./scripts/test.sh` passes 239 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

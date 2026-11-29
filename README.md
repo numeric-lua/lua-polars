@@ -111,6 +111,7 @@ end
 - `drop_nulls([columns])` with an optional column subset, `fill_null(value
   [, columns])` for scalar and column-scoped replacement,
   `fill_null_forward/backward([columns])` for direction-aware fills,
+  `fill_null_mean/median/min/max/mode(columns)` for aggregate fills,
   `fill_nan(value [, columns])`/`drop_nans([columns])` for the separate
   floating-point NaN state, `unique()`/`null_count()`, and row iteration helpers
 - explicit `:close()` plus Lua GC finalization
@@ -171,9 +172,10 @@ products, correlations and covariances, boolean any/all, scalar replacement,
 membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
-rounded, floored, ceiled, signed, and scalar-arithmetic columns, calendar,
-clock, quarter, week, weekday, ordinal-day, and second extraction, seeded
-shuffle/sample/bootstrap/splits, row/column stacking, schema, estimated size,
+rounded, floored, ceiled, signed, and scalar-arithmetic columns, aggregate and
+mode null fills, calendar, clock, quarter, week, weekday, ordinal-day, and
+second extraction, seeded shuffle/sample/bootstrap/splits, row/column stacking,
+schema, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -390,6 +392,11 @@ df:gather_every(2, 1)
 df:explode("tags", { keep_nulls = false })
 df:fill_null_forward("note")
 df:fill_null_backward({ "note", "score" })
+df:fill_null_mean({ "note", "score" })
+df:fill_null_median({ "note", "score" })
+df:fill_null_min({ "note", "score" })
+df:fill_null_max({ "note", "score" })
+df:fill_null_mode({ "note", "team" })
 df:fill_nan(0, "score")
 df:drop_nans({ "score", "bonus" })
 df:sql(query)

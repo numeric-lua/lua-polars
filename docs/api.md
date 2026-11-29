@@ -719,6 +719,55 @@ local note = df:fill_null_backward("note")
 Malformed, duplicate, empty, or unknown column subsets and closed frames are
 errors for both directions.
 
+### `df:fill_null_mean(columns) -> DataFrame`
+
+Replaces nulls in the selected numeric columns with each column's mean. The
+column list is required and may be one name or a non-empty contiguous list.
+Other columns are untouched; an all-null column stays null.
+
+```lua
+local filled = df:fill_null_mean({ "score", "bonus" })
+```
+
+### `df:fill_null_median(columns) -> DataFrame`
+
+Replaces nulls in the selected numeric columns with each column's median.
+
+```lua
+local filled = df:fill_null_median("score")
+```
+
+### `df:fill_null_min(columns) -> DataFrame`
+
+Replaces nulls in the selected numeric columns with each column's minimum.
+
+```lua
+local filled = df:fill_null_min({ "score", "bonus" })
+```
+
+### `df:fill_null_max(columns) -> DataFrame`
+
+Replaces nulls in the selected numeric columns with each column's maximum.
+
+```lua
+local filled = df:fill_null_max({ "score", "bonus" })
+```
+
+### `df:fill_null_mode(columns) -> DataFrame`
+
+Replaces nulls in the selected numeric, string, or boolean columns with each
+column's most frequent non-null value. Ties follow the deterministic
+`value_counts` order (count descending, then key ascending). An all-null column
+stays null; other columns are untouched.
+
+```lua
+local filled = df:fill_null_mode({ "team", "active" })
+```
+
+The aggregate fills require explicit columns and may widen integer columns when
+the mean or median is fractional. Missing, malformed, unknown, or non-numeric
+aggregate columns, unsupported mode dtypes, and closed frames are errors.
+
 ### `df:fill_nan(value [, columns]) -> DataFrame`
 
 Replaces floating-point NaN values with a finite scalar. NaN is a separate
