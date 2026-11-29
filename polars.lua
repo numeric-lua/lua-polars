@@ -2686,6 +2686,38 @@ function DataFrame:exp(column, name)
     "EXP(" .. quote_identifier(source) .. ")", "exp")
 end
 
+-- Appends the square root of a numeric column.
+function DataFrame:sqrt(column, name)
+  return single_numeric_expression(self, column, "SQRT", "sqrt", name)
+end
+
+-- Appends the cube root of a numeric column.
+function DataFrame:cbrt(column, name)
+  return single_numeric_expression(self, column, "CBRT", "cbrt", name)
+end
+
+-- Appends the natural logarithm of a numeric column.
+function DataFrame:ln(column, name)
+  return single_numeric_expression(self, column, "LN", "ln", name)
+end
+
+-- Appends the base-10 logarithm of a numeric column.
+function DataFrame:log10(column, name)
+  return single_numeric_expression(self, column, "LOG10", "log10", name)
+end
+
+-- Appends a numeric column raised to a finite scalar exponent.
+function DataFrame:pow(column, exponent, name)
+  local source = numeric_column_name(self, column, "pow")
+  if type(exponent) ~= "number" or exponent ~= exponent or
+      exponent == math.huge or exponent == -math.huge then
+    error("pow exponent must be a finite number", 2)
+  end
+  return append_expression(self, name,
+    "POW(" .. quote_identifier(source) .. ", " ..
+    string.format("%.17g", exponent) .. ")", "pow")
+end
+
 local function scalar_arithmetic(self, column, value, operator, label, name,
     nonzero)
   local source = numeric_column_name(self, column, label)

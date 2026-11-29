@@ -1742,6 +1742,53 @@ local exponentiated = df:exp("score")
 Non-numeric or unknown source columns, empty or colliding output names, and
 closed frames are errors.
 
+### `df:sqrt(column [, name]) -> DataFrame`
+
+Appends the square root of a numeric column, named `name` (default `"sqrt"`).
+Negative inputs follow the SQL engine's math behavior.
+
+```lua
+local root = df:sqrt("score")
+```
+
+### `df:cbrt(column [, name]) -> DataFrame`
+
+Appends the cube root of a numeric column, named `name` (default `"cbrt"`).
+
+```lua
+local root = df:cbrt("score")
+```
+
+### `df:ln(column [, name]) -> DataFrame`
+
+Appends the natural logarithm of a numeric column, named `name` (default
+`"ln"`). Values at or below zero follow the SQL engine's math behavior.
+
+```lua
+local logged = df:ln("score")
+```
+
+### `df:log10(column [, name]) -> DataFrame`
+
+Appends the base-10 logarithm of a numeric column, named `name` (default
+`"log10"`). Values at or below zero follow the SQL engine's math behavior.
+
+```lua
+local logged = df:log10("score")
+```
+
+### `df:pow(column, exponent [, name]) -> DataFrame`
+
+Appends the numeric column raised to a finite scalar `exponent`, named `name`
+(default `"pow"`).
+
+```lua
+local squared = df:pow("score", 2)
+```
+
+Non-numeric or unknown source columns, non-finite exponents, empty or colliding
+output names, and closed frames are errors.
+
 ### `df:add(column, value [, name]) -> DataFrame`
 
 Appends a numeric column named `name` (default `"add"`) containing the source

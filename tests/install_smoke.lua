@@ -369,6 +369,27 @@ do
     "unexpected greater_equal_columns marker")
   ge:close()
 end
+do
+  local square = row_tools:sqrt("score")
+  check(math.abs(square:to_table()[1].sqrt - 3.1622776601684) < 1e-12,
+    "unexpected square root")
+  square:close()
+  local cube = row_tools:cbrt("score")
+  check(math.abs(cube:to_table()[1].cbrt - 2.1544346900319) < 1e-12,
+    "unexpected cube root")
+  cube:close()
+  local natural = row_tools:ln("score")
+  check(math.abs(natural:to_table()[1].ln - 2.302585092994) < 1e-12,
+    "unexpected natural log")
+  natural:close()
+  local base10 = row_tools:log10("score")
+  check(math.abs(base10:to_table()[1].log10 - 1) < 1e-12,
+    "unexpected base-10 log")
+  base10:close()
+  local powered = row_tools:pow("score", 2)
+  check(powered:to_table()[1].pow == 100, "unexpected power")
+  powered:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -337,7 +337,16 @@
   and preserve every earlier default;
 - validation covers non-Boolean logic inputs, non-string or unknown
   comparisons, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 257 tests; `./scripts/smoke.sh` and
+- five math additions:
+  - `df:sqrt(column [, name])` and `df:cbrt(column [, name])` append roots;
+  - `df:ln(column [, name])` and `df:log10(column [, name])` append
+    logarithms;
+  - `df:pow(column, exponent [, name])` appends a finite scalar power;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, non-finite exponents, colliding
+  output names, and closed frames;
+- `./scripts/test.sh` passes 259 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

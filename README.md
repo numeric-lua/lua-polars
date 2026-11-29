@@ -85,8 +85,9 @@ end
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
-  `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`
-  scalar `add`/`subtract`/`multiply`/`divide`/`modulo`, and row-wise
+  `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
+  `sqrt`/`cbrt`/`ln`/`log10`/`pow` scalar
+  `add`/`subtract`/`multiply`/`divide`/`modulo`, and row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
@@ -189,8 +190,9 @@ membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
-logged, exponentiated, scalar-arithmetic, and row-wise arithmetic columns,
-row-wise column comparisons and Boolean logic, aggregate and mode null fills,
+logged, exponentiated, rooted, logarithmic, powered, scalar-arithmetic, and
+row-wise arithmetic columns, row-wise column comparisons and Boolean logic,
+aggregate and mode null fills,
 calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
@@ -365,6 +367,11 @@ df:min_max_scale("score")
 df:center("score")
 df:log1p("score")
 df:exp("score")
+df:sqrt("score")
+df:cbrt("score")
+df:ln("score")
+df:log10("score")
+df:pow("score", 2)
 df:add("score", 5)
 df:subtract("score", 5)
 df:multiply("score", 3)

@@ -6438,6 +6438,58 @@ test("Boolean column helpers reject invalid arguments", function()
     "closed and_columns error")
 end)
 
+test("math helpers append roots, logarithms, and powers", function()
+  local df = polars.read_csv(fixture)
+  local square = df:sqrt("score")
+  truthy(math.abs(square:to_table()[1].sqrt - 3.1622776601684) < 1e-12,
+    "unexpected square root")
+  square:close()
+  local cube = df:cbrt("score")
+  truthy(math.abs(cube:to_table()[1].cbrt - 2.1544346900319) < 1e-12,
+    "unexpected cube root")
+  cube:close()
+  local natural = df:ln("score")
+  truthy(math.abs(natural:to_table()[1].ln - 2.302585092994) < 1e-12,
+    "unexpected natural log")
+  natural:close()
+  local base10 = df:log10("score")
+  truthy(math.abs(base10:to_table()[1].log10 - 1) < 1e-12,
+    "unexpected base-10 log")
+  base10:close()
+  local powered = df:pow("score", 2)
+  eq(powered:to_table()[1].pow, 100)
+  powered:close()
+  df:close()
+end)
+
+test("math helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "sqrt", "cbrt", "ln", "log10" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  for _, value in ipairs({ 0 / 0, math.huge, -math.huge, "2" }) do
+    local ok, err = pcall(function() df:pow("score", value) end)
+    eq(ok, false, "pow accepted an invalid exponent")
+    truthy(tostring(err):find("finite number", 1, true),
+      "pow exponent error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:pow("name", 2) end)
+  eq(ok, false, "pow accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "pow dtype error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:sqrt("score") end)
+  eq(ok, false, "closed sqrt accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed sqrt error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
