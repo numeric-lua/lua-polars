@@ -2782,6 +2782,71 @@ function DataFrame:strptime(column, format, name)
     sql_scalar_literal(format, "strptime format") .. ")", "strptime")
 end
 
+local function dtype_matches(dtype, kind)
+  if kind == "numeric" then
+    return type(dtype) == "string" and dtype:match("^[iuf]%d+$") ~= nil
+  elseif kind == "string" then
+    return dtype == "str"
+  elseif kind == "boolean" then
+    return dtype == "bool"
+  elseif kind == "temporal" then
+    return dtype == "date" or
+      (type(dtype) == "string" and dtype:match("^datetime") ~= nil)
+  end
+  return dtype == kind
+end
+
+local function select_dtype(frame, kind, label, invert)
+  if type(kind) ~= "string" or kind == "" then
+    error(label .. " dtype must be a non-empty string", 2)
+  end
+  local schema = frame:schema()
+  local matched = {}
+  local remaining = {}
+  for _, name in ipairs(frame:columns()) do
+    if dtype_matches(schema[name], kind) then
+      matched[#matched + 1] = name
+    else
+      remaining[#remaining + 1] = name
+    end
+  end
+  if #matched == 0 then
+    error(label .. " found no columns with dtype '" .. kind .. "'", 2)
+  end
+  if invert then
+    if #remaining == 0 then
+      error(label .. " would drop every column", 2)
+    end
+    return frame:select(remaining)
+  end
+  return frame:select(matched)
+end
+
+-- Selects only numeric columns.
+function DataFrame:select_numeric()
+  return select_dtype(self, "numeric", "select_numeric", false)
+end
+
+-- Selects only string columns.
+function DataFrame:select_strings()
+  return select_dtype(self, "string", "select_strings", false)
+end
+
+-- Selects only boolean columns.
+function DataFrame:select_booleans()
+  return select_dtype(self, "boolean", "select_booleans", false)
+end
+
+-- Selects only date and datetime columns.
+function DataFrame:select_temporal()
+  return select_dtype(self, "temporal", "select_temporal", false)
+end
+
+-- Drops columns matching a category (numeric/string/boolean/temporal) or dtype.
+function DataFrame:drop_by_dtype(kind)
+  return select_dtype(self, kind, "drop_by_dtype", true)
+end
+
 -- Distinct full rows with no argument, or distinct non-null values in a column.
 function DataFrame:n_unique(column)
   if column == nil then

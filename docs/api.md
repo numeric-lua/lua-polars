@@ -916,6 +916,53 @@ df:select("name", "score")
 df:select({ "name", "score" })
 ```
 
+### `df:select_numeric() -> DataFrame`
+
+Returns a new frame with only numeric columns (`i*`, `u*`, `f*`), preserving
+their relative order. The input frame is unchanged.
+
+```lua
+local numeric = df:select_numeric()
+```
+
+### `df:select_strings() -> DataFrame`
+
+Returns a new frame with only `str` columns.
+
+```lua
+local strings = df:select_strings()
+```
+
+### `df:select_booleans() -> DataFrame`
+
+Returns a new frame with only `bool` columns.
+
+```lua
+local booleans = df:select_booleans()
+```
+
+### `df:select_temporal() -> DataFrame`
+
+Returns a new frame with only `date` and `datetime` columns.
+
+```lua
+local temporal = df:select_temporal()
+```
+
+### `df:drop_by_dtype(kind) -> DataFrame`
+
+Returns a new frame without columns matching `kind`. `kind` is one of the
+categories `"numeric"`, `"string"`, `"boolean"`, or `"temporal"`, or an exact
+dtype name such as `"i64"`. Column order is preserved.
+
+```lua
+local without_strings = df:drop_by_dtype("string")
+local without_i64 = df:drop_by_dtype("i64")
+```
+
+An empty or unknown dtype, a selection with no matching columns, dropping every
+column, and closed frames are errors.
+
 ### `df:filter(condition) -> DataFrame`
 
 Wraps a raw SQL condition:

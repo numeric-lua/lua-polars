@@ -276,7 +276,15 @@
 - validation covers malformed metadata tables, non-string or NUL metadata,
   non-boolean `parallel`, invalid split indexes, sizes, ratios, seeds, and
   closed frames;
-- `./scripts/test.sh` passes 245 tests; `./scripts/smoke.sh` and
+- five dtype-selection additions:
+  - `df:select_numeric()`, `df:select_strings()`, `df:select_booleans()`, and
+    `df:select_temporal()` return frames containing only matching columns;
+  - `df:drop_by_dtype(kind)` drops columns matching a category or exact dtype;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty, unknown, or over-broad dtype requests, frames with
+  no matching columns, attempts to drop every column, and closed frames;
+- `./scripts/test.sh` passes 247 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

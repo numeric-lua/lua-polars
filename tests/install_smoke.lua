@@ -260,6 +260,24 @@ do
   parts[1]:close()
   parts[2]:close()
 end
+do
+  local numeric = row_tools:select_numeric()
+  check(table.concat(numeric:columns(), ",") == "score",
+    "unexpected numeric selection")
+  numeric:close()
+  local strings = row_tools:select_strings()
+  check(table.concat(strings:columns(), ",") == "name,team",
+    "unexpected string selection")
+  strings:close()
+  local booleans = row_tools:select_booleans()
+  check(table.concat(booleans:columns(), ",") == "active",
+    "unexpected boolean selection")
+  booleans:close()
+  local dropped = row_tools:drop_by_dtype("string")
+  check(table.concat(dropped:columns(), ",") == "score,active",
+    "unexpected dtype drop")
+  dropped:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

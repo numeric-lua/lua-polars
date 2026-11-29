@@ -69,7 +69,9 @@ end
   `ignore_errors = true` to turn unparsable JSON Lines values into nulls; JSON
   writers support the same array/lines formats, with `pretty = true` for an
   indented array
-- schema, shape, head/tail/slice, ordered columns, and `with_row_index`
+- schema, shape, head/tail/slice, ordered columns, `with_row_index`, and
+  selection/drop by dtype (`select_numeric`, `select_strings`,
+  `select_booleans`, `select_temporal`, `drop_by_dtype`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -164,9 +166,10 @@ literal and per-column null markers, UTF-8 lossy decoding,
 skip-rows/row-limit windows, post-header row skipping, CSV/JSON schema-inference
 limits, decimal-comma numbers, CSV date inference and writer quote styles,
 empty-file reads, NaN fill/drop, shift/diff/clip transforms, indexed row take,
-strided row windows, top/bottom k, null masks, forward/backward null fills,
-duplicate and unique markers, writer delimiter/header/null/line-terminator
-options, UTF-8 BOM, pretty JSON output, and decimal-comma output,
+strided row windows, top/bottom k, null masks, forward/backward and
+aggregate/mode null fills, dtype-based selection and drops, duplicate and
+unique markers, writer delimiter/header/null/line-terminator options, UTF-8
+BOM, pretty JSON output, and decimal-comma output,
 Parquet column projections, row windows, low-memory and rechunk reads,
 compression codecs, statistics and chunk-size writer options, JSON array/JSON
 Lines round-trips, lenient JSON Lines parsing, and JSON Lines string output,
@@ -412,6 +415,11 @@ df:fill_nan(0, "score")
 df:drop_nans({ "score", "bonus" })
 df:sql(query)
 df:select("a", "b")
+df:select_numeric()
+df:select_strings()
+df:select_booleans()
+df:select_temporal()
+df:drop_by_dtype("string")
 df:filter('"a" > 3')
 df:sort("a", true)
 df:sort("a", true, { nulls_last = true })
