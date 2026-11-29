@@ -1838,6 +1838,55 @@ local remainder = df:modulo_columns("score", "bonus")
 Non-numeric or unknown operands, empty or colliding output names, and closed
 frames are errors.
 
+### `df:equal_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"equal_columns"`) for
+`left = right`. Null comparisons produce false.
+
+```lua
+local same = df:equal_columns("score", "bonus")
+```
+
+### `df:not_equal_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"not_equal_columns"`) for
+`left <> right`.
+
+```lua
+local different = df:not_equal_columns("score", "bonus")
+```
+
+### `df:less_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"less_columns"`) for
+`left < right`.
+
+```lua
+local lower = df:less_columns("score", "bonus")
+```
+
+### `df:less_equal_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"less_equal_columns"`) for
+`left <= right`.
+
+```lua
+local lower_or_equal = df:less_equal_columns("score", "bonus")
+```
+
+### `df:greater_columns(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"greater_columns"`) for
+`left > right`.
+
+```lua
+local greater = df:greater_columns("score", "bonus")
+```
+
+Both operands must exist and have compatible comparison types; type mismatches
+are reported by Polars. Non-string, empty, or unknown operands, empty or
+colliding output names, and closed frames are errors.
+
 ### `df:year(column [, name]) -> DataFrame`
 
 Appends the year of a `date` or `datetime` column named `name` (default

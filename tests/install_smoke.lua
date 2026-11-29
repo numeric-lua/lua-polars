@@ -322,6 +322,28 @@ do
     "unexpected column modulo")
   modulo:close()
 end
+do
+  local equal = row_tools:equal_columns("score", "score")
+  check(equal:to_table()[1].equal_columns == true,
+    "unexpected equal_columns marker")
+  equal:close()
+  local different = row_tools:not_equal_columns("score", "score")
+  check(different:to_table()[1].not_equal_columns == false,
+    "unexpected not_equal_columns marker")
+  different:close()
+  local less = row_tools:less_columns("score", "score")
+  check(less:to_table()[1].less_columns == false,
+    "unexpected less_columns marker")
+  less:close()
+  local less_equal = row_tools:less_equal_columns("score", "score")
+  check(less_equal:to_table()[1].less_equal_columns == true,
+    "unexpected less_equal_columns marker")
+  less_equal:close()
+  local greater = row_tools:greater_columns("score", "score")
+  check(greater:to_table()[1].greater_columns == false,
+    "unexpected greater_columns marker")
+  greater:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

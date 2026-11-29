@@ -2759,6 +2759,45 @@ function DataFrame:modulo_columns(left, right, name)
   return binary_arithmetic(self, left, right, "%", "modulo_columns", name)
 end
 
+local function column_comparison(self, left, right, operator, label, name)
+  if type(left) ~= "string" or left == "" then
+    error(label .. " left column must be a non-empty string", 2)
+  end
+  if type(right) ~= "string" or right == "" then
+    error(label .. " right column must be a non-empty string", 2)
+  end
+  local left_name = subset_columns(self, left, label)[1]
+  local right_name = subset_columns(self, right, label)[1]
+  return marker_frame(self, name,
+    quote_identifier(left_name) .. " " .. operator .. " " ..
+    quote_identifier(right_name), label)
+end
+
+-- Appends a Boolean marker for row-wise column equality.
+function DataFrame:equal_columns(left, right, name)
+  return column_comparison(self, left, right, "=", "equal_columns", name)
+end
+
+-- Appends a Boolean marker for row-wise column inequality.
+function DataFrame:not_equal_columns(left, right, name)
+  return column_comparison(self, left, right, "<>", "not_equal_columns", name)
+end
+
+-- Appends a Boolean marker for left < right.
+function DataFrame:less_columns(left, right, name)
+  return column_comparison(self, left, right, "<", "less_columns", name)
+end
+
+-- Appends a Boolean marker for left <= right.
+function DataFrame:less_equal_columns(left, right, name)
+  return column_comparison(self, left, right, "<=", "less_equal_columns", name)
+end
+
+-- Appends a Boolean marker for left > right.
+function DataFrame:greater_columns(left, right, name)
+  return column_comparison(self, left, right, ">", "greater_columns", name)
+end
+
 local function date_part_expression(self, column, part, label, name,
     datetime_only)
   local source = temporal_column_name(self, column, label, datetime_only)

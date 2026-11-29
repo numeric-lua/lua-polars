@@ -316,7 +316,17 @@
   signature and default is unchanged;
 - validation covers empty or non-string paths, missing files, and non-Parquet
   files;
-- `./scripts/test.sh` passes 253 tests; `./scripts/smoke.sh` and
+- five row-wise comparison additions:
+  - `df:equal_columns(left, right [, name])`,
+    `df:not_equal_columns(left, right [, name])`,
+    `df:less_columns(left, right [, name])`,
+    `df:less_equal_columns(left, right [, name])`, and
+    `df:greater_columns(left, right [, name])` append Boolean markers;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string, empty, or unknown operands, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 255 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
