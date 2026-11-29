@@ -6265,6 +6265,57 @@ test("column arithmetic helpers reject invalid arguments", function()
     "closed multiply_columns error")
 end)
 
+test("Parquet footer metadata can be inspected", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, {
+    metadata = { owner = "lua-polars", build = "test" },
+    row_group_size = 2,
+    parallel = false,
+  })
+  local metadata = polars.parquet_metadata(path)
+  truthy(metadata.version >= 1, "unexpected Parquet version")
+  eq(metadata.num_rows, 5)
+  truthy(metadata.num_row_groups >= 1, "unexpected row-group count")
+  truthy(type(metadata.created_by) == "string" and metadata.created_by ~= "",
+    "unexpected Parquet created_by")
+  eq(metadata.key_value_metadata.owner, "lua-polars")
+  eq(metadata.key_value_metadata.build, "test")
+  eq(polars.parquet_num_rows(path), 5)
+  eq(polars.parquet_num_row_groups(path), metadata.num_row_groups)
+  eq(polars.parquet_created_by(path), metadata.created_by)
+  eq(polars.parquet_key_value_metadata(path).owner, "lua-polars")
+  df:close()
+
+  local plain_path = new_temp_path(".parquet")
+  local plain = polars.read_csv(fixture)
+  plain:write_parquet(plain_path)
+  local plain_metadata = polars.parquet_metadata(plain_path)
+  eq(plain_metadata.key_value_metadata.owner, nil)
+  plain:close()
+end)
+
+test("Parquet metadata helpers reject invalid paths and files", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a\n1\n")
+  file:close()
+  local cases = {
+    { "", "non-empty string" },
+    { 42, "non-empty string" },
+    { "/definitely/missing.parquet", "No such file" },
+    { path, "arquet" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() polars.parquet_metadata(case[1]) end)
+    eq(ok, false, "invalid Parquet metadata path accepted")
+    truthy(tostring(err):find(case[2], 1, true),
+      "expected '" .. case[2] .. "' in: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

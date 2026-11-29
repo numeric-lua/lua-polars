@@ -1941,6 +1941,66 @@ pub unsafe extern "C" fn pl_dataframe_read_parquet_full(
     finish_frame(result, err)
 }
 
+/// Returns Parquet footer metadata as a JSON object.
+///
+/// The object contains `version`, `num_rows`, `num_row_groups`, `created_by`
+/// (string or null), and `key_value_metadata` (an object; values may be null).
+/// This entry point is additive.
+#[no_mangle]
+pub unsafe extern "C" fn pl_parquet_metadata_json(
+    path: *const c_char,
+    err: *mut *mut c_char,
+) -> *mut c_char {
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<String, String> {
+        let path = read_path(path)?;
+        let file = File::open(&path).map_err(|error| error.to_string())?;
+        let mut reader = ParquetReader::new(file);
+        let metadata = reader.get_metadata().map_err(|error| error.to_string())?;
+        let mut output = Map::new();
+        output.insert("version".to_string(), Value::from(metadata.version));
+        output.insert(
+            "num_rows".to_string(),
+            Value::from(metadata.num_rows as u64),
+        );
+        output.insert(
+            "num_row_groups".to_string(),
+            Value::from(metadata.row_groups.len() as u64),
+        );
+        output.insert(
+            "created_by".to_string(),
+            metadata
+                .created_by
+                .clone()
+                .map(Value::String)
+                .unwrap_or(Value::Null),
+        );
+        let mut entries = Map::new();
+        if let Some(key_values) = &metadata.key_value_metadata {
+            for entry in key_values {
+                let value = entry
+                    .value
+                    .clone()
+                    .map(Value::String)
+                    .unwrap_or(Value::Null);
+                entries.insert(entry.key.clone(), value);
+            }
+        }
+        output.insert("key_value_metadata".to_string(), Value::Object(entries));
+        serde_json::to_string(&Value::Object(output)).map_err(|error| error.to_string())
+    }));
+    match result {
+        Ok(Ok(json)) => c_string(&json),
+        Ok(Err(message)) => {
+            set_error(err, message);
+            ptr::null_mut()
+        },
+        Err(payload) => {
+            set_error(err, panic_message(payload));
+            ptr::null_mut()
+        },
+    }
+}
+
 /// Reads an optional JSON projection from the C ABI.
 ///
 /// A null pointer or a zero count leaves the projection disabled. Column names

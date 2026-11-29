@@ -58,6 +58,9 @@ end
   `skip_rows`/`n_rows` window that keeps the file schema for empty results,
   `low_memory = true` for Polars' lower-memory reader path, and
   `rechunk = true` to consolidate the result into single-chunk columns
+- Parquet footer inspection: `parquet_metadata`, `parquet_num_rows`,
+  `parquet_num_row_groups`, `parquet_created_by`, and
+  `parquet_key_value_metadata`
 - Parquet writer options: a `compression` codec (`zstd`, `snappy`, `gzip`,
   `brotli`, `lz4`, `uncompressed`), a codec-specific `compression_level`,
   `statistics = false` to skip column statistics, positive
@@ -168,7 +171,8 @@ literal and per-column null markers, UTF-8 lossy decoding,
 skip-rows/row-limit windows, post-header row skipping, CSV/JSON schema-inference
 limits, decimal-comma numbers, CSV date inference and writer quote styles,
 empty-file reads, NaN fill/drop, shift/diff/clip transforms, indexed row take,
-strided row windows, top/bottom k, null masks, forward/backward and
+strided row windows, Parquet footer metadata inspection, top/bottom k, null
+masks, forward/backward and
 aggregate/mode null fills, dtype-based selection and drops, duplicate and
 unique markers, writer delimiter/header/null/line-terminator options, UTF-8
 BOM, pretty JSON output, and decimal-comma output,
@@ -285,6 +289,11 @@ polars.read_parquet(path, {
   low_memory = true,
   rechunk = true,
 })
+polars.parquet_metadata(path)
+polars.parquet_num_rows(path)
+polars.parquet_num_row_groups(path)
+polars.parquet_created_by(path)
+polars.parquet_key_value_metadata(path)
 polars.read_json(path)
 polars.read_json(path, {
   format = "lines",

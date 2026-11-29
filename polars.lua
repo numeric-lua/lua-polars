@@ -154,6 +154,7 @@ PlFrame *pl_dataframe_read_parquet_full(
     const char *path, const char *const *columns, uint64_t column_count,
     uint64_t skip_rows, int64_t n_rows, int32_t low_memory, int32_t rechunk,
     char **err);
+char *pl_parquet_metadata_json(const char *path, char **err);
 PlFrame *pl_dataframe_read_json(
     const char *path, int32_t json_lines,
     const char *const *columns, uint64_t column_count, char **err);
@@ -4113,6 +4114,48 @@ function polars.read_parquet(path, options)
     end
   end
   return new_frame(pointer, err)
+end
+
+local function parquet_metadata_table(path)
+  if type(path) ~= "string" or path == "" then
+    error("parquet metadata path must be a non-empty string", 3)
+  end
+  local err = ffi.new("char *[1]")
+  local pointer = lib.pl_parquet_metadata_json(path, err)
+  local metadata = json.decode(string_result(pointer, err))
+  if type(metadata) ~= "table" then
+    error("Parquet metadata is not an object", 3)
+  end
+  return metadata
+end
+
+-- Returns Parquet footer metadata as a table.
+function polars.parquet_metadata(path)
+  return parquet_metadata_table(path)
+end
+
+-- Returns the number of rows recorded in a Parquet footer.
+function polars.parquet_num_rows(path)
+  return parquet_metadata_table(path).num_rows
+end
+
+-- Returns the number of row groups recorded in a Parquet footer.
+function polars.parquet_num_row_groups(path)
+  return parquet_metadata_table(path).num_row_groups
+end
+
+-- Returns the writer string recorded in a Parquet footer, or nil.
+function polars.parquet_created_by(path)
+  local value = parquet_metadata_table(path).created_by
+  if value == json.null then
+    return nil
+  end
+  return value
+end
+
+-- Returns the file-level key/value metadata table from a Parquet footer.
+function polars.parquet_key_value_metadata(path)
+  return parquet_metadata_table(path).key_value_metadata
 end
 
 local JSON_READ_OPTION_KEYS = {

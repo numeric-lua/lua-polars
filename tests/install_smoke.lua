@@ -894,6 +894,18 @@ do
   local metadata_parquet = polars.read_parquet(parquet_out)
   check(metadata_parquet:shape() == 3, "unexpected metadata Parquet shape")
   metadata_parquet:close()
+  local footer = polars.parquet_metadata(parquet_out)
+  check(footer.num_rows == 3, "unexpected Parquet footer rows")
+  check(footer.key_value_metadata.owner == "lua-polars",
+    "unexpected Parquet footer metadata")
+  check(polars.parquet_num_rows(parquet_out) == 3,
+    "unexpected Parquet row count")
+  check(polars.parquet_num_row_groups(parquet_out) >= 1,
+    "unexpected Parquet row group count")
+  check(polars.parquet_created_by(parquet_out) ~= nil,
+    "unexpected Parquet created_by")
+  check(polars.parquet_key_value_metadata(parquet_out).owner ==
+    "lua-polars", "unexpected Parquet key/value metadata")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

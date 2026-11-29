@@ -226,6 +226,54 @@ polars.read_parquet("data.parquet", {
 Unknown option keys and invalid types are errors, as are a missing or
 unreadable path, unknown projection names, and files that cannot be parsed.
 
+### `polars.parquet_metadata(path) -> table`
+
+Reads the Parquet footer without materializing the data. The returned table has
+`version`, `num_rows`, `num_row_groups`, `created_by` (string or
+`polars.null`), and `key_value_metadata` (a table; values may be
+`polars.null`).
+
+```lua
+local meta = polars.parquet_metadata("data.parquet")
+print(meta.num_rows, meta.created_by)
+```
+
+### `polars.parquet_num_rows(path) -> integer`
+
+Returns the row count recorded in the Parquet footer.
+
+```lua
+local rows = polars.parquet_num_rows("data.parquet")
+```
+
+### `polars.parquet_num_row_groups(path) -> integer`
+
+Returns the number of row groups in the footer.
+
+```lua
+local groups = polars.parquet_num_row_groups("data.parquet")
+```
+
+### `polars.parquet_created_by(path) -> string|nil`
+
+Returns the writer description recorded in the footer, or `nil` when absent.
+
+```lua
+local writer = polars.parquet_created_by("data.parquet")
+```
+
+### `polars.parquet_key_value_metadata(path) -> table`
+
+Returns the file-level key/value metadata table. An absent metadata section
+returns an empty table.
+
+```lua
+local metadata = polars.parquet_key_value_metadata("data.parquet")
+```
+
+A non-string or empty path, a missing or unreadable file, and a file that is not
+valid Parquet are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -2349,6 +2397,7 @@ PlFrame *pl_dataframe_read_parquet_full(
     const char *path, const char *const *columns, uint64_t column_count,
     uint64_t skip_rows, int64_t n_rows, int32_t low_memory, int32_t rechunk,
     char **err);
+char *pl_parquet_metadata_json(const char *path, char **err);
 PlFrame *pl_dataframe_read_json(
     const char *path, int32_t json_lines,
     const char *const *columns, uint64_t column_count, char **err);
@@ -2716,6 +2765,11 @@ keeps the default. The schema and values are unchanged.
 low_memory` and `int32_t rechunk`. A non-zero `rechunk` consolidates the result
 into single-chunk columns after reading; both flags compose with projection and
 the row window.
+
+`pl_parquet_metadata_json` is additive and returns a newly allocated JSON object
+with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
+`created_by`, and `key_value_metadata`. The result must be freed with
+`pl_string_free`; errors return null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

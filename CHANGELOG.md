@@ -305,7 +305,18 @@
   and preserve every earlier default;
 - validation covers non-numeric or unknown operands, colliding output names,
   and closed frames;
-- `./scripts/test.sh` passes 251 tests; `./scripts/smoke.sh` and
+- five Parquet footer inspection additions:
+  - `polars.parquet_metadata(path)` returns version, row count, row-group
+    count, writer, and key/value metadata;
+  - `polars.parquet_num_rows(path)` returns the footer row count;
+  - `polars.parquet_num_row_groups(path)` returns the row-group count;
+  - `polars.parquet_created_by(path)` returns the writer string or nil;
+  - `polars.parquet_key_value_metadata(path)` returns the metadata table;
+- the new C ABI entry point is `pl_parquet_metadata_json`; every earlier
+  signature and default is unchanged;
+- validation covers empty or non-string paths, missing files, and non-Parquet
+  files;
+- `./scripts/test.sh` passes 253 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
