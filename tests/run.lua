@@ -6159,6 +6159,54 @@ test("select and drop by dtype reject invalid requests", function()
     "closed select_numeric error")
 end)
 
+test("normalization and math helpers append numeric columns", function()
+  local df = polars.read_csv(fixture)
+  local standardized = df:standardize("score")
+  truthy(math.abs(standardized:to_table()[1].standardize -
+    0.51816324713832) < 1e-12, "unexpected standardized value")
+  standardized:close()
+  local scaled = df:min_max_scale("score")
+  truthy(math.abs(scaled:to_table()[1].min_max_scale -
+    0.71428571428571) < 1e-12, "unexpected min-max value")
+  scaled:close()
+  local centered = df:center("score")
+  truthy(math.abs(centered:to_table()[1].center - 1.4) < 1e-12,
+    "unexpected center value")
+  centered:close()
+  local logged = df:log1p("score")
+  truthy(math.abs(logged:to_table()[1].log1p - 2.3978952727984) < 1e-12,
+    "unexpected log1p value")
+  logged:close()
+  local exponentiated = df:exp("score")
+  truthy(math.abs(exponentiated:to_table()[1].exp -
+    22026.465794807) < 1e-9, "unexpected exp value")
+  exponentiated:close()
+  df:close()
+end)
+
+test("normalization and math helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "standardize", "min_max_scale", "center", "log1p",
+      "exp" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:exp("missing") end)
+  eq(ok, false, "exp accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "exp unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:center("score") end)
+  eq(ok, false, "closed center accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed center error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

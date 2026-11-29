@@ -278,6 +278,28 @@ do
     "unexpected dtype drop")
   dropped:close()
 end
+do
+  local standardized = row_tools:standardize("score")
+  check(math.abs(standardized:to_table()[1].standardize -
+    0.51816324713832) < 1e-12, "unexpected standardized value")
+  standardized:close()
+  local scaled = row_tools:min_max_scale("score")
+  check(math.abs(scaled:to_table()[1].min_max_scale -
+    0.71428571428571) < 1e-12, "unexpected min-max value")
+  scaled:close()
+  local centered = row_tools:center("score")
+  check(math.abs(centered:to_table()[1].center - 1.4) < 1e-12,
+    "unexpected center value")
+  centered:close()
+  local logged = row_tools:log1p("score")
+  check(math.abs(logged:to_table()[1].log1p - 2.3978952727984) < 1e-12,
+    "unexpected log1p value")
+  logged:close()
+  local exponentiated = row_tools:exp("score")
+  check(math.abs(exponentiated:to_table()[1].exp - 22026.465794807) < 1e-9,
+    "unexpected exp value")
+  exponentiated:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

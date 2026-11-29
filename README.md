@@ -82,8 +82,8 @@ end
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
-  `floor`/`ceil`/`sign` and scalar
-  `add`/`subtract`/`multiply`/`divide`/`modulo` derived columns,
+  `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`
+  and scalar `add`/`subtract`/`multiply`/`divide`/`modulo` derived columns,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions, `top_k`/`bottom_k`,
@@ -179,8 +179,9 @@ products, correlations and covariances, boolean any/all, scalar replacement,
 membership filtering, string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
-rounded, floored, ceiled, signed, and scalar-arithmetic columns, aggregate and
-mode null fills, calendar, clock, quarter, week, weekday, ordinal-day, second,
+rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
+logged, exponentiated, and scalar-arithmetic columns, aggregate and mode null
+fills, calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema, estimated
@@ -344,6 +345,11 @@ df:round("score", 1)
 df:floor("score")
 df:ceil("score")
 df:sign("score")
+df:standardize("score")
+df:min_max_scale("score")
+df:center("score")
+df:log1p("score")
+df:exp("score")
 df:add("score", 5)
 df:subtract("score", 5)
 df:multiply("score", 3)

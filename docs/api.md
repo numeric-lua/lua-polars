@@ -1646,6 +1646,54 @@ local signed = df:sign("score")
 Non-numeric or unknown source columns, negative or fractional decimal counts,
 empty or colliding output names, and closed frames are errors.
 
+### `df:standardize(column [, name]) -> DataFrame`
+
+Appends a z-score column named `name` (default `"standardize"`) using the
+column mean and sample standard deviation. A constant column follows Polars'
+division-by-zero behavior.
+
+```lua
+local z = df:standardize("score")
+```
+
+### `df:min_max_scale(column [, name]) -> DataFrame`
+
+Appends `(x - min) / (max - min)` for a numeric column, named `name` (default
+`"min_max_scale"`). Constant columns follow Polars' division-by-zero behavior.
+
+```lua
+local scaled = df:min_max_scale("score")
+```
+
+### `df:center(column [, name]) -> DataFrame`
+
+Appends the column centered on its mean, named `name` (default `"center"`).
+
+```lua
+local centered = df:center("score")
+```
+
+### `df:log1p(column [, name]) -> DataFrame`
+
+Appends `ln(1 + x)` for a numeric column, named `name` (default `"log1p"`).
+Values at or below `-1` follow the SQL engine's math behavior.
+
+```lua
+local logged = df:log1p("score")
+```
+
+### `df:exp(column [, name]) -> DataFrame`
+
+Appends `e^x` for a numeric column, named `name` (default `"exp"`). Large values
+may overflow to infinity.
+
+```lua
+local exponentiated = df:exp("score")
+```
+
+Non-numeric or unknown source columns, empty or colliding output names, and
+closed frames are errors.
+
 ### `df:add(column, value [, name]) -> DataFrame`
 
 Appends a numeric column named `name` (default `"add"`) containing the source

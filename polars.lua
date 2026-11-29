@@ -2644,6 +2644,47 @@ function DataFrame:sign(column, name)
   return single_numeric_expression(self, column, "SIGN", "sign", name)
 end
 
+-- Appends the z-score of a numeric column.
+function DataFrame:standardize(column, name)
+  local source = numeric_column_name(self, column, "standardize")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " - AVG(" .. quoted .. ") OVER ()) / " ..
+    "STDDEV(" .. quoted .. ") OVER ()", "standardize")
+end
+
+-- Appends the min-max normalized form of a numeric column.
+function DataFrame:min_max_scale(column, name)
+  local source = numeric_column_name(self, column, "min_max_scale")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " - MIN(" .. quoted .. ") OVER ()) / " ..
+    "(MAX(" .. quoted .. ") OVER () - MIN(" .. quoted .. ") OVER ())",
+    "min_max_scale")
+end
+
+-- Appends a numeric column centered on its mean.
+function DataFrame:center(column, name)
+  local source = numeric_column_name(self, column, "center")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " - AVG(" .. quoted .. ") OVER ())", "center")
+end
+
+-- Appends natural-log(1 + x) for a numeric column.
+function DataFrame:log1p(column, name)
+  local source = numeric_column_name(self, column, "log1p")
+  return append_expression(self, name,
+    "LN(1 + " .. quote_identifier(source) .. ")", "log1p")
+end
+
+-- Appends e raised to a numeric column.
+function DataFrame:exp(column, name)
+  local source = numeric_column_name(self, column, "exp")
+  return append_expression(self, name,
+    "EXP(" .. quote_identifier(source) .. ")", "exp")
+end
+
 local function scalar_arithmetic(self, column, value, operator, label, name,
     nonzero)
   local source = numeric_column_name(self, column, label)

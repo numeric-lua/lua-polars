@@ -284,7 +284,17 @@
   and preserve every earlier default;
 - validation covers empty, unknown, or over-broad dtype requests, frames with
   no matching columns, attempts to drop every column, and closed frames;
-- `./scripts/test.sh` passes 247 tests; `./scripts/smoke.sh` and
+- five normalization/math additions:
+  - `df:standardize(column [, name])` appends a z-score column;
+  - `df:min_max_scale(column [, name])` appends a min-max normalized column;
+  - `df:center(column [, name])` subtracts the column mean;
+  - `df:log1p(column [, name])` appends `ln(1 + x)`;
+  - `df:exp(column [, name])` appends `e^x`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, colliding output names, unknown
+  columns, and closed frames;
+- `./scripts/test.sh` passes 249 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
