@@ -416,6 +416,28 @@ do
   check(row_tools:is_temporal_column("score") == false,
     "unexpected temporal column")
 end
+do
+  local reordered = row_tools:reorder({ "score", "name" })
+  check(table.concat(reordered:columns(), ",") == "score,name,team,active",
+    "unexpected column reorder")
+  reordered:close()
+  local moved = row_tools:move_column("active", 1)
+  check(table.concat(moved:columns(), ",") == "active,name,team,score",
+    "unexpected column move")
+  moved:close()
+  local swapped = row_tools:swap_columns("name", "score")
+  check(table.concat(swapped:columns(), ",") == "score,team,name,active",
+    "unexpected column swap")
+  swapped:close()
+  local prefixed = row_tools:prefix_columns("p_")
+  check(table.concat(prefixed:columns(), ",") == "p_name,p_team,p_score,p_active",
+    "unexpected column prefix")
+  prefixed:close()
+  local suffixed = row_tools:suffix_columns("_s")
+  check(table.concat(suffixed:columns(), ",") == "name_s,team_s,score_s,active_s",
+    "unexpected column suffix")
+  suffixed:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

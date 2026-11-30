@@ -76,9 +76,10 @@ end
   indented array
 - schema, shape, head/tail/slice, ordered columns, `with_row_index`, column
   lookup (`has_column`, `column_dtype`, `column_index`,
-  `is_numeric_column`, `is_temporal_column`), and selection/drop by dtype
+  `is_numeric_column`, `is_temporal_column`), selection/drop by dtype
   (`select_numeric`, `select_strings`, `select_booleans`, `select_temporal`,
-  `drop_by_dtype`)
+  `drop_by_dtype`), and layout helpers (`reorder`, `move_column`,
+  `swap_columns`, `prefix_columns`, `suffix_columns`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -201,7 +202,7 @@ calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
-lookup, estimated size,
+lookup, column reordering/renaming, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -324,6 +325,11 @@ df:column_dtype("score")
 df:column_index("score")
 df:is_numeric_column("score")
 df:is_temporal_column("score")
+df:reorder({ "score", "name" })
+df:move_column("active", 1)
+df:swap_columns("name", "score")
+df:prefix_columns("p_")
+df:suffix_columns("_s")
 df:estimated_size()       -- approximate bytes
 df:max_chunks()
 df:rechunk()

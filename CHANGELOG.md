@@ -378,7 +378,17 @@
   and preserve every earlier default;
 - validation covers empty or non-string names, unknown columns, and closed
   frames;
-- `./scripts/test.sh` passes 264 tests; `./scripts/smoke.sh` and
+- five column-layout additions:
+  - `df:reorder(columns)` moves requested columns to the front;
+  - `df:move_column(column, index)` moves one column to a 1-based position;
+  - `df:swap_columns(left, right)` swaps two positions;
+  - `df:prefix_columns(prefix)` and `df:suffix_columns(suffix)` rename every
+    column with an affix;
+- these additions reuse the existing select/rename entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers empty, unknown, or duplicate columns, invalid positions,
+  empty or NUL affixes, and closed frames;
+- `./scripts/test.sh` passes 266 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

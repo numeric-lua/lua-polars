@@ -1102,6 +1102,54 @@ local without_i64 = df:drop_by_dtype("i64")
 An empty or unknown dtype, a selection with no matching columns, dropping every
 column, and closed frames are errors.
 
+### `df:reorder(columns) -> DataFrame`
+
+Returns a new frame with the requested columns first, in the given order,
+followed by the remaining columns in their original order. `columns` may be a
+name or a non-empty contiguous list; duplicates and unknown names are errors.
+
+```lua
+local ordered = df:reorder({ "score", "name" })
+```
+
+### `df:move_column(column, index) -> DataFrame`
+
+Moves one column to a 1-based `index` between `1` and the column count,
+preserving the order of the others.
+
+```lua
+local moved = df:move_column("active", 1)
+```
+
+### `df:swap_columns(left, right) -> DataFrame`
+
+Swaps the positions of two existing columns, preserving all other positions.
+
+```lua
+local swapped = df:swap_columns("name", "score")
+```
+
+### `df:prefix_columns(prefix) -> DataFrame`
+
+Renames every column by prepending a non-empty `prefix`; the affix must not
+contain NUL.
+
+```lua
+local prefixed = df:prefix_columns("p_")
+```
+
+### `df:suffix_columns(suffix) -> DataFrame`
+
+Renames every column by appending a non-empty `suffix`; the affix must not
+contain NUL.
+
+```lua
+local suffixed = df:suffix_columns("_s")
+```
+
+Malformed or unknown column lists, invalid positions, empty or NUL affixes,
+resulting name collisions reported by Polars, and closed frames are errors.
+
 ### `df:filter(condition) -> DataFrame`
 
 Wraps a raw SQL condition:

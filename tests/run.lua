@@ -6626,6 +6626,60 @@ test("schema helpers reject invalid column names", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_column error")
 end)
 
+test("column layout helpers reorder, move, swap, and affix names", function()
+  local df = polars.read_csv(fixture)
+  local reordered = df:reorder({ "score", "name" })
+  eq(table.concat(reordered:columns(), ","), "score,name,team,active")
+  eq(reordered:to_table()[1].score, 10)
+  reordered:close()
+  local moved = df:move_column("active", 1)
+  eq(table.concat(moved:columns(), ","), "active,name,team,score")
+  moved:close()
+  moved = df:move_column("name", 4)
+  eq(table.concat(moved:columns(), ","), "team,score,active,name")
+  moved:close()
+  local swapped = df:swap_columns("name", "score")
+  eq(table.concat(swapped:columns(), ","), "score,team,name,active")
+  swapped:close()
+  local prefixed = df:prefix_columns("p_")
+  eq(table.concat(prefixed:columns(), ","), "p_name,p_team,p_score,p_active")
+  prefixed:close()
+  local suffixed = df:suffix_columns("_s")
+  eq(table.concat(suffixed:columns(), ","), "name_s,team_s,score_s,active_s")
+  suffixed:close()
+  eq(table.concat(df:columns(), ","), "name,team,score,active")
+  df:close()
+end)
+
+test("column layout helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { "reorder", { {} }, "must not be empty" },
+    { "reorder", { "missing" }, "is not a column" },
+    { "reorder", { { "name", "name" } }, "duplicate" },
+    { "move_column", { "missing", 1 }, "is not a column" },
+    { "move_column", { "name", 0 }, "between 1 and the column count" },
+    { "move_column", { "name", 5 }, "between 1 and the column count" },
+    { "move_column", { "name", 1.5 }, "between 1 and the column count" },
+    { "swap_columns", { "missing", "name" }, "is not a column" },
+    { "swap_columns", { "name", "missing" }, "is not a column" },
+    { "prefix_columns", { "" }, "non-empty string" },
+    { "prefix_columns", { 42 }, "non-empty string" },
+    { "suffix_columns", { "" }, "non-empty string" },
+    { "suffix_columns", { "x\0" }, "without NUL" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() df[case[1]](df, unpack(case[2])) end)
+    eq(ok, false, case[1] .. " accepted invalid input")
+    truthy(tostring(err):find(case[3], 1, true),
+      "expected '" .. case[3] .. "' in: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:reorder({ "name" }) end)
+  eq(ok, false, "closed reorder accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed reorder error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

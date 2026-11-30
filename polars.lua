@@ -1052,6 +1052,94 @@ local function subset_columns(frame, value, label)
   return result
 end
 
+-- Moves the requested columns to the front in the given order.
+function DataFrame:reorder(columns)
+  local selected = subset_columns(self, columns, "reorder")
+  if selected == nil then
+    error("reorder columns must be a column name or a list of names", 2)
+  end
+  local wanted = {}
+  local order = {}
+  for _, name in ipairs(selected) do
+    wanted[name] = true
+    order[#order + 1] = name
+  end
+  for _, name in ipairs(self:columns()) do
+    if not wanted[name] then
+      order[#order + 1] = name
+    end
+  end
+  return self:select(order)
+end
+
+-- Moves one column to a 1-based position, preserving the others' order.
+function DataFrame:move_column(column, index)
+  column = column_name_argument(column, "move_column")
+  local order = self:columns()
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #order then
+    error("move_column index must be an integer between 1 and the column count",
+      2)
+  end
+  local position
+  for current, name in ipairs(order) do
+    if name == column then
+      position = current
+      break
+    end
+  end
+  if position == nil then
+    error("move_column column '" .. column ..
+      "' is not a column in the DataFrame", 2)
+  end
+  table.remove(order, position)
+  table.insert(order, index, column)
+  return self:select(order)
+end
+
+-- Swaps two columns, preserving all other positions.
+function DataFrame:swap_columns(left, right)
+  left = column_name_argument(left, "swap_columns")
+  right = column_name_argument(right, "swap_columns")
+  local order = self:columns()
+  local left_index
+  local right_index
+  for index, name in ipairs(order) do
+    if name == left then left_index = index end
+    if name == right then right_index = index end
+  end
+  if left_index == nil then
+    error("swap_columns column '" .. left ..
+      "' is not a column in the DataFrame", 2)
+  end
+  if right_index == nil then
+    error("swap_columns column '" .. right ..
+      "' is not a column in the DataFrame", 2)
+  end
+  order[left_index], order[right_index] = order[right_index], order[left_index]
+  return self:select(order)
+end
+
+local function affix_columns(self, affix, position, label)
+  if type(affix) ~= "string" or affix == "" or affix:find("\0", 1, true) then
+    error(label .. " affix must be a non-empty string without NUL", 2)
+  end
+  local mapping = {}
+  for _, name in ipairs(self:columns()) do
+    mapping[name] = position == "prefix" and affix .. name or name .. affix
+  end
+  return self:rename(mapping)
+end
+
+-- Prefixes every column name.
+function DataFrame:prefix_columns(prefix)
+  return affix_columns(self, prefix, "prefix", "prefix_columns")
+end
+
+-- Suffixes every column name.
+function DataFrame:suffix_columns(suffix)
+  return affix_columns(self, suffix, "suffix", "suffix_columns")
+end
+
 local UNIQUE_OPTION_KEYS = {
   keep = true,
   maintain_order = true,
