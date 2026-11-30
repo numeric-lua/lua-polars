@@ -459,6 +459,54 @@ function DataFrame:columns()
   return json.decode(string_result(pointer, err))
 end
 
+local function column_name_argument(name, label)
+  if type(name) ~= "string" or name == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  return name
+end
+
+-- Reports whether a column exists.
+function DataFrame:has_column(name)
+  name = column_name_argument(name, "has_column")
+  return self:schema()[name] ~= nil
+end
+
+-- Returns the dtype of an existing column.
+function DataFrame:column_dtype(name)
+  name = column_name_argument(name, "column_dtype")
+  local dtype = self:schema()[name]
+  if dtype == nil then
+    error("column_dtype column '" .. name ..
+      "' is not a column in the DataFrame", 2)
+  end
+  return dtype
+end
+
+-- Returns the 1-based position of an existing column.
+function DataFrame:column_index(name)
+  name = column_name_argument(name, "column_index")
+  for index, column in ipairs(self:columns()) do
+    if column == name then
+      return index
+    end
+  end
+  error("column_index column '" .. name ..
+    "' is not a column in the DataFrame", 2)
+end
+
+-- Reports whether a column has a numeric dtype.
+function DataFrame:is_numeric_column(name)
+  local dtype = self:column_dtype(name)
+  return dtype:match("^[iuf]%d+$") ~= nil
+end
+
+-- Reports whether a column has a date or datetime dtype.
+function DataFrame:is_temporal_column(name)
+  local dtype = self:column_dtype(name)
+  return dtype == "date" or dtype:match("^datetime") ~= nil
+end
+
 function DataFrame:head(count)
   count = count == nil and 5 or count
   if type(count) ~= "number" or count < 0 or count % 1 ~= 0 or

@@ -6577,6 +6577,55 @@ test("trigonometric helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed cos error")
 end)
 
+test("schema helpers inspect columns and dtypes", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_column("score"), true)
+  eq(df:has_column("missing"), false)
+  eq(df:column_dtype("score"), "i64")
+  eq(df:column_dtype("name"), "str")
+  eq(df:column_index("name"), 1)
+  eq(df:column_index("score"), 3)
+  eq(df:is_numeric_column("score"), true)
+  eq(df:is_numeric_column("name"), false)
+  eq(df:is_temporal_column("score"), false)
+  df:close()
+
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d,dt\n2024-01-02,2024-01-02 03:04:05\n")
+  file:close()
+  local temporal = polars.read_csv(path, { try_parse_dates = true })
+  eq(temporal:is_temporal_column("d"), true)
+  eq(temporal:is_temporal_column("dt"), true)
+  temporal:close()
+end)
+
+test("schema helpers reject invalid column names", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_column", "column_dtype", "column_index",
+      "is_numeric_column", "is_temporal_column" }) do
+    local ok, err = pcall(function() df[method](df, 42) end)
+    eq(ok, false, method .. " accepted a non-string column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " type error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "column_dtype", "column_index",
+      "is_numeric_column", "is_temporal_column" }) do
+    local ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_column("score") end)
+  eq(ok, false, "closed has_column accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_column error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

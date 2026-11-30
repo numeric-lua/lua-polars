@@ -404,6 +404,18 @@ do
     "unexpected tangent")
   tangent:close()
 end
+do
+  check(row_tools:has_column("score") == true, "unexpected has_column")
+  check(row_tools:has_column("missing") == false,
+    "unexpected missing has_column")
+  check(row_tools:column_dtype("score") == "i64",
+    "unexpected column dtype")
+  check(row_tools:column_index("score") == 3, "unexpected column index")
+  check(row_tools:is_numeric_column("score") == true,
+    "unexpected numeric column")
+  check(row_tools:is_temporal_column("score") == false,
+    "unexpected temporal column")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

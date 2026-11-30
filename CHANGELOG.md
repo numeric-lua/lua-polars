@@ -368,7 +368,17 @@
   `row_groups`; every earlier field and signature is unchanged;
 - validation covers invalid 1-based row-group indexes, missing files, and
   non-Parquet files;
-- `./scripts/test.sh` passes 262 tests; `./scripts/smoke.sh` and
+- five schema-inspection additions:
+  - `df:has_column(name)` reports column presence;
+  - `df:column_dtype(name)` returns a column dtype;
+  - `df:column_index(name)` returns its 1-based position;
+  - `df:is_numeric_column(name)` and `df:is_temporal_column(name)` classify
+    column dtypes;
+- these additions reuse the existing schema entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty or non-string names, unknown columns, and closed
+  frames;
+- `./scripts/test.sh` passes 264 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

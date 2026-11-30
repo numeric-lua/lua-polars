@@ -74,9 +74,11 @@ end
   `ignore_errors = true` to turn unparsable JSON Lines values into nulls; JSON
   writers support the same array/lines formats, with `pretty = true` for an
   indented array
-- schema, shape, head/tail/slice, ordered columns, `with_row_index`, and
-  selection/drop by dtype (`select_numeric`, `select_strings`,
-  `select_booleans`, `select_temporal`, `drop_by_dtype`)
+- schema, shape, head/tail/slice, ordered columns, `with_row_index`, column
+  lookup (`has_column`, `column_dtype`, `column_index`,
+  `is_numeric_column`, `is_temporal_column`), and selection/drop by dtype
+  (`select_numeric`, `select_strings`, `select_booleans`, `select_temporal`,
+  `drop_by_dtype`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -198,8 +200,8 @@ comparisons and Boolean logic, aggregate and mode null fills,
 calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
-metadata and serialization controls, row/column stacking, schema, estimated
-size,
+metadata and serialization controls, row/column stacking, schema and column
+lookup, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -317,6 +319,11 @@ polars.read_json(path, {
 df:shape()                -- rows, cols
 df:schema()               -- { column = "i64", ... }
 df:columns()              -- ordered column names
+df:has_column("score")
+df:column_dtype("score")
+df:column_index("score")
+df:is_numeric_column("score")
+df:is_temporal_column("score")
 df:estimated_size()       -- approximate bytes
 df:max_chunks()
 df:rechunk()

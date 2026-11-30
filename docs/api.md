@@ -426,6 +426,50 @@ for _, name in ipairs(df:columns()) do
 end
 ```
 
+### `df:has_column(name) -> boolean`
+
+Reports whether `name` exists. Unknown names return `false`.
+
+```lua
+local present = df:has_column("score")
+```
+
+### `df:column_dtype(name) -> string`
+
+Returns the Polars dtype of an existing column.
+
+```lua
+local dtype = df:column_dtype("score")
+```
+
+### `df:column_index(name) -> integer`
+
+Returns the 1-based position of an existing column.
+
+```lua
+local position = df:column_index("score")
+```
+
+### `df:is_numeric_column(name) -> boolean`
+
+Reports whether an existing column has a numeric dtype (`i*`, `u*`, `f*`).
+
+```lua
+local numeric = df:is_numeric_column("score")
+```
+
+### `df:is_temporal_column(name) -> boolean`
+
+Reports whether an existing column has a `date` or `datetime` dtype.
+
+```lua
+local temporal = df:is_temporal_column("day")
+```
+
+Empty or non-string names and closed frames are errors. `column_dtype`,
+`column_index`, `is_numeric_column`, and `is_temporal_column` also reject
+unknown columns.
+
 ### `df:head(n) -> DataFrame`
 
 Returns a new frame with at most `n` rows. Negative or non-integer values are
