@@ -1140,6 +1140,123 @@ function DataFrame:suffix_columns(suffix)
   return affix_columns(self, suffix, "suffix", "suffix_columns")
 end
 
+local function column_position_list(frame, indices, label)
+  if type(indices) ~= "table" then
+    error(label .. " indices must be a non-empty list", 2)
+  end
+  local keys = {}
+  for key in pairs(indices) do
+    if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then
+      error(label .. " indices must be a non-empty contiguous list", 2)
+    end
+    keys[#keys + 1] = key
+  end
+  if #keys == 0 then
+    error(label .. " indices must not be empty", 2)
+  end
+  table.sort(keys)
+  for index, key in ipairs(keys) do
+    if key ~= index then
+      error(label .. " indices must be a contiguous list", 2)
+    end
+  end
+  local width = #frame:columns()
+  local names = frame:columns()
+  local result = {}
+  local seen = {}
+  for index = 1, #keys do
+    local value = indices[index]
+    if type(value) ~= "number" or value == 0 or value % 1 ~= 0 then
+      error(label .. " entries must be non-zero integers", 2)
+    end
+    local resolved = value > 0 and value or width + value + 1
+    if resolved < 1 or resolved > width then
+      error(label .. " position " .. tostring(value) .. " is out of range", 2)
+    end
+    if seen[resolved] then
+      error(label .. " positions must not repeat", 2)
+    end
+    seen[resolved] = true
+    result[index] = names[resolved]
+  end
+  return result
+end
+
+-- Returns the first `n` columns.
+function DataFrame:head_columns(n)
+  local width = #self:columns()
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
+    error("head_columns n must be a positive integer", 2)
+  end
+  local count = math.min(n, width)
+  local names = self:columns()
+  local selected = {}
+  for index = 1, count do
+    selected[index] = names[index]
+  end
+  return self:select(selected)
+end
+
+-- Returns the last `n` columns.
+function DataFrame:tail_columns(n)
+  local names = self:columns()
+  local width = #names
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
+    error("tail_columns n must be a positive integer", 2)
+  end
+  local count = math.min(n, width)
+  local selected = {}
+  for index = width - count + 1, width do
+    selected[#selected + 1] = names[index]
+  end
+  return self:select(selected)
+end
+
+-- Returns a 0-based column slice.
+function DataFrame:slice_columns(offset, length)
+  local names = self:columns()
+  local width = #names
+  if type(offset) ~= "number" or offset % 1 ~= 0 or offset < 0 then
+    error("slice_columns offset must be a non-negative integer", 2)
+  end
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 1 then
+    error("slice_columns length must be a positive integer", 2)
+  end
+  if offset >= width then
+    error("slice_columns offset is out of range", 2)
+  end
+  local selected = {}
+  local finish = math.min(offset + length, width)
+  for index = offset + 1, finish do
+    selected[#selected + 1] = names[index]
+  end
+  return self:select(selected)
+end
+
+-- Returns columns at 1-based or negative positions.
+function DataFrame:take_columns(indices)
+  return self:select(column_position_list(self, indices, "take_columns"))
+end
+
+-- Drops columns at 1-based or negative positions.
+function DataFrame:drop_columns(indices)
+  local dropped = column_position_list(self, indices, "drop_columns")
+  local removed = {}
+  for _, name in ipairs(dropped) do
+    removed[name] = true
+  end
+  local kept = {}
+  for _, name in ipairs(self:columns()) do
+    if not removed[name] then
+      kept[#kept + 1] = name
+    end
+  end
+  if #kept == 0 then
+    error("drop_columns would drop every column", 2)
+  end
+  return self:select(kept)
+end
+
 local UNIQUE_OPTION_KEYS = {
   keep = true,
   maintain_order = true,

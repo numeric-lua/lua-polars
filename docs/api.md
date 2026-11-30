@@ -1150,6 +1150,57 @@ local suffixed = df:suffix_columns("_s")
 Malformed or unknown column lists, invalid positions, empty or NUL affixes,
 resulting name collisions reported by Polars, and closed frames are errors.
 
+### `df:head_columns(n) -> DataFrame`
+
+Returns the first `n` columns. `n` must be a positive integer; values above the
+column count are clamped.
+
+```lua
+local first_two = df:head_columns(2)
+```
+
+### `df:tail_columns(n) -> DataFrame`
+
+Returns the last `n` columns. `n` must be a positive integer; values above the
+column count are clamped.
+
+```lua
+local last_two = df:tail_columns(2)
+```
+
+### `df:slice_columns(offset, length) -> DataFrame`
+
+Returns a 0-based column slice. `offset` must be non-negative and less than the
+column count; `length` must be positive. The slice is clamped to the available
+columns.
+
+```lua
+local middle = df:slice_columns(1, 2)
+```
+
+### `df:take_columns(indices) -> DataFrame`
+
+Returns columns at a non-empty contiguous list of positions. Positive values are
+1-based and negative values count from the end (`-1` is the last column).
+Duplicate resolved positions are rejected.
+
+```lua
+local picked = df:take_columns({ 1, -1 })
+```
+
+### `df:drop_columns(indices) -> DataFrame`
+
+Drops columns at a non-empty contiguous list of 1-based or negative positions,
+preserving the order of the remaining columns. Dropping every column is an
+error.
+
+```lua
+local remaining = df:drop_columns({ 2, 3 })
+```
+
+Invalid counts, offsets, lengths, or positions, duplicate selections, empty
+lists, dropping every column, and closed frames are errors.
+
 ### `df:filter(condition) -> DataFrame`
 
 Wraps a raw SQL condition:

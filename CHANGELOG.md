@@ -388,7 +388,17 @@
   symbols, and preserve every earlier default;
 - validation covers empty, unknown, or duplicate columns, invalid positions,
   empty or NUL affixes, and closed frames;
-- `./scripts/test.sh` passes 266 tests; `./scripts/smoke.sh` and
+- five positional column additions:
+  - `df:head_columns(n)` and `df:tail_columns(n)` select leading/trailing
+    columns;
+  - `df:slice_columns(offset, length)` selects a 0-based column slice;
+  - `df:take_columns(indices)` selects 1-based or negative positions;
+  - `df:drop_columns(indices)` removes 1-based or negative positions;
+- these additions reuse the existing select entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers invalid counts, offsets, lengths, positions, duplicate
+  selections, empty lists, dropping every column, and closed frames;
+- `./scripts/test.sh` passes 268 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

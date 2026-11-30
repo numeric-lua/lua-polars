@@ -6680,6 +6680,62 @@ test("column layout helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed reorder error")
 end)
 
+test("positional column helpers select head, tail, slices, and takes", function()
+  local df = polars.read_csv(fixture)
+  local head = df:head_columns(2)
+  eq(table.concat(head:columns(), ","), "name,team")
+  head:close()
+  local tail = df:tail_columns(2)
+  eq(table.concat(tail:columns(), ","), "score,active")
+  tail:close()
+  local head_all = df:head_columns(10)
+  eq(table.concat(head_all:columns(), ","), "name,team,score,active")
+  head_all:close()
+  local slice = df:slice_columns(1, 2)
+  eq(table.concat(slice:columns(), ","), "team,score")
+  slice:close()
+  slice = df:slice_columns(2, 10)
+  eq(table.concat(slice:columns(), ","), "score,active")
+  slice:close()
+  local taken = df:take_columns({ 1, -1 })
+  eq(table.concat(taken:columns(), ","), "name,active")
+  taken:close()
+  local dropped = df:drop_columns({ 2, 3 })
+  eq(table.concat(dropped:columns(), ","), "name,active")
+  dropped:close()
+  eq(table.concat(df:columns(), ","), "name,team,score,active")
+  df:close()
+end)
+
+test("positional column helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { "head_columns", { 0 }, "positive integer" },
+    { "head_columns", { 1.5 }, "positive integer" },
+    { "tail_columns", { 0 }, "positive integer" },
+    { "slice_columns", { -1, 1 }, "non-negative integer" },
+    { "slice_columns", { 0, 0 }, "positive integer" },
+    { "slice_columns", { 4, 1 }, "out of range" },
+    { "take_columns", { {} }, "must not be empty" },
+    { "take_columns", { "x" }, "non-empty list" },
+    { "take_columns", { { 1, 5 } }, "out of range" },
+    { "take_columns", { { 0 } }, "non-zero integers" },
+    { "take_columns", { { 1, 1 } }, "must not repeat" },
+    { "take_columns", { { [1] = 1, [3] = 2 } }, "contiguous list" },
+    { "drop_columns", { { 1, 2, 3, 4 } }, "drop every column" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() df[case[1]](df, unpack(case[2])) end)
+    eq(ok, false, case[1] .. " accepted invalid input")
+    truthy(tostring(err):find(case[3], 1, true),
+      "expected '" .. case[3] .. "' in: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:head_columns(1) end)
+  eq(ok, false, "closed head_columns accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed head_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

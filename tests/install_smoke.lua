@@ -438,6 +438,28 @@ do
     "unexpected column suffix")
   suffixed:close()
 end
+do
+  local head_cols = row_tools:head_columns(2)
+  check(table.concat(head_cols:columns(), ",") == "name,team",
+    "unexpected head columns")
+  head_cols:close()
+  local tail_cols = row_tools:tail_columns(2)
+  check(table.concat(tail_cols:columns(), ",") == "score,active",
+    "unexpected tail columns")
+  tail_cols:close()
+  local sliced = row_tools:slice_columns(1, 2)
+  check(table.concat(sliced:columns(), ",") == "team,score",
+    "unexpected column slice")
+  sliced:close()
+  local taken = row_tools:take_columns({ 1, -1 })
+  check(table.concat(taken:columns(), ",") == "name,active",
+    "unexpected column take")
+  taken:close()
+  local dropped = row_tools:drop_columns({ 2, 3 })
+  check(table.concat(dropped:columns(), ",") == "name,active",
+    "unexpected column drop")
+  dropped:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
