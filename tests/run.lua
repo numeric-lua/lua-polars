@@ -6285,6 +6285,20 @@ test("Parquet footer metadata can be inspected", function()
   eq(polars.parquet_num_row_groups(path), metadata.num_row_groups)
   eq(polars.parquet_created_by(path), metadata.created_by)
   eq(polars.parquet_key_value_metadata(path).owner, "lua-polars")
+  eq(metadata.num_columns, 4)
+  eq(table.concat(metadata.column_names, ","), "name,team,score,active")
+  eq(table.concat(polars.parquet_column_names(path), ","),
+    "name,team,score,active")
+  eq(polars.parquet_num_columns(path), 4)
+  eq(#metadata.row_groups, metadata.num_row_groups)
+  local grouped_rows = 0
+  for index, group in ipairs(metadata.row_groups) do
+    grouped_rows = grouped_rows + group.num_rows
+    eq(polars.parquet_row_group_num_rows(path, index), group.num_rows)
+    eq(polars.parquet_row_group_bytes(path, index), group.total_byte_size)
+    truthy(group.total_byte_size >= 0, "unexpected row-group byte size")
+  end
+  eq(grouped_rows, 5)
   df:close()
 
   local plain_path = new_temp_path(".parquet")
@@ -6293,6 +6307,28 @@ test("Parquet footer metadata can be inspected", function()
   local plain_metadata = polars.parquet_metadata(plain_path)
   eq(plain_metadata.key_value_metadata.owner, nil)
   plain:close()
+end)
+
+test("Parquet row-group helpers reject invalid indexes", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  local count = polars.parquet_num_row_groups(path)
+  for _, index in ipairs({ 0, 1.5, count + 1 }) do
+    local ok, err = pcall(function()
+      polars.parquet_row_group_num_rows(path, index)
+    end)
+    eq(ok, false, "invalid row-group index accepted")
+    truthy(tostring(err):find("index", 1, true),
+      "row-group index error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    polars.parquet_row_group_bytes("/definitely/missing.parquet", 1)
+  end)
+  eq(ok, false, "missing row-group file accepted")
+  truthy(tostring(err):find("No such file", 1, true),
+    "missing row-group file error: " .. tostring(err))
+  df:close()
 end)
 
 test("Parquet metadata helpers reject invalid paths and files", function()

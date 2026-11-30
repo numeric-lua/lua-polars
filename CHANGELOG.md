@@ -355,7 +355,20 @@
   and preserve every earlier default;
 - validation covers non-numeric or unknown columns, colliding output names,
   and closed frames;
-- `./scripts/test.sh` passes 261 tests; `./scripts/smoke.sh` and
+- five Parquet footer-schema additions:
+  - `polars.parquet_column_names(path)` returns top-level column names;
+  - `polars.parquet_num_columns(path)` returns the top-level column count;
+  - `polars.parquet_row_groups(path)` returns per-row-group row, byte, and
+    column counts;
+  - `polars.parquet_row_group_num_rows(path, index)` returns one row group's
+    row count;
+  - `polars.parquet_row_group_bytes(path, index)` returns one row group's
+    uncompressed byte size;
+- `pl_parquet_metadata_json` now also emits `num_columns`, `column_names`, and
+  `row_groups`; every earlier field and signature is unchanged;
+- validation covers invalid 1-based row-group indexes, missing files, and
+  non-Parquet files;
+- `./scripts/test.sh` passes 262 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

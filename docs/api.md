@@ -274,6 +274,53 @@ local metadata = polars.parquet_key_value_metadata("data.parquet")
 A non-string or empty path, a missing or unreadable file, and a file that is not
 valid Parquet are errors.
 
+### `polars.parquet_column_names(path) -> table`
+
+Returns top-level column names in footer order.
+
+```lua
+local names = polars.parquet_column_names("data.parquet")
+```
+
+### `polars.parquet_num_columns(path) -> integer`
+
+Returns the number of top-level columns.
+
+```lua
+local count = polars.parquet_num_columns("data.parquet")
+```
+
+### `polars.parquet_row_groups(path) -> table`
+
+Returns one table per row group with `num_rows`, `total_byte_size` (uncompressed
+bytes), and `num_columns`.
+
+```lua
+local groups = polars.parquet_row_groups("data.parquet")
+for i, group in ipairs(groups) do
+  print(i, group.num_rows, group.total_byte_size)
+end
+```
+
+### `polars.parquet_row_group_num_rows(path, index) -> integer`
+
+Returns the row count of a 1-based row group.
+
+```lua
+local rows = polars.parquet_row_group_num_rows("data.parquet", 1)
+```
+
+### `polars.parquet_row_group_bytes(path, index) -> integer`
+
+Returns the uncompressed byte size of a 1-based row group.
+
+```lua
+local bytes = polars.parquet_row_group_bytes("data.parquet", 1)
+```
+
+Invalid or out-of-range 1-based row-group indexes, invalid paths, missing
+files, and non-Parquet files are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -2960,8 +3007,10 @@ the row window.
 
 `pl_parquet_metadata_json` is additive and returns a newly allocated JSON object
 with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
-`created_by`, and `key_value_metadata`. The result must be freed with
-`pl_string_free`; errors return null with `err` set.
+`created_by`, `key_value_metadata`, `num_columns`, `column_names`, and
+`row_groups`. Each row-group entry exposes `num_rows`, `total_byte_size`, and
+`num_columns`. The result must be freed with `pl_string_free`; errors return
+null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

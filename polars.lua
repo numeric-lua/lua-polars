@@ -4290,6 +4290,42 @@ function polars.parquet_key_value_metadata(path)
   return parquet_metadata_table(path).key_value_metadata
 end
 
+-- Returns the top-level column names recorded by Parquet.
+function polars.parquet_column_names(path)
+  return parquet_metadata_table(path).column_names
+end
+
+-- Returns the number of top-level Parquet columns.
+function polars.parquet_num_columns(path)
+  return parquet_metadata_table(path).num_columns
+end
+
+-- Returns per-row-group footer information.
+function polars.parquet_row_groups(path)
+  return parquet_metadata_table(path).row_groups
+end
+
+local function parquet_row_group(path, index, label)
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 then
+    error(label .. " index must be a positive integer", 3)
+  end
+  local groups = parquet_metadata_table(path).row_groups
+  if index > #groups then
+    error(label .. " index is out of range", 3)
+  end
+  return groups[index]
+end
+
+-- Returns the row count of a 1-based Parquet row group.
+function polars.parquet_row_group_num_rows(path, index)
+  return parquet_row_group(path, index, "parquet_row_group_num_rows").num_rows
+end
+
+-- Returns the uncompressed byte size of a 1-based Parquet row group.
+function polars.parquet_row_group_bytes(path, index)
+  return parquet_row_group(path, index, "parquet_row_group_bytes").total_byte_size
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

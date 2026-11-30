@@ -988,6 +988,17 @@ do
     "unexpected Parquet created_by")
   check(polars.parquet_key_value_metadata(parquet_out).owner ==
     "lua-polars", "unexpected Parquet key/value metadata")
+  check(footer.num_columns >= 1, "unexpected Parquet column count")
+  check(#footer.column_names == footer.num_columns,
+    "unexpected Parquet column names")
+  check(polars.parquet_num_columns(parquet_out) == footer.num_columns,
+    "unexpected Parquet column count helper")
+  check(#footer.row_groups == footer.num_row_groups,
+    "unexpected Parquet row group list")
+  check(polars.parquet_row_group_num_rows(parquet_out, 1) >= 1,
+    "unexpected Parquet row group rows")
+  check(polars.parquet_row_group_bytes(parquet_out, 1) >= 0,
+    "unexpected Parquet row group bytes")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

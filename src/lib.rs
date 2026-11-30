@@ -1986,6 +1986,31 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
             }
         }
         output.insert("key_value_metadata".to_string(), Value::Object(entries));
+        let mut row_groups = Vec::with_capacity(metadata.row_groups.len());
+        for group in &metadata.row_groups {
+            let mut info = Map::new();
+            info.insert("num_rows".to_string(), Value::from(group.num_rows() as u64));
+            info.insert(
+                "total_byte_size".to_string(),
+                Value::from(group.total_byte_size() as u64),
+            );
+            info.insert(
+                "num_columns".to_string(),
+                Value::from(group.n_columns() as u64),
+            );
+            row_groups.push(Value::Object(info));
+        }
+        output.insert("row_groups".to_string(), Value::Array(row_groups));
+        let schema = reader.schema().map_err(|error| error.to_string())?;
+        let mut column_names = Vec::with_capacity(schema.len());
+        for name in schema.iter_names() {
+            column_names.push(Value::String(name.to_string()));
+        }
+        output.insert(
+            "num_columns".to_string(),
+            Value::from(column_names.len() as u64),
+        );
+        output.insert("column_names".to_string(), Value::Array(column_names));
         serde_json::to_string(&Value::Object(output)).map_err(|error| error.to_string())
     }));
     match result {
