@@ -6736,6 +6736,51 @@ test("positional column helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed head_columns error")
 end)
 
+test("null, constancy, and duplicate profiling helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\n1,\n1,x\n1,\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_nulls("b"), true)
+  eq(df:has_nulls("a"), false)
+  eq(df:is_constant("a"), true)
+  eq(df:is_constant("b"), true)
+  truthy(math.abs(df:null_fraction("b") - 2 / 3) < 1e-12,
+    "unexpected null fraction")
+  truthy(math.abs(df:non_null_fraction("b") - 1 / 3) < 1e-12,
+    "unexpected non-null fraction")
+  eq(df:duplicate_row_count(), 1)
+  local empty = df:head(0)
+  eq(empty:null_fraction("b"), 0)
+  eq(empty:non_null_fraction("b"), 0)
+  empty:close()
+  local doubled = df:concat(df)
+  eq(doubled:duplicate_row_count(), 4)
+  doubled:close()
+  df:close()
+end)
+
+test("profiling helpers reject invalid columns and frames", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_nulls", "is_constant", "null_fraction",
+      "non_null_fraction" }) do
+    local ok, err = pcall(function() df[method](df, 42) end)
+    eq(ok, false, method .. " accepted a non-string column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " type error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:duplicate_row_count() end)
+  eq(ok, false, "closed duplicate_row_count accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed duplicate_row_count error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

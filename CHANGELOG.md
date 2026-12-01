@@ -398,7 +398,16 @@
   and preserve every earlier default;
 - validation covers invalid counts, offsets, lengths, positions, duplicate
   selections, empty lists, dropping every column, and closed frames;
-- `./scripts/test.sh` passes 268 tests; `./scripts/smoke.sh` and
+- five profiling additions:
+  - `df:has_nulls(column)` reports null presence;
+  - `df:is_constant(column)` reports at most one distinct non-null value;
+  - `df:null_fraction(column)` and `df:non_null_fraction(column)` return
+    proportions;
+  - `df:duplicate_row_count()` returns rows minus distinct full rows;
+- these additions reuse existing SQL/schema entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 270 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

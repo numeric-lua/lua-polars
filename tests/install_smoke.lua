@@ -460,6 +460,16 @@ do
     "unexpected column drop")
   dropped:close()
 end
+do
+  check(row_tools:has_nulls("score") == false, "unexpected has_nulls")
+  check(row_tools:null_fraction("score") == 0, "unexpected null fraction")
+  check(row_tools:non_null_fraction("score") == 1,
+    "unexpected non-null fraction")
+  check(row_tools:is_constant("team") == false,
+    "unexpected is_constant")
+  check(row_tools:duplicate_row_count() == 0,
+    "unexpected duplicate row count")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

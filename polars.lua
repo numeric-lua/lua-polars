@@ -3323,6 +3323,56 @@ function DataFrame:n_unique(column)
     quote_identifier(selected[1]) .. ") AS value FROM df")
 end
 
+-- Reports whether a column contains any null.
+function DataFrame:has_nulls(column)
+  column = column_name_argument(column, "has_nulls")
+  local selected = subset_columns(self, column, "has_nulls")[1]
+  local count = query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(selected) .. " IS NULL")
+  return count > 0
+end
+
+-- Reports whether a column has at most one distinct non-null value.
+function DataFrame:is_constant(column)
+  column = column_name_argument(column, "is_constant")
+  return self:n_unique(column) <= 1
+end
+
+-- Returns the fraction of null values in a column; empty frames return 0.
+function DataFrame:null_fraction(column)
+  column = column_name_argument(column, "null_fraction")
+  local selected = subset_columns(self, column, "null_fraction")[1]
+  local rows = select(1, self:shape())
+  if rows == 0 then
+    return 0
+  end
+  local count = query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(selected) .. " IS NULL")
+  return count / rows
+end
+
+-- Returns the fraction of non-null values in a column; empty frames return 0.
+function DataFrame:non_null_fraction(column)
+  column = column_name_argument(column, "non_null_fraction")
+  local selected = subset_columns(self, column, "non_null_fraction")[1]
+  local rows = select(1, self:shape())
+  if rows == 0 then
+    return 0
+  end
+  local count = query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(selected) .. " IS NOT NULL")
+  return count / rows
+end
+
+-- Returns rows minus distinct full rows.
+function DataFrame:duplicate_row_count()
+  local rows = select(1, self:shape())
+  local unique = self:unique()
+  local unique_rows = select(1, unique:shape())
+  unique:close()
+  return rows - unique_rows
+end
+
 -- First value in frame order for one column.
 function DataFrame:first(column)
   return aggregate_value(self, column, "FIRST", "first")

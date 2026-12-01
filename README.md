@@ -81,7 +81,9 @@ end
   `drop_by_dtype`), layout helpers (`reorder`, `move_column`, `swap_columns`,
   `prefix_columns`, `suffix_columns`), and positional column helpers
   (`head_columns`, `tail_columns`, `slice_columns`, `take_columns`,
-  `drop_columns`)
+  `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
+  `is_constant`, `null_fraction`, `non_null_fraction`,
+  `duplicate_row_count`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -204,7 +206,8 @@ calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
-lookup, column reordering/renaming/slicing, estimated size,
+lookup, column reordering/renaming/slicing, null/constancy/duplicate
+profiling, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -337,6 +340,11 @@ df:tail_columns(2)
 df:slice_columns(1, 2)
 df:take_columns({ 1, -1 })
 df:drop_columns({ 2, 3 })
+df:has_nulls("score")
+df:is_constant("team")
+df:null_fraction("score")
+df:non_null_fraction("score")
+df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()
 df:rechunk()

@@ -1403,6 +1403,52 @@ local distinct_rows = df:n_unique()
 local teams = df:n_unique("team")
 ```
 
+### `df:has_nulls(column) -> boolean`
+
+Reports whether a column contains at least one null.
+
+```lua
+local missing = df:has_nulls("note")
+```
+
+### `df:is_constant(column) -> boolean`
+
+Reports whether a column has at most one distinct non-null value. Nulls are
+ignored, so an empty or all-null column is constant.
+
+```lua
+local constant = df:is_constant("team")
+```
+
+### `df:null_fraction(column) -> number`
+
+Returns the fraction of rows where the column is null. Empty frames return
+`0`.
+
+```lua
+local ratio = df:null_fraction("note")
+```
+
+### `df:non_null_fraction(column) -> number`
+
+Returns the fraction of rows where the column is non-null. Empty frames return
+`0`.
+
+```lua
+local ratio = df:non_null_fraction("note")
+```
+
+### `df:duplicate_row_count() -> integer`
+
+Returns the row count minus the number of distinct full rows. This counts
+excess duplicate rows, not every row that has a duplicate.
+
+```lua
+local excess = df:duplicate_row_count()
+```
+
+Non-string, empty, or unknown column names, and closed frames are errors.
+
 ### `df:first(column) -> value|nil`
 
 Returns the first value in frame order for one column. An empty frame returns
