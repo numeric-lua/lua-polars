@@ -1569,6 +1569,50 @@ local other = df:filter_not_in("team", { "red" })
 Malformed, empty, or non-contiguous value lists, non-scalar entries, unknown
 columns, type mismatches reported by Polars, and closed frames are errors.
 
+### `df:filter_true(column) -> DataFrame`
+
+Keeps rows where a `bool` column is true. Null values are not kept.
+
+```lua
+local active = df:filter_true("active")
+```
+
+### `df:filter_false(column) -> DataFrame`
+
+Keeps rows where a `bool` column is false. Null values are not kept.
+
+```lua
+local inactive = df:filter_false("active")
+```
+
+### `df:filter_null(column) -> DataFrame`
+
+Keeps rows where the column is null. Any column dtype is accepted.
+
+```lua
+local missing = df:filter_null("note")
+```
+
+### `df:filter_not_null(column) -> DataFrame`
+
+Keeps rows where the column is not null. Any column dtype is accepted.
+
+```lua
+local present = df:filter_not_null("note")
+```
+
+### `df:filter_between(column, lower, upper) -> DataFrame`
+
+Keeps rows where a numeric column is within the inclusive `[lower, upper]`
+range. Bounds must be finite and `lower <= upper`.
+
+```lua
+local middle = df:filter_between("score", 7, 10)
+```
+
+Non-Boolean columns for `filter_true`/`filter_false`, non-numeric ranges,
+inverted bounds, unknown columns, and closed frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when

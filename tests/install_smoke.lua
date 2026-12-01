@@ -490,6 +490,20 @@ do
   check(boolean:to_table()[1].to_bool == true, "unexpected to_bool value")
   boolean:close()
 end
+do
+  local true_rows = row_tools:filter_true("active")
+  check(true_rows:shape() == 3, "unexpected filter_true shape")
+  true_rows:close()
+  local false_rows = row_tools:filter_false("active")
+  check(false_rows:shape() == 2, "unexpected filter_false shape")
+  false_rows:close()
+  local band = row_tools:filter_between("score", 7, 10)
+  check(band:shape() == 3, "unexpected filter_between shape")
+  band:close()
+  local present = row_tools:filter_not_null("score")
+  check(present:shape() == 5, "unexpected filter_not_null shape")
+  present:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

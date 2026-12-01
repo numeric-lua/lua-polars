@@ -415,7 +415,17 @@
   and preserve every earlier default;
 - validation covers non-string or unknown columns, unsupported casts,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 272 tests; `./scripts/smoke.sh` and
+- five conditional-filter additions:
+  - `df:filter_true(column)` and `df:filter_false(column)` keep Boolean-true
+    and Boolean-false rows;
+  - `df:filter_null(column)` and `df:filter_not_null(column)` keep null or
+    non-null rows;
+  - `df:filter_between(column, lower, upper)` keeps an inclusive numeric range;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-Boolean columns, non-numeric ranges, inverted bounds,
+  unknown columns, and closed frames;
+- `./scripts/test.sh` passes 274 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

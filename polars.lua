@@ -2457,6 +2457,59 @@ function DataFrame:filter_not_in(column, values)
   return filter_scalar_values(self, column, values, true, "filter_not_in")
 end
 
+local function filter_boolean(frame, column, value, label)
+  local source = boolean_column_name(frame, column, label)
+  return frame:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    (value and " = true" or " = false"))
+end
+
+-- Keeps rows where a bool column is true.
+function DataFrame:filter_true(column)
+  return filter_boolean(self, column, true, "filter_true")
+end
+
+-- Keeps rows where a bool column is false.
+function DataFrame:filter_false(column)
+  return filter_boolean(self, column, false, "filter_false")
+end
+
+-- Keeps rows where a column is null.
+function DataFrame:filter_null(column)
+  if type(column) ~= "string" or column == "" then
+    error("filter_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "filter_null")[1]
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " IS NULL")
+end
+
+-- Keeps rows where a column is not null.
+function DataFrame:filter_not_null(column)
+  if type(column) ~= "string" or column == "" then
+    error("filter_not_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "filter_not_null")[1]
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " IS NOT NULL")
+end
+
+-- Keeps numeric rows inside an inclusive range.
+function DataFrame:filter_between(column, lower, upper)
+  local source = numeric_column_name(self, column, "filter_between")
+  for label, value in pairs({ lower = lower, upper = upper }) do
+    if type(value) ~= "number" or value ~= value or value == math.huge or
+        value == -math.huge then
+      error("filter_between " .. label .. " must be a finite number", 2)
+    end
+  end
+  if lower > upper then
+    error("filter_between lower must not be greater than upper", 2)
+  end
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " BETWEEN " .. string.format("%.17g", lower) .. " AND " ..
+    string.format("%.17g", upper))
+end
+
 local function marker_column(frame, name, label)
   name = name == nil and label or name
   if type(name) ~= "string" or name == "" then

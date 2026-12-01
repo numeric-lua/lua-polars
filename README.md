@@ -89,6 +89,8 @@ end
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`n_unique`/`first`/`last`/`product`/`corr`/`covar`/`covar_pop`,
   `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`,
+  `filter_true`/`filter_false`/`filter_null`/`filter_not_null`/
+  `filter_between`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank` predicates,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
@@ -196,7 +198,8 @@ Lines round-trips, lenient JSON Lines parsing, and JSON Lines string output,
 CSV low-memory and rechunked reads and CSV text output, scalar counts,
 statistical aggregates and quantiles, distinct counts, first/last values,
 products, correlations and covariances, boolean any/all, scalar replacement,
-membership filtering, string/range/null/LIKE/blank predicate markers,
+membership and conditional filtering, string/range/null/LIKE/blank predicate
+markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
@@ -374,6 +377,11 @@ df:all("active")
 df:replace("red", "RED", "team")
 df:filter_in("team", { "red", "blue" })
 df:filter_not_in("team", { "red" })
+df:filter_true("active")
+df:filter_false("active")
+df:filter_null("note")
+df:filter_not_null("note")
+df:filter_between("score", 7, 10)
 df:contains("name", "a")
 df:starts_with("name", "a")
 df:ends_with("name", "a")
