@@ -504,6 +504,23 @@ do
   check(present:shape() == 5, "unexpected filter_not_null shape")
   present:close()
 end
+do
+  local equal = row_tools:filter_eq("score", 10)
+  check(equal:shape() == 1, "unexpected filter_eq shape")
+  equal:close()
+  local different = row_tools:filter_ne("score", 10)
+  check(different:shape() == 4, "unexpected filter_ne shape")
+  different:close()
+  local less = row_tools:filter_less("score", 10)
+  check(less:shape() == 3, "unexpected filter_less shape")
+  less:close()
+  local less_equal = row_tools:filter_less_equal("score", 9)
+  check(less_equal:shape() == 3, "unexpected filter_less_equal shape")
+  less_equal:close()
+  local greater = row_tools:filter_greater("score", 7)
+  check(greater:shape() == 3, "unexpected filter_greater shape")
+  greater:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

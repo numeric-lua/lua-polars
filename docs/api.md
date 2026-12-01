@@ -1613,6 +1613,51 @@ local middle = df:filter_between("score", 7, 10)
 Non-Boolean columns for `filter_true`/`filter_false`, non-numeric ranges,
 inverted bounds, unknown columns, and closed frames are errors.
 
+### `df:filter_eq(column, value) -> DataFrame`
+
+Keeps rows equal to a finite number, string, or Boolean scalar. Null values are
+not matched.
+
+```lua
+local tens = df:filter_eq("score", 10)
+```
+
+### `df:filter_ne(column, value) -> DataFrame`
+
+Keeps rows different from a finite number, string, or Boolean scalar. Null
+values are not matched.
+
+```lua
+local others = df:filter_ne("score", 10)
+```
+
+### `df:filter_less(column, value) -> DataFrame`
+
+Keeps rows less than a finite number, string, or Boolean scalar.
+
+```lua
+local lower = df:filter_less("score", 10)
+```
+
+### `df:filter_less_equal(column, value) -> DataFrame`
+
+Keeps rows less than or equal to a finite number, string, or Boolean scalar.
+
+```lua
+local lower_or_equal = df:filter_less_equal("score", 9)
+```
+
+### `df:filter_greater(column, value) -> DataFrame`
+
+Keeps rows greater than a finite number, string, or Boolean scalar.
+
+```lua
+local higher = df:filter_greater("score", 7)
+```
+
+Non-string or unknown columns, non-scalar values, NUL strings, and closed
+frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when

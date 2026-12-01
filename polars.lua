@@ -2510,6 +2510,42 @@ function DataFrame:filter_between(column, lower, upper)
     string.format("%.17g", upper))
 end
 
+local function filter_scalar_comparison(self, column, value, operator, label)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, label)[1]
+  local literal = sql_scalar_literal(value, label .. " value")
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " " .. operator .. " " .. literal)
+end
+
+-- Keeps rows equal to a finite scalar.
+function DataFrame:filter_eq(column, value)
+  return filter_scalar_comparison(self, column, value, "=", "filter_eq")
+end
+
+-- Keeps rows different from a finite scalar.
+function DataFrame:filter_ne(column, value)
+  return filter_scalar_comparison(self, column, value, "<>", "filter_ne")
+end
+
+-- Keeps rows less than a finite scalar.
+function DataFrame:filter_less(column, value)
+  return filter_scalar_comparison(self, column, value, "<", "filter_less")
+end
+
+-- Keeps rows less than or equal to a finite scalar.
+function DataFrame:filter_less_equal(column, value)
+  return filter_scalar_comparison(self, column, value, "<=",
+    "filter_less_equal")
+end
+
+-- Keeps rows greater than a finite scalar.
+function DataFrame:filter_greater(column, value)
+  return filter_scalar_comparison(self, column, value, ">", "filter_greater")
+end
+
 local function marker_column(frame, name, label)
   name = name == nil and label or name
   if type(name) ~= "string" or name == "" then

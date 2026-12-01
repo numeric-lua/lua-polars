@@ -425,7 +425,16 @@
   and preserve every earlier default;
 - validation covers non-Boolean columns, non-numeric ranges, inverted bounds,
   unknown columns, and closed frames;
-- `./scripts/test.sh` passes 274 tests; `./scripts/smoke.sh` and
+- five scalar-filter additions:
+  - `df:filter_eq(column, value)` and `df:filter_ne(column, value)` keep equal
+    and non-equal scalar rows;
+  - `df:filter_less(column, value)`, `df:filter_less_equal(column, value)`,
+    and `df:filter_greater(column, value)` keep ordered rows;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string or unknown columns, non-scalar values, NUL
+  strings, and closed frames;
+- `./scripts/test.sh` passes 276 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

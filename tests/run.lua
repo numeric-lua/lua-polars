@@ -6893,6 +6893,58 @@ test("conditional filters reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed filter_true error")
 end)
 
+test("scalar filters select equal, ordered, and string values", function()
+  local df = polars.read_csv(fixture)
+  local equal = df:filter_eq("score", 10)
+  eq(equal:shape(), 1)
+  equal:close()
+  local different = df:filter_ne("score", 10)
+  eq(different:shape(), 4)
+  different:close()
+  local less = df:filter_less("score", 10)
+  eq(less:shape(), 3)
+  less:close()
+  local less_equal = df:filter_less_equal("score", 9)
+  eq(less_equal:shape(), 3)
+  less_equal:close()
+  local greater = df:filter_greater("score", 7)
+  eq(greater:shape(), 3)
+  greater:close()
+  local red = df:filter_eq("team", "red")
+  eq(red:shape(), 3)
+  eq(red:to_table()[1].team, "red")
+  red:close()
+  df:close()
+end)
+
+test("scalar filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_eq", "filter_ne", "filter_less",
+      "filter_less_equal", "filter_greater" }) do
+    local ok, err = pcall(function() df[method](df, 42, 1) end)
+    eq(ok, false, method .. " accepted a non-string column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " column error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing", 1) end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", {}) end)
+    eq(ok, false, method .. " accepted a non-scalar value")
+    truthy(tostring(err):find("finite number, string, or boolean", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_eq("team", "x\0y") end)
+  eq(ok, false, "filter_eq accepted a NUL value")
+  truthy(tostring(err):find("must not contain NUL", 1, true),
+    "filter_eq NUL error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_greater("score", 1) end)
+  eq(ok, false, "closed filter_greater accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_greater error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
