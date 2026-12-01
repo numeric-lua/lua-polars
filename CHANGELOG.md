@@ -407,7 +407,15 @@
 - these additions reuse existing SQL/schema entry points, add no C ABI
   symbols, and preserve every earlier default;
 - validation covers non-string or unknown columns and closed frames;
-- `./scripts/test.sh` passes 270 tests; `./scripts/smoke.sh` and
+- five cast-copy additions:
+  - `df:to_i32(column [, name])`, `df:to_i64(column [, name])`,
+    `df:to_f64(column [, name])`, `df:to_str(column [, name])`, and
+    `df:to_bool(column [, name])` append converted columns;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string or unknown columns, unsupported casts,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 272 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

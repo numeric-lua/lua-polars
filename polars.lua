@@ -3231,6 +3231,38 @@ function DataFrame:strftime(column, format, name)
     sql_scalar_literal(format, "strftime format") .. ")", "strftime")
 end
 
+local function cast_copy(self, column, sql_type, label, name)
+  column = column_name_argument(column, label)
+  local source = subset_columns(self, column, label)[1]
+  return append_expression(self, name,
+    "CAST(" .. quote_identifier(source) .. " AS " .. sql_type .. ")", label)
+end
+
+-- Appends a 32-bit integer cast of a column.
+function DataFrame:to_i32(column, name)
+  return cast_copy(self, column, "INT", "to_i32", name)
+end
+
+-- Appends a 64-bit integer cast of a column.
+function DataFrame:to_i64(column, name)
+  return cast_copy(self, column, "BIGINT", "to_i64", name)
+end
+
+-- Appends a 64-bit float cast of a column.
+function DataFrame:to_f64(column, name)
+  return cast_copy(self, column, "DOUBLE", "to_f64", name)
+end
+
+-- Appends a string cast of a column.
+function DataFrame:to_str(column, name)
+  return cast_copy(self, column, "VARCHAR", "to_str", name)
+end
+
+-- Appends a Boolean cast of a column.
+function DataFrame:to_bool(column, name)
+  return cast_copy(self, column, "BOOLEAN", "to_bool", name)
+end
+
 -- Appends a datetime parsed from a string column with strptime.
 function DataFrame:strptime(column, format, name)
   local source = string_marker_column(self, column, "strptime")

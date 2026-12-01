@@ -470,6 +470,26 @@ do
   check(row_tools:duplicate_row_count() == 0,
     "unexpected duplicate row count")
 end
+do
+  local i32 = row_tools:to_i32("score")
+  check(i32:schema().to_i32 == "i32", "unexpected to_i32 dtype")
+  check(i32:to_table()[1].to_i32 == 10, "unexpected to_i32 value")
+  i32:close()
+  local i64 = row_tools:to_i64("score")
+  check(i64:schema().to_i64 == "i64", "unexpected to_i64 dtype")
+  i64:close()
+  local f64 = row_tools:to_f64("score")
+  check(f64:schema().to_f64 == "f64", "unexpected to_f64 dtype")
+  f64:close()
+  local text = row_tools:to_str("score")
+  check(text:schema().to_str == "str", "unexpected to_str dtype")
+  check(text:to_table()[1].to_str == "10", "unexpected to_str value")
+  text:close()
+  local boolean = row_tools:to_bool("active")
+  check(boolean:schema().to_bool == "bool", "unexpected to_bool dtype")
+  check(boolean:to_table()[1].to_bool == true, "unexpected to_bool value")
+  boolean:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -2412,6 +2412,50 @@ Non-temporal or unknown columns, `strptime` on non-string columns, empty or
 non-string formats, invalid format/data combinations reported by Polars, empty
 or colliding output names, and closed frames are errors.
 
+### `df:to_i32(column [, name]) -> DataFrame`
+
+Appends a 32-bit integer cast of a column, named `name` (default `"to_i32"`).
+
+```lua
+local numbers = df:to_i32("score")
+```
+
+### `df:to_i64(column [, name]) -> DataFrame`
+
+Appends a 64-bit integer cast of a column, named `name` (default `"to_i64"`).
+
+```lua
+local numbers = df:to_i64("score")
+```
+
+### `df:to_f64(column [, name]) -> DataFrame`
+
+Appends a 64-bit float cast of a column, named `name` (default `"to_f64"`).
+
+```lua
+local numbers = df:to_f64("score")
+```
+
+### `df:to_str(column [, name]) -> DataFrame`
+
+Appends a string cast of a column, named `name` (default `"to_str"`).
+
+```lua
+local labels = df:to_str("score")
+```
+
+### `df:to_bool(column [, name]) -> DataFrame`
+
+Appends a Boolean cast of a column, named `name` (default `"to_bool"`).
+
+```lua
+local flags = df:to_bool("active")
+```
+
+Casts are strict: unsupported or invalid conversions are reported by Polars.
+Non-string or unknown columns, empty or colliding output names, and closed
+frames are errors.
+
 ### `df:drop(...) -> DataFrame`
 
 Returns a new frame without the named columns. Accepts one or more column-name

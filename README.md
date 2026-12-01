@@ -104,7 +104,8 @@ end
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
-  `to_date`/`to_datetime`/`strftime`/`strptime` conversions, `top_k`/`bottom_k`,
+  `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
+  `to_i32`/`to_i64`/`to_f64`/`to_str`/`to_bool` cast copies, `top_k`/`bottom_k`,
   group-by, `value_counts`, drop, rename, and with-columns that preserve
   column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
@@ -203,7 +204,8 @@ logged, exponentiated, rooted, logarithmic, powered, trigonometric,
 scalar-arithmetic, and row-wise arithmetic columns, row-wise column
 comparisons and Boolean logic, aggregate and mode null fills,
 calendar, clock, quarter, week, weekday, ordinal-day, second,
-and epoch extraction, temporal casts and formatting, seeded
+and epoch extraction, temporal casts and formatting, scalar dtype casts,
+seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
 lookup, column reordering/renaming/slicing, null/constancy/duplicate
@@ -457,6 +459,11 @@ df:to_date("stamp")
 df:to_datetime("day")
 df:strftime("stamp", "%Y-%m-%d %H:%M")
 df:strptime("date_text", "%Y-%m-%d")
+df:to_i32("score")
+df:to_i64("score")
+df:to_f64("score")
+df:to_str("score")
+df:to_bool("active")
 df:is_sorted("score", false)
 df:transpose({ keep_names_as = "field" })
 df:unnest("meta", "_")

@@ -6781,6 +6781,58 @@ test("profiling helpers reject invalid columns and frames", function()
     "closed duplicate_row_count error")
 end)
 
+test("cast copy helpers append converted columns", function()
+  local df = polars.read_csv(fixture)
+  local i32 = df:to_i32("score")
+  eq(i32:schema().to_i32, "i32")
+  eq(i32:to_table()[1].to_i32, 10)
+  i32:close()
+  local i64 = df:to_i64("score", "wide")
+  eq(i64:schema().wide, "i64")
+  eq(i64:to_table()[1].wide, 10)
+  i64:close()
+  local f64 = df:to_f64("score")
+  eq(f64:schema().to_f64, "f64")
+  eq(f64:to_table()[1].to_f64, 10)
+  f64:close()
+  local text = df:to_str("score")
+  eq(text:schema().to_str, "str")
+  eq(text:to_table()[1].to_str, "10")
+  text:close()
+  local boolean = df:to_bool("active")
+  eq(boolean:schema().to_bool, "bool")
+  eq(boolean:to_table()[1].to_bool, true)
+  boolean:close()
+  df:close()
+end)
+
+test("cast copy helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "to_i32", "to_i64", "to_f64", "to_str",
+      "to_bool" }) do
+    local ok, err = pcall(function() df[method](df, 42) end)
+    eq(ok, false, method .. " accepted a non-string column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " type error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:to_bool("name") end)
+  eq(ok, false, "to_bool accepted an unsupported cast")
+  truthy(tostring(err):find("not supported", 1, true),
+    "to_bool cast error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:to_i64("score") end)
+  eq(ok, false, "closed to_i64 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed to_i64 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
