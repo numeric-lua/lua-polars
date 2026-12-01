@@ -91,7 +91,8 @@ end
   `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`,
   `filter_true`/`filter_false`/`filter_null`/`filter_not_null`/
   `filter_between`/`filter_eq`/`filter_ne`/`filter_less`/
-  `filter_less_equal`/`filter_greater`,
+  `filter_less_equal`/`filter_greater`/`filter_greater_equal`/
+  `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank` predicates,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
@@ -199,8 +200,8 @@ Lines round-trips, lenient JSON Lines parsing, and JSON Lines string output,
 CSV low-memory and rechunked reads and CSV text output, scalar counts,
 statistical aggregates and quantiles, distinct counts, first/last values,
 products, correlations and covariances, boolean any/all, scalar replacement,
-membership, conditional, and scalar-order filtering, string/range/null/LIKE/
-blank predicate markers,
+membership, conditional, scalar-order, and string filtering,
+string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
@@ -388,6 +389,11 @@ df:filter_ne("score", 10)
 df:filter_less("score", 10)
 df:filter_less_equal("score", 9)
 df:filter_greater("score", 7)
+df:filter_greater_equal("score", 9)
+df:filter_contains("name", "n")
+df:filter_starts_with("name", "a")
+df:filter_ends_with("name", "o")
+df:filter_like("name", "a%")
 df:contains("name", "a")
 df:starts_with("name", "a")
 df:ends_with("name", "a")

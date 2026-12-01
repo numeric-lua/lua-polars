@@ -2546,6 +2546,12 @@ function DataFrame:filter_greater(column, value)
   return filter_scalar_comparison(self, column, value, ">", "filter_greater")
 end
 
+-- Keeps rows greater than or equal to a finite scalar.
+function DataFrame:filter_greater_equal(column, value)
+  return filter_scalar_comparison(self, column, value, ">=",
+    "filter_greater_equal")
+end
+
 local function marker_column(frame, name, label)
   name = name == nil and label or name
   if type(name) ~= "string" or name == "" then
@@ -2566,6 +2572,55 @@ local function string_marker_column(frame, column, label)
     error(label .. " column must have str dtype", 2)
   end
   return name
+end
+
+local function filter_string_condition(self, column, condition, label)
+  local source = string_marker_column(self, column, label)
+  return self:sql("SELECT * FROM df WHERE " .. condition(source))
+end
+
+-- Keeps rows whose str column contains a non-empty literal.
+function DataFrame:filter_contains(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("filter_contains needle must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(needle, "filter_contains needle") .. ") > 0"
+  end, "filter_contains")
+end
+
+-- Keeps rows whose str column starts with a non-empty literal.
+function DataFrame:filter_starts_with(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("filter_starts_with prefix must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "STARTS_WITH(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(prefix, "filter_starts_with prefix") .. ")"
+  end, "filter_starts_with")
+end
+
+-- Keeps rows whose str column ends with a non-empty literal.
+function DataFrame:filter_ends_with(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("filter_ends_with suffix must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "ENDS_WITH(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(suffix, "filter_ends_with suffix") .. ")"
+  end, "filter_ends_with")
+end
+
+-- Keeps rows whose str column matches a SQL LIKE pattern.
+function DataFrame:filter_like(column, pattern)
+  if type(pattern) ~= "string" then
+    error("filter_like pattern must be a string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " LIKE " ..
+      sql_scalar_literal(pattern, "filter_like pattern")
+  end, "filter_like")
 end
 
 local function marker_frame(frame, name, condition, label)

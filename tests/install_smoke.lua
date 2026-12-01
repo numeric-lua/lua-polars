@@ -521,6 +521,23 @@ do
   check(greater:shape() == 3, "unexpected filter_greater shape")
   greater:close()
 end
+do
+  local ge = row_tools:filter_greater_equal("score", 9)
+  check(ge:shape() == 3, "unexpected filter_greater_equal shape")
+  ge:close()
+  local contains = row_tools:filter_contains("name", "n")
+  check(contains:shape() == 1, "unexpected filter_contains shape")
+  contains:close()
+  local starts = row_tools:filter_starts_with("name", "a")
+  check(starts:shape() == 1, "unexpected filter_starts_with shape")
+  starts:close()
+  local ends = row_tools:filter_ends_with("name", "o")
+  check(ends:shape() == 1, "unexpected filter_ends_with shape")
+  ends:close()
+  local like = row_tools:filter_like("name", "a%")
+  check(like:shape() == 1, "unexpected filter_like shape")
+  like:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

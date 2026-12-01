@@ -434,7 +434,16 @@
   and preserve every earlier default;
 - validation covers non-string or unknown columns, non-scalar values, NUL
   strings, and closed frames;
-- `./scripts/test.sh` passes 276 tests; `./scripts/smoke.sh` and
+- five string/comparison filter additions:
+  - `df:filter_greater_equal(column, value)` keeps `>=` rows;
+  - `df:filter_contains(column, needle)`, `df:filter_starts_with(column,
+    prefix)`, and `df:filter_ends_with(column, suffix)` keep string matches;
+  - `df:filter_like(column, pattern)` keeps SQL `LIKE` matches;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns or literals, empty literals, non-string
+  patterns, NUL strings, and closed frames;
+- `./scripts/test.sh` passes 278 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

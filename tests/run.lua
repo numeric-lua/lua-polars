@@ -6945,6 +6945,70 @@ test("scalar filters reject invalid arguments", function()
     "closed filter_greater error")
 end)
 
+test("string and greater-equal filters select matching rows", function()
+  local df = polars.read_csv(fixture)
+  local ge = df:filter_greater_equal("score", 9)
+  eq(ge:shape(), 3)
+  eq(ge:to_table()[1].score, 10)
+  ge:close()
+  local contains = df:filter_contains("name", "n")
+  eq(contains:shape(), 1)
+  eq(contains:to_table()[1].name, "ana")
+  contains:close()
+  local starts = df:filter_starts_with("name", "a")
+  eq(starts:shape(), 1)
+  eq(starts:to_table()[1].name, "ana")
+  starts:close()
+  local ends = df:filter_ends_with("name", "o")
+  eq(ends:shape(), 1)
+  eq(ends:to_table()[1].name, "caio")
+  ends:close()
+  local like = df:filter_like("name", "a%")
+  eq(like:shape(), 1)
+  eq(like:to_table()[1].name, "ana")
+  like:close()
+  df:close()
+end)
+
+test("string filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local numeric_cases = {
+    { "filter_contains", { "score", "1" }, "str dtype" },
+    { "filter_starts_with", { "score", "1" }, "str dtype" },
+    { "filter_ends_with", { "score", "1" }, "str dtype" },
+    { "filter_like", { "score", "1%" }, "str dtype" },
+  }
+  for _, case in ipairs(numeric_cases) do
+    local ok, err = pcall(function() df[case[1]](df, unpack(case[2])) end)
+    eq(ok, false, case[1] .. " accepted a numeric column")
+    truthy(tostring(err):find(case[3], 1, true),
+      "expected '" .. case[3] .. "' in: " .. tostring(err))
+  end
+  for _, method in ipairs({ "filter_contains", "filter_starts_with",
+      "filter_ends_with" }) do
+    local ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " literal error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 42) end)
+    eq(ok, false, method .. " accepted a non-string literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " type error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_like("name", 42) end)
+  eq(ok, false, "filter_like accepted a non-string pattern")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "filter_like pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:filter_contains("name", "a\0b") end)
+  eq(ok, false, "filter_contains accepted a NUL literal")
+  truthy(tostring(err):find("must not contain NUL", 1, true),
+    "filter_contains NUL error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_like("name", "a%") end)
+  eq(ok, false, "closed filter_like accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed filter_like error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -1658,6 +1658,51 @@ local higher = df:filter_greater("score", 7)
 Non-string or unknown columns, non-scalar values, NUL strings, and closed
 frames are errors.
 
+### `df:filter_greater_equal(column, value) -> DataFrame`
+
+Keeps rows greater than or equal to a finite number, string, or Boolean scalar.
+
+```lua
+local higher_or_equal = df:filter_greater_equal("score", 9)
+```
+
+### `df:filter_contains(column, needle) -> DataFrame`
+
+Keeps rows where a `str` column contains the non-empty literal `needle`. Null
+values are not matched.
+
+```lua
+local matching = df:filter_contains("name", "n")
+```
+
+### `df:filter_starts_with(column, prefix) -> DataFrame`
+
+Keeps rows where a `str` column starts with the non-empty literal `prefix`.
+
+```lua
+local matching = df:filter_starts_with("name", "a")
+```
+
+### `df:filter_ends_with(column, suffix) -> DataFrame`
+
+Keeps rows where a `str` column ends with the non-empty literal `suffix`.
+
+```lua
+local matching = df:filter_ends_with("name", "o")
+```
+
+### `df:filter_like(column, pattern) -> DataFrame`
+
+Keeps rows where a `str` column matches the SQL `LIKE` `pattern`. `%` and `_`
+are wildcards and the match is case-sensitive.
+
+```lua
+local matching = df:filter_like("name", "a%")
+```
+
+Non-string or unknown columns, empty or non-string literals, non-string
+patterns, NUL strings, and closed frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when
