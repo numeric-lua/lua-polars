@@ -627,6 +627,26 @@ do
     "unexpected horizontal count")
   count:close()
 end
+do
+  local product = row_tools:product_columns({ "score" })
+  check(product:to_table()[1].product_columns == 10,
+    "unexpected horizontal product")
+  product:close()
+  local any = row_tools:any_columns({ "active" })
+  check(any:to_table()[1].any_columns == true, "unexpected horizontal any")
+  any:close()
+  local all = row_tools:all_columns({ "active" })
+  check(all:to_table()[1].all_columns == true, "unexpected horizontal all")
+  all:close()
+  local count_true = row_tools:count_true_columns({ "active" })
+  check(count_true:to_table()[1].count_true_columns == 1,
+    "unexpected horizontal true count")
+  count_true:close()
+  local first = row_tools:first_non_null_columns({ "name", "team" })
+  check(first:to_table()[1].first_non_null_columns == "ana",
+    "unexpected first non-null")
+  first:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

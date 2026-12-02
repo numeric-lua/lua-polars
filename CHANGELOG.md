@@ -494,7 +494,18 @@
   and preserve every earlier default;
 - validation covers empty, unknown, duplicate, or non-numeric column lists,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 288 tests; `./scripts/smoke.sh` and
+- five horizontal-aggregate additions:
+  - `df:product_columns(columns [, name])` appends row-wise products;
+  - `df:any_columns(columns [, name])` and `df:all_columns(columns [, name])`
+    append row-wise Boolean OR/AND;
+  - `df:count_true_columns(columns [, name])` counts true values per row;
+  - `df:first_non_null_columns(columns [, name])` appends the first non-null
+    compatible value;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty, unknown, duplicate, non-numeric, or non-Boolean
+  column lists, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 290 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

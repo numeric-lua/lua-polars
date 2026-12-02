@@ -7310,6 +7310,79 @@ test("horizontal helpers reject invalid columns", function()
   truthy(tostring(err):find("closed", 1, true), "closed sum_columns error")
 end)
 
+test("horizontal product, boolean, and first-non-null helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,x,y\n2,3,true,false\n4,5,true,true\n6,,false,\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local product = df:product_columns({ "a", "b" })
+  eq(product:to_table()[1].product_columns, 6)
+  eq(product:to_table()[2].product_columns, 20)
+  eq(product:to_table()[3].product_columns, polars.null)
+  product:close()
+  local any = df:any_columns({ "x", "y" })
+  eq(any:to_table()[1].any_columns, true)
+  eq(any:to_table()[2].any_columns, true)
+  eq(any:to_table()[3].any_columns, polars.null)
+  any:close()
+  local all = df:all_columns({ "x", "y" })
+  eq(all:to_table()[1].all_columns, false)
+  eq(all:to_table()[2].all_columns, true)
+  eq(all:to_table()[3].all_columns, false)
+  all:close()
+  local count = df:count_true_columns({ "x", "y" })
+  eq(count:to_table()[1].count_true_columns, 1)
+  eq(count:to_table()[2].count_true_columns, 2)
+  eq(count:to_table()[3].count_true_columns, 0)
+  count:close()
+  local first = df:first_non_null_columns({ "b", "a" })
+  eq(first:to_table()[1].first_non_null_columns, 3)
+  eq(first:to_table()[2].first_non_null_columns, 5)
+  eq(first:to_table()[3].first_non_null_columns, 6)
+  first:close()
+  df:close()
+end)
+
+test("horizontal product and boolean helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function()
+    df:product_columns({ "score", "name" })
+  end)
+  eq(ok, false, "product_columns accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "product_columns dtype error: " .. tostring(err))
+  for _, method in ipairs({ "any_columns", "all_columns",
+      "count_true_columns" }) do
+    ok, err = pcall(function() df[method](df, { "score", "active" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("bool dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "product_columns", "any_columns", "all_columns",
+      "count_true_columns", "first_non_null_columns" }) do
+    ok, err = pcall(function() df[method](df, {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, { "score", "missing" }) end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  ok, err = pcall(function()
+    df:first_non_null_columns({ "name", "team" }, "name")
+  end)
+  eq(ok, false, "first_non_null_columns accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "first_non_null_columns collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:product_columns({ "score" }) end)
+  eq(ok, false, "closed product_columns accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed product_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

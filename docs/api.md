@@ -2538,6 +2538,56 @@ Empty, non-contiguous, duplicate, unknown, or non-numeric (except for
 `count_columns`) column lists, empty or colliding output names, and closed
 frames are errors.
 
+### `df:product_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise product of a non-empty list of numeric columns, named
+`name` (default `"product_columns"`). A null operand makes the row result null.
+
+```lua
+local product = df:product_columns({ "score", "bonus" })
+```
+
+### `df:any_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise Boolean OR of a non-empty list of `bool` columns, named
+`name` (default `"any_columns"`). Null operands follow SQL three-valued logic.
+
+```lua
+local any = df:any_columns({ "active", "verified" })
+```
+
+### `df:all_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise Boolean AND of a non-empty list of `bool` columns, named
+`name` (default `"all_columns"`). Null operands follow SQL three-valued logic.
+
+```lua
+local all = df:all_columns({ "active", "verified" })
+```
+
+### `df:count_true_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of true values across a non-empty list of `bool`
+columns, named `name` (default `"count_true_columns"`). Null values are not
+counted.
+
+```lua
+local truths = df:count_true_columns({ "active", "verified" })
+```
+
+### `df:first_non_null_columns(columns [, name]) -> DataFrame`
+
+Appends the first non-null value across a non-empty list of compatible columns,
+named `name` (default `"first_non_null_columns"`).
+
+```lua
+local first = df:first_non_null_columns({ "score", "bonus" })
+```
+
+Empty, non-contiguous, duplicate, unknown, non-numeric, non-Boolean, or
+incompatible column lists, empty or colliding output names, and closed frames
+are errors.
+
 ### `df:equal_columns(left, right [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"equal_columns"`) for

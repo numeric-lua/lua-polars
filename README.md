@@ -108,7 +108,9 @@ end
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns`, plus horizontal `sum_columns`/`mean_columns`/
-  `min_columns`/`max_columns`/`count_columns` derived columns and
+  `min_columns`/`max_columns`/`count_columns`/`product_columns`/
+  `any_columns`/`all_columns`/`count_true_columns`/
+  `first_non_null_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
   `greater_columns`/`greater_equal_columns` markers and
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
@@ -473,6 +475,11 @@ df:mean_columns({ "score", "bonus" })
 df:min_columns({ "score", "bonus" })
 df:max_columns({ "score", "bonus" })
 df:count_columns({ "score", "bonus" })
+df:product_columns({ "score", "bonus" })
+df:any_columns({ "active", "verified" })
+df:all_columns({ "active", "verified" })
+df:count_true_columns({ "active", "verified" })
+df:first_non_null_columns({ "score", "bonus" })
 df:equal_columns("score", "bonus")
 df:not_equal_columns("score", "bonus")
 df:less_columns("score", "bonus")

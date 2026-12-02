@@ -3482,6 +3482,57 @@ function DataFrame:count_columns(columns, name)
     "(" .. table.concat(parts, " + ") .. ")", "count_columns")
 end
 
+-- Appends the row-wise product of a numeric column list.
+function DataFrame:product_columns(columns, name)
+  local names = horizontal_columns(self, columns, "product_columns", true)
+  return append_expression(self, name,
+    "(" .. horizontal_expression(names, " * ") .. ")", "product_columns")
+end
+
+local function horizontal_boolean_columns(frame, columns, label)
+  local names = horizontal_columns(frame, columns, label, false)
+  for _, name in ipairs(names) do
+    boolean_column_name(frame, name, label)
+  end
+  return names
+end
+
+-- Appends the row-wise Boolean OR of a bool column list.
+function DataFrame:any_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns, "any_columns")
+  return append_expression(self, name,
+    "(" .. horizontal_expression(names, " OR ") .. ")", "any_columns")
+end
+
+-- Appends the row-wise Boolean AND of a bool column list.
+function DataFrame:all_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns, "all_columns")
+  return append_expression(self, name,
+    "(" .. horizontal_expression(names, " AND ") .. ")", "all_columns")
+end
+
+-- Appends the row-wise count of true bool values.
+function DataFrame:count_true_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns,
+    "count_true_columns")
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " THEN 1 ELSE 0 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "count_true_columns")
+end
+
+-- Appends the first non-null value across a compatible column list.
+function DataFrame:first_non_null_columns(columns, name)
+  local names = horizontal_columns(self, columns,
+    "first_non_null_columns", false)
+  return append_expression(self, name,
+    "COALESCE(" .. horizontal_expression(names, ", ") .. ")",
+    "first_non_null_columns")
+end
+
 local function column_comparison(self, left, right, operator, label, name)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)
