@@ -590,6 +590,23 @@ do
   check(between:shape() == 5, "unexpected filter_between_columns shape")
   between:close()
 end
+do
+  local row = row_tools:row(2)
+  check(row:to_table()[1].name == "bia", "unexpected row value")
+  row:close()
+  local dropped = row_tools:drop_row(2)
+  check(dropped:shape() == 4, "unexpected drop_row shape")
+  dropped:close()
+  local duplicated = row_tools:duplicate_row(1)
+  check(duplicated:shape() == 6, "unexpected duplicate_row shape")
+  duplicated:close()
+  local headless = row_tools:drop_first(2)
+  check(headless:shape() == 3, "unexpected drop_first shape")
+  headless:close()
+  local tailless = row_tools:drop_last(2)
+  check(tailless:shape() == 3, "unexpected drop_last shape")
+  tailless:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -475,7 +475,16 @@
   and preserve every earlier default;
 - validation covers non-string or unknown columns, non-numeric range operands,
   incompatible comparison types, and closed frames;
-- `./scripts/test.sh` passes 284 tests; `./scripts/smoke.sh` and
+- five row-position additions:
+  - `df:row(index)` returns one 1-based or negative row;
+  - `df:drop_row(index)` removes one row;
+  - `df:duplicate_row(index)` duplicates one row in place;
+  - `df:drop_first(n)` and `df:drop_last(n)` remove leading/trailing rows;
+- these additions reuse the existing `take` entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers zero, fractional, or out-of-range positions, negative or
+  fractional counts, empty results, and closed frames;
+- `./scripts/test.sh` passes 286 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

@@ -133,8 +133,10 @@ end
 - `estimated_size()` reports the approximate in-memory byte footprint,
   `max_chunks()` reports the largest chunk count, `rechunk()` consolidates each
   column into one chunk, and `shrink_to_fit()` releases excess capacity
-- `take(indices)` selects rows by 1-based or negative position, while
-  `shuffle([seed])`, `sample(n [, seed])`, `sample_frac(fraction [, seed])`,
+- `take(indices)` selects rows by 1-based or negative position, with
+  `row(index)`, `drop_row(index)`, `duplicate_row(index)`, `drop_first(n)`,
+  and `drop_last(n)` for single/edge row edits; `shuffle([seed])`,
+  `sample(n [, seed])`, `sample_frac(fraction [, seed])`,
   `bootstrap(n [, seed])`, and `train_test_split(ratio [, seed])` provide
   reproducible row sampling, while `split_at(index)`, `chunks(size)`, and
   `random_split(ratios [, seed])` partition rows; `is_duplicated([name])`/
@@ -221,7 +223,7 @@ shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
 lookup, column reordering/renaming/slicing, null/constancy/duplicate
 profiling, estimated size,
-chunk counts, rechunking, shrinking, head, tail, slice, row indexing,
+chunk counts, rechunking, shrinking, head, tail, slice, row indexing/editing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
 distinct rows, list-column explode, filtering, sorting with null placement,
@@ -513,6 +515,11 @@ df:tail(n)
 df:slice(offset, length)
 df:take({ 2, 4 })
 df:take({ -1, -2 })
+df:row(2)
+df:drop_row(2)
+df:duplicate_row(2)
+df:drop_first(2)
+df:drop_last(2)
 df:shuffle(42)
 df:sample(2, 42)
 df:sample_frac(0.4, 42)

@@ -515,6 +515,54 @@ local repeated = df:take({ 5, 1, 5 })
 An empty, non-contiguous, or non-list argument, zero, fractional, non-numeric,
 out-of-range, or above-`2^53 - 1` positions, and closed frames are errors.
 
+### `df:row(index) -> DataFrame`
+
+Returns a one-row frame at a 1-based or negative position.
+
+```lua
+local second = df:row(2)
+local last = df:row(-1)
+```
+
+### `df:drop_row(index) -> DataFrame`
+
+Returns a new frame without the row at a 1-based or negative position. Dropping
+the only row returns an empty frame.
+
+```lua
+local without_second = df:drop_row(2)
+```
+
+### `df:duplicate_row(index) -> DataFrame`
+
+Returns a new frame with the selected row duplicated immediately after its
+position.
+
+```lua
+local repeated = df:duplicate_row(1)
+```
+
+### `df:drop_first(n) -> DataFrame`
+
+Drops the first non-negative integer `n` rows. Counts at or above the row count
+return an empty frame.
+
+```lua
+local tail = df:drop_first(2)
+```
+
+### `df:drop_last(n) -> DataFrame`
+
+Drops the last non-negative integer `n` rows. Counts at or above the row count
+return an empty frame.
+
+```lua
+local head = df:drop_last(2)
+```
+
+Zero, fractional, or out-of-range row positions, negative or fractional drop
+counts, and closed frames are errors.
+
 ### `df:shuffle([seed]) -> DataFrame`
 
 Returns a new frame with every row in shuffled order. `seed` is an optional

@@ -1926,6 +1926,76 @@ function DataFrame:random_split(ratios, seed)
   return result
 end
 
+local function resolved_row_index(frame, index, label)
+  if type(index) ~= "number" or index == 0 or index % 1 ~= 0 then
+    error(label .. " index must be a non-zero integer", 2)
+  end
+  local rows = select(1, frame:shape())
+  local resolved = index > 0 and index or rows + index + 1
+  if resolved < 1 or resolved > rows then
+    error(label .. " index is out of range", 2)
+  end
+  return resolved, rows
+end
+
+-- Returns a one-row frame at a 1-based or negative position.
+function DataFrame:row(index)
+  local resolved = resolved_row_index(self, index, "row")
+  return self:take({ resolved })
+end
+
+-- Returns a frame without one 1-based or negative row.
+function DataFrame:drop_row(index)
+  local resolved, rows = resolved_row_index(self, index, "drop_row")
+  local kept = {}
+  for row = 1, rows do
+    if row ~= resolved then
+      kept[#kept + 1] = row
+    end
+  end
+  return take_sampled_rows(self, kept)
+end
+
+-- Duplicates one row immediately after its position.
+function DataFrame:duplicate_row(index)
+  local resolved, rows = resolved_row_index(self, index, "duplicate_row")
+  local indices = {}
+  for row = 1, rows do
+    indices[#indices + 1] = row
+    if row == resolved then
+      indices[#indices + 1] = row
+    end
+  end
+  return self:take(indices)
+end
+
+-- Drops the first `n` rows.
+function DataFrame:drop_first(n)
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 0 then
+    error("drop_first n must be a non-negative integer", 2)
+  end
+  local rows = select(1, self:shape())
+  local indices = {}
+  for row = n + 1, rows do
+    indices[#indices + 1] = row
+  end
+  return take_sampled_rows(self, indices)
+end
+
+-- Drops the last `n` rows.
+function DataFrame:drop_last(n)
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 0 then
+    error("drop_last n must be a non-negative integer", 2)
+  end
+  local rows = select(1, self:shape())
+  local keep = math.max(rows - n, 0)
+  local indices = {}
+  for row = 1, keep do
+    indices[#indices + 1] = row
+  end
+  return take_sampled_rows(self, indices)
+end
+
 -- Appends a Boolean row mask that is true when any column in the row is null.
 -- The marker goes after the existing columns and does not change the input.
 function DataFrame:null_mask(name)
