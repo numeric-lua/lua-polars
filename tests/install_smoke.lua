@@ -555,6 +555,23 @@ do
   check(blanks:shape() == 0, "unexpected filter_blank shape")
   blanks:close()
 end
+do
+  local regex = row_tools:filter_regex("name", "^a")
+  check(regex:shape() == 1, "unexpected filter_regex shape")
+  regex:close()
+  local not_regex = row_tools:filter_not_regex("name", "^a")
+  check(not_regex:shape() == 4, "unexpected filter_not_regex shape")
+  not_regex:close()
+  local not_blank = row_tools:filter_not_blank("name")
+  check(not_blank:shape() == 5, "unexpected filter_not_blank shape")
+  not_blank:close()
+  local equal = row_tools:filter_eq_column("score", "score")
+  check(equal:shape() == 5, "unexpected filter_eq_column shape")
+  equal:close()
+  local different = row_tools:filter_ne_column("score", "score")
+  check(different:shape() == 0, "unexpected filter_ne_column shape")
+  different:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

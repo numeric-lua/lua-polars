@@ -7063,6 +7063,58 @@ test("negative string filters reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed filter_blank error")
 end)
 
+test("regex, non-blank, and column filters select rows", function()
+  local df = polars.read_csv(fixture)
+  local regex = df:filter_regex("name", "^a")
+  eq(regex:shape(), 1)
+  eq(regex:to_table()[1].name, "ana")
+  regex:close()
+  local not_regex = df:filter_not_regex("name", "^a")
+  eq(not_regex:shape(), 4)
+  not_regex:close()
+  local not_blank = df:filter_not_blank("name")
+  eq(not_blank:shape(), 5)
+  not_blank:close()
+  local equal = df:filter_eq_column("score", "score")
+  eq(equal:shape(), 5)
+  equal:close()
+  local different = df:filter_ne_column("score", "score")
+  eq(different:shape(), 0)
+  different:close()
+  df:close()
+end)
+
+test("regex and column filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_regex", "filter_not_regex" }) do
+    local ok, err = pcall(function() df[method](df, "score", "^1") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty pattern")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " pattern error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_regex("name", "[") end)
+  eq(ok, false, "filter_regex accepted an invalid pattern")
+  truthy(tostring(err):find("regex", 1, true),
+    "filter_regex invalid pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:filter_eq_column(42, "score") end)
+  eq(ok, false, "filter_eq_column accepted a non-string left column")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "filter_eq_column type error: " .. tostring(err))
+  ok, err = pcall(function() df:filter_ne_column("score", "missing") end)
+  eq(ok, false, "filter_ne_column accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "filter_ne_column unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_not_blank("name") end)
+  eq(ok, false, "closed filter_not_blank accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_not_blank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

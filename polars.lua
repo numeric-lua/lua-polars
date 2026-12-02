@@ -2674,6 +2674,58 @@ function DataFrame:filter_blank(column)
   end, "filter_blank")
 end
 
+-- Keeps rows whose str column is not empty or whitespace-only.
+function DataFrame:filter_not_blank(column)
+  return filter_string_condition(self, column, function(source)
+    return "TRIM(" .. quote_identifier(source) .. ") <> ''"
+  end, "filter_not_blank")
+end
+
+-- Keeps rows whose str column matches a regular expression.
+function DataFrame:filter_regex(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("filter_regex pattern must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "REGEXP_LIKE(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(pattern, "filter_regex pattern") .. ")"
+  end, "filter_regex")
+end
+
+-- Keeps rows whose str column does not match a regular expression.
+function DataFrame:filter_not_regex(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("filter_not_regex pattern must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(pattern, "filter_not_regex pattern") .. ")"
+  end, "filter_not_regex")
+end
+
+local function filter_column_comparison(self, left, right, operator, label)
+  if type(left) ~= "string" or left == "" then
+    error(label .. " left column must be a non-empty string", 2)
+  end
+  if type(right) ~= "string" or right == "" then
+    error(label .. " right column must be a non-empty string", 2)
+  end
+  local left_name = subset_columns(self, left, label)[1]
+  local right_name = subset_columns(self, right, label)[1]
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(left_name) ..
+    " " .. operator .. " " .. quote_identifier(right_name))
+end
+
+-- Keeps rows where two columns are equal.
+function DataFrame:filter_eq_column(left, right)
+  return filter_column_comparison(self, left, right, "=", "filter_eq_column")
+end
+
+-- Keeps rows where two columns differ.
+function DataFrame:filter_ne_column(left, right)
+  return filter_column_comparison(self, left, right, "<>", "filter_ne_column")
+end
+
 local function marker_frame(frame, name, condition, label)
   name = marker_column(frame, name, label)
   return frame:sql("SELECT *, CASE WHEN " .. condition ..

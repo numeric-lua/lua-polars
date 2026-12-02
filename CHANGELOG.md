@@ -454,7 +454,17 @@
   and preserve every earlier default;
 - validation covers non-string columns or literals, empty literals, non-string
   patterns, and closed frames;
-- `./scripts/test.sh` passes 280 tests; `./scripts/smoke.sh` and
+- five regex/column-filter additions:
+  - `df:filter_regex(column, pattern)` and
+    `df:filter_not_regex(column, pattern)` keep regex matches/non-matches;
+  - `df:filter_not_blank(column)` keeps non-blank strings;
+  - `df:filter_eq_column(left, right)` and `df:filter_ne_column(left, right)`
+    keep rows where two columns are equal or different;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string or unknown columns, empty/invalid regexes,
+  incompatible comparison types, and closed frames;
+- `./scripts/test.sh` passes 282 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

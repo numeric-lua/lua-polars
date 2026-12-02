@@ -1750,6 +1750,54 @@ local blanks = df:filter_blank("name")
 Non-string or unknown columns, empty or non-string literals, non-string
 patterns, and closed frames are errors.
 
+### `df:filter_not_blank(column) -> DataFrame`
+
+Keeps rows where a `str` column is not empty and not whitespace-only. Null
+values are not matched.
+
+```lua
+local non_blank = df:filter_not_blank("name")
+```
+
+### `df:filter_regex(column, pattern) -> DataFrame`
+
+Keeps rows where a `str` column matches the non-empty regular expression
+`pattern`.
+
+```lua
+local matching = df:filter_regex("name", "^a")
+```
+
+### `df:filter_not_regex(column, pattern) -> DataFrame`
+
+Keeps rows where a `str` column does not match the non-empty regular expression
+`pattern`.
+
+```lua
+local other = df:filter_not_regex("name", "^a")
+```
+
+### `df:filter_eq_column(left, right) -> DataFrame`
+
+Keeps rows where two columns are equal. Null comparisons do not match and the
+operands must have compatible types.
+
+```lua
+local same = df:filter_eq_column("score", "bonus")
+```
+
+### `df:filter_ne_column(left, right) -> DataFrame`
+
+Keeps rows where two columns differ. Null comparisons do not match and the
+operands must have compatible types.
+
+```lua
+local different = df:filter_ne_column("score", "bonus")
+```
+
+Non-string or unknown columns, empty or invalid regular expressions,
+incompatible comparison types, and closed frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when
