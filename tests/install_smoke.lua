@@ -647,6 +647,24 @@ do
     "unexpected first non-null")
   first:close()
 end
+do
+  local count = row_tools:group_count("team"):sort("team")
+  check(count:shape() == 2, "unexpected group_count shape")
+  check(count:to_table()[1].count == 2, "unexpected group_count value")
+  count:close()
+  local sum = row_tools:group_sum("team", "score"):sort("team")
+  check(sum:to_table()[1].sum == 17, "unexpected group_sum value")
+  sum:close()
+  local mean = row_tools:group_mean("team", "score"):sort("team")
+  check(mean:to_table()[1].mean == 8.5, "unexpected group_mean value")
+  mean:close()
+  local minimum = row_tools:group_min("team", "score"):sort("team")
+  check(minimum:to_table()[1].min == 5, "unexpected group_min value")
+  minimum:close()
+  local maximum = row_tools:group_max("team", "score"):sort("team")
+  check(maximum:to_table()[1].max == 12, "unexpected group_max value")
+  maximum:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

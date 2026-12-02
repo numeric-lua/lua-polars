@@ -118,7 +118,8 @@ end
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
   `to_i32`/`to_i64`/`to_f64`/`to_str`/`to_bool` cast copies, `top_k`/`bottom_k`,
-  group-by, `value_counts`, drop, rename, and with-columns that preserve
+  group-by with `group_count`/`group_sum`/`group_mean`/`group_min`/
+  `group_max`, `value_counts`, drop, rename, and with-columns that preserve
   column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -230,7 +231,8 @@ chunk counts, rechunking, shrinking, head, tail, slice, row indexing/editing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
 distinct rows, list-column explode, filtering, sorting with null placement,
-grouping, all eager join types, column operations, SQL, JSON conversion and
+grouping and grouped aggregates, all eager join types, column operations, SQL,
+JSON conversion and
 pretty strings,
 and error paths. The smoke test installs the module and bridge
 into a prefix and verifies that `require("polars")` finds the bridge without
@@ -577,6 +579,11 @@ df:sort("a", true, { nulls_last = true })
 df:top_k(5, "score")
 df:bottom_k(5, "score")
 df:group_by("team", { 'sum("score") AS total' })
+df:group_count("team")
+df:group_sum("team", "score")
+df:group_mean("team", "score")
+df:group_min("team", "score")
+df:group_max("team", "score")
 df:value_counts("team")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)

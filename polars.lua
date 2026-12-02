@@ -4284,6 +4284,78 @@ function DataFrame:bottom_k(k, columns)
   return rank_rows(self, k, columns, "ASC", "bottom_k")
 end
 
+local function group_keys(frame, keys, label)
+  keys = as_list(keys, label .. " keys")
+  if #keys == 0 then
+    error(label .. " keys must not be empty", 2)
+  end
+  local seen = {}
+  for _, key in ipairs(keys) do
+    if type(key) ~= "string" or key == "" then
+      error(label .. " keys must be non-empty strings", 2)
+    end
+    if seen[key] then
+      error(label .. " keys must not repeat", 2)
+    end
+    seen[key] = true
+    if frame:schema()[key] == nil then
+      error(label .. " key '" .. key .. "' is not a column in the DataFrame", 2)
+    end
+  end
+  return keys, seen
+end
+
+local function group_output_name(keys, name, default, label)
+  name = name == nil and default or name
+  if type(name) ~= "string" or name == "" then
+    error(label .. " name must be a non-empty string", 2)
+  end
+  for _, key in ipairs(keys) do
+    if key == name then
+      error(label .. " name '" .. name .. "' collides with a group key", 2)
+    end
+  end
+  return name
+end
+
+-- Groups rows and appends a row count.
+function DataFrame:group_count(keys, name)
+  keys = group_keys(self, keys, "group_count")
+  name = group_output_name(keys, name, "count", "group_count")
+  return self:group_by(keys, { "COUNT(*) AS " .. quote_identifier(name) })
+end
+
+local function group_numeric(self, keys, column, function_name, default, label,
+    name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  name = group_output_name(keys, name, default, label)
+  return self:group_by(keys, {
+    function_name .. "(" .. quote_identifier(source) .. ") AS " ..
+      quote_identifier(name),
+  })
+end
+
+-- Groups numeric rows and appends a sum.
+function DataFrame:group_sum(keys, column, name)
+  return group_numeric(self, keys, column, "SUM", "sum", "group_sum", name)
+end
+
+-- Groups numeric rows and appends a mean.
+function DataFrame:group_mean(keys, column, name)
+  return group_numeric(self, keys, column, "AVG", "mean", "group_mean", name)
+end
+
+-- Groups numeric rows and appends a minimum.
+function DataFrame:group_min(keys, column, name)
+  return group_numeric(self, keys, column, "MIN", "min", "group_min", name)
+end
+
+-- Groups numeric rows and appends a maximum.
+function DataFrame:group_max(keys, column, name)
+  return group_numeric(self, keys, column, "MAX", "max", "group_max", name)
+end
+
 function DataFrame:group_by(keys, aggregates)
   keys = as_list(keys, "group keys")
   if type(aggregates) ~= "table" or #aggregates == 0 then

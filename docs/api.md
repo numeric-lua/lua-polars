@@ -1327,6 +1327,55 @@ df:group_by("team", { 'sum("score") AS total' })
 
 Aggregate expressions are trusted SQL strings.
 
+### `df:group_count(keys [, name]) -> DataFrame`
+
+Groups rows by one or more existing key columns and appends a row count named
+`name` (default `"count"`). The grouped result order is unspecified.
+
+```lua
+local counts = df:group_count("team")
+```
+
+### `df:group_sum(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the sum of one numeric column, named `name` (default
+`"sum"`).
+
+```lua
+local totals = df:group_sum("team", "score")
+```
+
+### `df:group_mean(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the mean of one numeric column, named `name` (default
+`"mean"`).
+
+```lua
+local averages = df:group_mean("team", "score")
+```
+
+### `df:group_min(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the minimum of one numeric column, named `name`
+(default `"min"`).
+
+```lua
+local lows = df:group_min("team", "score")
+```
+
+### `df:group_max(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the maximum of one numeric column, named `name`
+(default `"max"`).
+
+```lua
+local highs = df:group_max("team", "score")
+```
+
+Keys must be a non-empty list of distinct existing column names. Aggregate
+columns must be numeric; output names must not collide with group keys; closed
+frames are errors.
+
 ### `df:value_counts(columns [, options]) -> DataFrame`
 
 Counts the distinct combinations of one or more key columns. The result keeps
