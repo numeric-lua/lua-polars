@@ -1703,6 +1703,53 @@ local matching = df:filter_like("name", "a%")
 Non-string or unknown columns, empty or non-string literals, non-string
 patterns, NUL strings, and closed frames are errors.
 
+### `df:filter_not_contains(column, needle) -> DataFrame`
+
+Keeps rows where a `str` column does not contain the non-empty literal
+`needle`. Null values are not matched.
+
+```lua
+local matching = df:filter_not_contains("name", "n")
+```
+
+### `df:filter_not_starts_with(column, prefix) -> DataFrame`
+
+Keeps rows where a `str` column does not start with the non-empty literal
+`prefix`.
+
+```lua
+local matching = df:filter_not_starts_with("name", "a")
+```
+
+### `df:filter_not_ends_with(column, suffix) -> DataFrame`
+
+Keeps rows where a `str` column does not end with the non-empty literal
+`suffix`.
+
+```lua
+local matching = df:filter_not_ends_with("name", "o")
+```
+
+### `df:filter_not_like(column, pattern) -> DataFrame`
+
+Keeps rows where a `str` column does not match the SQL `LIKE` `pattern`.
+
+```lua
+local matching = df:filter_not_like("name", "a%")
+```
+
+### `df:filter_blank(column) -> DataFrame`
+
+Keeps rows where a `str` column is empty or whitespace-only. Null values are
+not matched.
+
+```lua
+local blanks = df:filter_blank("name")
+```
+
+Non-string or unknown columns, empty or non-string literals, non-string
+patterns, and closed frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when

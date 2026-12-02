@@ -2623,6 +2623,57 @@ function DataFrame:filter_like(column, pattern)
   end, "filter_like")
 end
 
+-- Keeps rows whose str column does not contain a non-empty literal.
+function DataFrame:filter_not_contains(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("filter_not_contains needle must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(needle, "filter_not_contains needle") .. ") = 0"
+  end, "filter_not_contains")
+end
+
+-- Keeps rows whose str column does not start with a non-empty literal.
+function DataFrame:filter_not_starts_with(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("filter_not_starts_with prefix must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "NOT STARTS_WITH(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(prefix, "filter_not_starts_with prefix") .. ")"
+  end, "filter_not_starts_with")
+end
+
+-- Keeps rows whose str column does not end with a non-empty literal.
+function DataFrame:filter_not_ends_with(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("filter_not_ends_with suffix must be a non-empty string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "NOT ENDS_WITH(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal(suffix, "filter_not_ends_with suffix") .. ")"
+  end, "filter_not_ends_with")
+end
+
+-- Keeps rows whose str column does not match a SQL LIKE pattern.
+function DataFrame:filter_not_like(column, pattern)
+  if type(pattern) ~= "string" then
+    error("filter_not_like pattern must be a string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " NOT LIKE " ..
+      sql_scalar_literal(pattern, "filter_not_like pattern")
+  end, "filter_not_like")
+end
+
+-- Keeps rows whose str column is empty or whitespace-only.
+function DataFrame:filter_blank(column)
+  return filter_string_condition(self, column, function(source)
+    return "TRIM(" .. quote_identifier(source) .. ") = ''"
+  end, "filter_blank")
+end
+
 local function marker_frame(frame, name, condition, label)
   name = marker_column(frame, name, label)
   return frame:sql("SELECT *, CASE WHEN " .. condition ..

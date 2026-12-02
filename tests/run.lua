@@ -7009,6 +7009,60 @@ test("string filters reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed filter_like error")
 end)
 
+test("negative string filters and blank filters select rows", function()
+  local df = polars.read_csv(fixture)
+  local not_contains = df:filter_not_contains("name", "n")
+  eq(not_contains:shape(), 4)
+  not_contains:close()
+  local not_starts = df:filter_not_starts_with("name", "a")
+  eq(not_starts:shape(), 4)
+  not_starts:close()
+  local not_ends = df:filter_not_ends_with("name", "o")
+  eq(not_ends:shape(), 4)
+  not_ends:close()
+  local not_like = df:filter_not_like("name", "a%")
+  eq(not_like:shape(), 4)
+  not_like:close()
+  df:close()
+
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nx\n  \n\n")
+  file:close()
+  local blanks = polars.read_csv(path)
+  local blank = blanks:filter_blank("s")
+  eq(blank:shape(), 1)
+  blank:close()
+  blanks:close()
+end)
+
+test("negative string filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_contains", "filter_not_starts_with",
+      "filter_not_ends_with" }) do
+    local ok, err = pcall(function() df[method](df, "score", "1") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " literal error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_not_like("name", 42) end)
+  eq(ok, false, "filter_not_like accepted a non-string pattern")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "filter_not_like pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:filter_blank("score") end)
+  eq(ok, false, "filter_blank accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "filter_blank dtype error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_blank("name") end)
+  eq(ok, false, "closed filter_blank accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed filter_blank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

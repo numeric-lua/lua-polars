@@ -538,6 +538,23 @@ do
   check(like:shape() == 1, "unexpected filter_like shape")
   like:close()
 end
+do
+  local not_contains = row_tools:filter_not_contains("name", "n")
+  check(not_contains:shape() == 4, "unexpected filter_not_contains shape")
+  not_contains:close()
+  local not_starts = row_tools:filter_not_starts_with("name", "a")
+  check(not_starts:shape() == 4, "unexpected filter_not_starts_with shape")
+  not_starts:close()
+  local not_ends = row_tools:filter_not_ends_with("name", "o")
+  check(not_ends:shape() == 4, "unexpected filter_not_ends_with shape")
+  not_ends:close()
+  local not_like = row_tools:filter_not_like("name", "a%")
+  check(not_like:shape() == 4, "unexpected filter_not_like shape")
+  not_like:close()
+  local blanks = row_tools:filter_blank("name")
+  check(blanks:shape() == 0, "unexpected filter_blank shape")
+  blanks:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -443,7 +443,18 @@
   and preserve every earlier default;
 - validation covers non-string columns or literals, empty literals, non-string
   patterns, NUL strings, and closed frames;
-- `./scripts/test.sh` passes 278 tests; `./scripts/smoke.sh` and
+- five negative/blank string-filter additions:
+  - `df:filter_not_contains(column, needle)`,
+    `df:filter_not_starts_with(column, prefix)`, and
+    `df:filter_not_ends_with(column, suffix)` keep non-matching rows;
+  - `df:filter_not_like(column, pattern)` keeps rows outside a SQL `LIKE`
+    pattern;
+  - `df:filter_blank(column)` keeps empty or whitespace-only strings;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns or literals, empty literals, non-string
+  patterns, and closed frames;
+- `./scripts/test.sh` passes 280 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
