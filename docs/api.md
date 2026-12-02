@@ -1798,6 +1798,50 @@ local different = df:filter_ne_column("score", "bonus")
 Non-string or unknown columns, empty or invalid regular expressions,
 incompatible comparison types, and closed frames are errors.
 
+### `df:filter_less_column(left, right) -> DataFrame`
+
+Keeps rows where `left < right`. Null comparisons do not match.
+
+```lua
+local lower = df:filter_less_column("score", "bonus")
+```
+
+### `df:filter_less_equal_column(left, right) -> DataFrame`
+
+Keeps rows where `left <= right`.
+
+```lua
+local lower_or_equal = df:filter_less_equal_column("score", "bonus")
+```
+
+### `df:filter_greater_column(left, right) -> DataFrame`
+
+Keeps rows where `left > right`.
+
+```lua
+local higher = df:filter_greater_column("score", "bonus")
+```
+
+### `df:filter_greater_equal_column(left, right) -> DataFrame`
+
+Keeps rows where `left >= right`.
+
+```lua
+local higher_or_equal = df:filter_greater_equal_column("score", "bonus")
+```
+
+### `df:filter_between_columns(column, lower, upper) -> DataFrame`
+
+Keeps rows where a numeric column is within the inclusive range between two
+numeric columns.
+
+```lua
+local middle = df:filter_between_columns("score", "min_score", "max_score")
+```
+
+Non-string or unknown columns, non-numeric range operands, incompatible
+comparison types, and closed frames are errors.
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when

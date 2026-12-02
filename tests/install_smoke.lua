@@ -572,6 +572,24 @@ do
   check(different:shape() == 0, "unexpected filter_ne_column shape")
   different:close()
 end
+do
+  local less = row_tools:filter_less_column("score", "score")
+  check(less:shape() == 0, "unexpected filter_less_column shape")
+  less:close()
+  local less_equal = row_tools:filter_less_equal_column("score", "score")
+  check(less_equal:shape() == 5, "unexpected filter_less_equal_column shape")
+  less_equal:close()
+  local greater = row_tools:filter_greater_column("score", "score")
+  check(greater:shape() == 0, "unexpected filter_greater_column shape")
+  greater:close()
+  local greater_equal = row_tools:filter_greater_equal_column("score", "score")
+  check(greater_equal:shape() == 5,
+    "unexpected filter_greater_equal_column shape")
+  greater_equal:close()
+  local between = row_tools:filter_between_columns("score", "score", "score")
+  check(between:shape() == 5, "unexpected filter_between_columns shape")
+  between:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

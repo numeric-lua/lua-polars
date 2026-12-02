@@ -7115,6 +7115,61 @@ test("regex and column filters reject invalid arguments", function()
     "closed filter_not_blank error")
 end)
 
+test("ordered and range column filters select rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,2,3\n2,2,2\n3,2,1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local less = df:filter_less_column("a", "b")
+  eq(less:shape(), 1)
+  eq(less:to_table()[1].a, 1)
+  less:close()
+  local less_equal = df:filter_less_equal_column("a", "b")
+  eq(less_equal:shape(), 2)
+  less_equal:close()
+  local greater = df:filter_greater_column("a", "b")
+  eq(greater:shape(), 1)
+  greater:close()
+  local greater_equal = df:filter_greater_equal_column("a", "b")
+  eq(greater_equal:shape(), 2)
+  greater_equal:close()
+  local between = df:filter_between_columns("b", "c", "a")
+  eq(between:shape(), 2)
+  between:close()
+  df:close()
+end)
+
+test("ordered and range column filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_less_column", "filter_less_equal_column",
+      "filter_greater_column", "filter_greater_equal_column" }) do
+    local ok, err = pcall(function() df[method](df, 42, "score") end)
+    eq(ok, false, method .. " accepted a non-string left column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " left error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "missing") end)
+    eq(ok, false, method .. " accepted an unknown right column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " right error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_between_columns("score", "name",
+    "score") end)
+  eq(ok, false, "filter_between_columns accepted a string bound")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "filter_between_columns dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:filter_between_columns("score", "missing",
+    "score") end)
+  eq(ok, false, "filter_between_columns accepted an unknown bound")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "filter_between_columns unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_less_column("score", "score") end)
+  eq(ok, false, "closed filter_less_column accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_less_column error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

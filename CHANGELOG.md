@@ -464,7 +464,18 @@
   and preserve every earlier default;
 - validation covers non-string or unknown columns, empty/invalid regexes,
   incompatible comparison types, and closed frames;
-- `./scripts/test.sh` passes 282 tests; `./scripts/smoke.sh` and
+- five ordered/range column-filter additions:
+  - `df:filter_less_column(left, right)`,
+    `df:filter_less_equal_column(left, right)`,
+    `df:filter_greater_column(left, right)`, and
+    `df:filter_greater_equal_column(left, right)` keep ordered rows;
+  - `df:filter_between_columns(column, lower, upper)` keeps a numeric row
+    range defined by two columns;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string or unknown columns, non-numeric range operands,
+  incompatible comparison types, and closed frames;
+- `./scripts/test.sh` passes 284 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

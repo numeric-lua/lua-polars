@@ -2726,6 +2726,40 @@ function DataFrame:filter_ne_column(left, right)
   return filter_column_comparison(self, left, right, "<>", "filter_ne_column")
 end
 
+-- Keeps rows where left < right.
+function DataFrame:filter_less_column(left, right)
+  return filter_column_comparison(self, left, right, "<",
+    "filter_less_column")
+end
+
+-- Keeps rows where left <= right.
+function DataFrame:filter_less_equal_column(left, right)
+  return filter_column_comparison(self, left, right, "<=",
+    "filter_less_equal_column")
+end
+
+-- Keeps rows where left > right.
+function DataFrame:filter_greater_column(left, right)
+  return filter_column_comparison(self, left, right, ">",
+    "filter_greater_column")
+end
+
+-- Keeps rows where left >= right.
+function DataFrame:filter_greater_equal_column(left, right)
+  return filter_column_comparison(self, left, right, ">=",
+    "filter_greater_equal_column")
+end
+
+-- Keeps rows where a numeric column is between two numeric columns.
+function DataFrame:filter_between_columns(column, lower, upper)
+  local source = numeric_column_name(self, column, "filter_between_columns")
+  local lower_name = numeric_column_name(self, lower, "filter_between_columns")
+  local upper_name = numeric_column_name(self, upper, "filter_between_columns")
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " BETWEEN " .. quote_identifier(lower_name) .. " AND " ..
+    quote_identifier(upper_name))
+end
+
 local function marker_frame(frame, name, condition, label)
   name = marker_column(frame, name, label)
   return frame:sql("SELECT *, CASE WHEN " .. condition ..

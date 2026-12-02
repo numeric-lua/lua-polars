@@ -95,7 +95,9 @@ end
   `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`/
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
   `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
-  `filter_not_regex`/`filter_eq_column`/`filter_ne_column`,
+  `filter_not_regex`/`filter_eq_column`/`filter_ne_column`/
+  `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
+  `filter_greater_equal_column`/`filter_between_columns`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank` predicates,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
@@ -204,7 +206,8 @@ CSV low-memory and rechunked reads and CSV text output, scalar counts,
 statistical aggregates and quantiles, distinct counts, first/last values,
 products, correlations and covariances, boolean any/all, scalar replacement,
 membership, conditional, scalar-order, positive/negative string, blank, regex,
-and column-equality filtering, string/range/null/LIKE/blank predicate markers,
+column-equality/order, and column-range filtering,
+string/range/null/LIKE/blank predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
@@ -407,6 +410,11 @@ df:filter_regex("name", "^a")
 df:filter_not_regex("name", "^a")
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
+df:filter_less_column("score", "bonus")
+df:filter_less_equal_column("score", "bonus")
+df:filter_greater_column("score", "bonus")
+df:filter_greater_equal_column("score", "bonus")
+df:filter_between_columns("score", "score", "bonus")
 df:contains("name", "a")
 df:starts_with("name", "a")
 df:ends_with("name", "a")
