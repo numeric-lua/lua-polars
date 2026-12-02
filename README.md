@@ -107,7 +107,8 @@ end
   `sqrt`/`cbrt`/`ln`/`log10`/`pow`/`sin`/`cos`/`tan`/`asin`/`acos` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
-  `modulo_columns` derived columns and
+  `modulo_columns`, plus horizontal `sum_columns`/`mean_columns`/
+  `min_columns`/`max_columns`/`count_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
   `greater_columns`/`greater_equal_columns` markers and
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
@@ -214,8 +215,8 @@ coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
 logged, exponentiated, rooted, logarithmic, powered, trigonometric,
-scalar-arithmetic, and row-wise arithmetic columns, row-wise column
-comparisons and Boolean logic, aggregate and mode null fills,
+scalar-arithmetic, row-wise arithmetic, and horizontal aggregate columns,
+row-wise column comparisons and Boolean logic, aggregate and mode null fills,
 calendar, clock, quarter, week, weekday, ordinal-day, second,
 and epoch extraction, temporal casts and formatting, scalar dtype casts,
 seeded
@@ -467,6 +468,11 @@ df:subtract_columns("score", "bonus")
 df:multiply_columns("score", "bonus")
 df:divide_columns("score", "bonus")
 df:modulo_columns("score", "bonus")
+df:sum_columns({ "score", "bonus" })
+df:mean_columns({ "score", "bonus" })
+df:min_columns({ "score", "bonus" })
+df:max_columns({ "score", "bonus" })
+df:count_columns({ "score", "bonus" })
 df:equal_columns("score", "bonus")
 df:not_equal_columns("score", "bonus")
 df:less_columns("score", "bonus")

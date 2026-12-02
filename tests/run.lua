@@ -7241,6 +7241,75 @@ test("row position helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed row error")
 end)
 
+test("horizontal helpers aggregate numeric and mixed columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\n1,10\n2,20\n3,\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local sum = df:sum_columns({ "a", "b" })
+  eq(sum:to_table()[1].sum_columns, 11)
+  eq(sum:to_table()[2].sum_columns, 22)
+  eq(sum:to_table()[3].sum_columns, polars.null)
+  sum:close()
+  local mean = df:mean_columns({ "a", "b" })
+  eq(mean:to_table()[1].mean_columns, 5.5)
+  eq(mean:to_table()[2].mean_columns, 11)
+  mean:close()
+  local minimum = df:min_columns({ "a", "b" }, "low")
+  eq(minimum:to_table()[1].low, 1)
+  eq(minimum:to_table()[3].low, 3)
+  minimum:close()
+  local maximum = df:max_columns({ "a", "b" })
+  eq(maximum:to_table()[1].max_columns, 10)
+  eq(maximum:to_table()[3].max_columns, 3)
+  maximum:close()
+  local count = df:count_columns({ "a", "b" })
+  eq(count:to_table()[1].count_columns, 2)
+  eq(count:to_table()[3].count_columns, 1)
+  count:close()
+  local mixed = df:count_columns({ "a", "b" }, "present")
+  eq(mixed:to_table()[1].present, 2)
+  mixed:close()
+  df:close()
+end)
+
+test("horizontal helpers reject invalid columns", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "sum_columns", "mean_columns", "min_columns",
+      "max_columns", "count_columns" }) do
+    local ok, err = pcall(function() df[method](df, {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, { "score", "missing" }) end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, { "score", "score" }) end)
+    eq(ok, false, method .. " accepted a duplicate column")
+    truthy(tostring(err):find("duplicate", 1, true),
+      method .. " duplicate error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "sum_columns", "mean_columns", "min_columns",
+      "max_columns" }) do
+    local ok, err = pcall(function() df[method](df, { "score", "name" }) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:count_columns({ "name", "team" }, "score")
+  end)
+  eq(ok, false, "count_columns accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "count_columns collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:sum_columns({ "score" }) end)
+  eq(ok, false, "closed sum_columns accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed sum_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -2489,6 +2489,55 @@ local remainder = df:modulo_columns("score", "bonus")
 Non-numeric or unknown operands, empty or colliding output names, and closed
 frames are errors.
 
+### `df:sum_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise sum of a non-empty list of numeric columns, named `name`
+(default `"sum_columns"`). A null operand makes the row result null.
+
+```lua
+local total = df:sum_columns({ "score", "bonus" })
+```
+
+### `df:mean_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise mean of a non-empty list of numeric columns, named `name`
+(default `"mean_columns"`). A null operand makes the row result null.
+
+```lua
+local average = df:mean_columns({ "score", "bonus" })
+```
+
+### `df:min_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise minimum of a non-empty list of numeric columns, named
+`name` (default `"min_columns"`). Null operands are ignored.
+
+```lua
+local lowest = df:min_columns({ "score", "bonus" })
+```
+
+### `df:max_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise maximum of a non-empty list of numeric columns, named
+`name` (default `"max_columns"`). Null operands are ignored.
+
+```lua
+local highest = df:max_columns({ "score", "bonus" })
+```
+
+### `df:count_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of non-null values across a non-empty list of
+columns, named `name` (default `"count_columns"`). Columns may have any dtype.
+
+```lua
+local present = df:count_columns({ "score", "bonus" })
+```
+
+Empty, non-contiguous, duplicate, unknown, or non-numeric (except for
+`count_columns`) column lists, empty or colliding output names, and closed
+frames are errors.
+
 ### `df:equal_columns(left, right [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"equal_columns"`) for

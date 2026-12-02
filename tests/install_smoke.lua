@@ -607,6 +607,26 @@ do
   check(tailless:shape() == 3, "unexpected drop_last shape")
   tailless:close()
 end
+do
+  local sum = row_tools:sum_columns({ "score" })
+  check(sum:to_table()[1].sum_columns == 10, "unexpected horizontal sum")
+  sum:close()
+  local mean = row_tools:mean_columns({ "score" })
+  check(mean:to_table()[1].mean_columns == 10, "unexpected horizontal mean")
+  mean:close()
+  local minimum = row_tools:min_columns({ "score" })
+  check(minimum:to_table()[1].min_columns == 10,
+    "unexpected horizontal minimum")
+  minimum:close()
+  local maximum = row_tools:max_columns({ "score" })
+  check(maximum:to_table()[1].max_columns == 10,
+    "unexpected horizontal maximum")
+  maximum:close()
+  local count = row_tools:count_columns({ "score" })
+  check(count:to_table()[1].count_columns == 1,
+    "unexpected horizontal count")
+  count:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

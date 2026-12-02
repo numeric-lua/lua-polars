@@ -3420,6 +3420,68 @@ function DataFrame:modulo_columns(left, right, name)
   return binary_arithmetic(self, left, right, "%", "modulo_columns", name)
 end
 
+local function horizontal_columns(frame, columns, label, numeric)
+  local selected = subset_columns(frame, columns, label)
+  if selected == nil then
+    error(label .. " columns must be a column name or a list of names", 2)
+  end
+  local names = {}
+  for _, name in ipairs(selected) do
+    names[#names + 1] = numeric and numeric_column_name(frame, name, label)
+      or name
+  end
+  return names
+end
+
+local function horizontal_expression(names, separator)
+  local parts = {}
+  for _, name in ipairs(names) do
+    parts[#parts + 1] = quote_identifier(name)
+  end
+  return table.concat(parts, separator)
+end
+
+-- Appends the row-wise sum of a numeric column list.
+function DataFrame:sum_columns(columns, name)
+  local names = horizontal_columns(self, columns, "sum_columns", true)
+  return append_expression(self, name,
+    "(" .. horizontal_expression(names, " + ") .. ")", "sum_columns")
+end
+
+-- Appends the row-wise mean of a numeric column list.
+function DataFrame:mean_columns(columns, name)
+  local names = horizontal_columns(self, columns, "mean_columns", true)
+  return append_expression(self, name,
+    "((" .. horizontal_expression(names, " + ") .. ") / " ..
+    tostring(#names) .. ")", "mean_columns")
+end
+
+-- Appends the row-wise minimum of a numeric column list.
+function DataFrame:min_columns(columns, name)
+  local names = horizontal_columns(self, columns, "min_columns", true)
+  return append_expression(self, name,
+    "LEAST(" .. horizontal_expression(names, ", ") .. ")", "min_columns")
+end
+
+-- Appends the row-wise maximum of a numeric column list.
+function DataFrame:max_columns(columns, name)
+  local names = horizontal_columns(self, columns, "max_columns", true)
+  return append_expression(self, name,
+    "GREATEST(" .. horizontal_expression(names, ", ") .. ")", "max_columns")
+end
+
+-- Appends the row-wise non-null count of a column list.
+function DataFrame:count_columns(columns, name)
+  local names = horizontal_columns(self, columns, "count_columns", false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " IS NULL THEN 0 ELSE 1 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "count_columns")
+end
+
 local function column_comparison(self, left, right, operator, label, name)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)

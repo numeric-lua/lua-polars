@@ -484,7 +484,17 @@
   and preserve every earlier default;
 - validation covers zero, fractional, or out-of-range positions, negative or
   fractional counts, empty results, and closed frames;
-- `./scripts/test.sh` passes 286 tests; `./scripts/smoke.sh` and
+- five horizontal-aggregate additions:
+  - `df:sum_columns(columns [, name])` and
+    `df:mean_columns(columns [, name])` append row-wise aggregates;
+  - `df:min_columns(columns [, name])` and
+    `df:max_columns(columns [, name])` append row-wise extrema;
+  - `df:count_columns(columns [, name])` counts non-null values per row;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty, unknown, duplicate, or non-numeric column lists,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 288 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
