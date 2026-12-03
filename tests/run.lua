@@ -7656,6 +7656,67 @@ test("summary statistics reject invalid columns", function()
   truthy(tostring(err):find("closed", 1, true), "closed range error")
 end)
 
+test("grouped quantile and spread helpers aggregate groups", function()
+  local df = polars.read_csv(fixture)
+  local median = df:group_quantile("team", "score", 0.5):sort("team")
+  eq(median:to_table()[1].quantile, 8.5)
+  eq(median:to_table()[2].quantile, 9)
+  median:close()
+  local q1 = df:group_q1("team", "score"):sort("team")
+  eq(q1:to_table()[1].q1, 6.75)
+  eq(q1:to_table()[2].q1, 8)
+  q1:close()
+  local q3 = df:group_q3("team", "score"):sort("team")
+  eq(q3:to_table()[1].q3, 10.25)
+  eq(q3:to_table()[2].q3, 9.5)
+  q3:close()
+  local iqr = df:group_iqr("team", "score"):sort("team")
+  eq(iqr:to_table()[1].iqr, 3.5)
+  eq(iqr:to_table()[2].iqr, 1.5)
+  iqr:close()
+  local spread = df:group_range("team", "score"):sort("team")
+  eq(spread:to_table()[1].range, 7)
+  eq(spread:to_table()[2].range, 3)
+  spread:close()
+  local named = df:group_q1("team", "score", "lower")
+  eq(named:schema().lower ~= nil, true)
+  named:close()
+  df:close()
+end)
+
+test("grouped quantile and spread helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_q1", "group_q3", "group_iqr",
+      "group_range" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  for _, probability in ipairs({ -0.1, 1.1, 0 / 0, math.huge }) do
+    local ok, err = pcall(function()
+      df:group_quantile("team", "score", probability)
+    end)
+    eq(ok, false, "group_quantile accepted an invalid probability")
+    truthy(tostring(err):find("between 0 and 1", 1, true),
+      "group_quantile probability error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_q1("team", "score", "team")
+  end)
+  eq(ok, false, "group_q1 accepted a colliding name")
+  truthy(tostring(err):find("collides with a group key", 1, true),
+    "group_q1 collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:group_iqr("team", "score") end)
+  eq(ok, false, "closed group_iqr accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed group_iqr error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

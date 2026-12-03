@@ -1521,6 +1521,54 @@ Keys must be non-empty, distinct, and existing. Boolean aggregates require
 `bool` columns; output names must not collide with group keys; closed frames are
 errors.
 
+### `df:group_quantile(keys, column, probability [, name]) -> DataFrame`
+
+Groups numeric rows and appends the continuous quantile for a probability in
+`[0, 1]`, named `name` (default `"quantile"`).
+
+```lua
+local medians = df:group_quantile("team", "score", 0.5)
+```
+
+### `df:group_q1(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the first quartile, named `name` (default
+`"q1"`).
+
+```lua
+local lower = df:group_q1("team", "score")
+```
+
+### `df:group_q3(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the third quartile, named `name` (default
+`"q3"`).
+
+```lua
+local upper = df:group_q3("team", "score")
+```
+
+### `df:group_iqr(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the interquartile range, named `name` (default
+`"iqr"`).
+
+```lua
+local spread = df:group_iqr("team", "score")
+```
+
+### `df:group_range(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends `max - min`, named `name` (default `"range"`).
+
+```lua
+local spread = df:group_range("team", "score")
+```
+
+Keys must be non-empty, distinct, and existing. Aggregate columns must be
+numeric; probabilities must be finite and within `[0, 1]`; output names must not
+collide with group keys; closed frames are errors.
+
 ### `df:value_counts(columns [, options]) -> DataFrame`
 
 Counts the distinct combinations of one or more key columns. The result keeps

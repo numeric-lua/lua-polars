@@ -556,7 +556,17 @@
   every earlier default;
 - validation covers non-numeric or unknown columns, empty names, empty frames,
   and closed frames;
-- `./scripts/test.sh` passes 299 tests; `./scripts/smoke.sh` and
+- five grouped-quantile additions:
+  - `df:group_quantile(keys, column, probability [, name])`;
+  - `df:group_q1(keys, column [, name])` and
+    `df:group_q3(keys, column [, name])`;
+  - `df:group_iqr(keys, column [, name])` and
+    `df:group_range(keys, column [, name])`;
+- these additions reuse the existing `group_by` SQL entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric aggregate columns, unknown columns or keys,
+  invalid probabilities, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 301 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

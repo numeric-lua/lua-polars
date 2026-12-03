@@ -4424,6 +4424,61 @@ function DataFrame:group_var(keys, column, name)
     name)
 end
 
+local function group_numeric_expression(self, keys, column, expression,
+    default, label, name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  name = group_output_name(keys, name, default, label)
+  return self:group_by(keys, {
+    expression(source) .. " AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups numeric rows and appends a continuous quantile.
+function DataFrame:group_quantile(keys, column, probability, name)
+  if type(probability) ~= "number" or probability ~= probability or
+      probability == math.huge or probability == -math.huge or
+      probability < 0 or probability > 1 then
+    error("group_quantile probability must be a finite number between 0 and 1",
+      2)
+  end
+  return group_numeric_expression(self, keys, column, function(source)
+    return "QUANTILE_CONT(" .. quote_identifier(source) .. ", " ..
+      string.format("%.17g", probability) .. ")"
+  end, "quantile", "group_quantile", name)
+end
+
+-- Groups numeric rows and appends the first quartile.
+function DataFrame:group_q1(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "QUANTILE_CONT(" .. quote_identifier(source) .. ", 0.25)"
+  end, "q1", "group_q1", name)
+end
+
+-- Groups numeric rows and appends the third quartile.
+function DataFrame:group_q3(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "QUANTILE_CONT(" .. quote_identifier(source) .. ", 0.75)"
+  end, "q3", "group_q3", name)
+end
+
+-- Groups numeric rows and appends the interquartile range.
+function DataFrame:group_iqr(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "(QUANTILE_CONT(" .. column .. ", 0.75) - QUANTILE_CONT(" ..
+      column .. ", 0.25))"
+  end, "iqr", "group_iqr", name)
+end
+
+-- Groups numeric rows and appends max minus min.
+function DataFrame:group_range(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "(MAX(" .. column .. ") - MIN(" .. column .. "))"
+  end, "range", "group_range", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

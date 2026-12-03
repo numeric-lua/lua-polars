@@ -715,6 +715,24 @@ do
   check(summary.min == 5 and summary.median == 9 and summary.max == 12,
     "unexpected five-number summary")
 end
+do
+  local quantile = row_tools:group_quantile("team", "score", 0.5):sort("team")
+  check(quantile:to_table()[1].quantile == 8.5,
+    "unexpected group_quantile")
+  quantile:close()
+  local q1 = row_tools:group_q1("team", "score"):sort("team")
+  check(q1:to_table()[1].q1 == 6.75, "unexpected group_q1")
+  q1:close()
+  local q3 = row_tools:group_q3("team", "score"):sort("team")
+  check(q3:to_table()[1].q3 == 10.25, "unexpected group_q3")
+  q3:close()
+  local iqr = row_tools:group_iqr("team", "score"):sort("team")
+  check(iqr:to_table()[1].iqr == 3.5, "unexpected group_iqr")
+  iqr:close()
+  local spread = row_tools:group_range("team", "score"):sort("team")
+  check(spread:to_table()[1].range == 7, "unexpected group_range")
+  spread:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
