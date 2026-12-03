@@ -2391,6 +2391,57 @@ function DataFrame:quantile(column, probability)
   return query_value(self, query)
 end
 
+-- Returns the minimum and maximum of a numeric column.
+function DataFrame:min_max(column)
+  local source = numeric_column_name(self, column, "min_max")
+  return { min = self:min(source), max = self:max(source) }
+end
+
+-- Returns max minus min for a numeric column.
+function DataFrame:range(column)
+  local source = numeric_column_name(self, column, "range")
+  local low = self:min(source)
+  local high = self:max(source)
+  if type(low) ~= "number" or type(high) ~= "number" then
+    return json.null
+  end
+  return high - low
+end
+
+-- Returns the midpoint of the numeric min and max.
+function DataFrame:midrange(column)
+  local source = numeric_column_name(self, column, "midrange")
+  local low = self:min(source)
+  local high = self:max(source)
+  if type(low) ~= "number" or type(high) ~= "number" then
+    return json.null
+  end
+  return (low + high) / 2
+end
+
+-- Returns the interquartile range of a numeric column.
+function DataFrame:iqr(column)
+  local source = numeric_column_name(self, column, "iqr")
+  local q1 = self:quantile(source, 0.25)
+  local q3 = self:quantile(source, 0.75)
+  if type(q1) ~= "number" or type(q3) ~= "number" then
+    return json.null
+  end
+  return q3 - q1
+end
+
+-- Returns a five-number summary of a numeric column.
+function DataFrame:five_number_summary(column)
+  local source = numeric_column_name(self, column, "five_number_summary")
+  return {
+    min = self:min(source),
+    q1 = self:quantile(source, 0.25),
+    median = self:median(source),
+    q3 = self:quantile(source, 0.75),
+    max = self:max(source),
+  }
+end
+
 -- Sample covariance between two numeric columns.
 function DataFrame:covar(left, right)
   if type(left) ~= "string" or left == "" then

@@ -1635,6 +1635,53 @@ Non-string, empty, or unknown column names, non-numeric or out-of-range
 probabilities, and closed frames are errors. A Polars type error is surfaced
 when an aggregate is not supported for the column's dtype.
 
+### `df:min_max(column) -> table`
+
+Returns `{ min = ..., max = ... }` for one numeric column. Empty or all-null
+columns return `polars.null` for both fields.
+
+```lua
+local bounds = df:min_max("score")
+```
+
+### `df:range(column) -> number|nil`
+
+Returns `max - min` for one numeric column, or `polars.null` when no numeric
+bounds exist.
+
+```lua
+local spread = df:range("score")
+```
+
+### `df:midrange(column) -> number|nil`
+
+Returns `(min + max) / 2` for one numeric column, or `polars.null` when no
+numeric bounds exist.
+
+```lua
+local middle = df:midrange("score")
+```
+
+### `df:iqr(column) -> number|nil`
+
+Returns the interquartile range (`Q3 - Q1`) for one numeric column, or
+`polars.null` when quantiles are unavailable.
+
+```lua
+local spread = df:iqr("score")
+```
+
+### `df:five_number_summary(column) -> table`
+
+Returns `{ min, q1, median, q3, max }` for one numeric column. Unavailable
+values are `polars.null`.
+
+```lua
+local summary = df:five_number_summary("score")
+```
+
+Non-numeric or unknown columns, empty names, and closed frames are errors.
+
 ### `df:n_unique([column]) -> integer`
 
 Without an argument returns the number of distinct full rows. With one column

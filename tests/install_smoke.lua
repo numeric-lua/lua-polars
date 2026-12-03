@@ -705,6 +705,16 @@ do
     "unexpected group_count_false value")
   count_false:close()
 end
+do
+  local bounds = row_tools:min_max("score")
+  check(bounds.min == 5 and bounds.max == 12, "unexpected min_max")
+  check(row_tools:range("score") == 7, "unexpected range")
+  check(row_tools:midrange("score") == 8.5, "unexpected midrange")
+  check(row_tools:iqr("score") == 3, "unexpected iqr")
+  local summary = row_tools:five_number_summary("score")
+  check(summary.min == 5 and summary.median == 9 and summary.max == 12,
+    "unexpected five-number summary")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

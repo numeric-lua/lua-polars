@@ -547,7 +547,16 @@
   symbols, and preserve every earlier default;
 - validation covers non-Boolean aggregate columns, unknown columns or keys,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 297 tests; `./scripts/smoke.sh` and
+- five numeric summary additions:
+  - `df:min_max(column)` returns a `min`/`max` table;
+  - `df:range(column)` and `df:midrange(column)` return spread values;
+  - `df:iqr(column)` returns the interquartile range;
+  - `df:five_number_summary(column)` returns min/Q1/median/Q3/max;
+- these additions reuse existing aggregates, add no C ABI symbols, and preserve
+  every earlier default;
+- validation covers non-numeric or unknown columns, empty names, empty frames,
+  and closed frames;
+- `./scripts/test.sh` passes 299 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

@@ -92,6 +92,7 @@ end
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`n_unique`/`first`/`last`/`product`/`corr`/`covar`/`covar_pop`,
+  `min_max`/`range`/`midrange`/`iqr`/`five_number_summary`,
   `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`,
   `filter_true`/`filter_false`/`filter_null`/`filter_not_null`/
   `filter_between`/`filter_eq`/`filter_ne`/`filter_less`/
@@ -215,8 +216,9 @@ Parquet column projections, row windows, low-memory and rechunk reads,
 compression codecs, statistics and chunk-size writer options, JSON array/JSON
 Lines round-trips, lenient JSON Lines parsing, and JSON Lines string output,
 CSV low-memory and rechunked reads and CSV text output, scalar counts,
-statistical aggregates and quantiles, distinct counts, first/last values,
-products, correlations and covariances, boolean any/all, scalar replacement,
+statistical aggregates, spread/five-number summaries and quantiles, distinct
+counts, first/last values, products, correlations and covariances, boolean
+any/all, scalar replacement,
 membership, conditional, scalar-order, positive/negative string, blank, regex,
 column-equality/order, and column-range filtering,
 string/range/null/LIKE/blank predicate markers,
@@ -390,6 +392,11 @@ df:min("score")
 df:max("score")
 df:median("score")
 df:quantile("score", 0.5)
+df:min_max("score")
+df:range("score")
+df:midrange("score")
+df:iqr("score")
+df:five_number_summary("score")
 df:n_unique()
 df:n_unique("team")
 df:first("name")
