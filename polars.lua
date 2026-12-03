@@ -4356,6 +4356,57 @@ function DataFrame:group_max(keys, column, name)
   return group_numeric(self, keys, column, "MAX", "max", "group_max", name)
 end
 
+-- Groups numeric rows and appends a median.
+function DataFrame:group_median(keys, column, name)
+  return group_numeric(self, keys, column, "MEDIAN", "median", "group_median",
+    name)
+end
+
+-- Groups numeric rows and appends a sample standard deviation.
+function DataFrame:group_std(keys, column, name)
+  return group_numeric(self, keys, column, "STDDEV", "std", "group_std", name)
+end
+
+-- Groups numeric rows and appends a sample variance.
+function DataFrame:group_var(keys, column, name)
+  return group_numeric(self, keys, column, "VARIANCE", "var", "group_var",
+    name)
+end
+
+local function group_value(self, keys, column, function_name, default, label,
+    name)
+  keys = group_keys(self, keys, label)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, label)[1]
+  name = group_output_name(keys, name, default, label)
+  return self:group_by(keys, {
+    function_name .. "(" .. quote_identifier(source) .. ") AS " ..
+      quote_identifier(name),
+  })
+end
+
+-- Groups rows and appends the distinct count of one column.
+function DataFrame:group_n_unique(keys, column, name)
+  keys = group_keys(self, keys, "group_n_unique")
+  if type(column) ~= "string" or column == "" then
+    error("group_n_unique column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "group_n_unique")[1]
+  name = group_output_name(keys, name, "n_unique", "group_n_unique")
+  return self:group_by(keys, {
+    "COUNT(DISTINCT " .. quote_identifier(source) .. ") AS " ..
+      quote_identifier(name),
+  })
+end
+
+-- Groups rows and appends the first value of one column.
+function DataFrame:group_first(keys, column, name)
+  return group_value(self, keys, column, "FIRST", "first", "group_first",
+    name)
+end
+
 function DataFrame:group_by(keys, aggregates)
   keys = as_list(keys, "group keys")
   if type(aggregates) ~= "table" or #aggregates == 0 then

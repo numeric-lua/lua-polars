@@ -1376,6 +1376,56 @@ Keys must be a non-empty list of distinct existing column names. Aggregate
 columns must be numeric; output names must not collide with group keys; closed
 frames are errors.
 
+### `df:group_median(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the median of one numeric column, named `name`
+(default `"median"`).
+
+```lua
+local medians = df:group_median("team", "score")
+```
+
+### `df:group_std(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the sample standard deviation of one numeric column,
+named `name` (default `"std"`).
+
+```lua
+local deviations = df:group_std("team", "score")
+```
+
+### `df:group_var(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the sample variance of one numeric column, named `name`
+(default `"var"`).
+
+```lua
+local variances = df:group_var("team", "score")
+```
+
+### `df:group_n_unique(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the count of distinct non-null values in one column,
+named `name` (default `"n_unique"`). Any column dtype is accepted.
+
+```lua
+local counts = df:group_n_unique("team", "score")
+```
+
+### `df:group_first(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the first value of one column, named `name` (default
+`"first"`). Any column dtype is accepted; row order inside a group may be
+nondeterministic.
+
+```lua
+local firsts = df:group_first("team", "score")
+```
+
+Keys must be non-empty, distinct, and existing. Numeric aggregates require
+numeric columns; output names must not collide with group keys; closed frames
+are errors.
+
 ### `df:value_counts(columns [, options]) -> DataFrame`
 
 Counts the distinct combinations of one or more key columns. The result keeps

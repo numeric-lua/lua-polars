@@ -7449,6 +7449,67 @@ test("group convenience helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed group_count error")
 end)
 
+test("grouped median, spread, distinct, and first helpers", function()
+  local df = polars.read_csv(fixture)
+  local median = df:group_median("team", "score"):sort("team")
+  eq(median:to_table()[1].median, 8.5)
+  eq(median:to_table()[2].median, 9)
+  median:close()
+  local std = df:group_std("team", "score"):sort("team")
+  truthy(math.abs(std:to_table()[1].std - 4.9497474683058) < 1e-12,
+    "unexpected grouped std")
+  truthy(math.abs(std:to_table()[2].std - 1.5275252316519) < 1e-12,
+    "unexpected grouped std")
+  std:close()
+  local variance = df:group_var("team", "score"):sort("team")
+  eq(variance:to_table()[1].var, 24.5)
+  truthy(math.abs(variance:to_table()[2].var - 2.3333333333333) < 1e-12,
+    "unexpected grouped variance")
+  variance:close()
+  local distinct = df:group_n_unique("team", "score"):sort("team")
+  eq(distinct:to_table()[1].n_unique, 2)
+  eq(distinct:to_table()[2].n_unique, 3)
+  distinct:close()
+  local first = df:group_first("team", "score"):sort("team")
+  truthy(first:to_table()[1].first == 5 or first:to_table()[1].first == 12,
+    "unexpected grouped first blue value")
+  local red_first = first:to_table()[2].first
+  truthy(red_first == 7 or red_first == 9 or red_first == 10,
+    "unexpected grouped first red value")
+  first:close()
+  df:close()
+end)
+
+test("grouped median, spread, distinct, and first reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_median", "group_std", "group_var" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_median", "group_std", "group_var",
+      "group_n_unique", "group_first" }) do
+    local ok, err = pcall(function() df[method](df, "team", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, {}, "score") end)
+    eq(ok, false, method .. " accepted empty keys")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty key error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:group_n_unique("team", "score", "team") end)
+  eq(ok, false, "group_n_unique accepted a colliding name")
+  truthy(tostring(err):find("collides with a group key", 1, true),
+    "group_n_unique collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:group_median("team", "score") end)
+  eq(ok, false, "closed group_median accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_median error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

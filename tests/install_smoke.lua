@@ -665,6 +665,26 @@ do
   check(maximum:to_table()[1].max == 12, "unexpected group_max value")
   maximum:close()
 end
+do
+  local median = row_tools:group_median("team", "score"):sort("team")
+  check(median:to_table()[1].median == 8.5,
+    "unexpected group_median value")
+  median:close()
+  local std = row_tools:group_std("team", "score"):sort("team")
+  check(math.abs(std:to_table()[1].std - 4.9497474683058) < 1e-12,
+    "unexpected group_std value")
+  std:close()
+  local variance = row_tools:group_var("team", "score"):sort("team")
+  check(variance:to_table()[1].var == 24.5, "unexpected group_var value")
+  variance:close()
+  local distinct = row_tools:group_n_unique("team", "score"):sort("team")
+  check(distinct:to_table()[1].n_unique == 2,
+    "unexpected group_n_unique value")
+  distinct:close()
+  local first = row_tools:group_first("team", "score"):sort("team")
+  check(first:to_table()[1].first ~= nil, "unexpected group_first value")
+  first:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

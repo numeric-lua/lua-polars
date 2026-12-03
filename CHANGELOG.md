@@ -515,7 +515,17 @@
   symbols, and preserve every earlier default;
 - validation covers empty, duplicate, unknown, or non-string keys, non-numeric
   aggregate columns, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 292 tests; `./scripts/smoke.sh` and
+- five grouped-statistic additions:
+  - `df:group_median(keys, column [, name])`,
+    `df:group_std(keys, column [, name])`, and
+    `df:group_var(keys, column [, name])` aggregate numeric groups;
+  - `df:group_n_unique(keys, column [, name])` counts distinct non-null values;
+  - `df:group_first(keys, column [, name])` appends the first group value;
+- these additions reuse the existing `group_by` SQL entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric aggregate columns, unknown columns or keys,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 294 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
