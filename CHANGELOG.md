@@ -537,7 +537,17 @@
   data page offsets; every earlier field and signature is unchanged;
 - validation covers invalid 1-based row-group or column indexes and missing
   files;
-- `./scripts/test.sh` passes 295 tests; `./scripts/smoke.sh` and
+- five grouped last/Boolean additions:
+  - `df:group_last(keys, column [, name])` appends the last group value;
+  - `df:group_any(keys, column [, name])` and
+    `df:group_all(keys, column [, name])` aggregate `bool` groups;
+  - `df:group_count_true(keys, column [, name])` and
+    `df:group_count_false(keys, column [, name])` count Boolean values;
+- these additions reuse the existing `group_by` SQL entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-Boolean aggregate columns, unknown columns or keys,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 297 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

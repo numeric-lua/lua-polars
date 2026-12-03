@@ -7552,6 +7552,62 @@ test("grouped median, spread, distinct, and first reject invalid arguments", fun
     "closed group_median error")
 end)
 
+test("grouped last and Boolean helpers aggregate groups", function()
+  local df = polars.read_csv(fixture)
+  local last = df:group_last("team", "active"):sort("team")
+  eq(last:to_table()[1].last, true)
+  eq(last:to_table()[2].last, false)
+  last:close()
+  local any = df:group_any("team", "active"):sort("team")
+  eq(any:to_table()[1].any, true)
+  eq(any:to_table()[2].any, true)
+  any:close()
+  local all = df:group_all("team", "active"):sort("team")
+  eq(all:to_table()[1].all, false)
+  eq(all:to_table()[2].all, false)
+  all:close()
+  local count_true = df:group_count_true("team", "active"):sort("team")
+  eq(count_true:to_table()[1].count_true, 1)
+  eq(count_true:to_table()[2].count_true, 2)
+  count_true:close()
+  local count_false = df:group_count_false("team", "active"):sort("team")
+  eq(count_false:to_table()[1].count_false, 1)
+  eq(count_false:to_table()[2].count_false, 1)
+  count_false:close()
+  local last_name = df:group_last("team", "name"):sort("team")
+  eq(last_name:to_table()[1].last, "duda")
+  eq(last_name:to_table()[2].last, "eva")
+  last_name:close()
+  df:close()
+end)
+
+test("grouped last and Boolean helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_any", "group_all", "group_count_true",
+      "group_count_false" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("bool dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:group_last("team", "missing") end)
+  eq(ok, false, "group_last accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "group_last unknown error: " .. tostring(err))
+  ok, err = pcall(function() df:group_any("team", "active", "team") end)
+  eq(ok, false, "group_any accepted a colliding name")
+  truthy(tostring(err):find("collides with a group key", 1, true),
+    "group_any collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:group_all("team", "active") end)
+  eq(ok, false, "closed group_all accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed group_all error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

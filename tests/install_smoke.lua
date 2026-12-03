@@ -685,6 +685,26 @@ do
   check(first:to_table()[1].first ~= nil, "unexpected group_first value")
   first:close()
 end
+do
+  local last = row_tools:group_last("team", "active"):sort("team")
+  check(last:to_table()[1].last == true, "unexpected group_last value")
+  last:close()
+  local any = row_tools:group_any("team", "active"):sort("team")
+  check(any:to_table()[1].any == true, "unexpected group_any value")
+  any:close()
+  local all = row_tools:group_all("team", "active"):sort("team")
+  check(all:to_table()[1].all == false, "unexpected group_all value")
+  all:close()
+  local count_true = row_tools:group_count_true("team", "active"):sort("team")
+  check(count_true:to_table()[1].count_true == 1,
+    "unexpected group_count_true value")
+  count_true:close()
+  local count_false =
+    row_tools:group_count_false("team", "active"):sort("team")
+  check(count_false:to_table()[1].count_false == 1,
+    "unexpected group_count_false value")
+  count_false:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

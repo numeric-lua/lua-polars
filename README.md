@@ -124,8 +124,9 @@ end
   `to_i32`/`to_i64`/`to_f64`/`to_str`/`to_bool` cast copies, `top_k`/`bottom_k`,
   group-by with `group_count`/`group_sum`/`group_mean`/`group_min`/
   `group_max`/`group_median`/`group_std`/`group_var`/`group_n_unique`/
-  `group_first`, `value_counts`, drop, rename, and with-columns that preserve
-  column order
+  `group_first`/`group_last`/`group_any`/`group_all`/`group_count_true`/
+  `group_count_false`, `value_counts`, drop, rename, and with-columns that
+  preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
 - row-oriented `to_table()`, `to_json([options])` for compact, pretty, or JSON
@@ -599,6 +600,11 @@ df:group_std("team", "score")
 df:group_var("team", "score")
 df:group_n_unique("team", "score")
 df:group_first("team", "score")
+df:group_last("team", "score")
+df:group_any("team", "active")
+df:group_all("team", "active")
+df:group_count_true("team", "active")
+df:group_count_false("team", "active")
 df:value_counts("team")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)

@@ -4407,6 +4407,53 @@ function DataFrame:group_first(keys, column, name)
     name)
 end
 
+-- Groups rows and appends the last value of one column.
+function DataFrame:group_last(keys, column, name)
+  return group_value(self, keys, column, "LAST", "last", "group_last", name)
+end
+
+local function group_boolean(self, keys, column, expression, default, label,
+    name)
+  keys = group_keys(self, keys, label)
+  local source = boolean_column_name(self, column, label)
+  name = group_output_name(keys, name, default, label)
+  return self:group_by(keys, {
+    expression(source) .. " AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups rows and reports whether any bool value is true.
+function DataFrame:group_any(keys, column, name)
+  return group_boolean(self, keys, column, function(source)
+    return "MAX(CASE WHEN " .. quote_identifier(source) ..
+      " THEN true ELSE false END)"
+  end, "any", "group_any", name)
+end
+
+-- Groups rows and reports whether every bool value is true.
+function DataFrame:group_all(keys, column, name)
+  return group_boolean(self, keys, column, function(source)
+    return "MIN(CASE WHEN " .. quote_identifier(source) ..
+      " THEN true ELSE false END)"
+  end, "all", "group_all", name)
+end
+
+-- Groups rows and counts true bool values.
+function DataFrame:group_count_true(keys, column, name)
+  return group_boolean(self, keys, column, function(source)
+    return "SUM(CASE WHEN " .. quote_identifier(source) ..
+      " THEN 1 ELSE 0 END)"
+  end, "count_true", "group_count_true", name)
+end
+
+-- Groups rows and counts false bool values; nulls are not counted.
+function DataFrame:group_count_false(keys, column, name)
+  return group_boolean(self, keys, column, function(source)
+    return "SUM(CASE WHEN " .. quote_identifier(source) ..
+      " = false THEN 1 ELSE 0 END)"
+  end, "count_false", "group_count_false", name)
+end
+
 function DataFrame:group_by(keys, aggregates)
   keys = as_list(keys, "group keys")
   if type(aggregates) ~= "table" or #aggregates == 0 then

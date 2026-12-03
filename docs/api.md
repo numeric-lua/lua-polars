@@ -1471,6 +1471,56 @@ Keys must be non-empty, distinct, and existing. Numeric aggregates require
 numeric columns; output names must not collide with group keys; closed frames
 are errors.
 
+### `df:group_last(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the last value of one column, named `name` (default
+`"last"`). Any column dtype is accepted; row order inside a group may be
+nondeterministic.
+
+```lua
+local lasts = df:group_last("team", "score")
+```
+
+### `df:group_any(keys, column [, name]) -> DataFrame`
+
+Groups rows and reports whether any `bool` value is true, named `name`
+(default `"any"`). Nulls are treated as false.
+
+```lua
+local any = df:group_any("team", "active")
+```
+
+### `df:group_all(keys, column [, name]) -> DataFrame`
+
+Groups rows and reports whether every `bool` value is true, named `name`
+(default `"all"`). Nulls are treated as false.
+
+```lua
+local all = df:group_all("team", "active")
+```
+
+### `df:group_count_true(keys, column [, name]) -> DataFrame`
+
+Groups rows and counts true `bool` values, named `name` (default
+`"count_true"`). Nulls are not counted.
+
+```lua
+local truths = df:group_count_true("team", "active")
+```
+
+### `df:group_count_false(keys, column [, name]) -> DataFrame`
+
+Groups rows and counts false `bool` values, named `name` (default
+`"count_false"`). Nulls are not counted.
+
+```lua
+local falses = df:group_count_false("team", "active")
+```
+
+Keys must be non-empty, distinct, and existing. Boolean aggregates require
+`bool` columns; output names must not collide with group keys; closed frames are
+errors.
+
 ### `df:value_counts(columns [, options]) -> DataFrame`
 
 Counts the distinct combinations of one or more key columns. The result keeps
