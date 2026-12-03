@@ -3018,6 +3018,59 @@ function DataFrame:is_blank(column, name)
     "TRIM(" .. quote_identifier(source) .. ") = ''", "is_blank")
 end
 
+local function numeric_marker(self, column, condition, label, name)
+  local source = numeric_column_name(self, column, label)
+  return marker_frame(self, name, condition(source), label)
+end
+
+-- True when a numeric column is positive.
+function DataFrame:is_positive(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " > 0"
+  end, "is_positive", name)
+end
+
+-- True when a numeric column is negative.
+function DataFrame:is_negative(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " < 0"
+  end, "is_negative", name)
+end
+
+-- True when a numeric column is zero.
+function DataFrame:is_zero(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " = 0"
+  end, "is_zero", name)
+end
+
+local function integer_column_name(frame, column, label)
+  local source = numeric_column_name(frame, column, label)
+  if frame:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  return source
+end
+
+local function integer_marker(self, column, condition, label, name)
+  local source = integer_column_name(self, column, label)
+  return marker_frame(self, name, condition(source), label)
+end
+
+-- True when an integer column is even.
+function DataFrame:is_even(column, name)
+  return integer_marker(self, column, function(source)
+    return quote_identifier(source) .. " % 2 = 0"
+  end, "is_even", name)
+end
+
+-- True when an integer column is odd.
+function DataFrame:is_odd(column, name)
+  return integer_marker(self, column, function(source)
+    return quote_identifier(source) .. " % 2 <> 0"
+  end, "is_odd", name)
+end
+
 -- Appends the first non-null value across the selected columns.
 function DataFrame:coalesce(columns, name)
   local selected = subset_columns(self, columns, "coalesce")

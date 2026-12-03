@@ -577,7 +577,16 @@
   symbols, and preserve every earlier default;
 - validation covers non-string columns or separators, unknown columns or keys,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 303 tests; `./scripts/smoke.sh` and
+- five numeric-predicate additions:
+  - `df:is_positive(column [, name])`, `df:is_negative(column [, name])`, and
+    `df:is_zero(column [, name])` append sign markers;
+  - `df:is_even(column [, name])` and `df:is_odd(column [, name])` append
+    parity markers for integer columns;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric or unknown columns, non-integer parity inputs,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 305 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

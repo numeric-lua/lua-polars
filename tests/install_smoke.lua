@@ -756,6 +756,25 @@ do
     "unexpected group_count_blank")
   blank:close()
 end
+do
+  local positive = row_tools:is_positive("score")
+  check(positive:to_table()[1].is_positive == true,
+    "unexpected is_positive")
+  positive:close()
+  local negative = row_tools:is_negative("score")
+  check(negative:to_table()[1].is_negative == false,
+    "unexpected is_negative")
+  negative:close()
+  local zero = row_tools:is_zero("score")
+  check(zero:to_table()[1].is_zero == false, "unexpected is_zero")
+  zero:close()
+  local even = row_tools:is_even("score")
+  check(even:to_table()[1].is_even == true, "unexpected is_even")
+  even:close()
+  local odd = row_tools:is_odd("score")
+  check(odd:to_table()[1].is_odd == false, "unexpected is_odd")
+  odd:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

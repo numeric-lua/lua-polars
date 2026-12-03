@@ -104,7 +104,8 @@ end
   `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
   `filter_greater_equal_column`/`filter_between_columns`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
-  `is_null`/`is_not_null`/`like`/`not_like`/`is_blank` predicates,
+  `is_null`/`is_not_null`/`like`/`not_like`/`is_blank`,
+  `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd` predicates,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
@@ -223,7 +224,7 @@ counts, first/last values, products, correlations and covariances, boolean
 any/all, scalar replacement,
 membership, conditional, scalar-order, positive/negative string, blank, regex,
 column-equality/order, and column-range filtering,
-string/range/null/LIKE/blank predicate markers,
+string/range/null/LIKE/blank/numeric predicate markers,
 coalesced, trimmed, replaced, substring, padded, repeated, reversed,
 capitalized, left/right, split, substring-position, character, absolute,
 rounded, floored, ceiled, signed, standardized, min-max-scaled, centered,
@@ -452,6 +453,11 @@ df:is_not_null("note")
 df:like("name", "a%")
 df:not_like("name", "a%")
 df:is_blank("note")
+df:is_positive("score")
+df:is_negative("score")
+df:is_zero("score")
+df:is_even("score")
+df:is_odd("score")
 df:coalesce({ "note", "name" })
 df:concat_str({ "name", "team" }, "-")
 df:lower("name")

@@ -2333,6 +2333,54 @@ Unknown or non-string columns, wrong dtypes for `like`/`not_like`/`is_blank`,
 non-string or NUL patterns, empty or colliding marker names, and closed frames
 are errors.
 
+### `df:is_positive(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_positive"`) that is true
+when a numeric column is greater than zero. Nulls produce false.
+
+```lua
+local positive = df:is_positive("score")
+```
+
+### `df:is_negative(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_negative"`) that is true
+when a numeric column is less than zero.
+
+```lua
+local negative = df:is_negative("score")
+```
+
+### `df:is_zero(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_zero"`) that is true when a
+numeric column equals zero.
+
+```lua
+local zero = df:is_zero("score")
+```
+
+### `df:is_even(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_even"`) for an integer
+column whose value is divisible by two.
+
+```lua
+local even = df:is_even("score")
+```
+
+### `df:is_odd(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_odd"`) for an integer column
+whose value is not divisible by two.
+
+```lua
+local odd = df:is_odd("score")
+```
+
+Non-numeric or unknown columns, non-integer columns for `is_even`/`is_odd`,
+empty or colliding marker names, and closed frames are errors.
+
 ### `df:coalesce(columns [, name]) -> DataFrame`
 
 Appends a column named `name` (default `"coalesce"`) with the first non-null
