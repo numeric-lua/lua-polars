@@ -4479,6 +4479,67 @@ function DataFrame:group_range(keys, column, name)
   end, "range", "group_range", name)
 end
 
+local function group_text(self, keys, column, expression, default, label, name)
+  keys = group_keys(self, keys, label)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, label)[1]
+  if self:schema()[source] ~= "str" then
+    error(label .. " column must have str dtype", 2)
+  end
+  name = group_output_name(keys, name, default, label)
+  return self:group_by(keys, {
+    expression(source) .. " AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups text rows and appends the minimum value.
+function DataFrame:group_min_text(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MIN(" .. quote_identifier(source) .. ")"
+  end, "min_text", "group_min_text", name)
+end
+
+-- Groups text rows and appends the maximum value.
+function DataFrame:group_max_text(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(" .. quote_identifier(source) .. ")"
+  end, "max_text", "group_max_text", name)
+end
+
+local function text_separator(separator, label)
+  if type(separator) ~= "string" or separator:find("\0", 1, true) then
+    error(label .. " separator must be a string without NUL", 2)
+  end
+  return sql_scalar_literal(separator, label .. " separator")
+end
+
+-- Groups text rows and concatenates values.
+function DataFrame:group_concat(keys, column, separator, name)
+  local literal = text_separator(separator, "group_concat")
+  return group_text(self, keys, column, function(source)
+    return "STRING_AGG(" .. quote_identifier(source) .. ", " .. literal .. ")"
+  end, "concat", "group_concat", name)
+end
+
+-- Groups text rows and concatenates distinct values.
+function DataFrame:group_concat_distinct(keys, column, separator, name)
+  local literal = text_separator(separator, "group_concat_distinct")
+  return group_text(self, keys, column, function(source)
+    return "STRING_AGG(DISTINCT " .. quote_identifier(source) .. ", " ..
+      literal .. ")"
+  end, "concat_distinct", "group_concat_distinct", name)
+end
+
+-- Groups text rows and counts blank values.
+function DataFrame:group_count_blank(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN TRIM(" .. quote_identifier(source) ..
+      ") = '' THEN 1 ELSE 0 END)"
+  end, "count_blank", "group_count_blank", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

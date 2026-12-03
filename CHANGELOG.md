@@ -566,7 +566,18 @@
   symbols, and preserve every earlier default;
 - validation covers non-numeric aggregate columns, unknown columns or keys,
   invalid probabilities, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 301 tests; `./scripts/smoke.sh` and
+- five grouped-text additions:
+  - `df:group_min_text(keys, column [, name])` and
+    `df:group_max_text(keys, column [, name])` aggregate text extrema;
+  - `df:group_concat(keys, column, separator [, name])` and
+    `df:group_concat_distinct(keys, column, separator [, name])` concatenate
+    values;
+  - `df:group_count_blank(keys, column [, name])` counts blank strings;
+- these additions reuse the existing `group_by` SQL entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns or separators, unknown columns or keys,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 303 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

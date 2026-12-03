@@ -7717,6 +7717,87 @@ test("grouped quantile and spread helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed group_iqr error")
 end)
 
+test("grouped text helpers aggregate names and blanks", function()
+  local df = polars.read_csv(fixture)
+  local minimum = df:group_min_text("team", "name"):sort("team")
+  eq(minimum:to_table()[1].min_text, "caio")
+  eq(minimum:to_table()[2].min_text, "ana")
+  minimum:close()
+  local maximum = df:group_max_text("team", "name"):sort("team")
+  eq(maximum:to_table()[1].max_text, "duda")
+  eq(maximum:to_table()[2].max_text, "eva")
+  maximum:close()
+  local concat = df:group_concat("team", "name", "-"):sort("team")
+  truthy(concat:to_table()[1].concat:find("caio", 1, true) ~= nil,
+    "missing blue concat value")
+  truthy(concat:to_table()[1].concat:find("duda", 1, true) ~= nil,
+    "missing blue concat value")
+  truthy(concat:to_table()[2].concat:find("ana", 1, true) ~= nil,
+    "missing red concat value")
+  concat:close()
+  local distinct = df:group_concat_distinct("team", "name", ","):sort("team")
+  truthy(distinct:to_table()[1].concat_distinct:find("caio", 1, true) ~= nil,
+    "missing distinct concat value")
+  distinct:close()
+  df:close()
+
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\nx,\nx, \nx,a\n")
+  file:close()
+  local blanks = polars.read_csv(path)
+  local blank = blanks:group_count_blank("g", "s")
+  eq(blank:to_table()[1].count_blank, 1)
+  blank:close()
+  blanks:close()
+end)
+
+test("grouped text helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_min_text", "group_max_text",
+      "group_concat", "group_concat_distinct", "group_count_blank" }) do
+    local ok, err = pcall(function()
+      if method == "group_concat" or method == "group_concat_distinct" then
+        df[method](df, "team", "name", ",")
+      else
+        df[method](df, "team", "name")
+      end
+    end)
+    eq(ok, true, method .. " rejected a valid text column")
+  end
+  for _, method in ipairs({ "group_min_text", "group_max_text",
+      "group_count_blank" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_concat", "group_concat_distinct" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name", 42) end)
+    eq(ok, false, method .. " accepted a non-string separator")
+    truthy(tostring(err):find("separator must be a string", 1, true),
+      method .. " separator error: " .. tostring(err))
+    ok, err = pcall(function()
+      df[method](df, "team", "name", ",", "team")
+    end)
+    eq(ok, false, method .. " accepted a colliding name")
+    truthy(tostring(err):find("collides with a group key", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:group_min_text("team", "score") end)
+  eq(ok, false, "group_min_text accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "group_min_text dtype error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:group_concat("team", "name", ",") end)
+  eq(ok, false, "closed group_concat accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed group_concat error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

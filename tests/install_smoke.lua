@@ -733,6 +733,29 @@ do
   check(spread:to_table()[1].range == 7, "unexpected group_range")
   spread:close()
 end
+do
+  local minimum = row_tools:group_min_text("team", "name"):sort("team")
+  check(minimum:to_table()[1].min_text == "caio",
+    "unexpected group_min_text")
+  minimum:close()
+  local maximum = row_tools:group_max_text("team", "name"):sort("team")
+  check(maximum:to_table()[1].max_text == "duda",
+    "unexpected group_max_text")
+  maximum:close()
+  local concat = row_tools:group_concat("team", "name", "-"):sort("team")
+  check(concat:to_table()[1].concat:find("caio", 1, true) ~= nil,
+    "unexpected group_concat")
+  concat:close()
+  local distinct =
+    row_tools:group_concat_distinct("team", "name", ","):sort("team")
+  check(distinct:to_table()[1].concat_distinct:find("caio", 1, true) ~= nil,
+    "unexpected group_concat_distinct")
+  distinct:close()
+  local blank = row_tools:group_count_blank("team", "name")
+  check(blank:to_table()[1].count_blank == 0,
+    "unexpected group_count_blank")
+  blank:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

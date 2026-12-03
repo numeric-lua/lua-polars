@@ -1569,6 +1569,55 @@ Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric; probabilities must be finite and within `[0, 1]`; output names must not
 collide with group keys; closed frames are errors.
 
+### `df:group_min_text(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the lexicographic minimum, named `name` (default
+`"min_text"`).
+
+```lua
+local first = df:group_min_text("team", "name")
+```
+
+### `df:group_max_text(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the lexicographic maximum, named `name` (default
+`"max_text"`).
+
+```lua
+local last = df:group_max_text("team", "name")
+```
+
+### `df:group_concat(keys, column, separator [, name]) -> DataFrame`
+
+Groups text rows and concatenates non-null values with `separator`, named `name`
+(default `"concat"`). The order inside a group may be nondeterministic.
+
+```lua
+local joined = df:group_concat("team", "name", ", ")
+```
+
+### `df:group_concat_distinct(keys, column, separator [, name]) -> DataFrame`
+
+Like `group_concat`, but concatenates distinct non-null values. The default
+output name is `"concat_distinct"`.
+
+```lua
+local joined = df:group_concat_distinct("team", "name", ", ")
+```
+
+### `df:group_count_blank(keys, column [, name]) -> DataFrame`
+
+Groups text rows and counts empty or whitespace-only values, named `name`
+(default `"count_blank"`). Nulls are not counted.
+
+```lua
+local blanks = df:group_count_blank("team", "name")
+```
+
+Keys must be non-empty, distinct, and existing. Text aggregates require `str`
+columns; separators must be strings without NUL; output names must not collide
+with group keys; closed frames are errors.
+
 ### `df:value_counts(columns [, options]) -> DataFrame`
 
 Counts the distinct combinations of one or more key columns. The result keeps

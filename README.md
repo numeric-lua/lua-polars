@@ -127,8 +127,9 @@ end
   `group_max`/`group_median`/`group_std`/`group_var`/`group_n_unique`/
   `group_first`/`group_last`/`group_any`/`group_all`/`group_count_true`/
   `group_count_false`/`group_quantile`/`group_q1`/`group_q3`/`group_iqr`/
-  `group_range`, `value_counts`, drop, rename, and with-columns that preserve
-  column order
+  `group_range`/`group_min_text`/`group_max_text`/`group_concat`/
+  `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
+  and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
 - row-oriented `to_table()`, `to_json([options])` for compact, pretty, or JSON
@@ -618,6 +619,11 @@ df:group_q1("team", "score")
 df:group_q3("team", "score")
 df:group_iqr("team", "score")
 df:group_range("team", "score")
+df:group_min_text("team", "name")
+df:group_max_text("team", "name")
+df:group_concat("team", "name", ", ")
+df:group_concat_distinct("team", "name", ", ")
+df:group_count_blank("team", "name")
 df:value_counts("team")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
