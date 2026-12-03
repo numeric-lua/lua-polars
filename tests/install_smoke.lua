@@ -1280,6 +1280,16 @@ do
     "unexpected Parquet row group rows")
   check(polars.parquet_row_group_bytes(parquet_out, 1) >= 0,
     "unexpected Parquet row group bytes")
+  local chunks = polars.parquet_column_chunks(parquet_out, 1)
+  check(#chunks == footer.num_columns, "unexpected Parquet column chunks")
+  check(polars.parquet_column_chunk_num_values(parquet_out, 1, 1) >= 1,
+    "unexpected Parquet column chunk values")
+  check(polars.parquet_column_chunk_compressed_bytes(parquet_out, 1, 1) >= 0,
+    "unexpected Parquet column chunk compressed bytes")
+  check(polars.parquet_column_chunk_uncompressed_bytes(parquet_out, 1, 1) >= 0,
+    "unexpected Parquet column chunk uncompressed bytes")
+  check(polars.parquet_column_chunk_offset(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk offset")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

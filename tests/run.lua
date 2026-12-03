@@ -6297,6 +6297,20 @@ test("Parquet footer metadata can be inspected", function()
     eq(polars.parquet_row_group_num_rows(path, index), group.num_rows)
     eq(polars.parquet_row_group_bytes(path, index), group.total_byte_size)
     truthy(group.total_byte_size >= 0, "unexpected row-group byte size")
+    local chunks = polars.parquet_column_chunks(path, index)
+    eq(#chunks, group.num_columns)
+    for column, chunk in ipairs(chunks) do
+      eq(polars.parquet_column_chunk_num_values(path, index, column),
+        chunk.num_values)
+      eq(polars.parquet_column_chunk_compressed_bytes(path, index, column),
+        chunk.total_compressed_size)
+      eq(polars.parquet_column_chunk_uncompressed_bytes(path, index, column),
+        chunk.total_uncompressed_size)
+      eq(polars.parquet_column_chunk_offset(path, index, column),
+        chunk.data_page_offset)
+      truthy(chunk.num_values >= 0, "unexpected column-chunk value count")
+      truthy(chunk.data_page_offset > 0, "unexpected data page offset")
+    end
   end
   eq(grouped_rows, 5)
   df:close()
@@ -6328,6 +6342,34 @@ test("Parquet row-group helpers reject invalid indexes", function()
   eq(ok, false, "missing row-group file accepted")
   truthy(tostring(err):find("No such file", 1, true),
     "missing row-group file error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet column-chunk helpers reject invalid indexes", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  local columns = polars.parquet_num_columns(path)
+  for _, column in ipairs({ 0, 1.5, columns + 1 }) do
+    local ok, err = pcall(function()
+      polars.parquet_column_chunk_num_values(path, 1, column)
+    end)
+    eq(ok, false, "invalid column-chunk index accepted")
+    truthy(tostring(err):find("column", 1, true),
+      "column-chunk index error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    polars.parquet_column_chunks(path, 99)
+  end)
+  eq(ok, false, "invalid row-group index accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "row-group index error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_column_chunk_offset("/definitely/missing.parquet", 1, 1)
+  end)
+  eq(ok, false, "missing column-chunk file accepted")
+  truthy(tostring(err):find("No such file", 1, true),
+    "missing column-chunk file error: " .. tostring(err))
   df:close()
 end)
 

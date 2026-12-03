@@ -321,6 +321,51 @@ local bytes = polars.parquet_row_group_bytes("data.parquet", 1)
 Invalid or out-of-range 1-based row-group indexes, invalid paths, missing
 files, and non-Parquet files are errors.
 
+### `polars.parquet_column_chunks(path, row_group) -> table`
+
+Returns one table per column chunk in a 1-based row group, with `num_values`,
+`total_compressed_size`, `total_uncompressed_size`, and `data_page_offset`.
+
+```lua
+local chunks = polars.parquet_column_chunks("data.parquet", 1)
+```
+
+### `polars.parquet_column_chunk_num_values(path, row_group, column) -> integer`
+
+Returns the value count of a 1-based column chunk.
+
+```lua
+local values = polars.parquet_column_chunk_num_values("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_compressed_bytes(path, row_group, column) -> integer`
+
+Returns the compressed byte size of a 1-based column chunk.
+
+```lua
+local bytes = polars.parquet_column_chunk_compressed_bytes("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_uncompressed_bytes(path, row_group, column) -> integer`
+
+Returns the uncompressed byte size of a 1-based column chunk.
+
+```lua
+local bytes =
+  polars.parquet_column_chunk_uncompressed_bytes("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_offset(path, row_group, column) -> integer`
+
+Returns the data page offset of a 1-based column chunk.
+
+```lua
+local offset = polars.parquet_column_chunk_offset("data.parquet", 1, 1)
+```
+
+Invalid 1-based row-group or column indexes, invalid paths, missing files, and
+non-Parquet files are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -3760,9 +3805,10 @@ the row window.
 `pl_parquet_metadata_json` is additive and returns a newly allocated JSON object
 with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
 `created_by`, `key_value_metadata`, `num_columns`, `column_names`, and
-`row_groups`. Each row-group entry exposes `num_rows`, `total_byte_size`, and
-`num_columns`. The result must be freed with `pl_string_free`; errors return
-null with `err` set.
+`row_groups`. Each row-group entry exposes `num_rows`, `total_byte_size`,
+`num_columns`, and a `column_chunks` array with `num_values`,
+`total_compressed_size`, `total_uncompressed_size`, and `data_page_offset`. The
+result must be freed with `pl_string_free`; errors return null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

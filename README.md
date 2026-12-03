@@ -61,8 +61,12 @@ end
 - Parquet footer inspection: `parquet_metadata`, `parquet_num_rows`,
   `parquet_num_row_groups`, `parquet_created_by`,
   `parquet_key_value_metadata`, `parquet_column_names`, `parquet_num_columns`,
-  `parquet_row_groups`, `parquet_row_group_num_rows`, and
-  `parquet_row_group_bytes`
+  `parquet_row_groups`, `parquet_row_group_num_rows`,
+  `parquet_row_group_bytes`, `parquet_column_chunks`,
+  `parquet_column_chunk_num_values`,
+  `parquet_column_chunk_compressed_bytes`,
+  `parquet_column_chunk_uncompressed_bytes`, and
+  `parquet_column_chunk_offset`
 - Parquet writer options: a `compression` codec (`zstd`, `snappy`, `gzip`,
   `brotli`, `lz4`, `uncompressed`), a codec-specific `compression_level`,
   `statistics = false` to skip column statistics, positive
@@ -201,8 +205,8 @@ literal and per-column null markers, UTF-8 lossy decoding,
 skip-rows/row-limit windows, post-header row skipping, CSV/JSON schema-inference
 limits, decimal-comma numbers, CSV date inference and writer quote styles,
 empty-file reads, NaN fill/drop, shift/diff/clip transforms, indexed row take,
-strided row windows, Parquet footer metadata, columns, and row-group
-inspection, top/bottom k, null masks, forward/backward and
+strided row windows, Parquet footer metadata, columns, row groups, and column
+chunks inspection, top/bottom k, null masks, forward/backward and
 aggregate/mode null fills, dtype-based selection and drops, duplicate and
 unique markers, writer delimiter/header/null/line-terminator options, UTF-8
 BOM, pretty JSON output, and decimal-comma output,
@@ -335,6 +339,11 @@ polars.parquet_num_columns(path)
 polars.parquet_row_groups(path)
 polars.parquet_row_group_num_rows(path, 1)
 polars.parquet_row_group_bytes(path, 1)
+polars.parquet_column_chunks(path, 1)
+polars.parquet_column_chunk_num_values(path, 1, 1)
+polars.parquet_column_chunk_compressed_bytes(path, 1, 1)
+polars.parquet_column_chunk_uncompressed_bytes(path, 1, 1)
+polars.parquet_column_chunk_offset(path, 1, 1)
 polars.read_json(path)
 polars.read_json(path, {
   format = "lines",

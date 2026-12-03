@@ -5248,6 +5248,47 @@ function polars.parquet_row_group_bytes(path, index)
   return parquet_row_group(path, index, "parquet_row_group_bytes").total_byte_size
 end
 
+-- Returns per-column chunk footer information for a 1-based row group.
+function polars.parquet_column_chunks(path, index)
+  return parquet_row_group(path, index, "parquet_column_chunks").column_chunks
+end
+
+local function parquet_column_chunk(path, row_group, column, label)
+  local group = parquet_row_group(path, row_group, label)
+  if type(column) ~= "number" or column % 1 ~= 0 or column < 1 then
+    error(label .. " column must be a positive integer", 3)
+  end
+  local chunks = group.column_chunks
+  if column > #chunks then
+    error(label .. " column is out of range", 3)
+  end
+  return chunks[column]
+end
+
+-- Returns the value count of a 1-based column chunk.
+function polars.parquet_column_chunk_num_values(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_num_values").num_values
+end
+
+-- Returns the compressed byte size of a 1-based column chunk.
+function polars.parquet_column_chunk_compressed_bytes(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_compressed_bytes").total_compressed_size
+end
+
+-- Returns the uncompressed byte size of a 1-based column chunk.
+function polars.parquet_column_chunk_uncompressed_bytes(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_uncompressed_bytes").total_uncompressed_size
+end
+
+-- Returns the data page offset of a 1-based column chunk.
+function polars.parquet_column_chunk_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_offset").data_page_offset
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

@@ -525,7 +525,19 @@
   symbols, and preserve every earlier default;
 - validation covers non-numeric aggregate columns, unknown columns or keys,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 294 tests; `./scripts/smoke.sh` and
+- five Parquet column-chunk additions:
+  - `polars.parquet_column_chunks(path, row_group)` returns per-column footer
+    details;
+  - `polars.parquet_column_chunk_num_values(path, row_group, column)`;
+  - `polars.parquet_column_chunk_compressed_bytes(path, row_group, column)`;
+  - `polars.parquet_column_chunk_uncompressed_bytes(path, row_group, column)`;
+  - `polars.parquet_column_chunk_offset(path, row_group, column)`;
+- `pl_parquet_metadata_json` row-group entries now also expose a
+  `column_chunks` array with value counts, compressed/uncompressed sizes, and
+  data page offsets; every earlier field and signature is unchanged;
+- validation covers invalid 1-based row-group or column indexes and missing
+  files;
+- `./scripts/test.sh` passes 295 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
