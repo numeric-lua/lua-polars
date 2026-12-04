@@ -8094,6 +8094,65 @@ test("column cleaning helpers reject invalid arguments", function()
     "closed drop_duplicate_columns error")
 end)
 
+test("column selectors match prefixes, suffixes, and patterns", function()
+  local df = polars.read_csv(fixture)
+  local prefix = df:select_columns_by_prefix("na")
+  eq(table.concat(prefix:columns(), ","), "name")
+  prefix:close()
+  local suffix = df:select_columns_by_suffix("e")
+  eq(table.concat(suffix:columns(), ","), "name,score,active")
+  suffix:close()
+  local pattern = df:select_columns_by_pattern("^s")
+  eq(table.concat(pattern:columns(), ","), "score")
+  pattern:close()
+  local dropped_suffix = df:drop_columns_by_suffix("e")
+  eq(table.concat(dropped_suffix:columns(), ","), "team")
+  dropped_suffix:close()
+  local dropped_pattern = df:drop_columns_by_pattern("^s")
+  eq(table.concat(dropped_pattern:columns(), ","), "name,team,active")
+  dropped_pattern:close()
+  df:close()
+end)
+
+test("column selectors reject invalid arguments and empty matches", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "select_columns_by_prefix",
+      "select_columns_by_suffix" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty affix")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " affix error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "zzz") end)
+    eq(ok, false, method .. " accepted an unmatched affix")
+    truthy(tostring(err):find("matched no columns", 1, true),
+      method .. " match error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "select_columns_by_pattern",
+      "drop_columns_by_pattern" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty pattern")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty pattern error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "[") end)
+    eq(ok, false, method .. " accepted an invalid pattern")
+    truthy(tostring(err):find("pattern is invalid", 1, true),
+      method .. " invalid pattern error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:select_columns_by_pattern("zzz") end)
+  eq(ok, false, "select_columns_by_pattern accepted an unmatched pattern")
+  truthy(tostring(err):find("matched no columns", 1, true),
+    "select_columns_by_pattern match error: " .. tostring(err))
+  ok, err = pcall(function() df:drop_columns_by_pattern(".*") end)
+  eq(ok, false, "drop_columns_by_pattern dropped every column")
+  truthy(tostring(err):find("drop every column", 1, true),
+    "drop_columns_by_pattern all error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:select_columns_by_prefix("na") end)
+  eq(ok, false, "closed select_columns_by_prefix accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed select_columns_by_prefix error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

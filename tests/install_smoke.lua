@@ -856,6 +856,28 @@ do
   check(#prefixed:columns() == 4, "unexpected drop_columns_by_prefix")
   prefixed:close()
 end
+do
+  local prefix = row_tools:select_columns_by_prefix("na")
+  check(table.concat(prefix:columns(), ",") == "name",
+    "unexpected select_columns_by_prefix")
+  prefix:close()
+  local suffix = row_tools:select_columns_by_suffix("e")
+  check(table.concat(suffix:columns(), ",") == "name,score,active",
+    "unexpected select_columns_by_suffix")
+  suffix:close()
+  local pattern = row_tools:select_columns_by_pattern("^s")
+  check(table.concat(pattern:columns(), ",") == "score",
+    "unexpected select_columns_by_pattern")
+  pattern:close()
+  local dropped_suffix = row_tools:drop_columns_by_suffix("e")
+  check(table.concat(dropped_suffix:columns(), ",") == "team",
+    "unexpected drop_columns_by_suffix")
+  dropped_suffix:close()
+  local dropped_pattern = row_tools:drop_columns_by_pattern("^s")
+  check(table.concat(dropped_pattern:columns(), ",") == "name,team,active",
+    "unexpected drop_columns_by_pattern")
+  dropped_pattern:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

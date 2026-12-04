@@ -4160,6 +4160,77 @@ function DataFrame:drop_columns_by_prefix(prefix)
   end, "drop_columns_by_prefix")
 end
 
+local function name_affix(affix, label)
+  if type(affix) ~= "string" or affix == "" then
+    error(label .. " affix must be a non-empty string", 2)
+  end
+  return affix
+end
+
+local function name_pattern(pattern, label)
+  if type(pattern) ~= "string" or pattern == "" then
+    error(label .. " pattern must be a non-empty string", 2)
+  end
+  local ok = pcall(string.match, "", pattern)
+  if not ok then
+    error(label .. " pattern is invalid", 2)
+  end
+  return pattern
+end
+
+local function select_columns_where(frame, predicate, label)
+  local kept = {}
+  for _, name in ipairs(frame:columns()) do
+    if predicate(name) then
+      kept[#kept + 1] = name
+    end
+  end
+  if #kept == 0 then
+    error(label .. " matched no columns", 2)
+  end
+  return frame:select(kept)
+end
+
+-- Selects columns whose names start with a non-empty prefix.
+function DataFrame:select_columns_by_prefix(prefix)
+  prefix = name_affix(prefix, "select_columns_by_prefix")
+  return select_columns_where(self, function(name)
+    return name:sub(1, #prefix) == prefix
+  end, "select_columns_by_prefix")
+end
+
+-- Selects columns whose names end with a non-empty suffix.
+function DataFrame:select_columns_by_suffix(suffix)
+  suffix = name_affix(suffix, "select_columns_by_suffix")
+  return select_columns_where(self, function(name)
+    return #name >= #suffix and name:sub(-#suffix) == suffix
+  end, "select_columns_by_suffix")
+end
+
+-- Selects columns whose names match a Lua pattern.
+function DataFrame:select_columns_by_pattern(pattern)
+  pattern = name_pattern(pattern, "select_columns_by_pattern")
+  return select_columns_where(self, function(name)
+    return name:match(pattern) ~= nil
+  end, "select_columns_by_pattern")
+end
+
+-- Drops columns whose names end with a non-empty suffix.
+function DataFrame:drop_columns_by_suffix(suffix)
+  suffix = name_affix(suffix, "drop_columns_by_suffix")
+  return drop_columns_where(self, function(name)
+    return #name >= #suffix and name:sub(-#suffix) == suffix
+  end, "drop_columns_by_suffix")
+end
+
+-- Drops columns whose names match a Lua pattern.
+function DataFrame:drop_columns_by_pattern(pattern)
+  pattern = name_pattern(pattern, "drop_columns_by_pattern")
+  return drop_columns_where(self, function(name)
+    return name:match(pattern) ~= nil
+  end, "drop_columns_by_pattern")
+end
+
 local function column_values(frame, name)
   local selected = frame:select({ name })
   local rows = selected:to_table()

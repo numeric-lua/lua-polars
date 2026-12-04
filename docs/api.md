@@ -1240,6 +1240,52 @@ local without_tmp = df:drop_columns_by_prefix("tmp_")
 Dropping every column, empty or non-string prefixes, and closed frames are
 errors.
 
+### `df:select_columns_by_prefix(prefix) -> DataFrame`
+
+Returns a new frame with columns whose names start with the non-empty `prefix`,
+preserving their order.
+
+```lua
+local score_columns = df:select_columns_by_prefix("score_")
+```
+
+### `df:select_columns_by_suffix(suffix) -> DataFrame`
+
+Returns a new frame with columns whose names end with the non-empty `suffix`,
+preserving their order.
+
+```lua
+local id_columns = df:select_columns_by_suffix("_id")
+```
+
+### `df:select_columns_by_pattern(pattern) -> DataFrame`
+
+Returns a new frame with columns whose names match the non-empty Lua
+`pattern`, preserving their order.
+
+```lua
+local temporary = df:select_columns_by_pattern("^tmp_")
+```
+
+### `df:drop_columns_by_suffix(suffix) -> DataFrame`
+
+Drops columns whose names end with the non-empty `suffix`.
+
+```lua
+local without_ids = df:drop_columns_by_suffix("_id")
+```
+
+### `df:drop_columns_by_pattern(pattern) -> DataFrame`
+
+Drops columns whose names match the non-empty Lua `pattern`.
+
+```lua
+local without_tmp = df:drop_columns_by_pattern("^tmp_")
+```
+
+Selectors require at least one match; drops must retain at least one column.
+Empty or non-string affixes, invalid patterns, and closed frames are errors.
+
 ### `df:reorder(columns) -> DataFrame`
 
 Returns a new frame with the requested columns first, in the given order,

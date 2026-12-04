@@ -84,8 +84,10 @@ end
   (`select_numeric`, `select_strings`, `select_booleans`, `select_temporal`,
   `drop_by_dtype`, `drop_constant_columns`, `drop_all_null_columns`,
   `drop_columns_with_nulls`, `drop_duplicate_columns`,
-  `drop_columns_by_prefix`), layout helpers (`reorder`, `move_column`,
-  `swap_columns`,
+  `drop_columns_by_prefix`, `select_columns_by_prefix`,
+  `select_columns_by_suffix`, `select_columns_by_pattern`,
+  `drop_columns_by_suffix`, `drop_columns_by_pattern`), layout helpers
+  (`reorder`, `move_column`, `swap_columns`,
   `prefix_columns`, `suffix_columns`), and positional column helpers
   (`head_columns`, `tail_columns`, `slice_columns`, `take_columns`,
   `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
@@ -388,6 +390,11 @@ df:drop_all_null_columns()
 df:drop_columns_with_nulls()
 df:drop_duplicate_columns()
 df:drop_columns_by_prefix("tmp_")
+df:select_columns_by_prefix("score_")
+df:select_columns_by_suffix("_id")
+df:select_columns_by_pattern("^tmp_")
+df:drop_columns_by_suffix("_id")
+df:drop_columns_by_pattern("^tmp_")
 df:has_nulls("score")
 df:is_constant("team")
 df:null_fraction("score")

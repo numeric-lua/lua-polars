@@ -627,7 +627,17 @@
   symbols, and preserve every earlier default;
 - validation covers frames that would lose every column, empty or non-string
   prefixes, and closed frames;
-- `./scripts/test.sh` passes 313 tests; `./scripts/smoke.sh` and
+- five column-name selector additions:
+  - `df:select_columns_by_prefix(prefix)` and
+    `df:select_columns_by_suffix(suffix)` select name groups;
+  - `df:select_columns_by_pattern(pattern)` selects by Lua pattern;
+  - `df:drop_columns_by_suffix(suffix)` and
+    `df:drop_columns_by_pattern(pattern)` remove name groups;
+- these additions reuse the existing select entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty affixes, invalid patterns, unmatched selectors,
+  dropping every column, and closed frames;
+- `./scripts/test.sh` passes 315 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
