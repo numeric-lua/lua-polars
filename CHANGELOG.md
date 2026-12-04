@@ -597,7 +597,17 @@
   symbols, and preserve every earlier default;
 - validation covers non-string columns, empty or invalid regexes, colliding
   output names, and closed frames;
-- `./scripts/test.sh` passes 307 tests; `./scripts/smoke.sh` and
+- five string-utility additions:
+  - `df:strip_prefix(column, prefix [, name])` and
+    `df:strip_suffix(column, suffix [, name])` remove one literal affix;
+  - `df:count_substring(column, needle [, name])` counts literal occurrences;
+  - `df:is_alpha(column [, name])` and `df:is_digit(column [, name])` append
+    ASCII character-class markers;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, empty affixes or needles, colliding
+  marker names, and closed frames;
+- `./scripts/test.sh` passes 309 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

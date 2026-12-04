@@ -3321,6 +3321,67 @@ function DataFrame:right(column, count, name)
   return string_edge(self, column, count, "RIGHT", "right", name)
 end
 
+local function strip_affix(self, column, affix, side, label, name)
+  local source = string_marker_column(self, column, label)
+  if type(affix) ~= "string" or affix == "" then
+    error(label .. " affix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(affix, label .. " affix")
+  local quoted = quote_identifier(source)
+  local condition
+  local removal
+  if side == "prefix" then
+    condition = "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+    removal = "SUBSTR(" .. quoted .. ", LENGTH(" .. literal .. ") + 1)"
+  else
+    condition = "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+    removal = "LEFT(" .. quoted .. ", LENGTH(" .. quoted .. ") - LENGTH(" ..
+      literal .. "))"
+  end
+  return append_expression(self, name,
+    "CASE WHEN " .. condition .. " THEN " .. removal .. " ELSE " .. quoted ..
+    " END", label)
+end
+
+-- Removes one leading literal from each string, when present.
+function DataFrame:strip_prefix(column, prefix, name)
+  return strip_affix(self, column, prefix, "prefix", "strip_prefix", name)
+end
+
+-- Removes one trailing literal from each string, when present.
+function DataFrame:strip_suffix(column, suffix, name)
+  return strip_affix(self, column, suffix, "suffix", "strip_suffix", name)
+end
+
+-- Counts non-overlapping literal occurrences in each string.
+function DataFrame:count_substring(column, needle, name)
+  local source = string_marker_column(self, column, "count_substring")
+  if type(needle) ~= "string" or needle == "" then
+    error("count_substring needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle, "count_substring needle")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CAST((LENGTH(" .. quoted .. ") - LENGTH(REPLACE(" .. quoted .. ", " ..
+    literal .. ", ''))) / LENGTH(" .. literal .. ") AS BIGINT)",
+    "count_substring")
+end
+
+-- True when a string column contains only ASCII letters.
+function DataFrame:is_alpha(column, name)
+  local source = string_marker_column(self, column, "is_alpha")
+  return marker_frame(self, name,
+    "REGEXP_LIKE(" .. quote_identifier(source) .. ", '^[A-Za-z]+$')",
+    "is_alpha")
+end
+
+-- True when a string column contains only ASCII digits.
+function DataFrame:is_digit(column, name)
+  local source = string_marker_column(self, column, "is_digit")
+  return marker_frame(self, name,
+    "REGEXP_LIKE(" .. quote_identifier(source) .. ", '^[0-9]+$')", "is_digit")
+end
+
 -- Appends one field of a string split by a literal separator.
 function DataFrame:split_part(column, separator, index, name)
   local source = string_marker_column(self, column, "split_part")

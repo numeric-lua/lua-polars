@@ -7930,6 +7930,68 @@ test("string regex and emptiness markers reject invalid arguments", function()
     "closed is_not_blank error")
 end)
 
+test("string strip, count, and character-class helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\npre-ab-pre\nabc123\n123\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local prefix = df:strip_prefix("s", "pre-")
+  eq(prefix:to_table()[1].strip_prefix, "ab-pre")
+  eq(prefix:to_table()[2].strip_prefix, "abc123")
+  prefix:close()
+  local suffix = df:strip_suffix("s", "-pre")
+  eq(suffix:to_table()[1].strip_suffix, "pre-ab")
+  eq(suffix:to_table()[2].strip_suffix, "abc123")
+  suffix:close()
+  local count = df:count_substring("s", "pre")
+  eq(count:to_table()[1].count_substring, 2)
+  eq(count:to_table()[2].count_substring, 0)
+  count:close()
+  local alpha = df:is_alpha("s")
+  eq(alpha:to_table()[2].is_alpha, false)
+  eq(alpha:to_table()[4].is_alpha, true)
+  alpha:close()
+  local digit = df:is_digit("s")
+  eq(digit:to_table()[2].is_digit, false)
+  eq(digit:to_table()[3].is_digit, true)
+  digit:close()
+  df:close()
+end)
+
+test("string strip, count, and character-class helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "strip_prefix", "strip_suffix" }) do
+    local ok, err = pcall(function() df[method](df, "score", "x") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty affix")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " affix error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:count_substring("name", "") end)
+  eq(ok, false, "count_substring accepted an empty needle")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "count_substring needle error: " .. tostring(err))
+  for _, method in ipairs({ "is_alpha", "is_digit" }) do
+    ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:strip_prefix("name", "a") end)
+  eq(ok, false, "closed strip_prefix accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed strip_prefix error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

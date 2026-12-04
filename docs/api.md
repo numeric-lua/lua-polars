@@ -2611,6 +2611,54 @@ Appends the last `count` characters of a `str` column named `name` (default
 local suffix = df:right("name", 2)
 ```
 
+### `df:strip_prefix(column, prefix [, name]) -> DataFrame`
+
+Removes one leading non-empty literal `prefix` when present, otherwise leaves
+the value unchanged. The result is named `name` (default `"strip_prefix"`).
+
+```lua
+local stripped = df:strip_prefix("name", "pre-")
+```
+
+### `df:strip_suffix(column, suffix [, name]) -> DataFrame`
+
+Removes one trailing non-empty literal `suffix` when present, otherwise leaves
+the value unchanged. The result is named `name` (default `"strip_suffix"`).
+
+```lua
+local stripped = df:strip_suffix("name", "-old")
+```
+
+### `df:count_substring(column, needle [, name]) -> DataFrame`
+
+Counts non-overlapping occurrences of the non-empty literal `needle` in a `str`
+column, named `name` (default `"count_substring"`).
+
+```lua
+local count = df:count_substring("name", "a")
+```
+
+### `df:is_alpha(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_alpha"`) that is true when
+the value contains only ASCII letters.
+
+```lua
+local alpha = df:is_alpha("name")
+```
+
+### `df:is_digit(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_digit"`) that is true when
+the value contains only ASCII digits.
+
+```lua
+local digits = df:is_digit("name")
+```
+
+Non-string or unknown columns, empty affixes or needles, colliding marker
+names, and closed frames are errors.
+
 ### `df:split_part(column, separator, index [, name]) -> DataFrame`
 
 Appends the 1-based field `index` from splitting a `str` column by the

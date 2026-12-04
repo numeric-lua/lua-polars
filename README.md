@@ -109,7 +109,8 @@ end
   `regex_match`/`not_regex_match`/`is_not_blank`/`is_empty_string`/
   `is_whitespace` markers,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
-  `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
+  `replace_str`/`substr`/`strip_prefix`/`strip_suffix`/`count_substring`/
+  `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`pow`/`sin`/`cos`/`tan`/`asin`/`acos` and scalar
@@ -532,6 +533,11 @@ df:reverse_str("name")
 df:capitalize("name")
 df:left("name", 2)
 df:right("name", 2)
+df:strip_prefix("name", "a")
+df:strip_suffix("name", "a")
+df:count_substring("name", "a")
+df:is_alpha("name")
+df:is_digit("name")
 df:split_part("name", "a", 2)
 df:strpos("name", "a")
 df:char_at("name", 2)

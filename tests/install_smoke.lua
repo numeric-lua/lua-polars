@@ -797,6 +797,26 @@ do
     "unexpected is_whitespace")
   whitespace:close()
 end
+do
+  local prefix = row_tools:strip_prefix("name", "a")
+  check(prefix:to_table()[1].strip_prefix == "na",
+    "unexpected strip_prefix")
+  prefix:close()
+  local suffix = row_tools:strip_suffix("name", "a")
+  check(suffix:to_table()[1].strip_suffix == "an",
+    "unexpected strip_suffix")
+  suffix:close()
+  local count = row_tools:count_substring("name", "a")
+  check(count:to_table()[1].count_substring == 2,
+    "unexpected count_substring")
+  count:close()
+  local alpha = row_tools:is_alpha("name")
+  check(alpha:to_table()[1].is_alpha == true, "unexpected is_alpha")
+  alpha:close()
+  local digit = row_tools:is_digit("name")
+  check(digit:to_table()[1].is_digit == false, "unexpected is_digit")
+  digit:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
