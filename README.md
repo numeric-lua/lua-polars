@@ -99,7 +99,9 @@ end
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`n_unique`/`first`/`last`/`product`/`corr`/`covar`/`covar_pop`,
-  `min_max`/`range`/`midrange`/`iqr`/`five_number_summary`,
+  `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
+  `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
+  `describe`,
   `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`,
   `filter_true`/`filter_false`/`filter_null`/`filter_not_null`/
   `filter_between`/`filter_eq`/`filter_ne`/`filter_less`/
@@ -427,6 +429,11 @@ df:range("score")
 df:midrange("score")
 df:iqr("score")
 df:five_number_summary("score")
+df:column_summary("score")
+df:numeric_summary("score")
+df:string_summary("name")
+df:temporal_summary("day")
+df:describe({ "team", "score" })
 df:n_unique()
 df:n_unique("team")
 df:first("name")

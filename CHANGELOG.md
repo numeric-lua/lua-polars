@@ -655,7 +655,17 @@
   and preserve every earlier default;
 - validation covers non-numeric or unknown columns, invalid bases or degrees,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 319 tests; `./scripts/smoke.sh` and
+- five column-summary additions:
+  - `df:column_summary(column)` returns count/null/unique statistics plus
+    dtype-appropriate extrema and numeric moments;
+  - `df:numeric_summary(column)`, `df:string_summary(column)`, and
+    `df:temporal_summary(column)` enforce their dtype families;
+  - `df:describe([columns])` returns summaries for all or selected columns;
+- these additions reuse existing aggregates, add no C ABI symbols, and preserve
+  every earlier default;
+- validation covers wrong dtype families, unknown or empty columns, unknown
+  describe selections, and closed frames;
+- `./scripts/test.sh` passes 321 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

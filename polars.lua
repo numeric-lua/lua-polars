@@ -2515,6 +2515,96 @@ function DataFrame:five_number_summary(column)
   }
 end
 
+local function summary_base(self, column)
+  local source = column_name_argument(column, "column_summary")
+  local dtype = self:column_dtype(source)
+  local rows = select(1, self:shape())
+  local count = self:count(source)
+  return {
+    name = source,
+    dtype = dtype,
+    count = count,
+    null_count = rows - count,
+    n_unique = self:n_unique(source),
+  }
+end
+
+local function add_extrema(summary, self, source)
+  summary.min = self:min(source)
+  summary.max = self:max(source)
+end
+
+-- Returns a dtype-aware summary table for one column.
+function DataFrame:column_summary(column)
+  local summary = summary_base(self, column)
+  local source = summary.name
+  if summary.dtype:match("^[iuf]%d+$") then
+    summary.mean = self:mean(source)
+    summary.std = self:std(source)
+    summary.median = self:median(source)
+    add_extrema(summary, self, source)
+  elseif summary.dtype == "str" or summary.dtype == "date" or
+      summary.dtype:match("^datetime") then
+    add_extrema(summary, self, source)
+  end
+  return summary
+end
+
+-- Returns a numeric summary table for one column.
+function DataFrame:numeric_summary(column)
+  local source = numeric_column_name(self, column, "numeric_summary")
+  local summary = summary_base(self, source)
+  summary.mean = self:mean(source)
+  summary.std = self:std(source)
+  summary.median = self:median(source)
+  add_extrema(summary, self, source)
+  return summary
+end
+
+-- Returns a string summary table for one column.
+function DataFrame:string_summary(column)
+  local source = column_name_argument(column, "string_summary")
+  local dtype = self:column_dtype(source)
+  if dtype ~= "str" then
+    error("string_summary column must have str dtype", 2)
+  end
+  local summary = summary_base(self, source)
+  add_extrema(summary, self, source)
+  return summary
+end
+
+-- Returns a temporal summary table for one column.
+function DataFrame:temporal_summary(column)
+  local source = column_name_argument(column, "temporal_summary")
+  local dtype = self:column_dtype(source)
+  if dtype ~= "date" and dtype:match("^datetime") == nil then
+    error("temporal_summary column must have date or datetime dtype", 2)
+  end
+  local summary = summary_base(self, source)
+  add_extrema(summary, self, source)
+  return summary
+end
+
+-- Returns summaries for all or selected columns.
+function DataFrame:describe(columns)
+  if columns == nil then
+    local result = {}
+    for index, name in ipairs(self:columns()) do
+      result[index] = self:column_summary(name)
+    end
+    return result
+  end
+  local selected = subset_columns(self, columns, "describe")
+  if selected == nil then
+    error("describe columns must be a column name or a list of names", 2)
+  end
+  local result = {}
+  for index, name in ipairs(selected) do
+    result[index] = self:column_summary(name)
+  end
+  return result
+end
+
 -- Sample covariance between two numeric columns.
 function DataFrame:covar(left, right)
   if type(left) ~= "string" or left == "" then

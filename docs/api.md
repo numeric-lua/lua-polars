@@ -1918,6 +1918,54 @@ local summary = df:five_number_summary("score")
 
 Non-numeric or unknown columns, empty names, and closed frames are errors.
 
+### `df:column_summary(column) -> table`
+
+Returns `name`, `dtype`, `count` (non-null), `null_count`, and `n_unique`.
+Numeric columns also include `mean`, `std`, `median`, `min`, and `max`; `str`,
+`date`, and `datetime` columns include `min` and `max`.
+
+```lua
+local summary = df:column_summary("score")
+```
+
+### `df:numeric_summary(column) -> table`
+
+Returns the summary fields for one numeric column, including `mean`, `std`,
+`median`, `min`, and `max`.
+
+```lua
+local summary = df:numeric_summary("score")
+```
+
+### `df:string_summary(column) -> table`
+
+Returns the summary fields for one `str` column, including `min` and `max`.
+
+```lua
+local summary = df:string_summary("name")
+```
+
+### `df:temporal_summary(column) -> table`
+
+Returns the summary fields for one `date` or `datetime` column, including
+`min` and `max`.
+
+```lua
+local summary = df:temporal_summary("day")
+```
+
+### `df:describe([columns]) -> table`
+
+Returns an array of `column_summary` tables for every column, or only for the
+selected name or name list.
+
+```lua
+local summaries = df:describe({ "team", "score" })
+```
+
+Wrong dtype families for the typed summaries, unknown or empty columns, unknown
+`describe` selections, and closed frames are errors.
+
 ### `df:n_unique([column]) -> integer`
 
 Without an argument returns the number of distinct full rows. With one column

@@ -920,6 +920,20 @@ do
     "unexpected exp10")
   exponential:close()
 end
+do
+  local numeric = row_tools:numeric_summary("score")
+  check(numeric.count == 5 and numeric.mean == 8.6,
+    "unexpected numeric_summary")
+  local text = row_tools:string_summary("name")
+  check(text.min == "ana" and text.max == "eva",
+    "unexpected string_summary")
+  local boolean = row_tools:column_summary("active")
+  check(boolean.dtype == "bool" and boolean.n_unique == 2,
+    "unexpected column_summary")
+  local described = row_tools:describe({ "team", "score" })
+  check(#described == 2 and described[2].name == "score",
+    "unexpected describe")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
