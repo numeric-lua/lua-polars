@@ -7865,6 +7865,71 @@ test("numeric predicate markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_zero error")
 end)
 
+test("string regex and emptiness markers classify text", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n\"\"\n \nabc\na1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local regex = df:regex_match("s", "^a")
+  eq(regex:to_table()[1].regex_match, false)
+  eq(regex:to_table()[3].regex_match, true)
+  eq(regex:to_table()[4].regex_match, true)
+  regex:close()
+  local not_regex = df:not_regex_match("s", "^a")
+  eq(not_regex:to_table()[1].not_regex_match, true)
+  eq(not_regex:to_table()[3].not_regex_match, false)
+  not_regex:close()
+  local not_blank = df:is_not_blank("s")
+  eq(not_blank:to_table()[1].is_not_blank, false)
+  eq(not_blank:to_table()[2].is_not_blank, false)
+  eq(not_blank:to_table()[3].is_not_blank, true)
+  not_blank:close()
+  local empty = df:is_empty_string("s")
+  eq(empty:to_table()[1].is_empty_string, true)
+  eq(empty:to_table()[2].is_empty_string, false)
+  empty:close()
+  local whitespace = df:is_whitespace("s")
+  eq(whitespace:to_table()[1].is_whitespace, false)
+  eq(whitespace:to_table()[2].is_whitespace, true)
+  whitespace:close()
+  df:close()
+end)
+
+test("string regex and emptiness markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "regex_match", "not_regex_match" }) do
+    local ok, err = pcall(function() df[method](df, "score", "^1") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty pattern")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " pattern error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "is_not_blank", "is_empty_string",
+      "is_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:regex_match("name", "[") end)
+  eq(ok, false, "regex_match accepted an invalid pattern")
+  truthy(tostring(err):find("regex", 1, true),
+    "regex_match invalid pattern error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:is_not_blank("name") end)
+  eq(ok, false, "closed is_not_blank accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed is_not_blank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

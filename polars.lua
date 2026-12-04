@@ -3018,6 +3018,52 @@ function DataFrame:is_blank(column, name)
     "TRIM(" .. quote_identifier(source) .. ") = ''", "is_blank")
 end
 
+-- True when a string column contains at least one non-whitespace character.
+function DataFrame:is_not_blank(column, name)
+  local source = string_marker_column(self, column, "is_not_blank")
+  return marker_frame(self, name,
+    "TRIM(" .. quote_identifier(source) .. ") <> ''", "is_not_blank")
+end
+
+-- True when a string column is exactly empty.
+function DataFrame:is_empty_string(column, name)
+  local source = string_marker_column(self, column, "is_empty_string")
+  return marker_frame(self, name,
+    quote_identifier(source) .. " = ''", "is_empty_string")
+end
+
+-- True when a string column is non-empty but whitespace-only.
+function DataFrame:is_whitespace(column, name)
+  local source = string_marker_column(self, column, "is_whitespace")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "(TRIM(" .. quoted .. ") = '' AND " .. quoted .. " <> '')",
+    "is_whitespace")
+end
+
+-- True when a string column matches a regular expression.
+function DataFrame:regex_match(column, pattern, name)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("regex_match pattern must be a non-empty string", 2)
+  end
+  local source = string_marker_column(self, column, "regex_match")
+  return marker_frame(self, name,
+    "REGEXP_LIKE(" .. quote_identifier(source) .. ", " ..
+    sql_scalar_literal(pattern, "regex_match pattern") .. ")", "regex_match")
+end
+
+-- True when a string column does not match a regular expression.
+function DataFrame:not_regex_match(column, pattern, name)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("not_regex_match pattern must be a non-empty string", 2)
+  end
+  local source = string_marker_column(self, column, "not_regex_match")
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", " ..
+    sql_scalar_literal(pattern, "not_regex_match pattern") .. ")",
+    "not_regex_match")
+end
+
 local function numeric_marker(self, column, condition, label, name)
   local source = numeric_column_name(self, column, label)
   return marker_frame(self, name, condition(source), label)

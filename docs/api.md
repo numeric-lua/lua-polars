@@ -2333,6 +2333,58 @@ Unknown or non-string columns, wrong dtypes for `like`/`not_like`/`is_blank`,
 non-string or NUL patterns, empty or colliding marker names, and closed frames
 are errors.
 
+### `df:is_not_blank(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_not_blank"`) that is true
+when a `str` column has at least one non-whitespace character. Nulls produce
+false.
+
+```lua
+local present = df:is_not_blank("note")
+```
+
+### `df:is_empty_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_empty_string"`) that is
+true only when a `str` column is exactly empty. Nulls produce false. The name
+avoids colliding with the existing `df:is_empty()` frame check.
+
+```lua
+local empty = df:is_empty_string("note")
+```
+
+### `df:is_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"is_whitespace"`) that is true
+when a non-null `str` value is non-empty but contains only whitespace.
+
+```lua
+local spaces = df:is_whitespace("note")
+```
+
+### `df:regex_match(column, pattern [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"regex_match"`) that is true
+when a `str` column matches the non-empty regular expression `pattern`. Nulls
+produce false.
+
+```lua
+local matching = df:regex_match("name", "^a")
+```
+
+### `df:not_regex_match(column, pattern [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"not_regex_match"`) that is
+true when a `str` column does not match the non-empty regular expression
+`pattern`. Nulls produce false.
+
+```lua
+local other = df:not_regex_match("name", "^a")
+```
+
+Non-string or unknown columns, empty or invalid regular expressions, empty or
+colliding marker names, and closed frames are errors.
+
 ### `df:is_positive(column [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"is_positive"`) that is true

@@ -105,7 +105,9 @@ end
   `filter_greater_equal_column`/`filter_between_columns`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank`,
-  `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd` predicates,
+  `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd`,
+  `regex_match`/`not_regex_match`/`is_not_blank`/`is_empty_string`/
+  `is_whitespace` markers,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
@@ -458,6 +460,11 @@ df:is_negative("score")
 df:is_zero("score")
 df:is_even("score")
 df:is_odd("score")
+df:regex_match("name", "^a")
+df:not_regex_match("name", "^a")
+df:is_not_blank("name")
+df:is_empty_string("name")
+df:is_whitespace("name")
 df:coalesce({ "note", "name" })
 df:concat_str({ "name", "team" }, "-")
 df:lower("name")

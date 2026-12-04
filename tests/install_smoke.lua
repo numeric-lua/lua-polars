@@ -775,6 +775,28 @@ do
   check(odd:to_table()[1].is_odd == false, "unexpected is_odd")
   odd:close()
 end
+do
+  local regex = row_tools:regex_match("name", "^a")
+  check(regex:to_table()[1].regex_match == true,
+    "unexpected regex_match")
+  regex:close()
+  local not_regex = row_tools:not_regex_match("name", "^a")
+  check(not_regex:to_table()[1].not_regex_match == false,
+    "unexpected not_regex_match")
+  not_regex:close()
+  local not_blank = row_tools:is_not_blank("name")
+  check(not_blank:to_table()[1].is_not_blank == true,
+    "unexpected is_not_blank")
+  not_blank:close()
+  local empty = row_tools:is_empty_string("name")
+  check(empty:to_table()[1].is_empty_string == false,
+    "unexpected is_empty_string")
+  empty:close()
+  local whitespace = row_tools:is_whitespace("name")
+  check(whitespace:to_table()[1].is_whitespace == false,
+    "unexpected is_whitespace")
+  whitespace:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

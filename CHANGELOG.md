@@ -586,7 +586,18 @@
   symbols, and preserve every earlier default;
 - validation covers non-numeric or unknown columns, non-integer parity inputs,
   colliding output names, and closed frames;
-- `./scripts/test.sh` passes 305 tests; `./scripts/smoke.sh` and
+- five string-marker additions:
+  - `df:regex_match(column, pattern [, name])` and
+    `df:not_regex_match(column, pattern [, name])` append regex markers;
+  - `df:is_not_blank(column [, name])`, `df:is_empty_string(column [, name])`,
+    and `df:is_whitespace(column [, name])` classify text content;
+- `is_empty_string` is named to avoid colliding with the existing
+  `df:is_empty()` frame check;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty or invalid regexes, colliding
+  output names, and closed frames;
+- `./scripts/test.sh` passes 307 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
