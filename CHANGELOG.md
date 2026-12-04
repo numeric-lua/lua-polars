@@ -607,7 +607,17 @@
   and preserve every earlier default;
 - validation covers non-string columns, empty affixes or needles, colliding
   marker names, and closed frames;
-- `./scripts/test.sh` passes 309 tests; `./scripts/smoke.sh` and
+- five additional trigonometric helpers:
+  - `df:degrees(column [, name])` and `df:radians(column [, name])` convert
+    angles;
+  - `df:cot(column [, name])` and `df:sec(column [, name])` append reciprocal
+    trigonometric values;
+  - `df:atan2(left, right [, name])` appends the two-argument arctangent;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown columns, colliding output names, and
+  closed frames;
+- `./scripts/test.sh` passes 311 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

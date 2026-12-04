@@ -2879,6 +2879,54 @@ local angles = df:acos("unit_value")
 Non-numeric or unknown source columns, empty or colliding output names, and
 closed frames are errors.
 
+### `df:degrees(column [, name]) -> DataFrame`
+
+Converts radians to degrees for a numeric column, named `name` (default
+`"degrees"`).
+
+```lua
+local angles = df:degrees("radians")
+```
+
+### `df:radians(column [, name]) -> DataFrame`
+
+Converts degrees to radians for a numeric column, named `name` (default
+`"radians"`).
+
+```lua
+local angles = df:radians("degrees")
+```
+
+### `df:cot(column [, name]) -> DataFrame`
+
+Appends the cotangent of a numeric column, named `name` (default `"cot"`).
+Zeros and poles follow the SQL engine's math behavior.
+
+```lua
+local values = df:cot("angle")
+```
+
+### `df:sec(column [, name]) -> DataFrame`
+
+Appends the secant of a numeric column, named `name` (default `"sec"`). Poles
+follow the SQL engine's math behavior.
+
+```lua
+local values = df:sec("angle")
+```
+
+### `df:atan2(left, right [, name]) -> DataFrame`
+
+Appends the two-argument arctangent of two numeric columns, named `name`
+(default `"atan2"`).
+
+```lua
+local angles = df:atan2("y", "x")
+```
+
+Non-numeric or unknown columns, empty or colliding output names, and closed
+frames are errors.
+
 ### `df:add(column, value [, name]) -> DataFrame`
 
 Appends a numeric column named `name` (default `"add"`) containing the source

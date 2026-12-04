@@ -7992,6 +7992,57 @@ test("string strip, count, and character-class helpers reject invalid arguments"
     "closed strip_prefix error")
 end)
 
+test("angle and reciprocal trigonometric helpers", function()
+  local df = polars.read_csv(fixture)
+  local degrees = df:degrees("score")
+  truthy(math.abs(degrees:to_table()[1].degrees - 572.95779513082) < 1e-9,
+    "unexpected degrees")
+  degrees:close()
+  local radians = df:radians("score")
+  truthy(math.abs(radians:to_table()[1].radians - 0.17453292519943) < 1e-12,
+    "unexpected radians")
+  radians:close()
+  local cotangent = df:cot("score")
+  truthy(math.abs(cotangent:to_table()[1].cot - 1.5423510453569) < 1e-12,
+    "unexpected cotangent")
+  cotangent:close()
+  local secant = df:sec("score")
+  truthy(math.abs(secant:to_table()[1].sec + 1.1917935066879) < 1e-12,
+    "unexpected secant")
+  secant:close()
+  local atan2 = df:atan2("score", "score")
+  truthy(math.abs(atan2:to_table()[1].atan2 - math.pi / 4) < 1e-12,
+    "unexpected atan2")
+  atan2:close()
+  df:close()
+end)
+
+test("angle and reciprocal trigonometric helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "degrees", "radians", "cot", "sec" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:atan2("score", "name") end)
+  eq(ok, false, "atan2 accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "atan2 dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:atan2("missing", "score") end)
+  eq(ok, false, "atan2 accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "atan2 unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:degrees("score") end)
+  eq(ok, false, "closed degrees accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed degrees error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

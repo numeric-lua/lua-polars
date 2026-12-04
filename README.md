@@ -113,7 +113,8 @@ end
   `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
-  `sqrt`/`cbrt`/`ln`/`log10`/`pow`/`sin`/`cos`/`tan`/`asin`/`acos` and scalar
+  `sqrt`/`cbrt`/`ln`/`log10`/`pow`/`sin`/`cos`/`tan`/`asin`/`acos`/
+  `degrees`/`radians`/`cot`/`sec`/`atan2` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns`, plus horizontal `sum_columns`/`mean_columns`/
@@ -496,6 +497,11 @@ df:cos("score")
 df:tan("score")
 df:asin("score")
 df:acos("score")
+df:degrees("score")
+df:radians("score")
+df:cot("score")
+df:sec("score")
+df:atan2("score", "bonus")
 df:add("score", 5)
 df:subtract("score", 5)
 df:multiply("score", 3)

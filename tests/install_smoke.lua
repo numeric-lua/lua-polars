@@ -817,6 +817,28 @@ do
   check(digit:to_table()[1].is_digit == false, "unexpected is_digit")
   digit:close()
 end
+do
+  local degrees = row_tools:degrees("score")
+  check(math.abs(degrees:to_table()[1].degrees - 572.95779513082) < 1e-9,
+    "unexpected degrees")
+  degrees:close()
+  local radians = row_tools:radians("score")
+  check(math.abs(radians:to_table()[1].radians - 0.17453292519943) < 1e-12,
+    "unexpected radians")
+  radians:close()
+  local cotangent = row_tools:cot("score")
+  check(math.abs(cotangent:to_table()[1].cot - 1.5423510453569) < 1e-12,
+    "unexpected cot")
+  cotangent:close()
+  local secant = row_tools:sec("score")
+  check(math.abs(secant:to_table()[1].sec + 1.1917935066879) < 1e-12,
+    "unexpected sec")
+  secant:close()
+  local atan2 = row_tools:atan2("score", "score")
+  check(math.abs(atan2:to_table()[1].atan2 - math.pi / 4) < 1e-12,
+    "unexpected atan2")
+  atan2:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -3558,6 +3558,39 @@ function DataFrame:acos(column, name)
   return single_numeric_expression(self, column, "ACOS", "acos", name)
 end
 
+-- Appends radians converted to degrees.
+function DataFrame:degrees(column, name)
+  return single_numeric_expression(self, column, "DEGREES", "degrees", name)
+end
+
+-- Appends degrees converted to radians.
+function DataFrame:radians(column, name)
+  return single_numeric_expression(self, column, "RADIANS", "radians", name)
+end
+
+-- Appends the cotangent of a numeric column.
+function DataFrame:cot(column, name)
+  local source = numeric_column_name(self, column, "cot")
+  return append_expression(self, name,
+    "(1 / TAN(" .. quote_identifier(source) .. "))", "cot")
+end
+
+-- Appends the secant of a numeric column.
+function DataFrame:sec(column, name)
+  local source = numeric_column_name(self, column, "sec")
+  return append_expression(self, name,
+    "(1 / COS(" .. quote_identifier(source) .. "))", "sec")
+end
+
+-- Appends the two-argument arctangent of two numeric columns.
+function DataFrame:atan2(left, right, name)
+  local left_name = numeric_column_name(self, left, "atan2")
+  local right_name = numeric_column_name(self, right, "atan2")
+  return append_expression(self, name,
+    "ATAN2(" .. quote_identifier(left_name) .. ", " ..
+    quote_identifier(right_name) .. ")", "atan2")
+end
+
 local function scalar_arithmetic(self, column, value, operator, label, name,
     nonzero)
   local source = numeric_column_name(self, column, label)
