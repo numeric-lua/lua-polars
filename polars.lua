@@ -4113,6 +4113,102 @@ function DataFrame:duplicate_row_count()
   return rows - unique_rows
 end
 
+local function drop_columns_where(frame, predicate, label)
+  local kept = {}
+  for _, name in ipairs(frame:columns()) do
+    if not predicate(name) then
+      kept[#kept + 1] = name
+    end
+  end
+  if #kept == 0 then
+    error(label .. " would drop every column", 2)
+  end
+  return frame:select(kept)
+end
+
+-- Drops columns with at most one distinct non-null value.
+function DataFrame:drop_constant_columns()
+  return drop_columns_where(self, function(name)
+    return self:n_unique(name) <= 1
+  end, "drop_constant_columns")
+end
+
+-- Drops columns whose values are all null.
+function DataFrame:drop_all_null_columns()
+  if select(1, self:shape()) == 0 then
+    return self:select(self:columns())
+  end
+  return drop_columns_where(self, function(name)
+    return self:count(name) == 0
+  end, "drop_all_null_columns")
+end
+
+-- Drops columns containing at least one null.
+function DataFrame:drop_columns_with_nulls()
+  return drop_columns_where(self, function(name)
+    return self:has_nulls(name)
+  end, "drop_columns_with_nulls")
+end
+
+-- Drops columns whose names start with a non-empty prefix.
+function DataFrame:drop_columns_by_prefix(prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("drop_columns_by_prefix prefix must be a non-empty string", 2)
+  end
+  return drop_columns_where(self, function(name)
+    return name:sub(1, #prefix) == prefix
+  end, "drop_columns_by_prefix")
+end
+
+local function column_values(frame, name)
+  local selected = frame:select({ name })
+  local rows = selected:to_table()
+  selected:close()
+  local values = {}
+  for index = 1, #rows do
+    values[index] = rows[index][name]
+  end
+  return values
+end
+
+local function column_values_equal(frame, left, right)
+  if frame:column_dtype(left) ~= frame:column_dtype(right) then
+    return false
+  end
+  local left_values = column_values(frame, left)
+  local right_values = column_values(frame, right)
+  if #left_values ~= #right_values then
+    return false
+  end
+  for index = 1, #left_values do
+    local a = left_values[index]
+    local b = right_values[index]
+    if a ~= b and not (type(a) == "number" and a ~= a and type(b) == "number"
+        and b ~= b) then
+      return false
+    end
+  end
+  return true
+end
+
+-- Drops later columns whose values duplicate an earlier column.
+function DataFrame:drop_duplicate_columns()
+  local kept = {}
+  for _, name in ipairs(self:columns()) do
+    local duplicate = false
+    for _, earlier in ipairs(kept) do
+      if column_values_equal(self, earlier, name) then
+        duplicate = true
+        break
+      end
+    end
+    if not duplicate then
+      kept[#kept + 1] = name
+    end
+  end
+  return self:select(kept)
+end
+
 -- First value in frame order for one column.
 function DataFrame:first(column)
   return aggregate_value(self, column, "FIRST", "first")

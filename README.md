@@ -82,7 +82,10 @@ end
   lookup (`has_column`, `column_dtype`, `column_index`,
   `is_numeric_column`, `is_temporal_column`), selection/drop by dtype
   (`select_numeric`, `select_strings`, `select_booleans`, `select_temporal`,
-  `drop_by_dtype`), layout helpers (`reorder`, `move_column`, `swap_columns`,
+  `drop_by_dtype`, `drop_constant_columns`, `drop_all_null_columns`,
+  `drop_columns_with_nulls`, `drop_duplicate_columns`,
+  `drop_columns_by_prefix`), layout helpers (`reorder`, `move_column`,
+  `swap_columns`,
   `prefix_columns`, `suffix_columns`), and positional column helpers
   (`head_columns`, `tail_columns`, `slice_columns`, `take_columns`,
   `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
@@ -240,8 +243,8 @@ and epoch extraction, temporal casts and formatting, scalar dtype casts,
 seeded
 shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
-lookup, column reordering/renaming/slicing, null/constancy/duplicate
-profiling, estimated size,
+lookup, column reordering/renaming/slicing/cleaning,
+null/constancy/duplicate profiling, estimated size,
 chunk counts, rechunking, shrinking, head, tail, slice, row indexing/editing,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
@@ -380,6 +383,11 @@ df:tail_columns(2)
 df:slice_columns(1, 2)
 df:take_columns({ 1, -1 })
 df:drop_columns({ 2, 3 })
+df:drop_constant_columns()
+df:drop_all_null_columns()
+df:drop_columns_with_nulls()
+df:drop_duplicate_columns()
+df:drop_columns_by_prefix("tmp_")
 df:has_nulls("score")
 df:is_constant("team")
 df:null_fraction("score")

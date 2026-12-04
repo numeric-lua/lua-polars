@@ -839,6 +839,23 @@ do
     "unexpected atan2")
   atan2:close()
 end
+do
+  local constant = row_tools:drop_constant_columns()
+  check(#constant:columns() == 4, "unexpected drop_constant_columns")
+  constant:close()
+  local all_null = row_tools:drop_all_null_columns()
+  check(#all_null:columns() == 4, "unexpected drop_all_null_columns")
+  all_null:close()
+  local with_nulls = row_tools:drop_columns_with_nulls()
+  check(#with_nulls:columns() == 4, "unexpected drop_columns_with_nulls")
+  with_nulls:close()
+  local duplicates = row_tools:drop_duplicate_columns()
+  check(#duplicates:columns() == 4, "unexpected drop_duplicate_columns")
+  duplicates:close()
+  local prefixed = row_tools:drop_columns_by_prefix("pre_")
+  check(#prefixed:columns() == 4, "unexpected drop_columns_by_prefix")
+  prefixed:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

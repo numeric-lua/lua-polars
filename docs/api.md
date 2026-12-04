@@ -1195,6 +1195,51 @@ local without_i64 = df:drop_by_dtype("i64")
 An empty or unknown dtype, a selection with no matching columns, dropping every
 column, and closed frames are errors.
 
+### `df:drop_constant_columns() -> DataFrame`
+
+Drops columns with at most one distinct non-null value. All-null columns also
+count as constant. An empty frame is returned unchanged.
+
+```lua
+local informative = df:drop_constant_columns()
+```
+
+### `df:drop_all_null_columns() -> DataFrame`
+
+Drops columns whose values are all null. An empty frame is returned unchanged.
+
+```lua
+local populated = df:drop_all_null_columns()
+```
+
+### `df:drop_columns_with_nulls() -> DataFrame`
+
+Drops every column containing at least one null.
+
+```lua
+local complete = df:drop_columns_with_nulls()
+```
+
+### `df:drop_duplicate_columns() -> DataFrame`
+
+Drops later columns whose dtype and values duplicate an earlier column. The
+first occurrence is preserved.
+
+```lua
+local distinct = df:drop_duplicate_columns()
+```
+
+### `df:drop_columns_by_prefix(prefix) -> DataFrame`
+
+Drops columns whose names start with the non-empty `prefix`.
+
+```lua
+local without_tmp = df:drop_columns_by_prefix("tmp_")
+```
+
+Dropping every column, empty or non-string prefixes, and closed frames are
+errors.
+
 ### `df:reorder(columns) -> DataFrame`
 
 Returns a new frame with the requested columns first, in the given order,

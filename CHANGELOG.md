@@ -617,7 +617,17 @@
   and preserve every earlier default;
 - validation covers non-numeric or unknown columns, colliding output names, and
   closed frames;
-- `./scripts/test.sh` passes 311 tests; `./scripts/smoke.sh` and
+- five column-cleaning additions:
+  - `df:drop_constant_columns()` and `df:drop_all_null_columns()` remove
+    low-information columns;
+  - `df:drop_columns_with_nulls()` removes columns containing nulls;
+  - `df:drop_duplicate_columns()` removes later value-identical columns;
+  - `df:drop_columns_by_prefix(prefix)` removes a name-prefix group;
+- these additions reuse existing select/profiling entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers frames that would lose every column, empty or non-string
+  prefixes, and closed frames;
+- `./scripts/test.sh` passes 313 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
