@@ -3594,6 +3594,58 @@ function DataFrame:log10(column, name)
   return single_numeric_expression(self, column, "LOG10", "log10", name)
 end
 
+-- Appends the base-2 logarithm of a numeric column.
+function DataFrame:log2(column, name)
+  return single_numeric_expression(self, column, "LOG2", "log2", name)
+end
+
+local function finite_base(value, label)
+  if type(value) ~= "number" or value ~= value or value == math.huge or
+      value == -math.huge then
+    error(label .. " must be a finite number", 2)
+  end
+  return value
+end
+
+-- Appends a logarithm with a finite base greater than zero and not one.
+function DataFrame:log(column, base, name)
+  local source = numeric_column_name(self, column, "log")
+  base = finite_base(base, "log base")
+  if base <= 0 or base == 1 then
+    error("log base must be greater than zero and not one", 2)
+  end
+  return append_expression(self, name,
+    "LOG(" .. quote_identifier(source) .. ", " ..
+    string.format("%.17g", base) .. ")", "log")
+end
+
+-- Appends `base` raised to each numeric column value.
+function DataFrame:pow_base(base, column, name)
+  base = finite_base(base, "pow_base base")
+  local source = numeric_column_name(self, column, "pow_base")
+  return append_expression(self, name,
+    "POW(CAST(" .. string.format("%.17g", base) .. " AS DOUBLE), " ..
+    quote_identifier(source) .. ")", "pow_base")
+end
+
+-- Appends the nth root of a numeric column.
+function DataFrame:root(column, degree, name)
+  local source = numeric_column_name(self, column, "root")
+  if type(degree) ~= "number" or degree % 1 ~= 0 or degree < 2 then
+    error("root degree must be an integer greater than one", 2)
+  end
+  return append_expression(self, name,
+    "POW(" .. quote_identifier(source) .. ", " ..
+    string.format("%.17g", 1 / degree) .. ")", "root")
+end
+
+-- Appends ten raised to each numeric column value.
+function DataFrame:exp10(column, name)
+  local source = numeric_column_name(self, column, "exp10")
+  return append_expression(self, name,
+    "POW(10.0, " .. quote_identifier(source) .. ")", "exp10")
+end
+
 -- Appends a numeric column raised to a finite scalar exponent.
 function DataFrame:pow(column, exponent, name)
   local source = numeric_column_name(self, column, "pow")

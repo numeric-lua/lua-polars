@@ -8220,6 +8220,67 @@ test("column renaming helpers reject invalid arguments and collisions", function
     "closed trim_column_names error")
 end)
 
+test("logarithm, root, and base power helpers", function()
+  local df = polars.read_csv(fixture)
+  local log2 = df:log2("score")
+  truthy(math.abs(log2:to_table()[1].log2 - 3.3219280948874) < 1e-12,
+    "unexpected log2")
+  log2:close()
+  local logged = df:log("score", 2)
+  truthy(math.abs(logged:to_table()[1].log - 3.3219280948874) < 1e-12,
+    "unexpected log")
+  logged:close()
+  local powered = df:pow_base(2, "score")
+  eq(powered:to_table()[1].pow_base, 1024)
+  powered:close()
+  local root = df:root("score", 2)
+  truthy(math.abs(root:to_table()[1].root - 3.1622776601684) < 1e-12,
+    "unexpected root")
+  root:close()
+  local exponential = df:exp10("score")
+  eq(exponential:to_table()[1].exp10, 10000000000)
+  exponential:close()
+  df:close()
+end)
+
+test("logarithm, root, and base power helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, base in ipairs({ 0, 1, -2, 0 / 0, math.huge }) do
+    local ok, err = pcall(function() df:log("score", base) end)
+    eq(ok, false, "log accepted an invalid base")
+    truthy(tostring(err):find("base", 1, true),
+      "log base error: " .. tostring(err))
+  end
+  for _, degree in ipairs({ 1, 0, 1.5, -2 }) do
+    local ok, err = pcall(function() df:root("score", degree) end)
+    eq(ok, false, "root accepted an invalid degree")
+    truthy(tostring(err):find("degree", 1, true),
+      "root degree error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "log2", "exp10" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:pow_base(math.huge, "score") end)
+  eq(ok, false, "pow_base accepted an infinite base")
+  truthy(tostring(err):find("finite number", 1, true),
+    "pow_base base error: " .. tostring(err))
+  ok, err = pcall(function() df:pow_base(2, "name") end)
+  eq(ok, false, "pow_base accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "pow_base dtype error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:log2("score") end)
+  eq(ok, false, "closed log2 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed log2 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

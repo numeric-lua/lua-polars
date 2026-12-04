@@ -899,6 +899,27 @@ do
   trimmed:close()
   spaced:close()
 end
+do
+  local log2 = row_tools:log2("score")
+  check(math.abs(log2:to_table()[1].log2 - 3.3219280948874) < 1e-12,
+    "unexpected log2")
+  log2:close()
+  local logged = row_tools:log("score", 2)
+  check(math.abs(logged:to_table()[1].log - 3.3219280948874) < 1e-12,
+    "unexpected log")
+  logged:close()
+  local powered = row_tools:pow_base(2, "score")
+  check(powered:to_table()[1].pow_base == 1024, "unexpected pow_base")
+  powered:close()
+  local root = row_tools:root("score", 2)
+  check(math.abs(root:to_table()[1].root - 3.1622776601684) < 1e-12,
+    "unexpected root")
+  root:close()
+  local exponential = row_tools:exp10("score")
+  check(exponential:to_table()[1].exp10 == 10000000000,
+    "unexpected exp10")
+  exponential:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -2959,6 +2959,55 @@ Appends the base-10 logarithm of a numeric column, named `name` (default
 local logged = df:log10("score")
 ```
 
+### `df:log2(column [, name]) -> DataFrame`
+
+Appends the base-2 logarithm of a numeric column, named `name` (default
+`"log2"`).
+
+```lua
+local logged = df:log2("score")
+```
+
+### `df:log(column, base [, name]) -> DataFrame`
+
+Appends the logarithm in a finite `base` greater than zero and not one, named
+`name` (default `"log"`).
+
+```lua
+local logged = df:log("score", 2)
+```
+
+### `df:pow_base(base, column [, name]) -> DataFrame`
+
+Appends the finite scalar `base` raised to each numeric column value, named
+`name` (default `"pow_base"`). The base is cast to double to avoid integer
+overflow.
+
+```lua
+local powered = df:pow_base(2, "score")
+```
+
+### `df:root(column, degree [, name]) -> DataFrame`
+
+Appends the `degree`-th root of a numeric column, named `name` (default
+`"root"`). `degree` must be an integer greater than one.
+
+```lua
+local rooted = df:root("score", 2)
+```
+
+### `df:exp10(column [, name]) -> DataFrame`
+
+Appends ten raised to each numeric column value, named `name` (default
+`"exp10"`). The base is double, avoiding integer overflow.
+
+```lua
+local powered = df:exp10("score")
+```
+
+Non-numeric or unknown columns, invalid bases or degrees, empty or colliding
+output names, and closed frames are errors.
+
 ### `df:pow(column, exponent [, name]) -> DataFrame`
 
 Appends the numeric column raised to a finite scalar `exponent`, named `name`

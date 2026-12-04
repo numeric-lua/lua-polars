@@ -646,7 +646,16 @@
   and preserve every earlier default;
 - validation covers empty or unmatched affixes, NUL replacements, resulting
   collisions reported by Polars, and closed frames;
-- `./scripts/test.sh` passes 317 tests; `./scripts/smoke.sh` and
+- five logarithm/root/power additions:
+  - `df:log2(column [, name])` and `df:log(column, base [, name])`;
+  - `df:pow_base(base, column [, name])` and `df:root(column, degree [, name])`;
+  - `df:exp10(column [, name])`;
+- base powers cast to double, avoiding integer overflow in `POW`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown columns, invalid bases or degrees,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 319 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
