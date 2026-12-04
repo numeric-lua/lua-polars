@@ -878,6 +878,27 @@ do
     "unexpected drop_columns_by_pattern")
   dropped_pattern:close()
 end
+do
+  local upper = row_tools:uppercase_columns()
+  check(upper:columns()[1] == "NAME", "unexpected uppercase_columns")
+  upper:close()
+  local lower = row_tools:lowercase_columns()
+  check(lower:columns()[1] == "name", "unexpected lowercase_columns")
+  lower:close()
+  local replaced = row_tools:replace_column_prefix("na", "x_")
+  check(replaced:columns()[1] == "x_me",
+    "unexpected replace_column_prefix")
+  replaced:close()
+  local replaced_suffix = row_tools:replace_column_suffix("e", "x")
+  check(replaced_suffix:columns()[1] == "namx",
+    "unexpected replace_column_suffix")
+  replaced_suffix:close()
+  local spaced = row_tools:rename({ name = " name " })
+  local trimmed = spaced:trim_column_names()
+  check(trimmed:columns()[1] == "name", "unexpected trim_column_names")
+  trimmed:close()
+  spaced:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

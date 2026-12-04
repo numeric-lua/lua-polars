@@ -1140,6 +1140,79 @@ function DataFrame:suffix_columns(suffix)
   return affix_columns(self, suffix, "suffix", "suffix_columns")
 end
 
+local function rename_columns_where(frame, transform, label)
+  local mapping = {}
+  local matched = 0
+  for _, name in ipairs(frame:columns()) do
+    local renamed = transform(name)
+    if renamed ~= name then
+      mapping[name] = renamed
+      matched = matched + 1
+    end
+  end
+  if matched == 0 then
+    error(label .. " matched no columns", 2)
+  end
+  return frame:rename(mapping)
+end
+
+-- Renames every column to uppercase.
+function DataFrame:uppercase_columns()
+  local mapping = {}
+  for _, name in ipairs(self:columns()) do
+    mapping[name] = name:upper()
+  end
+  return self:rename(mapping)
+end
+
+-- Renames every column to lowercase.
+function DataFrame:lowercase_columns()
+  local mapping = {}
+  for _, name in ipairs(self:columns()) do
+    mapping[name] = name:lower()
+  end
+  return self:rename(mapping)
+end
+
+-- Replaces a column-name prefix, preserving the remainder.
+function DataFrame:replace_column_prefix(old, new)
+  if type(old) ~= "string" or old == "" then
+    error("replace_column_prefix old prefix must be a non-empty string", 2)
+  end
+  if type(new) ~= "string" or new:find("\0", 1, true) then
+    error("replace_column_prefix replacement must be a string without NUL", 2)
+  end
+  return rename_columns_where(self, function(name)
+    if name:sub(1, #old) == old then
+      return new .. name:sub(#old + 1)
+    end
+    return name
+  end, "replace_column_prefix")
+end
+
+-- Replaces a column-name suffix, preserving the prefix.
+function DataFrame:replace_column_suffix(old, new)
+  if type(old) ~= "string" or old == "" then
+    error("replace_column_suffix old suffix must be a non-empty string", 2)
+  end
+  if type(new) ~= "string" or new:find("\0", 1, true) then
+    error("replace_column_suffix replacement must be a string without NUL", 2)
+  end
+  return rename_columns_where(self, function(name)
+    if #name >= #old and name:sub(-#old) == old then
+      return name:sub(1, #name - #old) .. new
+    end
+    return name
+  end, "replace_column_suffix")
+end
+
+-- Trims leading and trailing whitespace from every column name.
+function DataFrame:trim_column_names()
+  return rename_columns_where(self, function(name)
+    return name:gsub("^%s+", ""):gsub("%s+$", "")
+  end, "trim_column_names")
+end
+
 local function column_position_list(frame, indices, label)
   if type(indices) ~= "table" then
     error(label .. " indices must be a non-empty list", 2)

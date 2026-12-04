@@ -86,8 +86,10 @@ end
   `drop_columns_with_nulls`, `drop_duplicate_columns`,
   `drop_columns_by_prefix`, `select_columns_by_prefix`,
   `select_columns_by_suffix`, `select_columns_by_pattern`,
-  `drop_columns_by_suffix`, `drop_columns_by_pattern`), layout helpers
-  (`reorder`, `move_column`, `swap_columns`,
+  `drop_columns_by_suffix`, `drop_columns_by_pattern`), column renaming
+  (`uppercase_columns`, `lowercase_columns`, `replace_column_prefix`,
+  `replace_column_suffix`, `trim_column_names`), layout helpers (`reorder`,
+  `move_column`, `swap_columns`,
   `prefix_columns`, `suffix_columns`), and positional column helpers
   (`head_columns`, `tail_columns`, `slice_columns`, `take_columns`,
   `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
@@ -395,6 +397,11 @@ df:select_columns_by_suffix("_id")
 df:select_columns_by_pattern("^tmp_")
 df:drop_columns_by_suffix("_id")
 df:drop_columns_by_pattern("^tmp_")
+df:uppercase_columns()
+df:lowercase_columns()
+df:replace_column_prefix("tmp_", "x_")
+df:replace_column_suffix("_v", "_x")
+df:trim_column_names()
 df:has_nulls("score")
 df:is_constant("team")
 df:null_fraction("score")

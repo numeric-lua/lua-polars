@@ -1286,6 +1286,54 @@ local without_tmp = df:drop_columns_by_pattern("^tmp_")
 Selectors require at least one match; drops must retain at least one column.
 Empty or non-string affixes, invalid patterns, and closed frames are errors.
 
+### `df:uppercase_columns() -> DataFrame`
+
+Renames every column to uppercase. Resulting name collisions are reported by
+Polars.
+
+```lua
+local upper = df:uppercase_columns()
+```
+
+### `df:lowercase_columns() -> DataFrame`
+
+Renames every column to lowercase. Resulting name collisions are reported by
+Polars.
+
+```lua
+local lower = df:lowercase_columns()
+```
+
+### `df:replace_column_prefix(old, new) -> DataFrame`
+
+Replaces the non-empty `old` name prefix with `new`, preserving the remainder.
+At least one column must match.
+
+```lua
+local rewritten = df:replace_column_prefix("tmp_", "x_")
+```
+
+### `df:replace_column_suffix(old, new) -> DataFrame`
+
+Replaces the non-empty `old` name suffix with `new`, preserving the prefix. At
+least one column must match.
+
+```lua
+local rewritten = df:replace_column_suffix("_v", "_x")
+```
+
+### `df:trim_column_names() -> DataFrame`
+
+Removes leading and trailing whitespace from every column name. At least one
+name must change.
+
+```lua
+local trimmed = df:trim_column_names()
+```
+
+Empty or unmatched affixes, NUL replacements, resulting name collisions, and
+closed frames are errors.
+
 ### `df:reorder(columns) -> DataFrame`
 
 Returns a new frame with the requested columns first, in the given order,

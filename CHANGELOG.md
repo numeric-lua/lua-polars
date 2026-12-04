@@ -637,7 +637,16 @@
   and preserve every earlier default;
 - validation covers empty affixes, invalid patterns, unmatched selectors,
   dropping every column, and closed frames;
-- `./scripts/test.sh` passes 315 tests; `./scripts/smoke.sh` and
+- five column-renaming additions:
+  - `df:uppercase_columns()` and `df:lowercase_columns()` normalize name case;
+  - `df:replace_column_prefix(old, new)` and
+    `df:replace_column_suffix(old, new)` rewrite name affixes;
+  - `df:trim_column_names()` removes surrounding whitespace;
+- these additions reuse the existing rename entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty or unmatched affixes, NUL replacements, resulting
+  collisions reported by Polars, and closed frames;
+- `./scripts/test.sh` passes 317 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

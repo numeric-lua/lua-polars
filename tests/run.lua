@@ -8153,6 +8153,73 @@ test("column selectors reject invalid arguments and empty matches", function()
     "closed select_columns_by_prefix error")
 end)
 
+test("column renaming helpers change case, affixes, and whitespace", function()
+  local df = polars.read_csv(fixture)
+  local upper = df:uppercase_columns()
+  eq(table.concat(upper:columns(), ","), "NAME,TEAM,SCORE,ACTIVE")
+  upper:close()
+  local lower = df:lowercase_columns()
+  eq(table.concat(lower:columns(), ","), "name,team,score,active")
+  lower:close()
+  local prefixed = df:rename({
+    name = "pre_name",
+    team = "pre_team",
+  })
+  local replaced = prefixed:replace_column_prefix("pre_", "x_")
+  eq(table.concat(replaced:columns(), ","), "x_name,x_team,score,active")
+  replaced:close()
+  prefixed:close()
+  local suffixed = df:rename({
+    name = "name_v",
+    team = "team_v",
+  })
+  local replaced_suffix = suffixed:replace_column_suffix("_v", "_x")
+  eq(table.concat(replaced_suffix:columns(), ","), "name_x,team_x,score,active")
+  replaced_suffix:close()
+  suffixed:close()
+  local spaced = df:rename({
+    name = " name ",
+    team = "team ",
+  })
+  local trimmed = spaced:trim_column_names()
+  eq(table.concat(trimmed:columns(), ","), "name,team,score,active")
+  trimmed:close()
+  spaced:close()
+  df:close()
+end)
+
+test("column renaming helpers reject invalid arguments and collisions", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:replace_column_prefix("", "x_") end)
+  eq(ok, false, "replace_column_prefix accepted an empty prefix")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "replace_column_prefix empty error: " .. tostring(err))
+  ok, err = pcall(function() df:replace_column_suffix("_x", "y\0") end)
+  eq(ok, false, "replace_column_suffix accepted a NUL replacement")
+  truthy(tostring(err):find("without NUL", 1, true),
+    "replace_column_suffix NUL error: " .. tostring(err))
+  ok, err = pcall(function() df:replace_column_prefix("zzz", "x_") end)
+  eq(ok, false, "replace_column_prefix accepted an unmatched prefix")
+  truthy(tostring(err):find("matched no columns", 1, true),
+    "replace_column_prefix match error: " .. tostring(err))
+  ok, err = pcall(function() df:replace_column_suffix("zzz", "_x") end)
+  eq(ok, false, "replace_column_suffix accepted an unmatched suffix")
+  truthy(tostring(err):find("matched no columns", 1, true),
+    "replace_column_suffix match error: " .. tostring(err))
+  local colliding = df:rename({
+    name = "x",
+    team = "X",
+  })
+  ok = pcall(function() colliding:uppercase_columns() end)
+  eq(ok, false, "uppercase_columns accepted a name collision")
+  colliding:close()
+  df:close()
+  ok, err = pcall(function() df:trim_column_names() end)
+  eq(ok, false, "closed trim_column_names accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed trim_column_names error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
