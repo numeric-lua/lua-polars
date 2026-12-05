@@ -2159,6 +2159,50 @@ local last = df:value_at("name", -1)
 Non-string, empty, or unknown columns, zero or out-of-range positions, and
 closed frames are errors.
 
+### `df:row_values(index) -> table`
+
+Returns one row as a table keyed by column name, at a 1-based or negative
+position.
+
+```lua
+local first = df:row_values(1)
+```
+
+### `df:row_array(index) -> table`
+
+Returns one row as an array in column order, at a 1-based or negative position.
+
+```lua
+local values = df:row_array(-1)
+```
+
+### `df:first_row_values() -> table|nil`
+
+Returns the first row as a keyed table, or `nil` for an empty frame.
+
+```lua
+local first = df:first_row_values()
+```
+
+### `df:last_row_values() -> table|nil`
+
+Returns the last row as a keyed table, or `nil` for an empty frame.
+
+```lua
+local last = df:last_row_values()
+```
+
+### `df:cell(row, column) -> value|nil`
+
+Returns one cell at a 1-based or negative row position.
+
+```lua
+local name = df:cell(2, "name")
+```
+
+Zero, fractional, or out-of-range row positions, unknown or non-string columns,
+and closed frames are errors.
+
 ### `df:corr(left, right) -> number|nil`
 
 Returns the Pearson correlation between two numeric columns. Both columns must

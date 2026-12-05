@@ -738,7 +738,16 @@
   symbols, and preserve every earlier default;
 - validation covers non-string, unknown, or empty columns, invalid positions,
   and closed frames;
-- `./scripts/test.sh` passes 337 tests; `./scripts/smoke.sh` and
+- five row-value additions:
+  - `df:row_values(index)` returns a row as a table keyed by column name;
+  - `df:row_array(index)` returns the row in column order;
+  - `df:first_row_values()` and `df:last_row_values()` return edge rows or nil;
+  - `df:cell(row, column)` returns one cell at a 1-based or negative row;
+- these additions reuse the existing row/take entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers invalid row positions, unknown or non-string columns, and
+  closed frames;
+- `./scripts/test.sh` passes 339 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

@@ -1068,6 +1068,17 @@ do
     "unexpected last_non_null")
   check(row_tools:value_at("name", -1) == "eva", "unexpected value_at")
 end
+do
+  local row = row_tools:row_values(1)
+  check(row.name == "ana" and row.score == 10, "unexpected row_values")
+  local array = row_tools:row_array(2)
+  check(#array == 4 and array[1] == "bia", "unexpected row_array")
+  check(row_tools:first_row_values().name == "ana",
+    "unexpected first_row_values")
+  check(row_tools:last_row_values().name == "eva",
+    "unexpected last_row_values")
+  check(row_tools:cell(2, "name") == "bia", "unexpected cell")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -101,7 +101,8 @@ end
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`corr`/`covar`/`covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
-  `value_at`,
+  `value_at`, `row_values`/`row_array`/`first_row_values`/
+  `last_row_values`/`cell`,
   `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
   `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
   `describe`,
@@ -443,6 +444,11 @@ df:distinct_values("team")
 df:first_non_null("note")
 df:last_non_null("note")
 df:value_at("name", 2)
+df:row_values(1)
+df:row_array(1)
+df:first_row_values()
+df:last_row_values()
+df:cell(1, "name")
 df:min_max("score")
 df:range("score")
 df:midrange("score")

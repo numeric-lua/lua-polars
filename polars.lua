@@ -2017,6 +2017,51 @@ function DataFrame:row(index)
   return self:take({ resolved })
 end
 
+-- Returns one row as a table keyed by column name.
+function DataFrame:row_values(index)
+  local selected = self:row(index)
+  local rows = selected:to_table()
+  selected:close()
+  return rows[1]
+end
+
+-- Returns one row as an array in column order.
+function DataFrame:row_array(index)
+  local values = self:row_values(index)
+  local result = {}
+  for position, name in ipairs(self:columns()) do
+    result[position] = values[name]
+  end
+  return result
+end
+
+-- Returns the first row as a keyed table, or nil when empty.
+function DataFrame:first_row_values()
+  if select(1, self:shape()) == 0 then
+    return nil
+  end
+  return self:row_values(1)
+end
+
+-- Returns the last row as a keyed table, or nil when empty.
+function DataFrame:last_row_values()
+  if select(1, self:shape()) == 0 then
+    return nil
+  end
+  return self:row_values(-1)
+end
+
+-- Returns one cell at a 1-based or negative row position.
+function DataFrame:cell(row, column)
+  column = column_name_argument(column, "cell")
+  if self:schema()[column] == nil then
+    error("cell column '" .. column ..
+      "' is not a column in the DataFrame", 2)
+  end
+  local values = self:row_values(row)
+  return values[column]
+end
+
 -- Returns a frame without one 1-based or negative row.
 function DataFrame:drop_row(index)
   local resolved, rows = resolved_row_index(self, index, "drop_row")
