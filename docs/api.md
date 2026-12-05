@@ -2669,6 +2669,55 @@ local odd = df:is_odd("score")
 Non-numeric or unknown columns, non-integer columns for `is_even`/`is_odd`,
 empty or colliding marker names, and closed frames are errors.
 
+### `df:is_below(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when a numeric value is strictly below a
+finite `threshold`, named `name` (default `"is_below"`).
+
+```lua
+local below = df:is_below("score", 10)
+```
+
+### `df:is_at_most(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when a numeric value is at most the finite
+`threshold`, named `name` (default `"is_at_most"`).
+
+```lua
+local at_most = df:is_at_most("score", 10)
+```
+
+### `df:is_above(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when a numeric value is strictly above a
+finite `threshold`, named `name` (default `"is_above"`).
+
+```lua
+local above = df:is_above("score", 10)
+```
+
+### `df:is_at_least(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when a numeric value is at least the
+finite `threshold`, named `name` (default `"is_at_least"`).
+
+```lua
+local at_least = df:is_at_least("score", 10)
+```
+
+### `df:is_approx(column, value, tolerance [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when `abs(column - value) <= tolerance`,
+named `name` (default `"is_approx"`). Both scalars must be finite and
+`tolerance` must be non-negative.
+
+```lua
+local near_ten = df:is_approx("score", 10, 1)
+```
+
+Non-numeric columns, infinite thresholds or tolerances, negative tolerances,
+colliding marker names, and closed frames are errors.
+
 ### `df:if_else(condition, true_column, false_column [, name]) -> DataFrame`
 
 Appends a column named `name` (default `"if_else"`) choosing `true_column` when

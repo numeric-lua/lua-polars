@@ -114,7 +114,8 @@ end
   `filter_greater_equal_column`/`filter_between_columns`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank`,
-  `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd`,
+  `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd`/`is_below`/
+  `is_at_most`/`is_above`/`is_at_least`/`is_approx`,
   `regex_match`/`not_regex_match`/`is_not_blank`/`is_empty_string`/
   `is_whitespace` markers,
   `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
@@ -497,6 +498,11 @@ df:is_negative("score")
 df:is_zero("score")
 df:is_even("score")
 df:is_odd("score")
+df:is_below("score", 10)
+df:is_at_most("score", 10)
+df:is_above("score", 10)
+df:is_at_least("score", 10)
+df:is_approx("score", 10, 1)
 df:regex_match("name", "^a")
 df:not_regex_match("name", "^a")
 df:is_not_blank("name")

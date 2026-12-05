@@ -712,7 +712,15 @@
   and preserve every earlier default;
 - validation covers non-numeric or unknown columns, inverted or non-finite
   bounds, negative symmetric limits, and closed frames;
-- `./scripts/test.sh` passes 331 tests; `./scripts/smoke.sh` and
+- five threshold-marker additions:
+  - `df:is_below`/`df:is_at_most` and `df:is_above`/`df:is_at_least` compare
+    numeric values with finite thresholds;
+  - `df:is_approx(column, value, tolerance [, name])` tests absolute tolerance;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric columns, infinite thresholds or tolerances,
+  negative tolerances, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 333 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

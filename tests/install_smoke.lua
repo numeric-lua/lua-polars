@@ -1031,6 +1031,24 @@ do
     "unexpected clip_columns")
   columns:close()
 end
+do
+  local below = row_tools:is_below("score", 10)
+  check(below:to_table()[1].is_below == false, "unexpected is_below")
+  below:close()
+  local at_most = row_tools:is_at_most("score", 10)
+  check(at_most:to_table()[1].is_at_most == true, "unexpected is_at_most")
+  at_most:close()
+  local above = row_tools:is_above("score", 10)
+  check(above:to_table()[1].is_above == false, "unexpected is_above")
+  above:close()
+  local at_least = row_tools:is_at_least("score", 10)
+  check(at_least:to_table()[1].is_at_least == true,
+    "unexpected is_at_least")
+  at_least:close()
+  local approx = row_tools:is_approx("score", 10, 1)
+  check(approx:to_table()[1].is_approx == true, "unexpected is_approx")
+  approx:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

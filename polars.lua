@@ -3253,6 +3253,60 @@ function DataFrame:is_zero(column, name)
   end, "is_zero", name)
 end
 
+local function marker_threshold(value, label)
+  if type(value) ~= "number" or value ~= value or value == math.huge or
+      value == -math.huge then
+    error(label .. " threshold must be a finite number", 2)
+  end
+  return string.format("%.17g", value)
+end
+
+-- True when a numeric column is strictly below a finite threshold.
+function DataFrame:is_below(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_below")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " < " .. bound
+  end, "is_below", name)
+end
+
+-- True when a numeric column is at most a finite threshold.
+function DataFrame:is_at_most(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_at_most")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " <= " .. bound
+  end, "is_at_most", name)
+end
+
+-- True when a numeric column is strictly above a finite threshold.
+function DataFrame:is_above(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_above")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " > " .. bound
+  end, "is_above", name)
+end
+
+-- True when a numeric column is at least a finite threshold.
+function DataFrame:is_at_least(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_at_least")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " >= " .. bound
+  end, "is_at_least", name)
+end
+
+-- True when a numeric column is within an absolute tolerance.
+function DataFrame:is_approx(column, value, tolerance, name)
+  local bound = marker_threshold(value, "is_approx value")
+  if type(tolerance) ~= "number" or tolerance ~= tolerance or
+      tolerance == math.huge or tolerance == -math.huge or tolerance < 0 then
+    error("is_approx tolerance must be a finite non-negative number", 2)
+  end
+  local delta = string.format("%.17g", tolerance)
+  return numeric_marker(self, column, function(source)
+    return "ABS(" .. quote_identifier(source) .. " - " .. bound .. ") <= " ..
+      delta
+  end, "is_approx", name)
+end
+
 local function integer_column_name(frame, column, label)
   local source = numeric_column_name(frame, column, label)
   if frame:schema()[source]:match("^[iu]%d+$") == nil then
