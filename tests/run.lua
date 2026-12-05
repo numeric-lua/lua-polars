@@ -8532,6 +8532,67 @@ test("numeric unary and linear helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed square error")
 end)
 
+test("truncation and decimal rounding helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n12.3456\n-12.3456\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local truncated = df:trunc("v")
+  eq(truncated:to_table()[1].trunc, 12)
+  eq(truncated:to_table()[2].trunc, -12)
+  truncated:close()
+  local precise = df:trunc_to("v", 1)
+  eq(precise:to_table()[1].trunc_to, 12.3)
+  eq(precise:to_table()[2].trunc_to, -12.3)
+  precise:close()
+  local fraction = df:fract("v")
+  truthy(math.abs(fraction:to_table()[1].fract - 0.3456) < 1e-12,
+    "unexpected positive fraction")
+  truthy(math.abs(fraction:to_table()[2].fract + 0.3456) < 1e-12,
+    "unexpected negative fraction")
+  fraction:close()
+  local floored = df:floor_to("v", 1)
+  eq(floored:to_table()[1].floor_to, 12.3)
+  eq(floored:to_table()[2].floor_to, -12.4)
+  floored:close()
+  local ceiled = df:ceil_to("v", 1)
+  eq(ceiled:to_table()[1].ceil_to, 12.4)
+  eq(ceiled:to_table()[2].ceil_to, -12.3)
+  ceiled:close()
+  df:close()
+end)
+
+test("truncation and decimal rounding helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "trunc", "fract" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "trunc_to", "floor_to", "ceil_to" }) do
+    for _, decimals in ipairs({ -1, 1.5, 16 }) do
+      local ok, err = pcall(function() df[method](df, "score", decimals) end)
+      eq(ok, false, method .. " accepted invalid decimals")
+      truthy(tostring(err):find("between 0 and 15", 1, true),
+        method .. " decimals error: " .. tostring(err))
+    end
+    local ok, err = pcall(function() df[method](df, "name", 1) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:trunc("score") end)
+  eq(ok, false, "closed trunc accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed trunc error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

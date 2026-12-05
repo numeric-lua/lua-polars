@@ -3736,6 +3736,55 @@ function DataFrame:ceil(column, name)
   return single_numeric_expression(self, column, "CEIL", "ceil", name)
 end
 
+local function decimal_places(value, label)
+  if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or value > 15 then
+    error(label .. " decimals must be an integer between 0 and 15", 2)
+  end
+  return value
+end
+
+-- Appends the integer part of a numeric column, toward zero.
+function DataFrame:trunc(column, name)
+  return single_numeric_expression(self, column, "TRUNC", "trunc", name)
+end
+
+-- Appends a numeric column truncated to a fixed number of decimals.
+function DataFrame:trunc_to(column, decimals, name)
+  local source = numeric_column_name(self, column, "trunc_to")
+  decimals = decimal_places(decimals, "trunc_to")
+  return append_expression(self, name,
+    "TRUNC(" .. quote_identifier(source) .. ", " .. tostring(decimals) .. ")",
+    "trunc_to")
+end
+
+-- Appends the fractional part of a numeric column.
+function DataFrame:fract(column, name)
+  local source = numeric_column_name(self, column, "fract")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " - TRUNC(" .. quoted .. "))", "fract")
+end
+
+local function scaled_round(self, column, decimals, function_name, label, name)
+  local source = numeric_column_name(self, column, label)
+  decimals = decimal_places(decimals, label)
+  local quoted = quote_identifier(source)
+  local scale = "POW(10.0, " .. tostring(decimals) .. ")"
+  return append_expression(self, name,
+    "(" .. function_name .. "(" .. quoted .. " * " .. scale .. ") / " ..
+    scale .. ")", label)
+end
+
+-- Appends a numeric column floored to a fixed number of decimals.
+function DataFrame:floor_to(column, decimals, name)
+  return scaled_round(self, column, decimals, "FLOOR", "floor_to", name)
+end
+
+-- Appends a numeric column ceiled to a fixed number of decimals.
+function DataFrame:ceil_to(column, decimals, name)
+  return scaled_round(self, column, decimals, "CEIL", "ceil_to", name)
+end
+
 -- Appends the sign of a numeric column.
 function DataFrame:sign(column, name)
   return single_numeric_expression(self, column, "SIGN", "sign", name)

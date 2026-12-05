@@ -3006,6 +3006,51 @@ Appends the ceiling of a numeric column named `name` (default `"ceil"`).
 local ceiled = df:ceil("score")
 ```
 
+### `df:trunc(column [, name]) -> DataFrame`
+
+Appends the integer part of a numeric column toward zero, named `name` (default
+`"trunc"`).
+
+```lua
+local truncated = df:trunc("score")
+```
+
+### `df:trunc_to(column, decimals [, name]) -> DataFrame`
+
+Truncates a numeric column toward zero at `decimals` places (`0..15`), named
+`name` (default `"trunc_to"`).
+
+```lua
+local truncated = df:trunc_to("score", 2)
+```
+
+### `df:fract(column [, name]) -> DataFrame`
+
+Appends the fractional part `value - trunc(value)`, named `name` (default
+`"fract"`). Negative inputs keep a negative fraction.
+
+```lua
+local fraction = df:fract("score")
+```
+
+### `df:floor_to(column, decimals [, name]) -> DataFrame`
+
+Floors a numeric column at `decimals` places (`0..15`), named `name` (default
+`"floor_to"`).
+
+```lua
+local floored = df:floor_to("score", 2)
+```
+
+### `df:ceil_to(column, decimals [, name]) -> DataFrame`
+
+Ceils a numeric column at `decimals` places (`0..15`), named `name` (default
+`"ceil_to"`).
+
+```lua
+local ceiled = df:ceil_to("score", 2)
+```
+
 ### `df:sign(column [, name]) -> DataFrame`
 
 Appends the sign (`-1`, `0`, or `1`) of a numeric column named `name` (default

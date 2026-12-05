@@ -992,6 +992,26 @@ do
   check(linear:to_table()[1].linear == 23, "unexpected linear")
   linear:close()
 end
+do
+  local source = row_tools:linear("score", 1.23456, 0)
+  local truncated = source:trunc("linear")
+  check(truncated:to_table()[1].trunc == 12, "unexpected trunc")
+  truncated:close()
+  local precise = source:trunc_to("linear", 2)
+  check(precise:to_table()[1].trunc_to == 12.34, "unexpected trunc_to")
+  precise:close()
+  local fraction = source:fract("linear")
+  check(math.abs(fraction:to_table()[1].fract - 0.3456) < 1e-12,
+    "unexpected fract")
+  fraction:close()
+  local floored = source:floor_to("linear", 2)
+  check(floored:to_table()[1].floor_to == 12.34, "unexpected floor_to")
+  floored:close()
+  local ceiled = source:ceil_to("linear", 2)
+  check(ceiled:to_table()[1].ceil_to == 12.35, "unexpected ceil_to")
+  ceiled:close()
+  source:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
