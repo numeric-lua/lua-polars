@@ -8716,6 +8716,50 @@ test("numeric threshold markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_below error")
 end)
 
+test("quartile, percentile, and Boolean count helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:q1("score"), 7)
+  eq(df:q3("score"), 10)
+  eq(df:percentile("score", 0.5), 9)
+  eq(df:count_true("active"), 3)
+  eq(df:count_false("active"), 2)
+  local empty = df:head(0)
+  eq(empty:count_true("active"), 0)
+  eq(empty:count_false("active"), 0)
+  empty:close()
+  df:close()
+end)
+
+test("quartile, percentile, and Boolean count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:q1("name") end)
+  eq(ok, false, "q1 accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "q1 dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:q3("name") end)
+  eq(ok, false, "q3 accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "q3 dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:percentile("score", 1.5) end)
+  eq(ok, false, "percentile accepted an out-of-range probability")
+  truthy(tostring(err):find("between 0 and 1", 1, true),
+    "percentile probability error: " .. tostring(err))
+  for _, method in ipairs({ "count_true", "count_false" }) do
+    ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("bool dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:q1("score") end)
+  eq(ok, false, "closed q1 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed q1 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

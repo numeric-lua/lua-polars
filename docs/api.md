@@ -1920,6 +1920,30 @@ Non-string, empty, or unknown column names, non-numeric or out-of-range
 probabilities, and closed frames are errors. A Polars type error is surfaced
 when an aggregate is not supported for the column's dtype.
 
+### `df:q1(column) -> number|nil`
+
+Returns the first quartile (`quantile 0.25`) of a numeric column.
+
+```lua
+local lower = df:q1("score")
+```
+
+### `df:q3(column) -> number|nil`
+
+Returns the third quartile (`quantile 0.75`) of a numeric column.
+
+```lua
+local upper = df:q3("score")
+```
+
+### `df:percentile(column, probability) -> number|nil`
+
+Alias for a continuous quantile probability in `[0, 1]`.
+
+```lua
+local median = df:percentile("score", 0.5)
+```
+
 ### `df:min_max(column) -> table`
 
 Returns `{ min = ..., max = ... }` for one numeric column. Empty or all-null
@@ -2151,6 +2175,22 @@ local all_active = df:all("active")
 
 Non-string, empty, unknown, or non-boolean columns and closed frames are
 errors.
+
+### `df:count_true(column) -> integer`
+
+Counts true values in a `bool` column; nulls are ignored.
+
+```lua
+local truths = df:count_true("active")
+```
+
+### `df:count_false(column) -> integer`
+
+Counts false values in a `bool` column; nulls are ignored.
+
+```lua
+local falses = df:count_false("active")
+```
 
 ### `df:replace(old, new, columns) -> DataFrame`
 

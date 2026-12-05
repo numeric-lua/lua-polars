@@ -98,7 +98,8 @@ end
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
-  `quantile`/`n_unique`/`first`/`last`/`product`/`corr`/`covar`/`covar_pop`,
+  `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
+  `count_true`/`count_false`/`corr`/`covar`/`covar_pop`,
   `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
   `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
   `describe`,
@@ -430,6 +431,11 @@ df:min("score")
 df:max("score")
 df:median("score")
 df:quantile("score", 0.5)
+df:percentile("score", 0.5)
+df:q1("score")
+df:q3("score")
+df:count_true("active")
+df:count_false("active")
 df:min_max("score")
 df:range("score")
 df:midrange("score")

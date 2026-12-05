@@ -720,7 +720,15 @@
   symbols, and preserve every earlier default;
 - validation covers non-numeric columns, infinite thresholds or tolerances,
   negative tolerances, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 333 tests; `./scripts/smoke.sh` and
+- five scalar-statistic additions:
+  - `df:q1(column)` and `df:q3(column)` return quartiles;
+  - `df:percentile(column, probability)` aliases a continuous quantile;
+  - `df:count_true(column)` and `df:count_false(column)` count Boolean values;
+- these additions reuse existing aggregates, add no C ABI symbols, and preserve
+  every earlier default;
+- validation covers non-numeric or unknown columns, invalid probabilities,
+  non-Boolean count inputs, and closed frames;
+- `./scripts/test.sh` passes 335 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

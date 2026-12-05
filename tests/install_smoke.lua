@@ -1049,6 +1049,13 @@ do
   check(approx:to_table()[1].is_approx == true, "unexpected is_approx")
   approx:close()
 end
+do
+  check(row_tools:q1("score") == 7, "unexpected q1")
+  check(row_tools:q3("score") == 10, "unexpected q3")
+  check(row_tools:percentile("score", 0.5) == 9, "unexpected percentile")
+  check(row_tools:count_true("active") == 3, "unexpected count_true")
+  check(row_tools:count_false("active") == 2, "unexpected count_false")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -2464,6 +2464,24 @@ function DataFrame:quantile(column, probability)
   return query_value(self, query)
 end
 
+-- Returns the first quartile of a numeric column.
+function DataFrame:q1(column)
+  local source = numeric_column_name(self, column, "q1")
+  return self:quantile(source, 0.25)
+end
+
+-- Returns the third quartile of a numeric column.
+function DataFrame:q3(column)
+  local source = numeric_column_name(self, column, "q3")
+  return self:quantile(source, 0.75)
+end
+
+-- Alias for a continuous quantile probability.
+function DataFrame:percentile(column, probability)
+  local source = numeric_column_name(self, column, "percentile")
+  return self:quantile(source, probability)
+end
+
 -- Returns the minimum and maximum of a numeric column.
 function DataFrame:min_max(column)
   local source = numeric_column_name(self, column, "min_max")
@@ -2687,6 +2705,20 @@ function DataFrame:all(column)
   local truthy = query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
     quote_identifier(name) .. " = true")
   return truthy == total
+end
+
+-- Counts true values in a bool column; nulls are ignored.
+function DataFrame:count_true(column)
+  local name = boolean_column_name(self, column, "count_true")
+  return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(name) .. " = true")
+end
+
+-- Counts false values in a bool column; nulls are ignored.
+function DataFrame:count_false(column)
+  local name = boolean_column_name(self, column, "count_false")
+  return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(name) .. " = false")
 end
 
 -- Replaces scalar old values with a scalar new value in selected columns.
