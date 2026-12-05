@@ -117,6 +117,7 @@ end
   `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd`,
   `regex_match`/`not_regex_match`/`is_not_blank`/`is_empty_string`/
   `is_whitespace` markers,
+  `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
@@ -497,6 +498,11 @@ df:not_regex_match("name", "^a")
 df:is_not_blank("name")
 df:is_empty_string("name")
 df:is_whitespace("name")
+df:if_else("active", "name", "team")
+df:if_null("note", "missing")
+df:if_zero("score", 0)
+df:if_negative("score", 0)
+df:if_positive("score", 0)
 df:coalesce({ "note", "name" })
 df:concat_str({ "name", "team" }, "-")
 df:lower("name")

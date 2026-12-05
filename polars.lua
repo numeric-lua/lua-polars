@@ -3280,6 +3280,73 @@ function DataFrame:is_odd(column, name)
   end, "is_odd", name)
 end
 
+local function numeric_fallback(value, label)
+  if type(value) ~= "number" or value ~= value or value == math.huge or
+      value == -math.huge then
+    error(label .. " fallback must be a finite number", 2)
+  end
+  return string.format("%.17g", value)
+end
+
+-- Appends an if/else choice driven by a bool column.
+function DataFrame:if_else(condition, true_column, false_column, name)
+  local condition_name = boolean_column_name(self, condition, "if_else")
+  if type(true_column) ~= "string" or true_column == "" then
+    error("if_else true column must be a non-empty string", 2)
+  end
+  if type(false_column) ~= "string" or false_column == "" then
+    error("if_else false column must be a non-empty string", 2)
+  end
+  local true_name = subset_columns(self, true_column, "if_else")[1]
+  local false_name = subset_columns(self, false_column, "if_else")[1]
+  return append_expression(self, name,
+    "CASE WHEN " .. quote_identifier(condition_name) .. " THEN " ..
+    quote_identifier(true_name) .. " ELSE " .. quote_identifier(false_name) ..
+    " END", "if_else")
+end
+
+-- Replaces null values with a scalar fallback.
+function DataFrame:if_null(column, fallback, name)
+  if type(column) ~= "string" or column == "" then
+    error("if_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "if_null")[1]
+  local literal = sql_scalar_literal(fallback, "if_null fallback")
+  return append_expression(self, name,
+    "COALESCE(" .. quote_identifier(source) .. ", " .. literal .. ")",
+    "if_null")
+end
+
+local function numeric_if(self, column, fallback, condition, label, name)
+  local source = numeric_column_name(self, column, label)
+  local literal = numeric_fallback(fallback, label)
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. condition(quoted) .. " THEN " .. literal .. " ELSE " ..
+    quoted .. " END", label)
+end
+
+-- Replaces zeros with a finite fallback.
+function DataFrame:if_zero(column, fallback, name)
+  return numeric_if(self, column, fallback, function(quoted)
+    return quoted .. " = 0"
+  end, "if_zero", name)
+end
+
+-- Replaces negative values with a finite fallback.
+function DataFrame:if_negative(column, fallback, name)
+  return numeric_if(self, column, fallback, function(quoted)
+    return quoted .. " < 0"
+  end, "if_negative", name)
+end
+
+-- Replaces positive values with a finite fallback.
+function DataFrame:if_positive(column, fallback, name)
+  return numeric_if(self, column, fallback, function(quoted)
+    return quoted .. " > 0"
+  end, "if_positive", name)
+end
+
 -- Appends the first non-null value across the selected columns.
 function DataFrame:coalesce(columns, name)
   local selected = subset_columns(self, columns, "coalesce")

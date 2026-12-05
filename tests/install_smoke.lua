@@ -934,6 +934,25 @@ do
   check(#described == 2 and described[2].name == "score",
     "unexpected describe")
 end
+do
+  local chosen = row_tools:if_else("active", "name", "team")
+  check(chosen:to_table()[1].if_else == "ana", "unexpected if_else")
+  chosen:close()
+  local filled = row_tools:if_null("score", 0)
+  check(filled:to_table()[1].if_null == 10, "unexpected if_null")
+  filled:close()
+  local zero = row_tools:if_zero("score", 7)
+  check(zero:to_table()[1].if_zero == 10, "unexpected if_zero")
+  zero:close()
+  local negative = row_tools:if_negative("score", 7)
+  check(negative:to_table()[1].if_negative == 10,
+    "unexpected if_negative")
+  negative:close()
+  local positive = row_tools:if_positive("score", 7)
+  check(positive:to_table()[1].if_positive == 7,
+    "unexpected if_positive")
+  positive:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -665,7 +665,17 @@
   every earlier default;
 - validation covers wrong dtype families, unknown or empty columns, unknown
   describe selections, and closed frames;
-- `./scripts/test.sh` passes 321 tests; `./scripts/smoke.sh` and
+- five conditional-column additions:
+  - `df:if_else(condition, true_column, false_column [, name])` appends a
+    Boolean-driven choice;
+  - `df:if_null(column, fallback [, name])` replaces nulls;
+  - `df:if_zero`, `df:if_negative`, and `df:if_positive` replace matching
+    numeric values with a finite fallback;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-Boolean conditions, non-numeric columns or fallbacks,
+  unknown columns, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 323 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

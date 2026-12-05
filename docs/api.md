@@ -2620,6 +2620,55 @@ local odd = df:is_odd("score")
 Non-numeric or unknown columns, non-integer columns for `is_even`/`is_odd`,
 empty or colliding marker names, and closed frames are errors.
 
+### `df:if_else(condition, true_column, false_column [, name]) -> DataFrame`
+
+Appends a column named `name` (default `"if_else"`) choosing `true_column` when
+a `bool` condition is true and `false_column` otherwise. A null condition takes
+the false branch. Operand dtypes must be compatible.
+
+```lua
+local chosen = df:if_else("active", "name", "team")
+```
+
+### `df:if_null(column, fallback [, name]) -> DataFrame`
+
+Appends a column named `name` (default `"if_null"`) replacing nulls with the
+finite number, string, or Boolean `fallback`.
+
+```lua
+local filled = df:if_null("note", "missing")
+```
+
+### `df:if_zero(column, fallback [, name]) -> DataFrame`
+
+Appends a numeric column named `name` (default `"if_zero"`) replacing zeros
+with the finite numeric `fallback`.
+
+```lua
+local filled = df:if_zero("score", 0)
+```
+
+### `df:if_negative(column, fallback [, name]) -> DataFrame`
+
+Appends a numeric column named `name` (default `"if_negative"`) replacing
+negative values with the finite numeric `fallback`.
+
+```lua
+local filled = df:if_negative("score", 0)
+```
+
+### `df:if_positive(column, fallback [, name]) -> DataFrame`
+
+Appends a numeric column named `name` (default `"if_positive"`) replacing
+positive values with the finite numeric `fallback`.
+
+```lua
+local filled = df:if_positive("score", 0)
+```
+
+Non-Boolean conditions, non-numeric columns or fallbacks, unknown columns,
+empty or colliding output names, and closed frames are errors.
+
 ### `df:coalesce(columns [, name]) -> DataFrame`
 
 Appends a column named `name` (default `"coalesce"`) with the first non-null
