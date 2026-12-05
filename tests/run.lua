@@ -8424,6 +8424,61 @@ test("conditional column helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed if_null error")
 end)
 
+test("string decoration helpers prepend, append, and wrap", function()
+  local df = polars.read_csv(fixture)
+  local prepended = df:prepend_str("name", "<")
+  eq(prepended:to_table()[1].prepend_str, "<ana")
+  prepended:close()
+  local appended = df:append_str("name", ">")
+  eq(appended:to_table()[1].append_str, "ana>")
+  appended:close()
+  local surrounded = df:surround_str("name", "[", "]")
+  eq(surrounded:to_table()[1].surround_str, "[ana]")
+  surrounded:close()
+  local quoted = df:quote_str("name")
+  eq(quoted:to_table()[1].quote_str, "'ana'")
+  quoted:close()
+  local parenthesized = df:parenthesize("name")
+  eq(parenthesized:to_table()[1].parenthesize, "(ana)")
+  parenthesized:close()
+  df:close()
+end)
+
+test("string decoration helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "prepend_str", "append_str" }) do
+    local ok, err = pcall(function() df[method](df, "score", "x") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 42) end)
+    eq(ok, false, method .. " accepted a non-string affix")
+    truthy(tostring(err):find("must be a string", 1, true),
+      method .. " affix error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:surround_str("name", "[", 42)
+  end)
+  eq(ok, false, "surround_str accepted a non-string right affix")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "surround_str affix error: " .. tostring(err))
+  for _, method in ipairs({ "quote_str", "parenthesize" }) do
+    ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:parenthesize("name") end)
+  eq(ok, false, "closed parenthesize accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed parenthesize error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

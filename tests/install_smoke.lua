@@ -953,6 +953,27 @@ do
     "unexpected if_positive")
   positive:close()
 end
+do
+  local prepended = row_tools:prepend_str("name", "<")
+  check(prepended:to_table()[1].prepend_str == "<ana",
+    "unexpected prepend_str")
+  prepended:close()
+  local appended = row_tools:append_str("name", ">")
+  check(appended:to_table()[1].append_str == "ana>",
+    "unexpected append_str")
+  appended:close()
+  local surrounded = row_tools:surround_str("name", "[", "]")
+  check(surrounded:to_table()[1].surround_str == "[ana]",
+    "unexpected surround_str")
+  surrounded:close()
+  local quoted = row_tools:quote_str("name")
+  check(quoted:to_table()[1].quote_str == "'ana'", "unexpected quote_str")
+  quoted:close()
+  local parenthesized = row_tools:parenthesize("name")
+  check(parenthesized:to_table()[1].parenthesize == "(ana)",
+    "unexpected parenthesize")
+  parenthesized:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

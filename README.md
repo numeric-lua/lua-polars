@@ -119,7 +119,8 @@ end
   `is_whitespace` markers,
   `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
-  `replace_str`/`substr`/`strip_prefix`/`strip_suffix`/`count_substring`/
+  `replace_str`/`substr`/`prepend_str`/`append_str`/`surround_str`/
+  `quote_str`/`parenthesize`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
@@ -582,6 +583,11 @@ df:left("name", 2)
 df:right("name", 2)
 df:strip_prefix("name", "a")
 df:strip_suffix("name", "a")
+df:prepend_str("name", "<")
+df:append_str("name", ">")
+df:surround_str("name", "[", "]")
+df:quote_str("name")
+df:parenthesize("name")
 df:count_substring("name", "a")
 df:is_alpha("name")
 df:is_digit("name")

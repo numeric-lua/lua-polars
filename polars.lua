@@ -3551,6 +3551,57 @@ function DataFrame:right(column, count, name)
   return string_edge(self, column, count, "RIGHT", "right", name)
 end
 
+local function string_literal(value, label)
+  if type(value) ~= "string" then
+    error(label .. " must be a string", 2)
+  end
+  return sql_scalar_literal(value, label)
+end
+
+-- Prepends a literal to every string value.
+function DataFrame:prepend_str(column, prefix, name)
+  local source = string_marker_column(self, column, "prepend_str")
+  local literal = string_literal(prefix, "prepend_str prefix")
+  return append_expression(self, name,
+    "CONCAT(" .. literal .. ", " .. quote_identifier(source) .. ")",
+    "prepend_str")
+end
+
+-- Appends a literal to every string value.
+function DataFrame:append_str(column, suffix, name)
+  local source = string_marker_column(self, column, "append_str")
+  local literal = string_literal(suffix, "append_str suffix")
+  return append_expression(self, name,
+    "CONCAT(" .. quote_identifier(source) .. ", " .. literal .. ")",
+    "append_str")
+end
+
+-- Surrounds every string value with two literals.
+function DataFrame:surround_str(column, left, right, name)
+  local source = string_marker_column(self, column, "surround_str")
+  local left_literal = string_literal(left, "surround_str left")
+  local right_literal = string_literal(right, "surround_str right")
+  return append_expression(self, name,
+    "CONCAT(" .. left_literal .. ", " .. quote_identifier(source) .. ", " ..
+    right_literal .. ")", "surround_str")
+end
+
+-- Wraps every string value in single quotes.
+function DataFrame:quote_str(column, name)
+  local source = string_marker_column(self, column, "quote_str")
+  local literal = sql_scalar_literal("'", "quote_str quote")
+  return append_expression(self, name,
+    "CONCAT(" .. literal .. ", " .. quote_identifier(source) .. ", " ..
+    literal .. ")", "quote_str")
+end
+
+-- Wraps every string value in parentheses.
+function DataFrame:parenthesize(column, name)
+  local source = string_marker_column(self, column, "parenthesize")
+  return append_expression(self, name,
+    "CONCAT('(', " .. quote_identifier(source) .. ", ')')", "parenthesize")
+end
+
 local function strip_affix(self, column, affix, side, label, name)
   local source = string_marker_column(self, column, label)
   if type(affix) ~= "string" or affix == "" then

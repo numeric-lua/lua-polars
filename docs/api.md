@@ -2847,6 +2847,51 @@ Appends the last `count` characters of a `str` column named `name` (default
 local suffix = df:right("name", 2)
 ```
 
+### `df:prepend_str(column, prefix [, name]) -> DataFrame`
+
+Prepends a string literal to each value, named `name` (default
+`"prepend_str"`).
+
+```lua
+local decorated = df:prepend_str("name", "<")
+```
+
+### `df:append_str(column, suffix [, name]) -> DataFrame`
+
+Appends a string literal to each value, named `name` (default `"append_str"`).
+
+```lua
+local decorated = df:append_str("name", ">")
+```
+
+### `df:surround_str(column, left, right [, name]) -> DataFrame`
+
+Wraps each value with `left` and `right` literals, named `name` (default
+`"surround_str"`).
+
+```lua
+local decorated = df:surround_str("name", "[", "]")
+```
+
+### `df:quote_str(column [, name]) -> DataFrame`
+
+Wraps each value in single quotes, named `name` (default `"quote_str"`).
+
+```lua
+local quoted = df:quote_str("name")
+```
+
+### `df:parenthesize(column [, name]) -> DataFrame`
+
+Wraps each value in parentheses, named `name` (default `"parenthesize"`).
+
+```lua
+local wrapped = df:parenthesize("name")
+```
+
+Non-string or unknown columns, non-string literals, empty or colliding output
+names, and closed frames are errors.
+
 ### `df:strip_prefix(column, prefix [, name]) -> DataFrame`
 
 Removes one leading non-empty literal `prefix` when present, otherwise leaves

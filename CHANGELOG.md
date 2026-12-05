@@ -675,7 +675,17 @@
   and preserve every earlier default;
 - validation covers non-Boolean conditions, non-numeric columns or fallbacks,
   unknown columns, colliding output names, and closed frames;
-- `./scripts/test.sh` passes 323 tests; `./scripts/smoke.sh` and
+- five string-decoration additions:
+  - `df:prepend_str(column, prefix [, name])` and
+    `df:append_str(column, suffix [, name])` add literal affixes;
+  - `df:surround_str(column, left, right [, name])` wraps with two literals;
+  - `df:quote_str(column [, name])` wraps values in single quotes;
+  - `df:parenthesize(column [, name])` wraps values in parentheses;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns or literals, colliding output names, and
+  closed frames;
+- `./scripts/test.sh` passes 325 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 
