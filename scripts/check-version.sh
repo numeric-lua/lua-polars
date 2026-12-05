@@ -2,10 +2,11 @@
 # Check that every release version reference agrees.
 #
 # Cargo.toml is the source of truth. The Cargo.lock entry, the Lua module,
-# the single source rockspec (name, version, and tag), README, API docs, and
-# release notes must all carry the same version. `scripts/rockspec.sh` runs
-# this before invoking LuaRocks so a version mismatch fails fast instead of
-# producing a tree that looks valid.
+# every versioned source rockspec (name, version, and tag), README, API docs,
+# and release notes must all carry the same version. Historical rockspecs stay
+# in the repository; the one matching Cargo.toml is the current release.
+# `scripts/rockspec.sh` runs this before invoking LuaRocks so a version
+# mismatch fails fast instead of producing a tree that looks valid.
 #
 # Set EXPECTED_VERSION=x.y.z to also assert the release being prepared.
 set -eu
@@ -43,19 +44,35 @@ lua_version=$(sed -n 's/^  _VERSION = "\([^"]*\)",$/\1/p' "$ROOT/polars.lua" |
   head -n 1)
 check "polars.lua _VERSION" "$lua_version" "$version"
 
-set -- "$ROOT"/lua-polars-*.rockspec
-if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-  fail "expected exactly one lua-polars-*.rockspec, found $#"
-fi
-ROCKSPEC=$1
+ROCKSPEC=
+rock_count=0
+for candidate in "$ROOT"/lua-polars-*.rockspec; do
+  [ -f "$candidate" ] || continue
+  rock_count=$((rock_count + 1))
+  rock_name=$(basename "$candidate" .rockspec)
+  case $rock_name in
+    lua-polars-[0-9]*-1) ;;
+    *) fail "rockspec filename '$rock_name' is not lua-polars-X.Y.Z-1" ;;
+  esac
+  rock_number=${rock_name#lua-polars-}
+  rock_number=${rock_number%-1}
+
+  rock_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$candidate" | head -n 1)
+  check "rockspec $rock_name version" "$rock_version" "$rock_number-1"
+
+  rock_tag=$(sed -n 's/^[[:space:]]*tag = "\(.*\)",$/\1/p' "$candidate" | head -n 1)
+  check "rockspec $rock_name source tag" "$rock_tag" "v$rock_number"
+
+  if [ "$rock_number" = "$version" ]; then
+    [ -z "$ROCKSPEC" ] || fail "more than one rockspec for version $version"
+    ROCKSPEC=$candidate
+  fi
+done
+[ "$rock_count" -gt 0 ] || fail "no lua-polars-*.rockspec found"
+[ -n "$ROCKSPEC" ] || fail "no rockspec for version $version"
+
 rock_name=$(basename "$ROCKSPEC" .rockspec)
-check "rockspec filename" "$rock_name" "lua-polars-$version-1"
-
-rock_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$ROCKSPEC" | head -n 1)
-check "rockspec version" "$rock_version" "$version-1"
-
 rock_tag=$(sed -n 's/^[[:space:]]*tag = "\(.*\)",$/\1/p' "$ROCKSPEC" | head -n 1)
-check "rockspec source tag" "$rock_tag" "v$version"
 
 readme_version=$(sed -n 's/^`\([0-9][0-9.]*\)` is an eager-first MVP:$/\1/p' \
   "$ROOT/README.md" | head -n 1)
@@ -68,4 +85,4 @@ notes_version=$(sed -n '1s/^# lua-polars \([0-9][0-9.]*\)$/\1/p' \
   "$ROOT/RELEASE_NOTES.md")
 check "RELEASE_NOTES.md title version" "$notes_version" "$version"
 
-echo "version check: $version (rockspec $rock_version, tag $rock_tag) ok"
+echo "version check: $version (rockspec $rock_name, tag $rock_tag) ok"

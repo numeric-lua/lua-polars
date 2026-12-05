@@ -20,14 +20,15 @@ else
 fi
 mkdir -p "$TREE"
 
-set -- "$ROOT"/lua-polars-*.rockspec
-if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-  echo "expected exactly one lua-polars-*.rockspec, found $#" >&2
+"$ROOT/scripts/check-version.sh"
+
+version=$(sed -n 's/^version = "\([0-9][0-9.]*\)"$/\1/p' "$ROOT/Cargo.toml" |
+  head -n 1)
+ROCKSPEC="$ROOT/lua-polars-$version-1.rockspec"
+if [ ! -f "$ROCKSPEC" ]; then
+  echo "missing current rockspec: $ROCKSPEC" >&2
   exit 2
 fi
-ROCKSPEC=$1
-
-"$ROOT/scripts/check-version.sh"
 
 cd "$ROOT"
 unset POLARS_LUA_LIB

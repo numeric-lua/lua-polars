@@ -1,765 +1,271 @@
-# Changelog
-
 ## Unreleased
 
-- five DataFrame/IO additions:
-  - `df:diff(periods [, columns])` computes first differences over every
-    numeric column or a validated numeric subset, leaving the first `periods`
-    values null;
-  - `df:sort(columns, descending [, options])` accepts a `nulls_last` option
-    (boolean or per-column list) to place null keys first or last;
-  - `df:rechunk()` returns a copy with one chunk per column while preserving
-    schema, values, and row order;
-  - `polars.read_csv(..., { low_memory = true })` selects Polars' lower-memory
-    CSV reader path and composes with projection, inference, and row windows;
-  - `df:write_json(..., { pretty = true })` writes an indented JSON array;
-    JSON Lines remains unformatted and is rejected with `pretty`;
-- the additive C ABI entry points are `pl_dataframe_diff`,
-  `pl_dataframe_rechunk`, `pl_dataframe_read_csv_low_memory`, and
-  `pl_dataframe_write_json_pretty`; `sort` null placement is built on the
-  existing SQL entry point and every earlier signature and default is
-  unchanged;
-- validation covers non-positive/fractional/non-numeric diff periods,
-  malformed or non-numeric diff subsets, invalid sort option tables and
-  per-column null flags, non-boolean `low_memory`, `pretty` with JSON Lines,
-  non-boolean `pretty`, and closed frames;
-- tests cover integer and float differences at one- and two-row periods,
-  null-first/null-last and per-column sort placement, rechunk data
-  preservation, low-memory CSV reads with projection and row limits, pretty
-  JSON round-trips, and every new error path;
-- five additional DataFrame/IO additions:
-  - `df:cum_sum([columns])`, `df:cum_min([columns])`, `df:cum_max([columns])`,
-    and `df:cum_count([columns])` compute forward cumulative operations over
-    every numeric column or a validated numeric subset;
-  - `df:to_json({ pretty = true })` returns an indented JSON array string while
-    the no-option call keeps the compact array and JSON Lines remains
-    unformatted;
-- the additional C ABI entry points are `pl_dataframe_cumulative` and
-  `pl_dataframe_to_json_pretty`; every earlier signature and default is
-  unchanged;
-- validation covers malformed or non-numeric cumulative subsets, non-boolean
-  `pretty`, `pretty` with JSON Lines, and closed frames;
-- five more DataFrame/IO additions:
-  - `df:cum_prod([columns])` adds the forward running product to the cumulative
-    family;
-  - `df:to_csv([options])` returns the CSV text for the same writer options as
-    `write_csv`, with byte-identical default output;
-  - `df:max_chunks()` reports the largest chunk count across columns;
-  - `df:shrink_to_fit()` returns a copy with excess allocation capacity
-    released;
-  - `df:unnest([columns [, separator]])` expands struct columns into field
-    columns, optionally prefixing each field with the struct name;
-- the new C ABI entry points are `pl_dataframe_to_csv`,
-  `pl_dataframe_max_chunks`, `pl_dataframe_shrink_to_fit`, and
-  `pl_dataframe_unnest`; every earlier signature and default is unchanged;
-- validation covers malformed or non-numeric cumulative subsets, unknown or
-  non-struct unnest columns, non-string separators, unknown CSV writer options,
-  and closed frames;
-- five more DataFrame/IO additions:
-  - `df:sum(column)`, `df:mean(column)`, `df:min(column)`, and `df:max(column)`
-    return scalar aggregates for one column, with `polars.null` when no values
-    remain;
-  - `polars.read_csv(..., { rechunk = true })` rechunks the returned frame so
-    every column has one chunk; it composes with projection, inference,
-    low-memory reads, and row windows;
-- these additions reuse existing SQL and frame entry points, so there are no
-  new C ABI symbols or default changes;
-- validation covers non-string and empty aggregate columns, unknown aggregate
-  columns, unsupported aggregate input types, non-boolean `rechunk`, and closed
-  frames;
-- five more scalar aggregate additions:
-  - `df:count([column])` returns the row count, or the non-null count for one
-    column;
-  - `df:std(column)` and `df:var(column)` return the sample standard deviation
-    and variance;
-  - `df:median(column)` returns the median;
-  - `df:quantile(column, probability)` returns a continuous quantile in
-    `[0, 1]`;
-- these also reuse the existing SQL entry point, add no C ABI symbols, and
-  preserve every earlier default;
-- validation covers non-string, empty, or unknown columns, unsupported
-  statistical input types, non-numeric or out-of-range quantile probabilities,
-  and closed frames;
-- five more DataFrame/IO additions:
-  - `df:n_unique([column])` counts distinct full rows or distinct non-null
-    values in one column;
-  - `df:first(column)` and `df:last(column)` return the first and last values
-    in frame order;
-  - `df:corr(left, right)` returns the Pearson correlation of two numeric
-    columns;
-  - `df:write_parquet(..., { compression_level = n })` sets a codec-specific
-    level for zstd, gzip, or brotli and rejects levels for other codecs;
-- the new C ABI entry point is `pl_dataframe_write_parquet_leveled`; the
-  aggregate methods reuse the existing SQL entry point and every earlier
-  signature and default is unchanged;
-- validation covers non-string, empty, or unknown columns, non-numeric
-  correlation columns, non-negative integer compression levels, codec range
-  errors, unsupported codecs with a level, and closed frames;
-- five more DataFrame/IO additions:
-  - `df:covar(left, right)` and `df:covar_pop(left, right)` return sample and
-    population covariance for two numeric columns;
-  - `df:product(column)` returns the product of one numeric column;
-  - `df:concat(other)` stacks another frame's rows below the receiver;
-  - `df:hstack(other)` appends another frame's columns beside the receiver;
-- the new C ABI entry points are `pl_dataframe_vstack` and
-  `pl_dataframe_hstack`; covariance and product reuse existing frame and SQL
-  entry points, and every earlier signature and default is unchanged;
-- validation covers non-string, empty, unknown, or non-numeric covariance and
-  product columns, non-DataFrame or mismatched-schema concat inputs,
-  mismatched-height or duplicate-name hstack inputs, and closed frames;
-- five more DataFrame additions:
-  - `df:any(column)` and `df:all(column)` inspect bool columns, ignoring nulls;
-  - `df:replace(old, new, columns)` substitutes a scalar value in selected
-    columns;
-  - `df:filter_in(column, values)` and `df:filter_not_in(column, values)` keep
-    or drop rows matching a non-empty list of scalar values;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier signature and default;
-- validation covers non-boolean any/all columns, non-string or empty columns,
-  missing replace columns, non-scalar replace values, malformed or empty filter
-  lists, unknown columns, and closed frames;
-- five more DataFrame additions:
-  - `df:contains(column, needle [, name])`,
-    `df:starts_with(column, prefix [, name])`, and
-    `df:ends_with(column, suffix [, name])` append Boolean string-match markers;
-  - `df:is_in(column, values [, name])` appends a Boolean membership marker;
-  - `df:between(column, lower, upper [, name])` appends an inclusive numeric
-    range marker;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string or wrong-dtype source columns, empty match
-  literals, malformed or empty value lists, non-scalar membership values,
-  non-numeric ranges, invalid bounds, colliding or empty marker names, and
-  closed frames;
-- five more DataFrame additions:
-  - `df:coalesce(columns [, name])` appends the first non-null value across
-    selected columns;
-  - `df:concat_str(columns, separator [, name])` appends a literal-separated
-    string concatenation;
-  - `df:lower(column [, name])`, `df:upper(column [, name])`, and
-    `df:length(column [, name])` append lowercase, uppercase, and character
-    length columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers malformed or unknown coalesce/concat column lists,
-  non-string separators, NUL separators, non-string source columns, colliding
-  or empty output names, and closed frames;
-- five more string transform additions:
-  - `df:trim(column [, name])`, `df:ltrim(column [, name])`, and
-    `df:rtrim(column [, name])` append whitespace-trimmed columns;
-  - `df:replace_str(column, old, new [, name])` appends a literal substring
-    replacement column;
-  - `df:substr(column, start, length [, name])` appends a 1-based character
-    substring column;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns, empty or non-string replacement
-  values, non-positive or fractional substring offsets, negative lengths,
-  colliding output names, and closed frames;
-- five more numeric transform additions:
-  - `df:abs(column [, name])`, `df:floor(column [, name])`,
-    `df:ceil(column [, name])`, and `df:sign(column [, name])` append derived
-    numeric columns;
-  - `df:round(column, decimals [, name])` appends a rounded column with a
-    non-negative decimal count;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, negative or fractional
-  decimal counts, colliding output names, and closed frames;
-- five more date/time extraction additions:
-  - `df:year(column [, name])`, `df:month(column [, name])`, and
-    `df:day(column [, name])` append calendar parts from `date` or `datetime`
-    columns;
-  - `df:hour(column [, name])` and `df:minute(column [, name])` append clock
-    parts from `datetime` columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-temporal or unknown columns, clock parts requested
-  from date-only columns, colliding output names, and closed frames;
-- five more date/time extraction additions:
-  - `df:quarter(column [, name])`, `df:week(column [, name])`,
-    `df:weekday(column [, name])`, and `df:day_of_year(column [, name])`
-    append calendar parts from `date` or `datetime` columns;
-  - `df:second(column [, name])` appends the second from `datetime` columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-temporal or unknown columns, second extraction from
-  date-only columns, colliding output names, and closed frames;
-- five more predicate additions:
-  - `df:is_null(column [, name])` and `df:is_not_null(column [, name])` append
-    null-state markers;
-  - `df:like(column, pattern [, name])` and
-    `df:not_like(column, pattern [, name])` append SQL `LIKE` markers;
-  - `df:is_blank(column [, name])` appends a marker that is true for empty or
-    whitespace-only strings;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers unknown or non-string columns, wrong dtypes, non-string or
-  NUL patterns, colliding marker names, and closed frames;
-- five scalar arithmetic additions:
-  - `df:add(column, value [, name])`, `df:subtract(column, value [, name])`,
-    and `df:multiply(column, value [, name])` append numeric result columns;
-  - `df:divide(column, value [, name])` and `df:modulo(column, value [, name])`
-    append results with a non-zero scalar;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric columns, non-finite scalars, zero divisors,
-  colliding output names, unknown columns, and closed frames;
-- five more string formatting additions:
-  - `df:pad_left(column, width [, fill [, name]])` and
-    `df:pad_right(column, width [, fill [, name]])` append padded strings;
-  - `df:repeat_str(column, count [, name])` appends repeated strings;
-  - `df:reverse_str(column [, name])` appends reversed strings;
-  - `df:capitalize(column [, name])` appends first-letter-uppercase strings;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns, non-positive or fractional widths,
-  empty fills, invalid repeat counts, colliding output names, and closed
-  frames;
-- five more string indexing additions:
-  - `df:left(column, count [, name])` and `df:right(column, count [, name])`
-    append character prefixes and suffixes;
-  - `df:split_part(column, separator, index [, name])` appends one 1-based
-    split field;
-  - `df:strpos(column, needle [, name])` appends the 1-based substring
-    position, or zero when absent;
-  - `df:char_at(column, index [, name])` appends one 1-based character;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns, negative or fractional counts and
-  indexes, empty separators or needles, colliding output names, and closed
-  frames;
-- five row-sampling additions:
-  - `df:shuffle([seed])` returns all rows in shuffled order;
-  - `df:sample(n [, seed])` samples rows without replacement;
-  - `df:sample_frac(fraction [, seed])` samples `floor(row_count * fraction)`
-    rows;
-  - `df:bootstrap(n [, seed])` samples rows with replacement;
-  - `df:train_test_split(ratio [, seed])` returns training and test frames;
-- optional integer seeds make the row order reproducible; these additions use
-  the existing `take` entry point and add no C ABI symbols;
-- validation covers invalid row counts, fractions, ratios, seeds, sampling from
-  empty frames, and closed frames;
-- five aggregate fill additions:
-  - `df:fill_null_mean(columns)`, `df:fill_null_median(columns)`,
-    `df:fill_null_min(columns)`, and `df:fill_null_max(columns)` replace nulls
-    in selected numeric columns with the column aggregate;
-  - `df:fill_null_mode(columns)` replaces nulls with each column's most frequent
-    non-null value;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers missing or unknown columns, non-numeric aggregate inputs,
-  unsupported mode dtypes, and closed frames;
-- five temporal conversion additions:
-  - `df:to_date(column [, name])` and `df:to_datetime(column [, name])` cast
-    temporal columns;
-  - `df:strftime(column, format [, name])` formats date/datetime columns;
-  - `df:strptime(column, format [, name])` parses string columns into
-    datetimes;
-  - `df:epoch(column [, name])` appends Unix epoch seconds;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-temporal or non-string columns, empty or non-string
-  formats, colliding output names, and closed frames;
-- five IO/row-partition additions:
-  - `df:write_parquet(..., { metadata = { key = value } })` writes file-level
-    key/value metadata;
-  - `df:write_parquet(..., { parallel = false })` disables parallel Parquet
-    column serialization;
-  - `df:split_at(index)` returns the rows before and after a 0-based boundary;
-  - `df:chunks(size)` returns consecutive frames of at most `size` rows;
-  - `df:random_split(ratios [, seed])` partitions shuffled rows by fractions
-    summing to one;
-- the new C ABI entry point is `pl_dataframe_write_parquet_metadata`; the split
-  helpers reuse the existing `take` entry point and every earlier signature and
-  default is unchanged;
-- validation covers malformed metadata tables, non-string or NUL metadata,
-  non-boolean `parallel`, invalid split indexes, sizes, ratios, seeds, and
-  closed frames;
-- five dtype-selection additions:
-  - `df:select_numeric()`, `df:select_strings()`, `df:select_booleans()`, and
-    `df:select_temporal()` return frames containing only matching columns;
-  - `df:drop_by_dtype(kind)` drops columns matching a category or exact dtype;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty, unknown, or over-broad dtype requests, frames with
-  no matching columns, attempts to drop every column, and closed frames;
-- five normalization/math additions:
-  - `df:standardize(column [, name])` appends a z-score column;
-  - `df:min_max_scale(column [, name])` appends a min-max normalized column;
-  - `df:center(column [, name])` subtracts the column mean;
-  - `df:log1p(column [, name])` appends `ln(1 + x)`;
-  - `df:exp(column [, name])` appends `e^x`;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric columns, colliding output names, unknown
-  columns, and closed frames;
-- five row-wise column arithmetic additions:
-  - `df:add_columns(left, right [, name])`,
-    `df:subtract_columns(left, right [, name])`, and
-    `df:multiply_columns(left, right [, name])` append row-wise results;
-  - `df:divide_columns(left, right [, name])` and
-    `df:modulo_columns(left, right [, name])` append quotient and remainder
-    columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown operands, colliding output names,
-  and closed frames;
-- five Parquet footer inspection additions:
-  - `polars.parquet_metadata(path)` returns version, row count, row-group
-    count, writer, and key/value metadata;
-  - `polars.parquet_num_rows(path)` returns the footer row count;
-  - `polars.parquet_num_row_groups(path)` returns the row-group count;
-  - `polars.parquet_created_by(path)` returns the writer string or nil;
-  - `polars.parquet_key_value_metadata(path)` returns the metadata table;
-- the new C ABI entry point is `pl_parquet_metadata_json`; every earlier
-  signature and default is unchanged;
-- validation covers empty or non-string paths, missing files, and non-Parquet
-  files;
-- five row-wise comparison additions:
-  - `df:equal_columns(left, right [, name])`,
-    `df:not_equal_columns(left, right [, name])`,
-    `df:less_columns(left, right [, name])`,
-    `df:less_equal_columns(left, right [, name])`, and
-    `df:greater_columns(left, right [, name])` append Boolean markers;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string, empty, or unknown operands, colliding output
-  names, and closed frames;
-- five Boolean/logic additions:
-  - `df:greater_equal_columns(left, right [, name])` completes the row-wise
-    comparison family;
-  - `df:and_columns(left, right [, name])`, `df:or_columns(left, right
-    [, name])`, and `df:xor_columns(left, right [, name])` append row-wise
-    Boolean combinations;
-  - `df:not_column(column [, name])` appends a negated Boolean column;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-Boolean logic inputs, non-string or unknown
-  comparisons, colliding output names, and closed frames;
-- five math additions:
-  - `df:sqrt(column [, name])` and `df:cbrt(column [, name])` append roots;
-  - `df:ln(column [, name])` and `df:log10(column [, name])` append
-    logarithms;
-  - `df:pow(column, exponent [, name])` appends a finite scalar power;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric columns, non-finite exponents, colliding
-  output names, and closed frames;
-- five trigonometric additions:
-  - `df:sin(column [, name])`, `df:cos(column [, name])`, and
-    `df:tan(column [, name])` append trigonometric values;
-  - `df:asin(column [, name])` and `df:acos(column [, name])` append inverse
-    trigonometric values;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, colliding output names,
-  and closed frames;
-- five Parquet footer-schema additions:
-  - `polars.parquet_column_names(path)` returns top-level column names;
-  - `polars.parquet_num_columns(path)` returns the top-level column count;
-  - `polars.parquet_row_groups(path)` returns per-row-group row, byte, and
-    column counts;
-  - `polars.parquet_row_group_num_rows(path, index)` returns one row group's
-    row count;
-  - `polars.parquet_row_group_bytes(path, index)` returns one row group's
-    uncompressed byte size;
-- `pl_parquet_metadata_json` now also emits `num_columns`, `column_names`, and
-  `row_groups`; every earlier field and signature is unchanged;
-- validation covers invalid 1-based row-group indexes, missing files, and
-  non-Parquet files;
-- five schema-inspection additions:
-  - `df:has_column(name)` reports column presence;
-  - `df:column_dtype(name)` returns a column dtype;
-  - `df:column_index(name)` returns its 1-based position;
-  - `df:is_numeric_column(name)` and `df:is_temporal_column(name)` classify
-    column dtypes;
-- these additions reuse the existing schema entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty or non-string names, unknown columns, and closed
-  frames;
-- five column-layout additions:
-  - `df:reorder(columns)` moves requested columns to the front;
-  - `df:move_column(column, index)` moves one column to a 1-based position;
-  - `df:swap_columns(left, right)` swaps two positions;
-  - `df:prefix_columns(prefix)` and `df:suffix_columns(suffix)` rename every
-    column with an affix;
-- these additions reuse the existing select/rename entry points, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers empty, unknown, or duplicate columns, invalid positions,
-  empty or NUL affixes, and closed frames;
-- five positional column additions:
-  - `df:head_columns(n)` and `df:tail_columns(n)` select leading/trailing
-    columns;
-  - `df:slice_columns(offset, length)` selects a 0-based column slice;
-  - `df:take_columns(indices)` selects 1-based or negative positions;
-  - `df:drop_columns(indices)` removes 1-based or negative positions;
-- these additions reuse the existing select entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers invalid counts, offsets, lengths, positions, duplicate
-  selections, empty lists, dropping every column, and closed frames;
-- five profiling additions:
-  - `df:has_nulls(column)` reports null presence;
-  - `df:is_constant(column)` reports at most one distinct non-null value;
-  - `df:null_fraction(column)` and `df:non_null_fraction(column)` return
-    proportions;
-  - `df:duplicate_row_count()` returns rows minus distinct full rows;
-- these additions reuse existing SQL/schema entry points, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-string or unknown columns and closed frames;
-- five cast-copy additions:
-  - `df:to_i32(column [, name])`, `df:to_i64(column [, name])`,
-    `df:to_f64(column [, name])`, `df:to_str(column [, name])`, and
-    `df:to_bool(column [, name])` append converted columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string or unknown columns, unsupported casts,
-  colliding output names, and closed frames;
-- five conditional-filter additions:
-  - `df:filter_true(column)` and `df:filter_false(column)` keep Boolean-true
-    and Boolean-false rows;
-  - `df:filter_null(column)` and `df:filter_not_null(column)` keep null or
-    non-null rows;
-  - `df:filter_between(column, lower, upper)` keeps an inclusive numeric range;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-Boolean columns, non-numeric ranges, inverted bounds,
-  unknown columns, and closed frames;
-- five scalar-filter additions:
-  - `df:filter_eq(column, value)` and `df:filter_ne(column, value)` keep equal
-    and non-equal scalar rows;
-  - `df:filter_less(column, value)`, `df:filter_less_equal(column, value)`,
-    and `df:filter_greater(column, value)` keep ordered rows;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string or unknown columns, non-scalar values, NUL
-  strings, and closed frames;
-- five string/comparison filter additions:
-  - `df:filter_greater_equal(column, value)` keeps `>=` rows;
-  - `df:filter_contains(column, needle)`, `df:filter_starts_with(column,
-    prefix)`, and `df:filter_ends_with(column, suffix)` keep string matches;
-  - `df:filter_like(column, pattern)` keeps SQL `LIKE` matches;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns or literals, empty literals, non-string
-  patterns, NUL strings, and closed frames;
-- five negative/blank string-filter additions:
-  - `df:filter_not_contains(column, needle)`,
-    `df:filter_not_starts_with(column, prefix)`, and
-    `df:filter_not_ends_with(column, suffix)` keep non-matching rows;
-  - `df:filter_not_like(column, pattern)` keeps rows outside a SQL `LIKE`
-    pattern;
-  - `df:filter_blank(column)` keeps empty or whitespace-only strings;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns or literals, empty literals, non-string
-  patterns, and closed frames;
-- five regex/column-filter additions:
-  - `df:filter_regex(column, pattern)` and
-    `df:filter_not_regex(column, pattern)` keep regex matches/non-matches;
-  - `df:filter_not_blank(column)` keeps non-blank strings;
-  - `df:filter_eq_column(left, right)` and `df:filter_ne_column(left, right)`
-    keep rows where two columns are equal or different;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string or unknown columns, empty/invalid regexes,
-  incompatible comparison types, and closed frames;
-- five ordered/range column-filter additions:
-  - `df:filter_less_column(left, right)`,
-    `df:filter_less_equal_column(left, right)`,
-    `df:filter_greater_column(left, right)`, and
-    `df:filter_greater_equal_column(left, right)` keep ordered rows;
-  - `df:filter_between_columns(column, lower, upper)` keeps a numeric row
-    range defined by two columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string or unknown columns, non-numeric range operands,
-  incompatible comparison types, and closed frames;
-- five row-position additions:
-  - `df:row(index)` returns one 1-based or negative row;
-  - `df:drop_row(index)` removes one row;
-  - `df:duplicate_row(index)` duplicates one row in place;
-  - `df:drop_first(n)` and `df:drop_last(n)` remove leading/trailing rows;
-- these additions reuse the existing `take` entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers zero, fractional, or out-of-range positions, negative or
-  fractional counts, empty results, and closed frames;
-- five horizontal-aggregate additions:
-  - `df:sum_columns(columns [, name])` and
-    `df:mean_columns(columns [, name])` append row-wise aggregates;
-  - `df:min_columns(columns [, name])` and
-    `df:max_columns(columns [, name])` append row-wise extrema;
-  - `df:count_columns(columns [, name])` counts non-null values per row;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty, unknown, duplicate, or non-numeric column lists,
-  colliding output names, and closed frames;
-- five horizontal-aggregate additions:
-  - `df:product_columns(columns [, name])` appends row-wise products;
-  - `df:any_columns(columns [, name])` and `df:all_columns(columns [, name])`
-    append row-wise Boolean OR/AND;
-  - `df:count_true_columns(columns [, name])` counts true values per row;
-  - `df:first_non_null_columns(columns [, name])` appends the first non-null
-    compatible value;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty, unknown, duplicate, non-numeric, or non-Boolean
-  column lists, colliding output names, and closed frames;
-- five group-convenience additions:
-  - `df:group_count(keys [, name])` counts rows per key group;
-  - `df:group_sum(keys, column [, name])`,
-    `df:group_mean(keys, column [, name])`,
-    `df:group_min(keys, column [, name])`, and
-    `df:group_max(keys, column [, name])` aggregate one numeric column;
-- these additions reuse the existing `group_by` SQL entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers empty, duplicate, unknown, or non-string keys, non-numeric
-  aggregate columns, colliding output names, and closed frames;
-- five grouped-statistic additions:
-  - `df:group_median(keys, column [, name])`,
-    `df:group_std(keys, column [, name])`, and
-    `df:group_var(keys, column [, name])` aggregate numeric groups;
-  - `df:group_n_unique(keys, column [, name])` counts distinct non-null values;
-  - `df:group_first(keys, column [, name])` appends the first group value;
-- these additions reuse the existing `group_by` SQL entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-numeric aggregate columns, unknown columns or keys,
-  colliding output names, and closed frames;
-- five Parquet column-chunk additions:
-  - `polars.parquet_column_chunks(path, row_group)` returns per-column footer
-    details;
-  - `polars.parquet_column_chunk_num_values(path, row_group, column)`;
-  - `polars.parquet_column_chunk_compressed_bytes(path, row_group, column)`;
-  - `polars.parquet_column_chunk_uncompressed_bytes(path, row_group, column)`;
-  - `polars.parquet_column_chunk_offset(path, row_group, column)`;
-- `pl_parquet_metadata_json` row-group entries now also expose a
-  `column_chunks` array with value counts, compressed/uncompressed sizes, and
-  data page offsets; every earlier field and signature is unchanged;
-- validation covers invalid 1-based row-group or column indexes and missing
-  files;
-- five grouped last/Boolean additions:
-  - `df:group_last(keys, column [, name])` appends the last group value;
-  - `df:group_any(keys, column [, name])` and
-    `df:group_all(keys, column [, name])` aggregate `bool` groups;
-  - `df:group_count_true(keys, column [, name])` and
-    `df:group_count_false(keys, column [, name])` count Boolean values;
-- these additions reuse the existing `group_by` SQL entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-Boolean aggregate columns, unknown columns or keys,
-  colliding output names, and closed frames;
-- five numeric summary additions:
-  - `df:min_max(column)` returns a `min`/`max` table;
-  - `df:range(column)` and `df:midrange(column)` return spread values;
-  - `df:iqr(column)` returns the interquartile range;
-  - `df:five_number_summary(column)` returns min/Q1/median/Q3/max;
-- these additions reuse existing aggregates, add no C ABI symbols, and preserve
-  every earlier default;
-- validation covers non-numeric or unknown columns, empty names, empty frames,
-  and closed frames;
-- five grouped-quantile additions:
-  - `df:group_quantile(keys, column, probability [, name])`;
-  - `df:group_q1(keys, column [, name])` and
-    `df:group_q3(keys, column [, name])`;
-  - `df:group_iqr(keys, column [, name])` and
-    `df:group_range(keys, column [, name])`;
-- these additions reuse the existing `group_by` SQL entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-numeric aggregate columns, unknown columns or keys,
-  invalid probabilities, colliding output names, and closed frames;
-- five grouped-text additions:
-  - `df:group_min_text(keys, column [, name])` and
-    `df:group_max_text(keys, column [, name])` aggregate text extrema;
-  - `df:group_concat(keys, column, separator [, name])` and
-    `df:group_concat_distinct(keys, column, separator [, name])` concatenate
-    values;
-  - `df:group_count_blank(keys, column [, name])` counts blank strings;
-- these additions reuse the existing `group_by` SQL entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-string columns or separators, unknown columns or keys,
-  colliding output names, and closed frames;
-- five numeric-predicate additions:
-  - `df:is_positive(column [, name])`, `df:is_negative(column [, name])`, and
-    `df:is_zero(column [, name])` append sign markers;
-  - `df:is_even(column [, name])` and `df:is_odd(column [, name])` append
-    parity markers for integer columns;
-- these additions reuse the existing SQL marker entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-numeric or unknown columns, non-integer parity inputs,
-  colliding output names, and closed frames;
-- five string-marker additions:
-  - `df:regex_match(column, pattern [, name])` and
-    `df:not_regex_match(column, pattern [, name])` append regex markers;
-  - `df:is_not_blank(column [, name])`, `df:is_empty_string(column [, name])`,
-    and `df:is_whitespace(column [, name])` classify text content;
-- `is_empty_string` is named to avoid colliding with the existing
-  `df:is_empty()` frame check;
-- these additions reuse the existing SQL marker entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-string columns, empty or invalid regexes, colliding
-  output names, and closed frames;
-- five string-utility additions:
-  - `df:strip_prefix(column, prefix [, name])` and
-    `df:strip_suffix(column, suffix [, name])` remove one literal affix;
-  - `df:count_substring(column, needle [, name])` counts literal occurrences;
-  - `df:is_alpha(column [, name])` and `df:is_digit(column [, name])` append
-    ASCII character-class markers;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns, empty affixes or needles, colliding
-  marker names, and closed frames;
-- five additional trigonometric helpers:
-  - `df:degrees(column [, name])` and `df:radians(column [, name])` convert
-    angles;
-  - `df:cot(column [, name])` and `df:sec(column [, name])` append reciprocal
-    trigonometric values;
-  - `df:atan2(left, right [, name])` appends the two-argument arctangent;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, colliding output names, and
-  closed frames;
-- five column-cleaning additions:
-  - `df:drop_constant_columns()` and `df:drop_all_null_columns()` remove
-    low-information columns;
-  - `df:drop_columns_with_nulls()` removes columns containing nulls;
-  - `df:drop_duplicate_columns()` removes later value-identical columns;
-  - `df:drop_columns_by_prefix(prefix)` removes a name-prefix group;
-- these additions reuse existing select/profiling entry points, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers frames that would lose every column, empty or non-string
-  prefixes, and closed frames;
-- five column-name selector additions:
-  - `df:select_columns_by_prefix(prefix)` and
-    `df:select_columns_by_suffix(suffix)` select name groups;
-  - `df:select_columns_by_pattern(pattern)` selects by Lua pattern;
-  - `df:drop_columns_by_suffix(suffix)` and
-    `df:drop_columns_by_pattern(pattern)` remove name groups;
-- these additions reuse the existing select entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty affixes, invalid patterns, unmatched selectors,
-  dropping every column, and closed frames;
-- five column-renaming additions:
-  - `df:uppercase_columns()` and `df:lowercase_columns()` normalize name case;
-  - `df:replace_column_prefix(old, new)` and
-    `df:replace_column_suffix(old, new)` rewrite name affixes;
-  - `df:trim_column_names()` removes surrounding whitespace;
-- these additions reuse the existing rename entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers empty or unmatched affixes, NUL replacements, resulting
-  collisions reported by Polars, and closed frames;
-- five logarithm/root/power additions:
-  - `df:log2(column [, name])` and `df:log(column, base [, name])`;
-  - `df:pow_base(base, column [, name])` and `df:root(column, degree [, name])`;
-  - `df:exp10(column [, name])`;
-- base powers cast to double, avoiding integer overflow in `POW`;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, invalid bases or degrees,
-  colliding output names, and closed frames;
-- five column-summary additions:
-  - `df:column_summary(column)` returns count/null/unique statistics plus
-    dtype-appropriate extrema and numeric moments;
-  - `df:numeric_summary(column)`, `df:string_summary(column)`, and
-    `df:temporal_summary(column)` enforce their dtype families;
-  - `df:describe([columns])` returns summaries for all or selected columns;
-- these additions reuse existing aggregates, add no C ABI symbols, and preserve
-  every earlier default;
-- validation covers wrong dtype families, unknown or empty columns, unknown
-  describe selections, and closed frames;
-- five conditional-column additions:
-  - `df:if_else(condition, true_column, false_column [, name])` appends a
-    Boolean-driven choice;
-  - `df:if_null(column, fallback [, name])` replaces nulls;
-  - `df:if_zero`, `df:if_negative`, and `df:if_positive` replace matching
-    numeric values with a finite fallback;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-Boolean conditions, non-numeric columns or fallbacks,
-  unknown columns, colliding output names, and closed frames;
-- five string-decoration additions:
-  - `df:prepend_str(column, prefix [, name])` and
-    `df:append_str(column, suffix [, name])` add literal affixes;
-  - `df:surround_str(column, left, right [, name])` wraps with two literals;
-  - `df:quote_str(column [, name])` wraps values in single quotes;
-  - `df:parenthesize(column [, name])` wraps values in parentheses;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-string columns or literals, colliding output names, and
-  closed frames;
-- five numeric-transform additions:
-  - `df:negate(column [, name])`, `df:square(column [, name])`,
-    `df:cube(column [, name])`, and `df:reciprocal(column [, name])`;
-  - `df:linear(column, factor, offset [, name])` applies an affine transform;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, non-finite factors or
-  offsets, colliding output names, and closed frames;
-- five truncation/rounding additions:
-  - `df:trunc(column [, name])` and `df:trunc_to(column, decimals [, name])`;
-  - `df:fract(column [, name])` appends the fractional part;
-  - `df:floor_to(column, decimals [, name])` and
-    `df:ceil_to(column, decimals [, name])` round at fixed decimals;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric columns, decimals outside `0..15`, colliding
-  output names, and closed frames;
-- five append-only clipping additions:
-  - `df:clip_min(column, minimum [, name])` and
-    `df:clip_max(column, maximum [, name])`;
-  - `df:clip_range(column, minimum, maximum [, name])` and
-    `df:clip_symmetric(column, limit [, name])`;
-  - `df:clip_columns(column, lower, upper [, name])` clips between two columns;
-- these additions reuse the existing SQL entry point, add no C ABI symbols,
-  and preserve every earlier default;
-- validation covers non-numeric or unknown columns, inverted or non-finite
-  bounds, negative symmetric limits, and closed frames;
-- five threshold-marker additions:
-  - `df:is_below`/`df:is_at_most` and `df:is_above`/`df:is_at_least` compare
-    numeric values with finite thresholds;
-  - `df:is_approx(column, value, tolerance [, name])` tests absolute tolerance;
-- these additions reuse the existing SQL marker entry point, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-numeric columns, infinite thresholds or tolerances,
-  negative tolerances, colliding output names, and closed frames;
-- five scalar-statistic additions:
-  - `df:q1(column)` and `df:q3(column)` return quartiles;
-  - `df:percentile(column, probability)` aliases a continuous quantile;
-  - `df:count_true(column)` and `df:count_false(column)` count Boolean values;
-- these additions reuse existing aggregates, add no C ABI symbols, and preserve
-  every earlier default;
-- validation covers non-numeric or unknown columns, invalid probabilities,
-  non-Boolean count inputs, and closed frames;
-- five column-value additions:
-  - `df:column_values(column)` returns an array of all values;
-  - `df:distinct_values(column)` returns first-occurrence distinct values;
-  - `df:first_non_null(column)` and `df:last_non_null(column)` return edge
-    non-null values;
-  - `df:value_at(column, index)` returns a 1-based or negative position;
-- these additions reuse existing select/unique entry points, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers non-string, unknown, or empty columns, invalid positions,
-  and closed frames;
-- five row-value additions:
-  - `df:row_values(index)` returns a row as a table keyed by column name;
-  - `df:row_array(index)` returns the row in column order;
-  - `df:first_row_values()` and `df:last_row_values()` return edge rows or nil;
-  - `df:cell(row, column)` returns one cell at a 1-based or negative row;
-- these additions reuse the existing row/take entry points, add no C ABI
-  symbols, and preserve every earlier default;
-- validation covers invalid row positions, unknown or non-string columns, and
-  closed frames;
-- five Parquet page-metadata additions:
-  - `polars.parquet_column_chunk_has_index_page(path, row_group, column)`;
-  - `polars.parquet_column_chunk_index_offset(path, row_group, column)`;
-  - `polars.parquet_column_chunk_dictionary_offset(path, row_group, column)`
-    and `polars.parquet_column_chunk_has_dictionary_page(...)`;
-  - `polars.parquet_column_chunk_bloom_filter_offset(path, row_group, column)`;
-- `pl_parquet_metadata_json` column-chunk entries now also expose
-  `has_index_page`, `index_page_offset`, `dictionary_page_offset`, and
-  `bloom_filter_offset`; every earlier field and signature is unchanged;
-- validation covers invalid row-group or column indexes and missing files;
+## [0.25.0] — 2026-12-05
+
+This release collects the accumulated Unreleased work since 0.24.0: additive
+DataFrame/IO, aggregation, column, string, numeric, temporal, filtering, and
+Parquet metadata helpers. Existing APIs keep their signatures and defaults.
+
+### Added
+
+#### DataFrame and IO
+
+- `df:diff(periods [, columns])` computes first differences over every numeric
+  column or a validated numeric subset, leaving the first `periods` values
+  null.
+- `df:sort(columns, descending [, options])` accepts a `nulls_last` option
+  (boolean or per-column list) to place null keys first or last.
+- `df:rechunk()` returns a copy with one chunk per column while preserving
+  schema, values, and row order; `df:max_chunks()` reports the largest chunk
+  count, and `df:shrink_to_fit()` returns a copy with excess allocation
+  capacity released.
+- `polars.read_csv(..., { low_memory = true })` selects Polars' lower-memory
+  reader path, and `polars.read_csv(..., { rechunk = true })` consolidates the
+  returned frame into single-chunk columns. Both compose with projection,
+  inference, renames, dtype overrides, and the row window.
+- `df:write_json(..., { pretty = true })` writes an indented JSON array, and
+  `df:to_json({ pretty = true })` returns one as a string. The no-option calls
+  keep their compact output; JSON Lines stays unformatted and rejects
+  `pretty`.
+- `df:to_csv([options])` returns the CSV text for the same writer options as
+  `write_csv`, with byte-identical default output.
+- `df:cum_sum`, `df:cum_min`, `df:cum_max`, `df:cum_count`, and `df:cum_prod`
+  apply forward cumulative operations over every numeric column or a validated
+  numeric subset.
+- `df:concat(other)` stacks another frame's rows below the receiver, and
+  `df:hstack(other)` appends another frame's columns beside it.
+- `df:unnest([columns [, separator]])` expands struct columns into field
+  columns, optionally prefixing each field with the struct name.
+- `df:shuffle([seed])`, `df:sample(n [, seed])`,
+  `df:sample_frac(fraction [, seed])`, `df:bootstrap(n [, seed])`, and
+  `df:train_test_split(ratio [, seed])` provide reproducible row sampling;
+  `df:split_at(index)`, `df:chunks(size)`, and
+  `df:random_split(ratios [, seed])` partition rows.
+- `df:write_parquet(..., { compression_level = n })` sets a codec-specific
+  level for zstd, gzip, or brotli; `metadata = { key = value }` writes
+  file-level key/value metadata, and `parallel = false` disables parallel
+  Parquet column serialization.
+
+#### Aggregates, groups, and summaries
+
+- Scalar aggregates: `df:sum`, `df:mean`, `df:min`, `df:max`, `df:count`,
+  `df:std`, `df:var`, `df:median`, `df:quantile`, `df:percentile`, `df:q1`,
+  `df:q3`, `df:n_unique`, `df:first`, `df:last`, `df:product`, `df:corr`,
+  `df:covar`, `df:covar_pop`, `df:count_true`, and `df:count_false` return one
+  value per frame or column, with `polars.null` when no values remain.
+- `df:min_max`, `df:range`, `df:midrange`, `df:iqr`, and
+  `df:five_number_summary` return numeric spread summaries.
+- `df:column_summary`, `df:numeric_summary`, `df:string_summary`,
+  `df:temporal_summary`, and `df:describe([columns])` return dtype-aware
+  count/null/unique statistics plus appropriate extrema and moments.
+- `df:fill_null_mean`, `df:fill_null_median`, `df:fill_null_min`,
+  `df:fill_null_max`, and `df:fill_null_mode` replace nulls in selected
+  columns with the matching column aggregate.
+- `df:sum_columns`, `df:mean_columns`, `df:min_columns`, `df:max_columns`, and
+  `df:count_columns` append row-wise horizontal aggregates.
+- `df:product_columns`, `df:any_columns`, `df:all_columns`,
+  `df:count_true_columns`, and `df:first_non_null_columns` complete the
+  horizontal aggregate family.
+- `df:group_count`, `df:group_sum`, `df:group_mean`, `df:group_min`, and
+  `df:group_max` aggregate one numeric column per key group.
+- `df:group_median`, `df:group_std`, `df:group_var`, `df:group_n_unique`, and
+  `df:group_first` add grouped statistics.
+- `df:group_last`, `df:group_any`, `df:group_all`, `df:group_count_true`, and
+  `df:group_count_false` add grouped edge and Boolean aggregates.
+- `df:group_quantile`, `df:group_q1`, `df:group_q3`, `df:group_iqr`, and
+  `df:group_range` add grouped quantiles and spread.
+- `df:group_min_text`, `df:group_max_text`, `df:group_concat`,
+  `df:group_concat_distinct`, and `df:group_count_blank` add grouped text
+  aggregates.
+
+#### Schema, columns, and rows
+
+- `df:has_column`, `df:column_dtype`, `df:column_index`,
+  `df:is_numeric_column`, and `df:is_temporal_column` expose schema and
+  column lookup.
+- `df:reorder`, `df:move_column`, `df:swap_columns`, `df:prefix_columns`, and
+  `df:suffix_columns` add column layout helpers.
+- `df:head_columns`, `df:tail_columns`, `df:slice_columns`,
+  `df:take_columns`, and `df:drop_columns` select or drop positional columns
+  with 1-based or negative positions.
+- `df:has_nulls`, `df:is_constant`, `df:null_fraction`,
+  `df:non_null_fraction`, and `df:duplicate_row_count` add null, constancy,
+  and duplicate profiling.
+- `df:to_i32`, `df:to_i64`, `df:to_f64`, `df:to_str`, and `df:to_bool` append
+  dtype-converted columns.
+- `df:select_numeric`, `df:select_strings`, `df:select_booleans`,
+  `df:select_temporal`, and `df:drop_by_dtype` select or drop columns by dtype
+  family.
+- `df:drop_constant_columns`, `df:drop_all_null_columns`,
+  `df:drop_columns_with_nulls`, `df:drop_duplicate_columns`, and
+  `df:drop_columns_by_prefix` remove low-information columns.
+- `df:select_columns_by_prefix`, `df:select_columns_by_suffix`,
+  `df:select_columns_by_pattern`, `df:drop_columns_by_suffix`, and
+  `df:drop_columns_by_pattern` select or drop name groups.
+- `df:uppercase_columns`, `df:lowercase_columns`, `df:replace_column_prefix`,
+  `df:replace_column_suffix`, and `df:trim_column_names` rename columns in
+  bulk.
+- `df:row(index)`, `df:drop_row(index)`, `df:duplicate_row(index)`,
+  `df:drop_first(n)`, and `df:drop_last(n)` edit single or edge rows.
+- `df:column_values`, `df:distinct_values`, `df:first_non_null`,
+  `df:last_non_null`, and `df:value_at` read column values.
+- `df:row_values`, `df:row_array`, `df:first_row_values`,
+  `df:last_row_values`, and `df:cell` read whole rows and single cells.
+
+#### Filters, predicates, and Boolean logic
+
+- `df:any` and `df:all` inspect Boolean columns ignoring nulls; `df:replace`
+  substitutes a scalar in selected columns; `df:filter_in` and
+  `df:filter_not_in` keep or drop rows matching a non-empty value list.
+- `df:filter_true`, `df:filter_false`, `df:filter_null`,
+  `df:filter_not_null`, and `df:filter_between` keep conditional row sets.
+- `df:filter_eq`, `df:filter_ne`, `df:filter_less`,
+  `df:filter_less_equal`, and `df:filter_greater` keep scalar comparisons.
+- `df:filter_greater_equal`, `df:filter_contains`,
+  `df:filter_starts_with`, `df:filter_ends_with`, and `df:filter_like` keep
+  ordered or string matches.
+- `df:filter_not_contains`, `df:filter_not_starts_with`,
+  `df:filter_not_ends_with`, `df:filter_not_like`, and `df:filter_blank` keep
+  negative or blank-string rows.
+- `df:filter_regex`, `df:filter_not_regex`, `df:filter_not_blank`,
+  `df:filter_eq_column`, and `df:filter_ne_column` filter by regular
+  expression or column equality.
+- `df:filter_less_column`, `df:filter_less_equal_column`,
+  `df:filter_greater_column`, `df:filter_greater_equal_column`, and
+  `df:filter_between_columns` filter by two-column order or ranges.
+- `df:is_null`, `df:is_not_null`, `df:like`, `df:not_like`, and
+  `df:is_blank` append null-state, `LIKE`, and blank-string markers.
+- `df:is_positive`, `df:is_negative`, `df:is_zero`, `df:is_even`, and
+  `df:is_odd` append numeric sign and parity markers.
+- `df:is_below`, `df:is_at_most`, `df:is_above`, `df:is_at_least`, and
+  `df:is_approx` append threshold markers with finite bounds.
+- `df:equal_columns`, `df:not_equal_columns`, `df:less_columns`,
+  `df:less_equal_columns`, and `df:greater_columns` append row-wise
+  comparison markers.
+- `df:greater_equal_columns`, `df:and_columns`, `df:or_columns`,
+  `df:xor_columns`, and `df:not_column` complete row-wise comparison and
+  Boolean logic.
+- `df:contains`, `df:starts_with`, `df:ends_with`, `df:is_in`, and
+  `df:between` append string-match, membership, and inclusive-range markers.
+- `df:if_else(condition, true_column, false_column [, name])`,
+  `df:if_null(column, fallback [, name])`, `df:if_zero`, `df:if_negative`, and
+  `df:if_positive` append conditional value columns.
+
+#### Strings
+
+- `df:trim`, `df:ltrim`, `df:rtrim`, `df:replace_str`, and `df:substr`
+  append trimmed, replaced, and 1-based substring columns.
+- `df:pad_left`, `df:pad_right`, `df:repeat_str`, `df:reverse_str`, and
+  `df:capitalize` append padded, repeated, reversed, and capitalized strings.
+- `df:left`, `df:right`, `df:split_part`, `df:strpos`, and `df:char_at`
+  append prefixes, suffixes, split fields, positions, and characters.
+- `df:strip_prefix`, `df:strip_suffix`, `df:count_substring`, `df:is_alpha`,
+  and `df:is_digit` remove affixes, count occurrences, and classify ASCII
+  character classes.
+- `df:prepend_str`, `df:append_str`, `df:surround_str`, `df:quote_str`, and
+  `df:parenthesize` decorate string values with literal affixes.
+- `df:regex_match`, `df:not_regex_match`, `df:is_not_blank`,
+  `df:is_empty_string`, and `df:is_whitespace` append regex and text-content
+  markers; `is_empty_string` avoids colliding with the frame-level
+  `df:is_empty()`.
+- `df:coalesce(columns [, name])`, `df:concat_str(columns, separator
+  [, name])`, `df:lower`, `df:upper`, and `df:length` append first-non-null,
+  concatenated, case-converted, and length columns.
+
+#### Numeric, math, and temporal transforms
+
+- `df:abs`, `df:floor`, `df:ceil`, `df:sign`, and
+  `df:round(column, decimals [, name])` append rounded numeric columns.
+- `df:add`, `df:subtract`, `df:multiply`, `df:divide`, and `df:modulo` append
+  scalar arithmetic columns with finite scalars and non-zero divisors.
+- `df:standardize`, `df:min_max_scale`, `df:center`, `df:log1p`, and `df:exp`
+  add normalization and exponential helpers.
+- `df:add_columns`, `df:subtract_columns`, `df:multiply_columns`,
+  `df:divide_columns`, and `df:modulo_columns` add row-wise arithmetic.
+- `df:sqrt`, `df:cbrt`, `df:ln`, `df:log10`, and `df:pow` append roots,
+  logarithms, and finite scalar powers.
+- `df:sin`, `df:cos`, `df:tan`, `df:asin`, and `df:acos` append trigonometric
+  values.
+- `df:degrees`, `df:radians`, `df:cot`, `df:sec`, and `df:atan2` add angle
+  conversion and reciprocal/two-argument trigonometry.
+- `df:log2`, `df:log(column, base [, name])`, `df:pow_base`,
+  `df:root(column, degree [, name])`, and `df:exp10` add base logs, roots, and
+  base powers.
+- `df:negate`, `df:square`, `df:cube`, `df:reciprocal`, and
+  `df:linear(column, factor, offset [, name])` add unary and affine numeric
+  transforms.
+- `df:trunc`, `df:trunc_to`, `df:fract`, `df:floor_to`, and `df:ceil_to` add
+  truncation and fixed-decimal rounding.
+- `df:clip_min`, `df:clip_max`, `df:clip_range`, `df:clip_symmetric`, and
+  `df:clip_columns` add append-only clipping helpers.
+- `df:year`, `df:month`, `df:day`, `df:hour`, and `df:minute` append calendar
+  and clock parts from `date` or `datetime` columns.
+- `df:quarter`, `df:week`, `df:weekday`, `df:day_of_year`, and `df:second`
+  append the remaining calendar and clock parts.
+- `df:to_date`, `df:to_datetime`, `df:strftime`, `df:strptime`, and `df:epoch`
+  add temporal casts, formatting, parsing, and Unix epoch seconds.
+
+#### Parquet metadata
+
+- `polars.parquet_metadata(path)` returns Parquet version, row count,
+  row-group count, writer, and key/value metadata;
+  `parquet_num_rows`, `parquet_num_row_groups`, `parquet_created_by`, and
+  `parquet_key_value_metadata` expose the same footer fields individually.
+- `polars.parquet_column_names`, `parquet_num_columns`,
+  `parquet_row_groups`, `parquet_row_group_num_rows`, and
+  `parquet_row_group_bytes` inspect the footer schema and row groups.
+- `polars.parquet_column_chunks`, `parquet_column_chunk_num_values`,
+  `parquet_column_chunk_compressed_bytes`,
+  `parquet_column_chunk_uncompressed_bytes`, and
+  `parquet_column_chunk_offset` inspect per-column chunk details.
+- `polars.parquet_column_chunk_has_index_page`,
+  `parquet_column_chunk_index_offset`,
+  `parquet_column_chunk_dictionary_offset`,
+  `parquet_column_chunk_has_dictionary_page`, and
+  `parquet_column_chunk_bloom_filter_offset` expose page-level metadata.
+- All Parquet helpers validate 1-based row-group and column indexes, reject
+  missing files and non-Parquet files, and return `polars.null` for absent
+  optional footer fields.
+
+### Changed
+
+- The C ABI gains additive entry points `pl_dataframe_diff`,
+  `pl_dataframe_rechunk`, `pl_dataframe_read_csv_low_memory`,
+  `pl_dataframe_write_json_pretty`, `pl_dataframe_cumulative`,
+  `pl_dataframe_to_json_pretty`, `pl_dataframe_to_csv`,
+  `pl_dataframe_max_chunks`, `pl_dataframe_shrink_to_fit`,
+  `pl_dataframe_unnest`, `pl_dataframe_vstack`, `pl_dataframe_hstack`,
+  `pl_dataframe_write_parquet_leveled`,
+  `pl_dataframe_write_parquet_metadata`, and `pl_parquet_metadata_json`.
+  Every earlier signature and default is unchanged.
+- `pl_parquet_metadata_json` emits `num_columns`, `column_names`,
+  `row_groups`, and per-row-group `column_chunks` with value counts,
+  compressed/uncompressed sizes, data-page offsets, index-page flags and
+  offsets, dictionary-page flags and offsets, and bloom-filter offsets. Every
+  earlier field is unchanged.
+- The remaining helpers are built on the existing SQL, select, rename,
+  `group_by`, `take`, and frame entry points, so they add no C ABI symbols and
+  preserve every earlier default.
+- Validation rejects malformed or non-numeric argument tables, empty or
+  unknown columns, out-of-range positions and indexes, invalid probabilities,
+  non-finite numeric bounds, colliding output names, and closed frames. Every
+  new error path is covered by the suite.
+- Documentation is updated for every new API in `docs/api.md`, with matching
+  status and install text in `README.md` and `RELEASE_NOTES.md`.
+- `df:to_csv` keeps default output byte-identical to `write_csv`, and
+  `df:is_empty_string` is named to avoid colliding with the frame-level
+  `df:is_empty()`.
+- Release automation now calls the shared `numeric-lua/.github` release
+  workflow on `v*` tags and publishes the versioned rockspec to LuaRocks when
+  the API key is configured.
 - `./scripts/test.sh` passes 340 tests; `./scripts/smoke.sh` and
-  `./scripts/rockspec.sh` validate the installed layouts without a version or
-  rockspec change.
+  `./scripts/rockspec.sh` validate the installed-prefix and LuaRocks layouts
+  for `0.25.0-1`.
+
+### Fixed
+
+- No user-visible fixes were required. The feature work in this release is
+  additive over 0.24.0 and changes no existing behavior.
 
 ## 0.24.0
 

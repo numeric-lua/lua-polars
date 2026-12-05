@@ -1,33 +1,180 @@
-# lua-polars 0.24.0
+# lua-polars 0.25.0
 
-Five DataFrame/IO additions, all additive over the 0.23.0 surface:
+0.25.0 collects the Unreleased work since 0.24.0: a large additive batch of
+DataFrame/IO, aggregation, column, string, numeric, temporal, filtering, and
+Parquet metadata helpers. Every existing API keeps its signature and default
+behavior.
 
-- `df:transpose([options])` swaps rows and columns. Polars finds a common
-  supertype across all values, so mixed dtypes are cast to that type. Output
-  columns are `column_0`, `column_1`, and so on unless
-  `options.keep_names_as` supplies a non-empty column name for the original
-  column names. Empty frames cannot be transposed.
-- `df:estimated_size()` reports Polars' approximate in-memory byte footprint
-  for the frame, excluding allocator overhead beyond the column buffers.
-- `df:is_sorted(columns [, descending [, nulls_last]])` checks the current row
-  order against one or more keys. `descending` may be a boolean or per-column
-  list; `nulls_last` applies to every key and defaults to `false`.
-- `polars.read_json(..., { ignore_errors = true })` keeps JSON Lines records
-  whose values cannot be parsed by substituting nulls. It composes with
-  `infer_schema_length` and projection; JSON arrays reject the flag.
-- `polars.read_parquet(..., { rechunk = true })` consolidates the result into
-  single-chunk columns. It composes with `low_memory`, projection, and the
-  `skip_rows`/`n_rows` window without changing the schema or values.
+## DataFrame and IO
 
-The additive C ABI entry points are `pl_dataframe_transpose`,
-`pl_dataframe_estimated_size`, `pl_dataframe_is_sorted`,
-`pl_dataframe_read_json_full`, and `pl_dataframe_read_parquet_full`; every
-earlier entry point keeps its signature and defaults. Validation covers unknown
-or empty transpose options, empty transpose inputs, malformed or unknown
-sortedness keys, mismatched or non-boolean descending lists, non-boolean
-`nulls_last`, non-boolean `ignore_errors`, `ignore_errors` on arrays,
-non-boolean `rechunk`, closed frames, and filesystem/parse errors. The test
-suite covers all five additions, and the installed prefix and LuaRocks layouts
-are exercised through `./scripts/test.sh`, `./scripts/smoke.sh`, and
-`./scripts/rockspec.sh`.
-This release is tagged `v0.24.0`.
+- `df:diff(periods [, columns])` computes first differences, leaving the first
+  `periods` values null.
+- `df:sort(columns, descending [, options])` accepts `nulls_last` as a boolean
+  or per-column list.
+- `df:rechunk()`, `df:max_chunks()`, and `df:shrink_to_fit()` expose chunk
+  consolidation, chunk counts, and capacity release.
+- `polars.read_csv(..., { low_memory = true })` selects Polars' lower-memory
+  reader path; `rechunk = true` consolidates the returned frame. Both compose
+  with projection, inference, renames, dtype overrides, and row windows.
+- `df:write_json(..., { pretty = true })` and
+  `df:to_json({ pretty = true })` produce indented JSON arrays. JSON Lines
+  stays unformatted and rejects `pretty`.
+- `df:to_csv([options])` returns CSV text with the same writer options as
+  `write_csv`, byte-identical by default.
+- `df:cum_sum`, `df:cum_min`, `df:cum_max`, `df:cum_count`, and `df:cum_prod`
+  apply forward cumulative operations.
+- `df:concat(other)` stacks rows and `df:hstack(other)` appends columns;
+  `df:unnest([columns [, separator]])` expands struct columns.
+- Seeded row sampling through `df:shuffle`, `df:sample`, `df:sample_frac`,
+  `df:bootstrap`, and `df:train_test_split`; row partitions through
+  `df:split_at`, `df:chunks`, and `df:random_split`.
+- Parquet writer controls: codec-specific `compression_level`, file-level
+  `metadata`, and `parallel = false`.
+
+## Aggregates and groups
+
+- Scalar aggregates: `sum`, `mean`, `min`, `max`, `count`, `std`, `var`,
+  `median`, `quantile`, `percentile`, `q1`, `q3`, `n_unique`, `first`, `last`,
+  `product`, `corr`, `covar`, `covar_pop`, `count_true`, and `count_false`.
+- Numeric summaries: `min_max`, `range`, `midrange`, `iqr`, and
+  `five_number_summary`.
+- Dtype-aware summaries: `column_summary`, `numeric_summary`, `string_summary`,
+  `temporal_summary`, and `describe([columns])`.
+- Aggregate null fills: `fill_null_mean`, `fill_null_median`, `fill_null_min`,
+  `fill_null_max`, and `fill_null_mode`.
+- Horizontal aggregates: `sum_columns`, `mean_columns`, `min_columns`,
+  `max_columns`, `count_columns`, `product_columns`, `any_columns`,
+  `all_columns`, `count_true_columns`, and `first_non_null_columns`.
+- Grouped aggregates: `group_count`, `group_sum`, `group_mean`, `group_min`,
+  `group_max`, `group_median`, `group_std`, `group_var`, `group_n_unique`,
+  `group_first`, `group_last`, `group_any`, `group_all`, `group_count_true`,
+  `group_count_false`, `group_quantile`, `group_q1`, `group_q3`, `group_iqr`,
+  `group_range`, `group_min_text`, `group_max_text`, `group_concat`,
+  `group_concat_distinct`, and `group_count_blank`.
+
+## Columns, rows, and schema
+
+- Schema lookup: `has_column`, `column_dtype`, `column_index`,
+  `is_numeric_column`, and `is_temporal_column`.
+- Layout: `reorder`, `move_column`, `swap_columns`, `prefix_columns`, and
+  `suffix_columns`.
+- Positional selection: `head_columns`, `tail_columns`, `slice_columns`,
+  `take_columns`, and `drop_columns`.
+- Profiling: `has_nulls`, `is_constant`, `null_fraction`,
+  `non_null_fraction`, and `duplicate_row_count`.
+- Cast copies: `to_i32`, `to_i64`, `to_f64`, `to_str`, and `to_bool`.
+- Dtype selection: `select_numeric`, `select_strings`, `select_booleans`,
+  `select_temporal`, and `drop_by_dtype`.
+- Cleaning, selectors, and renaming: `drop_constant_columns`,
+  `drop_all_null_columns`, `drop_columns_with_nulls`,
+  `drop_duplicate_columns`, `drop_columns_by_prefix`,
+  `select_columns_by_prefix`, `select_columns_by_suffix`,
+  `select_columns_by_pattern`, `drop_columns_by_suffix`,
+  `drop_columns_by_pattern`, `uppercase_columns`, `lowercase_columns`,
+  `replace_column_prefix`, `replace_column_suffix`, and `trim_column_names`.
+- Row editing: `row`, `drop_row`, `duplicate_row`, `drop_first`, and
+  `drop_last`.
+- Value access: `column_values`, `distinct_values`, `first_non_null`,
+  `last_non_null`, `value_at`, `row_values`, `row_array`, `first_row_values`,
+  `last_row_values`, and `cell`.
+
+## Filters, predicates, and Boolean logic
+
+- Row filters: `filter_true`, `filter_false`, `filter_null`,
+  `filter_not_null`, `filter_between`, `filter_eq`, `filter_ne`,
+  `filter_less`, `filter_less_equal`, `filter_greater`,
+  `filter_greater_equal`, `filter_contains`, `filter_starts_with`,
+  `filter_ends_with`, `filter_like`, `filter_not_contains`,
+  `filter_not_starts_with`, `filter_not_ends_with`, `filter_not_like`,
+  `filter_blank`, `filter_not_blank`, `filter_regex`, `filter_not_regex`,
+  `filter_eq_column`, `filter_ne_column`, `filter_less_column`,
+  `filter_less_equal_column`, `filter_greater_column`,
+  `filter_greater_equal_column`, and `filter_between_columns`.
+- Membership and convenience: `any`, `all`, `replace`, `filter_in`, and
+  `filter_not_in`.
+- Predicate markers: `is_null`, `is_not_null`, `like`, `not_like`,
+  `is_blank`, `is_positive`, `is_negative`, `is_zero`, `is_even`, `is_odd`,
+  `is_below`, `is_at_most`, `is_above`, `is_at_least`, and `is_approx`.
+- Row-wise comparisons and logic: `equal_columns`, `not_equal_columns`,
+  `less_columns`, `less_equal_columns`, `greater_columns`,
+  `greater_equal_columns`, `and_columns`, `or_columns`, `xor_columns`, and
+  `not_column`.
+- String/range markers: `contains`, `starts_with`, `ends_with`, `is_in`, and
+  `between`.
+- Conditional columns: `if_else`, `if_null`, `if_zero`, `if_negative`, and
+  `if_positive`.
+
+## Strings
+
+- `trim`, `ltrim`, `rtrim`, `replace_str`, `substr`, `pad_left`, `pad_right`,
+  `repeat_str`, `reverse_str`, `capitalize`, `left`, `right`, `split_part`,
+  `strpos`, `char_at`, `strip_prefix`, `strip_suffix`, `count_substring`,
+  `is_alpha`, `is_digit`, `prepend_str`, `append_str`, `surround_str`,
+  `quote_str`, and `parenthesize`.
+- Regex and text-content markers: `regex_match`, `not_regex_match`,
+  `is_not_blank`, `is_empty_string`, and `is_whitespace`.
+  `is_empty_string` avoids colliding with the frame-level `is_empty()`.
+- First-non-null, concatenation, and case/length helpers: `coalesce`,
+  `concat_str`, `lower`, `upper`, and `length`.
+
+## Numeric, math, and temporal
+
+- Rounding and sign: `abs`, `floor`, `ceil`, `sign`, and `round`.
+- Scalar arithmetic: `add`, `subtract`, `multiply`, `divide`, and `modulo`.
+- Normalization: `standardize`, `min_max_scale`, `center`, `log1p`, and `exp`.
+- Row-wise arithmetic: `add_columns`, `subtract_columns`, `multiply_columns`,
+  `divide_columns`, and `modulo_columns`.
+- Roots, logs, and powers: `sqrt`, `cbrt`, `ln`, `log10`, `pow`, `log2`,
+  `log`, `pow_base`, `root`, and `exp10`.
+- Trigonometry: `sin`, `cos`, `tan`, `asin`, `acos`, `degrees`, `radians`,
+  `cot`, `sec`, and `atan2`.
+- Unary, truncation, and clipping helpers: `negate`, `square`, `cube`,
+  `reciprocal`, `linear`, `trunc`, `trunc_to`, `fract`, `floor_to`,
+  `ceil_to`, `clip_min`, `clip_max`, `clip_range`, `clip_symmetric`, and
+  `clip_columns`.
+- Temporal parts and conversions: `year`, `month`, `day`, `hour`, `minute`,
+  `quarter`, `week`, `weekday`, `day_of_year`, `second`, `to_date`,
+  `to_datetime`, `strftime`, `strptime`, and `epoch`.
+
+## Parquet metadata
+
+- Footer inspection: `parquet_metadata`, `parquet_num_rows`,
+  `parquet_num_row_groups`, `parquet_created_by`,
+  `parquet_key_value_metadata`, `parquet_column_names`,
+  `parquet_num_columns`, `parquet_row_groups`,
+  `parquet_row_group_num_rows`, and `parquet_row_group_bytes`.
+- Column chunks: `parquet_column_chunks`,
+  `parquet_column_chunk_num_values`,
+  `parquet_column_chunk_compressed_bytes`,
+  `parquet_column_chunk_uncompressed_bytes`, and
+  `parquet_column_chunk_offset`.
+- Page metadata: `parquet_column_chunk_has_index_page`,
+  `parquet_column_chunk_index_offset`,
+  `parquet_column_chunk_dictionary_offset`,
+  `parquet_column_chunk_has_dictionary_page`, and
+  `parquet_column_chunk_bloom_filter_offset`.
+- Row-group and column indexes are 1-based; missing files, non-Parquet files,
+  and out-of-range indexes are errors. Optional footer fields return
+  `polars.null`.
+
+## ABI, validation, and tests
+
+The C ABI gains 15 additive entry points: `pl_dataframe_diff`,
+`pl_dataframe_rechunk`, `pl_dataframe_read_csv_low_memory`,
+`pl_dataframe_write_json_pretty`, `pl_dataframe_cumulative`,
+`pl_dataframe_to_json_pretty`, `pl_dataframe_to_csv`,
+`pl_dataframe_max_chunks`, `pl_dataframe_shrink_to_fit`,
+`pl_dataframe_unnest`, `pl_dataframe_vstack`, `pl_dataframe_hstack`,
+`pl_dataframe_write_parquet_leveled`,
+`pl_dataframe_write_parquet_metadata`, and `pl_parquet_metadata_json`. Every
+earlier entry point keeps its signature and defaults. `pl_parquet_metadata_json`
+includes the expanded footer, row-group, column-chunk, index-page,
+dictionary-page, and bloom-filter fields.
+
+Every new helper validates its arguments and closed frames; the suite covers
+the new success and error paths. `./scripts/test.sh` passes 340 tests, while
+`./scripts/smoke.sh` and `./scripts/rockspec.sh` validate the installed-prefix
+and LuaRocks layouts for `0.25.0-1`. The version is reported by both
+`polars.version()` and `polars._VERSION`.
+
+This release is tagged `v0.25.0`.
