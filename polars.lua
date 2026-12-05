@@ -4876,6 +4876,71 @@ function DataFrame:last(column)
   return aggregate_value(self, column, "LAST", "last")
 end
 
+-- Returns all values of one column as an array.
+function DataFrame:column_values(column)
+  local source = column_name_argument(column, "column_values")
+  if self:schema()[source] == nil then
+    error("column_values column '" .. source ..
+      "' is not a column in the DataFrame", 2)
+  end
+  local selected = self:select({ source })
+  local rows = selected:to_table()
+  selected:close()
+  local values = {}
+  for index = 1, #rows do
+    values[index] = rows[index][source]
+  end
+  return values
+end
+
+-- Returns distinct values in first-occurrence order.
+function DataFrame:distinct_values(column)
+  local source = column_name_argument(column, "distinct_values")
+  if self:schema()[source] == nil then
+    error("distinct_values column '" .. source ..
+      "' is not a column in the DataFrame", 2)
+  end
+  local unique = self:unique({ source }, { maintain_order = true })
+  local values = unique:column_values(source)
+  unique:close()
+  return values
+end
+
+-- Returns the first non-null value of a column.
+function DataFrame:first_non_null(column)
+  local values = self:column_values(column)
+  for index = 1, #values do
+    if values[index] ~= json.null then
+      return values[index]
+    end
+  end
+  return json.null
+end
+
+-- Returns the last non-null value of a column.
+function DataFrame:last_non_null(column)
+  local values = self:column_values(column)
+  for index = #values, 1, -1 do
+    if values[index] ~= json.null then
+      return values[index]
+    end
+  end
+  return json.null
+end
+
+-- Returns one value at a 1-based or negative position.
+function DataFrame:value_at(column, index)
+  local values = self:column_values(column)
+  if type(index) ~= "number" or index == 0 or index % 1 ~= 0 then
+    error("value_at index must be a non-zero integer", 2)
+  end
+  local resolved = index > 0 and index or #values + index + 1
+  if resolved < 1 or resolved > #values then
+    error("value_at index is out of range", 2)
+  end
+  return values[resolved]
+end
+
 -- Pearson correlation between two numeric columns.
 function DataFrame:corr(left, right)
   if type(left) ~= "string" or left == "" then

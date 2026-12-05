@@ -2113,6 +2113,52 @@ Returns the last value in frame order for one column. An empty frame returns
 local last_name = df:last("name")
 ```
 
+### `df:column_values(column) -> table`
+
+Returns all values of one column as an array in frame order.
+
+```lua
+local names = df:column_values("name")
+```
+
+### `df:distinct_values(column) -> table`
+
+Returns distinct values in first-occurrence order.
+
+```lua
+local teams = df:distinct_values("team")
+```
+
+### `df:first_non_null(column) -> value|nil`
+
+Returns the first non-null value in frame order, or `polars.null` when none
+exists.
+
+```lua
+local first = df:first_non_null("note")
+```
+
+### `df:last_non_null(column) -> value|nil`
+
+Returns the last non-null value in frame order, or `polars.null` when none
+exists.
+
+```lua
+local last = df:last_non_null("note")
+```
+
+### `df:value_at(column, index) -> value|nil`
+
+Returns one value at a 1-based or negative position (`-1` is the last row).
+
+```lua
+local second = df:value_at("name", 2)
+local last = df:value_at("name", -1)
+```
+
+Non-string, empty, or unknown columns, zero or out-of-range positions, and
+closed frames are errors.
+
 ### `df:corr(left, right) -> number|nil`
 
 Returns the Pearson correlation between two numeric columns. Both columns must

@@ -728,7 +728,17 @@
   every earlier default;
 - validation covers non-numeric or unknown columns, invalid probabilities,
   non-Boolean count inputs, and closed frames;
-- `./scripts/test.sh` passes 335 tests; `./scripts/smoke.sh` and
+- five column-value additions:
+  - `df:column_values(column)` returns an array of all values;
+  - `df:distinct_values(column)` returns first-occurrence distinct values;
+  - `df:first_non_null(column)` and `df:last_non_null(column)` return edge
+    non-null values;
+  - `df:value_at(column, index)` returns a 1-based or negative position;
+- these additions reuse existing select/unique entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string, unknown, or empty columns, invalid positions,
+  and closed frames;
+- `./scripts/test.sh` passes 337 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

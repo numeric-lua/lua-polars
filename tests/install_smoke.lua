@@ -1056,6 +1056,18 @@ do
   check(row_tools:count_true("active") == 3, "unexpected count_true")
   check(row_tools:count_false("active") == 2, "unexpected count_false")
 end
+do
+  local values = row_tools:column_values("name")
+  check(#values == 5 and values[1] == "ana", "unexpected column_values")
+  local distinct = row_tools:distinct_values("team")
+  check(#distinct == 2 and distinct[1] == "red",
+    "unexpected distinct_values")
+  check(row_tools:first_non_null("name") == "ana",
+    "unexpected first_non_null")
+  check(row_tools:last_non_null("name") == "eva",
+    "unexpected last_non_null")
+  check(row_tools:value_at("name", -1) == "eva", "unexpected value_at")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

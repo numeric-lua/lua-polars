@@ -8760,6 +8760,61 @@ test("quartile, percentile, and Boolean count helpers reject invalid arguments",
   truthy(tostring(err):find("closed", 1, true), "closed q1 error")
 end)
 
+test("column value helpers return arrays and scalar positions", function()
+  local df = polars.read_csv(fixture)
+  local values = df:column_values("name")
+  eq(#values, 5)
+  eq(values[1], "ana")
+  eq(values[5], "eva")
+  local distinct = df:distinct_values("team")
+  eq(#distinct, 2)
+  eq(distinct[1], "red")
+  eq(distinct[2], "blue")
+  eq(df:first_non_null("name"), "ana")
+  eq(df:last_non_null("name"), "eva")
+  eq(df:value_at("name", 2), "bia")
+  eq(df:value_at("name", -1), "eva")
+  df:close()
+
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n\n3\n\n")
+  file:close()
+  local nullable = polars.read_csv(path)
+  eq(nullable:first_non_null("v"), 3)
+  eq(nullable:last_non_null("v"), 3)
+  eq(nullable:value_at("v", 1), polars.null)
+  nullable:close()
+end)
+
+test("column value helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "column_values", "distinct_values",
+      "first_non_null", "last_non_null" }) do
+    local ok, err = pcall(function() df[method](df, 42) end)
+    eq(ok, false, method .. " accepted a non-string column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " type error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:value_at("name", 0) end)
+  eq(ok, false, "value_at accepted zero")
+  truthy(tostring(err):find("non-zero integer", 1, true),
+    "value_at zero error: " .. tostring(err))
+  ok, err = pcall(function() df:value_at("name", 9) end)
+  eq(ok, false, "value_at accepted an out-of-range index")
+  truthy(tostring(err):find("out of range", 1, true),
+    "value_at range error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:column_values("name") end)
+  eq(ok, false, "closed column_values accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed column_values error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
