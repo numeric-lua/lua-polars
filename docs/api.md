@@ -845,6 +845,55 @@ NaN or infinite bounds, `min > max`, a fractional bound on an integer column,
 unknown or non-numeric columns in an explicit subset, malformed or duplicate
 subsets, and closed frames are errors.
 
+### `df:clip_min(column, minimum [, name]) -> DataFrame`
+
+Appends a numeric column with values raised to the finite `minimum`, named
+`name` (default `"clip_min"`).
+
+```lua
+local bounded = df:clip_min("score", 0)
+```
+
+### `df:clip_max(column, maximum [, name]) -> DataFrame`
+
+Appends a numeric column with values lowered to the finite `maximum`, named
+`name` (default `"clip_max"`).
+
+```lua
+local bounded = df:clip_max("score", 100)
+```
+
+### `df:clip_range(column, minimum, maximum [, name]) -> DataFrame`
+
+Appends a numeric column clipped to the inclusive finite range, named `name`
+(default `"clip_range"`). `minimum` must not exceed `maximum`.
+
+```lua
+local bounded = df:clip_range("score", 0, 100)
+```
+
+### `df:clip_symmetric(column, limit [, name]) -> DataFrame`
+
+Appends a numeric column clipped to `[-limit, limit]`, named `name` (default
+`"clip_symmetric"`). `limit` must be finite and non-negative.
+
+```lua
+local bounded = df:clip_symmetric("score", 50)
+```
+
+### `df:clip_columns(column, lower, upper [, name]) -> DataFrame`
+
+Appends a numeric column clipped between two numeric columns, named `name`
+(default `"clip_columns"`). Rows where `lower > upper` are not pre-validated;
+the case expression follows column order.
+
+```lua
+local bounded = df:clip_columns("score", "min_score", "max_score")
+```
+
+Non-numeric or unknown columns, infinite bounds, inverted scalar ranges,
+negative symmetric limits, and closed frames are errors.
+
 ### `df:cast(mapping) -> DataFrame`
 
 Casts one or more columns to new dtypes. `mapping` is a non-empty table of

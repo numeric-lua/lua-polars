@@ -126,7 +126,8 @@ end
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
   `negate`/`square`/`cube`/`reciprocal`/`linear`/`trunc`/`trunc_to`/`fract`/
-  `floor_to`/`ceil_to`/
+  `floor_to`/`ceil_to`/`clip_min`/`clip_max`/`clip_range`/`clip_symmetric`/
+  `clip_columns`/
   `sin`/`cos`/`tan`/`asin`/`acos`/
   `degrees`/`radians`/`cot`/`sec`/`atan2` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
@@ -546,6 +547,11 @@ df:trunc_to("score", 2)
 df:fract("score")
 df:floor_to("score", 2)
 df:ceil_to("score", 2)
+df:clip_min("score", 0)
+df:clip_max("score", 100)
+df:clip_range("score", 0, 100)
+df:clip_symmetric("score", 50)
+df:clip_columns("score", "min_score", "max_score")
 df:sin("score")
 df:cos("score")
 df:tan("score")

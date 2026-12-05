@@ -1012,6 +1012,25 @@ do
   ceiled:close()
   source:close()
 end
+do
+  local minimum = row_tools:clip_min("score", 8)
+  check(minimum:to_table()[1].clip_min == 10, "unexpected clip_min")
+  minimum:close()
+  local maximum = row_tools:clip_max("score", 8)
+  check(maximum:to_table()[1].clip_max == 8, "unexpected clip_max")
+  maximum:close()
+  local range = row_tools:clip_range("score", 8, 9)
+  check(range:to_table()[1].clip_range == 9, "unexpected clip_range")
+  range:close()
+  local symmetric = row_tools:clip_symmetric("score", 9)
+  check(symmetric:to_table()[1].clip_symmetric == 9,
+    "unexpected clip_symmetric")
+  symmetric:close()
+  local columns = row_tools:clip_columns("score", "score", "score")
+  check(columns:to_table()[1].clip_columns == 10,
+    "unexpected clip_columns")
+  columns:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

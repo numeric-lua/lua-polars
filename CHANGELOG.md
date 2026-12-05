@@ -702,7 +702,17 @@
   and preserve every earlier default;
 - validation covers non-numeric columns, decimals outside `0..15`, colliding
   output names, and closed frames;
-- `./scripts/test.sh` passes 329 tests; `./scripts/smoke.sh` and
+- five append-only clipping additions:
+  - `df:clip_min(column, minimum [, name])` and
+    `df:clip_max(column, maximum [, name])`;
+  - `df:clip_range(column, minimum, maximum [, name])` and
+    `df:clip_symmetric(column, limit [, name])`;
+  - `df:clip_columns(column, lower, upper [, name])` clips between two columns;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown columns, inverted or non-finite
+  bounds, negative symmetric limits, and closed frames;
+- `./scripts/test.sh` passes 331 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

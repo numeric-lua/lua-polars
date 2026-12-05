@@ -3347,6 +3347,77 @@ function DataFrame:if_positive(column, fallback, name)
   end, "if_positive", name)
 end
 
+local function clip_bound(value, label)
+  if type(value) ~= "number" or value ~= value or value == math.huge or
+      value == -math.huge then
+    error(label .. " bound must be a finite number", 2)
+  end
+  return string.format("%.17g", value)
+end
+
+-- Appends a numeric column clipped below at a finite value.
+function DataFrame:clip_min(column, minimum, name)
+  local source = numeric_column_name(self, column, "clip_min")
+  local bound = clip_bound(minimum, "clip_min")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < " .. bound .. " THEN " .. bound ..
+    " ELSE " .. quoted .. " END", "clip_min")
+end
+
+-- Appends a numeric column clipped above at a finite value.
+function DataFrame:clip_max(column, maximum, name)
+  local source = numeric_column_name(self, column, "clip_max")
+  local bound = clip_bound(maximum, "clip_max")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " > " .. bound .. " THEN " .. bound ..
+    " ELSE " .. quoted .. " END", "clip_max")
+end
+
+-- Appends a numeric column clipped to an inclusive finite range.
+function DataFrame:clip_range(column, minimum, maximum, name)
+  local source = numeric_column_name(self, column, "clip_range")
+  local low = clip_bound(minimum, "clip_range minimum")
+  local high = clip_bound(maximum, "clip_range maximum")
+  if minimum > maximum then
+    error("clip_range minimum must not be greater than maximum", 2)
+  end
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < " .. low .. " THEN " .. low ..
+    " WHEN " .. quoted .. " > " .. high .. " THEN " .. high .. " ELSE " ..
+    quoted .. " END", "clip_range")
+end
+
+-- Appends a numeric column clipped to [-limit, limit].
+function DataFrame:clip_symmetric(column, limit, name)
+  local source = numeric_column_name(self, column, "clip_symmetric")
+  local bound = clip_bound(limit, "clip_symmetric limit")
+  if limit < 0 then
+    error("clip_symmetric limit must be non-negative", 2)
+  end
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < -" .. bound .. " THEN -" .. bound ..
+    " WHEN " .. quoted .. " > " .. bound .. " THEN " .. bound .. " ELSE " ..
+    quoted .. " END", "clip_symmetric")
+end
+
+-- Appends a numeric column clipped between two numeric columns.
+function DataFrame:clip_columns(column, lower, upper, name)
+  local source = numeric_column_name(self, column, "clip_columns")
+  local lower_name = numeric_column_name(self, lower, "clip_columns")
+  local upper_name = numeric_column_name(self, upper, "clip_columns")
+  local quoted = quote_identifier(source)
+  local low = quote_identifier(lower_name)
+  local high = quote_identifier(upper_name)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < " .. low .. " THEN " .. low ..
+    " WHEN " .. quoted .. " > " .. high .. " THEN " .. high .. " ELSE " ..
+    quoted .. " END", "clip_columns")
+end
+
 -- Appends the first non-null value across the selected columns.
 function DataFrame:coalesce(columns, name)
   local selected = subset_columns(self, columns, "coalesce")
