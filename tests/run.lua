@@ -6308,6 +6308,16 @@ test("Parquet footer metadata can be inspected", function()
         chunk.total_uncompressed_size)
       eq(polars.parquet_column_chunk_offset(path, index, column),
         chunk.data_page_offset)
+      eq(polars.parquet_column_chunk_has_index_page(path, index, column),
+        chunk.has_index_page)
+      eq(polars.parquet_column_chunk_index_offset(path, index, column),
+        chunk.index_page_offset)
+      eq(polars.parquet_column_chunk_has_dictionary_page(path, index, column),
+        chunk.dictionary_page_offset ~= polars.null)
+      eq(polars.parquet_column_chunk_dictionary_offset(path, index, column),
+        chunk.dictionary_page_offset)
+      eq(polars.parquet_column_chunk_bloom_filter_offset(path, index, column),
+        chunk.bloom_filter_offset)
       truthy(chunk.num_values >= 0, "unexpected column-chunk value count")
       truthy(chunk.data_page_offset > 0, "unexpected data page offset")
     end
@@ -6370,6 +6380,32 @@ test("Parquet column-chunk helpers reject invalid indexes", function()
   eq(ok, false, "missing column-chunk file accepted")
   truthy(tostring(err):find("No such file", 1, true),
     "missing column-chunk file error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet page metadata helpers validate chunks", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  eq(polars.parquet_column_chunk_has_index_page(path, 1, 1), false)
+  eq(polars.parquet_column_chunk_index_offset(path, 1, 1), polars.null)
+  eq(polars.parquet_column_chunk_has_dictionary_page(path, 1, 1), true)
+  truthy(polars.parquet_column_chunk_dictionary_offset(path, 1, 1) > 0,
+    "unexpected dictionary page offset")
+  eq(polars.parquet_column_chunk_bloom_filter_offset(path, 1, 1),
+    polars.null)
+  local ok, err = pcall(function()
+    polars.parquet_column_chunk_has_index_page(path, 1, 0)
+  end)
+  eq(ok, false, "invalid page column accepted")
+  truthy(tostring(err):find("column", 1, true),
+    "page column error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_column_chunk_dictionary_offset(path, 1, 0)
+  end)
+  eq(ok, false, "invalid dictionary column accepted")
+  truthy(tostring(err):find("column", 1, true),
+    "dictionary column error: " .. tostring(err))
   df:close()
 end)
 

@@ -6559,6 +6559,37 @@ function polars.parquet_column_chunk_offset(path, row_group, column)
     "parquet_column_chunk_offset").data_page_offset
 end
 
+-- Reports whether a 1-based column chunk has an index page.
+function polars.parquet_column_chunk_has_index_page(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_index_page").has_index_page
+end
+
+-- Returns the index page offset or null.
+function polars.parquet_column_chunk_index_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_index_offset").index_page_offset
+end
+
+-- Returns the dictionary page offset or null.
+function polars.parquet_column_chunk_dictionary_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_dictionary_offset").dictionary_page_offset
+end
+
+-- Reports whether a 1-based column chunk has a dictionary page.
+function polars.parquet_column_chunk_has_dictionary_page(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_dictionary_page").dictionary_page_offset ~=
+    json.null
+end
+
+-- Returns the bloom filter offset or null.
+function polars.parquet_column_chunk_bloom_filter_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_bloom_filter_offset").bloom_filter_offset
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

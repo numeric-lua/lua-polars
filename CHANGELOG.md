@@ -747,7 +747,17 @@
   symbols, and preserve every earlier default;
 - validation covers invalid row positions, unknown or non-string columns, and
   closed frames;
-- `./scripts/test.sh` passes 339 tests; `./scripts/smoke.sh` and
+- five Parquet page-metadata additions:
+  - `polars.parquet_column_chunk_has_index_page(path, row_group, column)`;
+  - `polars.parquet_column_chunk_index_offset(path, row_group, column)`;
+  - `polars.parquet_column_chunk_dictionary_offset(path, row_group, column)`
+    and `polars.parquet_column_chunk_has_dictionary_page(...)`;
+  - `polars.parquet_column_chunk_bloom_filter_offset(path, row_group, column)`;
+- `pl_parquet_metadata_json` column-chunk entries now also expose
+  `has_index_page`, `index_page_offset`, `dictionary_page_offset`, and
+  `bloom_filter_offset`; every earlier field and signature is unchanged;
+- validation covers invalid row-group or column indexes and missing files;
+- `./scripts/test.sh` passes 340 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

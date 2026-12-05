@@ -1684,6 +1684,16 @@ do
     "unexpected Parquet column chunk uncompressed bytes")
   check(polars.parquet_column_chunk_offset(parquet_out, 1, 1) > 0,
     "unexpected Parquet column chunk offset")
+  check(polars.parquet_column_chunk_has_index_page(parquet_out, 1, 1) == false,
+    "unexpected Parquet column chunk index page")
+  check(polars.parquet_column_chunk_index_offset(parquet_out, 1, 1) ==
+    polars.null, "unexpected Parquet column chunk index offset")
+  check(polars.parquet_column_chunk_has_dictionary_page(parquet_out, 1, 1) ==
+    true, "unexpected Parquet column chunk dictionary page")
+  check(polars.parquet_column_chunk_dictionary_offset(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk dictionary offset")
+  check(polars.parquet_column_chunk_bloom_filter_offset(parquet_out, 1, 1) ==
+    polars.null, "unexpected Parquet column chunk bloom filter")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

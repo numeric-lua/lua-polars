@@ -65,8 +65,12 @@ end
   `parquet_row_group_bytes`, `parquet_column_chunks`,
   `parquet_column_chunk_num_values`,
   `parquet_column_chunk_compressed_bytes`,
-  `parquet_column_chunk_uncompressed_bytes`, and
-  `parquet_column_chunk_offset`
+  `parquet_column_chunk_uncompressed_bytes`, `parquet_column_chunk_offset`,
+  `parquet_column_chunk_has_index_page`,
+  `parquet_column_chunk_index_offset`,
+  `parquet_column_chunk_dictionary_offset`,
+  `parquet_column_chunk_has_dictionary_page`, and
+  `parquet_column_chunk_bloom_filter_offset`
 - Parquet writer options: a `compression` codec (`zstd`, `snappy`, `gzip`,
   `brotli`, `lz4`, `uncompressed`), a codec-specific `compression_level`,
   `statistics = false` to skip column statistics, positive
@@ -374,6 +378,11 @@ polars.parquet_column_chunk_num_values(path, 1, 1)
 polars.parquet_column_chunk_compressed_bytes(path, 1, 1)
 polars.parquet_column_chunk_uncompressed_bytes(path, 1, 1)
 polars.parquet_column_chunk_offset(path, 1, 1)
+polars.parquet_column_chunk_has_index_page(path, 1, 1)
+polars.parquet_column_chunk_index_offset(path, 1, 1)
+polars.parquet_column_chunk_dictionary_offset(path, 1, 1)
+polars.parquet_column_chunk_has_dictionary_page(path, 1, 1)
+polars.parquet_column_chunk_bloom_filter_offset(path, 1, 1)
 polars.read_json(path)
 polars.read_json(path, {
   format = "lines",

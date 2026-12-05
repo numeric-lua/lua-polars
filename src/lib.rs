@@ -2017,6 +2017,26 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
                     "data_page_offset".to_string(),
                     Value::from(chunk.data_page_offset() as u64),
                 );
+                details.insert(
+                    "has_index_page".to_string(),
+                    Value::Bool(chunk.has_index_page()),
+                );
+                let optional_offset = |value: Option<i64>| match value {
+                    Some(value) => Value::from(value as u64),
+                    None => Value::Null,
+                };
+                details.insert(
+                    "index_page_offset".to_string(),
+                    optional_offset(chunk.index_page_offset()),
+                );
+                details.insert(
+                    "dictionary_page_offset".to_string(),
+                    optional_offset(chunk.dictionary_page_offset()),
+                );
+                details.insert(
+                    "bloom_filter_offset".to_string(),
+                    optional_offset(chunk.bloom_filter_offset()),
+                );
                 chunks.push(Value::Object(details));
             }
             info.insert("column_chunks".to_string(), Value::Array(chunks));
