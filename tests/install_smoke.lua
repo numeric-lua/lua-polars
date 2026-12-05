@@ -974,6 +974,24 @@ do
     "unexpected parenthesize")
   parenthesized:close()
 end
+do
+  local negated = row_tools:negate("score")
+  check(negated:to_table()[1].negate == -10, "unexpected negate")
+  negated:close()
+  local squared = row_tools:square("score")
+  check(squared:to_table()[1].square == 100, "unexpected square")
+  squared:close()
+  local cubed = row_tools:cube("score")
+  check(cubed:to_table()[1].cube == 1000, "unexpected cube")
+  cubed:close()
+  local reciprocal = row_tools:reciprocal("score")
+  check(reciprocal:to_table()[1].reciprocal == 0.1,
+    "unexpected reciprocal")
+  reciprocal:close()
+  local linear = row_tools:linear("score", 2, 3)
+  check(linear:to_table()[1].linear == 23, "unexpected linear")
+  linear:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

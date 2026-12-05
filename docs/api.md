@@ -3257,6 +3257,49 @@ local angles = df:atan2("y", "x")
 Non-numeric or unknown columns, empty or colliding output names, and closed
 frames are errors.
 
+### `df:negate(column [, name]) -> DataFrame`
+
+Appends the additive inverse of a numeric column, named `name` (default
+`"negate"`).
+
+```lua
+local inverted = df:negate("score")
+```
+
+### `df:square(column [, name]) -> DataFrame`
+
+Appends the square of a numeric column, named `name` (default `"square"`).
+
+```lua
+local squared = df:square("score")
+```
+
+### `df:cube(column [, name]) -> DataFrame`
+
+Appends the cube of a numeric column, named `name` (default `"cube"`).
+
+```lua
+local cubed = df:cube("score")
+```
+
+### `df:reciprocal(column [, name]) -> DataFrame`
+
+Appends the reciprocal of a numeric column, named `name` (default
+`"reciprocal"`). Zero divisors follow the SQL engine's math behavior.
+
+```lua
+local inverted = df:reciprocal("score")
+```
+
+### `df:linear(column, factor, offset [, name]) -> DataFrame`
+
+Appends `column * factor + offset`, named `name` (default `"linear"`). Both
+parameters must be finite.
+
+```lua
+local scaled = df:linear("score", 2, 3)
+```
+
 ### `df:add(column, value [, name]) -> DataFrame`
 
 Appends a numeric column named `name` (default `"add"`) containing the source

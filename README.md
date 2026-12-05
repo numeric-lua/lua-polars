@@ -125,6 +125,7 @@ end
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
+  `negate`/`square`/`cube`/`reciprocal`/`linear`/
   `sin`/`cos`/`tan`/`asin`/`acos`/
   `degrees`/`radians`/`cot`/`sec`/`atan2` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
@@ -534,6 +535,11 @@ df:log("score", 2)
 df:pow_base(2, "score")
 df:root("score", 2)
 df:exp10("score")
+df:negate("score")
+df:square("score")
+df:cube("score")
+df:reciprocal("score")
+df:linear("score", 2, 3)
 df:sin("score")
 df:cos("score")
 df:tan("score")

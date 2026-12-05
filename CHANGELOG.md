@@ -685,7 +685,15 @@
   and preserve every earlier default;
 - validation covers non-string columns or literals, colliding output names, and
   closed frames;
-- `./scripts/test.sh` passes 325 tests; `./scripts/smoke.sh` and
+- five numeric-transform additions:
+  - `df:negate(column [, name])`, `df:square(column [, name])`,
+    `df:cube(column [, name])`, and `df:reciprocal(column [, name])`;
+  - `df:linear(column, factor, offset [, name])` applies an affine transform;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric or unknown columns, non-finite factors or
+  offsets, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 327 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

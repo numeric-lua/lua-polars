@@ -3939,6 +3939,53 @@ local function scalar_arithmetic(self, column, value, operator, label, name,
     string.format("%.17g", value) .. ")", label)
 end
 
+-- Appends the additive inverse of a numeric column.
+function DataFrame:negate(column, name)
+  local source = numeric_column_name(self, column, "negate")
+  return append_expression(self, name,
+    "(-" .. quote_identifier(source) .. ")", "negate")
+end
+
+-- Appends the square of a numeric column.
+function DataFrame:square(column, name)
+  local source = numeric_column_name(self, column, "square")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " * " .. quoted .. ")", "square")
+end
+
+-- Appends the cube of a numeric column.
+function DataFrame:cube(column, name)
+  local source = numeric_column_name(self, column, "cube")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "(" .. quoted .. " * " .. quoted .. " * " .. quoted .. ")", "cube")
+end
+
+-- Appends the reciprocal of a numeric column.
+function DataFrame:reciprocal(column, name)
+  local source = numeric_column_name(self, column, "reciprocal")
+  return append_expression(self, name,
+    "(1 / " .. quote_identifier(source) .. ")", "reciprocal")
+end
+
+-- Appends `column * factor + offset`.
+function DataFrame:linear(column, factor, offset, name)
+  local source = numeric_column_name(self, column, "linear")
+  if type(factor) ~= "number" or factor ~= factor or factor == math.huge or
+      factor == -math.huge then
+    error("linear factor must be a finite number", 2)
+  end
+  if type(offset) ~= "number" or offset ~= offset or offset == math.huge or
+      offset == -math.huge then
+    error("linear offset must be a finite number", 2)
+  end
+  return append_expression(self, name,
+    "((" .. quote_identifier(source) .. " * " ..
+    string.format("%.17g", factor) .. ") + " ..
+    string.format("%.17g", offset) .. ")", "linear")
+end
+
 -- Appends a numeric column plus a scalar.
 function DataFrame:add(column, value, name)
   return scalar_arithmetic(self, column, value, "+", "add", name, false)
