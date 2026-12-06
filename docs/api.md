@@ -455,6 +455,53 @@ local offset =
 Invalid 1-based row-group or column indexes, invalid paths, missing files, and
 non-Parquet files are errors.
 
+### `polars.parquet_column_chunk_compression(path, row_group, column) -> string`
+
+Returns the compression codec name of a 1-based column chunk, lowercased.
+
+```lua
+local codec = polars.parquet_column_chunk_compression("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_has_bloom_filter(path, row_group, column) -> boolean`
+
+Reports whether a 1-based column chunk has a bloom filter offset or length.
+
+```lua
+local present =
+  polars.parquet_column_chunk_has_bloom_filter("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_bloom_filter_length(path, row_group, column) -> integer|nil`
+
+Returns the bloom filter length, or `polars.null` when absent.
+
+```lua
+local length =
+  polars.parquet_column_chunk_bloom_filter_length("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_offset_index_offset(path, row_group, column) -> integer|nil`
+
+Returns the offset-index offset, or `polars.null` when absent.
+
+```lua
+local offset =
+  polars.parquet_column_chunk_offset_index_offset("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_column_index_offset(path, row_group, column) -> integer|nil`
+
+Returns the column-index offset, or `polars.null` when absent.
+
+```lua
+local offset =
+  polars.parquet_column_chunk_column_index_offset("data.parquet", 1, 1)
+```
+
+Invalid 1-based row-group or column indexes, invalid paths, missing files, and
+non-Parquet files are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -4934,9 +4981,10 @@ with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
 `num_columns`, `compressed_size`, `byte_range_start`, `byte_range_end`,
 `has_sorting_columns`, and a `column_chunks` array with `num_values`,
 `total_compressed_size`, `total_uncompressed_size`, `data_page_offset`,
-`has_index_page`, `index_page_offset`, `dictionary_page_offset`, and
-`bloom_filter_offset`. The result must be freed with `pl_string_free`; errors
-return null with `err` set.
+`has_index_page`, `index_page_offset`, `dictionary_page_offset`,
+`bloom_filter_offset`, `compression`, `bloom_filter_length`,
+`offset_index_offset`, and `column_index_offset`. The result must be freed with
+`pl_string_free`; errors return null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

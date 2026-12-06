@@ -1703,6 +1703,16 @@ do
     "unexpected Parquet column chunk dictionary offset")
   check(polars.parquet_column_chunk_bloom_filter_offset(parquet_out, 1, 1) ==
     polars.null, "unexpected Parquet column chunk bloom filter")
+  check(type(polars.parquet_column_chunk_compression(parquet_out, 1, 1)) ==
+    "string", "unexpected Parquet column chunk compression")
+  check(polars.parquet_column_chunk_has_bloom_filter(parquet_out, 1, 1) ==
+    false, "unexpected Parquet column chunk bloom filter presence")
+  check(polars.parquet_column_chunk_bloom_filter_length(parquet_out, 1, 1) ==
+    polars.null, "unexpected Parquet column chunk bloom filter length")
+  check(polars.parquet_column_chunk_offset_index_offset(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk offset index")
+  check(polars.parquet_column_chunk_column_index_offset(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk column index")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

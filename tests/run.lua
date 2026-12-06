@@ -6329,6 +6329,17 @@ test("Parquet footer metadata can be inspected", function()
         chunk.dictionary_page_offset)
       eq(polars.parquet_column_chunk_bloom_filter_offset(path, index, column),
         chunk.bloom_filter_offset)
+      eq(polars.parquet_column_chunk_compression(path, index, column),
+        chunk.compression)
+      eq(polars.parquet_column_chunk_has_bloom_filter(path, index, column),
+        chunk.bloom_filter_offset ~= polars.null or
+          chunk.bloom_filter_length ~= polars.null)
+      eq(polars.parquet_column_chunk_bloom_filter_length(path, index, column),
+        chunk.bloom_filter_length)
+      eq(polars.parquet_column_chunk_offset_index_offset(path, index, column),
+        chunk.offset_index_offset)
+      eq(polars.parquet_column_chunk_column_index_offset(path, index, column),
+        chunk.column_index_offset)
       truthy(chunk.num_values >= 0, "unexpected column-chunk value count")
       truthy(chunk.data_page_offset > 0, "unexpected data page offset")
     end
@@ -6443,6 +6454,32 @@ test("Parquet row-group summary helpers validate indexes", function()
   eq(ok, false, "out-of-range summary index accepted")
   truthy(tostring(err):find("out of range", 1, true),
     "row-group summary range error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet chunk compression and index helpers validate chunks", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { compression = "snappy", row_group_size = 2 })
+  eq(polars.parquet_column_chunk_compression(path, 1, 1), "snappy")
+  eq(polars.parquet_column_chunk_has_bloom_filter(path, 1, 1), false)
+  eq(polars.parquet_column_chunk_bloom_filter_length(path, 1, 1), polars.null)
+  truthy(polars.parquet_column_chunk_offset_index_offset(path, 1, 1) > 0,
+    "unexpected offset index")
+  truthy(polars.parquet_column_chunk_column_index_offset(path, 1, 1) > 0,
+    "unexpected column index")
+  local ok, err = pcall(function()
+    polars.parquet_column_chunk_compression(path, 1, 0)
+  end)
+  eq(ok, false, "invalid compression column accepted")
+  truthy(tostring(err):find("column", 1, true),
+    "compression column error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_column_chunk_offset_index_offset(path, 99, 1)
+  end)
+  eq(ok, false, "invalid offset-index row group accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "offset-index row-group error: " .. tostring(err))
   df:close()
 end)
 

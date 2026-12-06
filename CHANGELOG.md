@@ -15,6 +15,19 @@
 - `./scripts/test.sh` passes 341 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five Parquet column-chunk compression/index additions:
+  - `polars.parquet_column_chunk_compression(path, row_group, column)`;
+  - `polars.parquet_column_chunk_has_bloom_filter(...)` and
+    `polars.parquet_column_chunk_bloom_filter_length(...)`;
+  - `polars.parquet_column_chunk_offset_index_offset(...)` and
+    `polars.parquet_column_chunk_column_index_offset(...)`;
+- `pl_parquet_metadata_json` column-chunk entries now also expose
+  `compression`, `bloom_filter_length`, `offset_index_offset`, and
+  `column_index_offset`; every earlier field and signature is unchanged;
+- validation covers invalid or out-of-range 1-based indexes;
+- `./scripts/test.sh` passes 342 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

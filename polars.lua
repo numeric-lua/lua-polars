@@ -6620,6 +6620,38 @@ function polars.parquet_column_chunk_bloom_filter_offset(path, row_group, column
     "parquet_column_chunk_bloom_filter_offset").bloom_filter_offset
 end
 
+-- Returns the compression codec of a 1-based column chunk.
+function polars.parquet_column_chunk_compression(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_compression").compression
+end
+
+-- Reports whether a 1-based column chunk has a bloom filter.
+function polars.parquet_column_chunk_has_bloom_filter(path, row_group, column)
+  local chunk = parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_bloom_filter")
+  return chunk.bloom_filter_offset ~= json.null or
+    chunk.bloom_filter_length ~= json.null
+end
+
+-- Returns the bloom filter length or null.
+function polars.parquet_column_chunk_bloom_filter_length(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_bloom_filter_length").bloom_filter_length
+end
+
+-- Returns the offset index offset or null.
+function polars.parquet_column_chunk_offset_index_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_offset_index_offset").offset_index_offset
+end
+
+-- Returns the column index offset or null.
+function polars.parquet_column_chunk_column_index_offset(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_column_index_offset").column_index_offset
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

@@ -2051,6 +2051,25 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
                     "bloom_filter_offset".to_string(),
                     optional_offset(chunk.bloom_filter_offset()),
                 );
+                details.insert(
+                    "compression".to_string(),
+                    Value::String(format!("{:?}", chunk.compression()).to_lowercase()),
+                );
+                details.insert(
+                    "bloom_filter_length".to_string(),
+                    match chunk.bloom_filter_length() {
+                        Some(value) => Value::from(value as u64),
+                        None => Value::Null,
+                    },
+                );
+                details.insert(
+                    "offset_index_offset".to_string(),
+                    optional_offset(chunk.offset_index_offset()),
+                );
+                details.insert(
+                    "column_index_offset".to_string(),
+                    optional_offset(chunk.column_index_offset()),
+                );
                 chunks.push(Value::Object(details));
             }
             info.insert("column_chunks".to_string(), Value::Array(chunks));
