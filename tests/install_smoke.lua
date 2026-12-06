@@ -1122,6 +1122,27 @@ do
     "unexpected group_max_over")
   maximum:close()
 end
+do
+  local source = row_tools:concat_str({ "name", "team" }, "-")
+  local before = source:before("concat_str", "-")
+  check(before:to_table()[1].before == "ana", "unexpected before")
+  before:close()
+  local after = source:after("concat_str", "-")
+  check(after:to_table()[1].after == "red", "unexpected after")
+  after:close()
+  local before_last = source:before_last("concat_str", "-")
+  check(before_last:to_table()[1].before_last == "ana",
+    "unexpected before_last")
+  before_last:close()
+  local after_last = source:after_last("concat_str", "-")
+  check(after_last:to_table()[1].after_last == "red",
+    "unexpected after_last")
+  after_last:close()
+  local count = source:split_count("concat_str", "-")
+  check(count:to_table()[1].split_count == 2, "unexpected split_count")
+  count:close()
+  source:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

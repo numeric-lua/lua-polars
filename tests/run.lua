@@ -9126,6 +9126,56 @@ test("percent rank and grouped window aggregates reject invalid arguments", func
     "closed percent_rank error")
 end)
 
+test("split before/after helpers extract delimiter-relative text", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\na-b-c\nabc\nx\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local before = df:before("s", "-")
+  eq(before:to_table()[1].before, "a")
+  eq(before:to_table()[2].before, "abc")
+  before:close()
+  local after = df:after("s", "-")
+  eq(after:to_table()[1].after, "b-c")
+  eq(after:to_table()[3].after, "x")
+  after:close()
+  local before_last = df:before_last("s", "-")
+  eq(before_last:to_table()[1].before_last, "a-b")
+  before_last:close()
+  local after_last = df:after_last("s", "-")
+  eq(after_last:to_table()[1].after_last, "c")
+  after_last:close()
+  local count = df:split_count("s", "-")
+  eq(count:to_table()[1].split_count, 3)
+  eq(count:to_table()[2].split_count, 1)
+  count:close()
+  df:close()
+end)
+
+test("split before/after helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "before", "after", "before_last", "after_last",
+      "split_count" }) do
+    local ok, err = pcall(function() df[method](df, "score", "-") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty separator")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " separator error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "-", "name") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:split_count("name", "-") end)
+  eq(ok, false, "closed split_count accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed split_count error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

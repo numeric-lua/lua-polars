@@ -66,6 +66,19 @@
 - `./scripts/test.sh` passes 347 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five delimiter-relative string additions:
+  - `df:before(column, separator [, name])` and
+    `df:after(column, separator [, name])`;
+  - `df:before_last(column, separator [, name])` and
+    `df:after_last(column, separator [, name])`;
+  - `df:split_count(column, separator [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, empty separators, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 349 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

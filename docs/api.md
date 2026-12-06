@@ -3459,6 +3459,55 @@ non-empty literal `separator`. The result is named `name` (default
 local field = df:split_part("name", "a", 2)
 ```
 
+### `df:before(column, separator [, name]) -> DataFrame`
+
+Appends the text before the first occurrence of the non-empty literal
+`separator`. When absent, the original value is returned. The result is named
+`name` (default `"before"`).
+
+```lua
+local prefix = df:before("path", "/")
+```
+
+### `df:after(column, separator [, name]) -> DataFrame`
+
+Appends the text after the first occurrence of the separator, or the original
+value when absent. The result is named `name` (default `"after"`).
+
+```lua
+local suffix = df:after("path", "/")
+```
+
+### `df:before_last(column, separator [, name]) -> DataFrame`
+
+Appends the text before the last occurrence of the separator, or the original
+value when absent. The result is named `name` (default `"before_last"`).
+
+```lua
+local prefix = df:before_last("path", "/")
+```
+
+### `df:after_last(column, separator [, name]) -> DataFrame`
+
+Appends the text after the last occurrence of the separator, or the original
+value when absent. The result is named `name` (default `"after_last"`).
+
+```lua
+local suffix = df:after_last("path", "/")
+```
+
+### `df:split_count(column, separator [, name]) -> DataFrame`
+
+Appends the number of separator-delimited fields, named `name` (default
+`"split_count"`). A value without the separator counts as one field.
+
+```lua
+local fields = df:split_count("path", "/")
+```
+
+Non-string columns, empty separators, colliding output names, and closed frames
+are errors.
+
 ### `df:strpos(column, needle [, name]) -> DataFrame`
 
 Appends the 1-based position of the non-empty literal `needle` in a `str`

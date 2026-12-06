@@ -146,7 +146,8 @@ end
   `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`prepend_str`/`append_str`/`surround_str`/
-  `quote_str`/`parenthesize`/`strip_prefix`/`strip_suffix`/`count_substring`/
+  `quote_str`/`parenthesize`/`before`/`after`/`before_last`/`after_last`/
+  `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
@@ -684,6 +685,11 @@ df:append_str("name", ">")
 df:surround_str("name", "[", "]")
 df:quote_str("name")
 df:parenthesize("name")
+df:before("name", "-")
+df:after("name", "-")
+df:before_last("name", "-")
+df:after_last("name", "-")
+df:split_count("name", "-")
 df:count_substring("name", "a")
 df:is_alpha("name")
 df:is_digit("name")

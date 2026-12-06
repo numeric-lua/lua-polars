@@ -3983,6 +3983,72 @@ function DataFrame:split_part(column, separator, index, name)
     tostring(index) .. ")", "split_part")
 end
 
+local function split_literal(separator, label)
+  if type(separator) ~= "string" or separator == "" then
+    error(label .. " separator must be a non-empty string", 2)
+  end
+  return sql_scalar_literal(separator, label .. " separator")
+end
+
+-- Appends the text before the first occurrence of a separator.
+function DataFrame:before(column, separator, name)
+  local source = string_marker_column(self, column, "before")
+  local literal = split_literal(separator, "before")
+  local quoted = quote_identifier(source)
+  local position = "STRPOS(" .. quoted .. ", " .. literal .. ")"
+  return append_expression(self, name,
+    "CASE WHEN " .. position .. " > 0 THEN LEFT(" .. quoted .. ", " ..
+    position .. " - 1) ELSE " .. quoted .. " END", "before")
+end
+
+-- Appends the text after the first occurrence of a separator.
+function DataFrame:after(column, separator, name)
+  local source = string_marker_column(self, column, "after")
+  local literal = split_literal(separator, "after")
+  local quoted = quote_identifier(source)
+  local position = "STRPOS(" .. quoted .. ", " .. literal .. ")"
+  return append_expression(self, name,
+    "CASE WHEN " .. position .. " > 0 THEN SUBSTR(" .. quoted .. ", " ..
+    position .. " + LENGTH(" .. literal .. ")) ELSE " .. quoted .. " END",
+    "after")
+end
+
+-- Appends the text before the last occurrence of a separator.
+function DataFrame:before_last(column, separator, name)
+  local source = string_marker_column(self, column, "before_last")
+  local literal = split_literal(separator, "before_last")
+  local quoted = quote_identifier(source)
+  local reversed = "REVERSE(" .. quoted .. ")"
+  local position = "STRPOS(" .. reversed .. ", " .. literal .. ")"
+  return append_expression(self, name,
+    "CASE WHEN " .. position .. " > 0 THEN LEFT(" .. quoted .. ", LENGTH(" ..
+    quoted .. ") - " .. position .. ") ELSE " .. quoted .. " END",
+    "before_last")
+end
+
+-- Appends the text after the last occurrence of a separator.
+function DataFrame:after_last(column, separator, name)
+  local source = string_marker_column(self, column, "after_last")
+  local literal = split_literal(separator, "after_last")
+  local quoted = quote_identifier(source)
+  local reversed = "REVERSE(" .. quoted .. ")"
+  local position = "STRPOS(" .. reversed .. ", " .. literal .. ")"
+  return append_expression(self, name,
+    "CASE WHEN " .. position .. " > 0 THEN REVERSE(LEFT(" .. reversed ..
+    ", " .. position .. " - 1)) ELSE " .. quoted .. " END", "after_last")
+end
+
+-- Appends the number of separator-delimited fields.
+function DataFrame:split_count(column, separator, name)
+  local source = string_marker_column(self, column, "split_count")
+  local literal = split_literal(separator, "split_count")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CAST((LENGTH(" .. quoted .. ") - LENGTH(REPLACE(" .. quoted .. ", " ..
+    literal .. ", ''))) / LENGTH(" .. literal .. ") AS BIGINT) + 1",
+    "split_count")
+end
+
 -- Appends the 1-based position of a literal substring, or zero if absent.
 function DataFrame:strpos(column, needle, name)
   local source = string_marker_column(self, column, "strpos")
