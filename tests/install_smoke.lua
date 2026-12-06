@@ -1079,6 +1079,27 @@ do
     "unexpected last_row_values")
   check(row_tools:cell(2, "name") == "bia", "unexpected cell")
 end
+do
+  local global = row_tools:row_number("score")
+  check(global:to_table()[1].row_number == 4, "unexpected row_number")
+  global:close()
+  local descending = row_tools:row_number_desc("score")
+  check(descending:to_table()[1].row_number_desc == 2,
+    "unexpected row_number_desc")
+  descending:close()
+  local grouped = row_tools:group_row_number("team", "score")
+  check(grouped:to_table()[1].group_row_number == 3,
+    "unexpected group_row_number")
+  grouped:close()
+  local grouped_desc = row_tools:group_row_number_desc("team", "score")
+  check(grouped_desc:to_table()[1].group_row_number_desc == 1,
+    "unexpected group_row_number_desc")
+  grouped_desc:close()
+  local by_columns = row_tools:row_number_by({ "team", "score" })
+  check(by_columns:to_table()[1].row_number_by == 5,
+    "unexpected row_number_by")
+  by_columns:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

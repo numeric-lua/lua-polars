@@ -2387,6 +2387,54 @@ local name = df:cell(2, "name")
 Zero, fractional, or out-of-range row positions, unknown or non-string columns,
 and closed frames are errors.
 
+### `df:row_number(column [, name]) -> DataFrame`
+
+Appends a 1-based row number ordered ascending by one column, named `name`
+(default `"row_number"`). Ties may receive arbitrary positions.
+
+```lua
+local numbered = df:row_number("score")
+```
+
+### `df:row_number_desc(column [, name]) -> DataFrame`
+
+Appends a 1-based row number ordered descending by one column, named `name`
+(default `"row_number_desc"`).
+
+```lua
+local numbered = df:row_number_desc("score")
+```
+
+### `df:group_row_number(keys, column [, name]) -> DataFrame`
+
+Appends a 1-based row number within partitions defined by `keys`, ordered
+ascending by `column`, named `name` (default `"group_row_number"`).
+
+```lua
+local numbered = df:group_row_number("team", "score")
+```
+
+### `df:group_row_number_desc(keys, column [, name]) -> DataFrame`
+
+Appends a 1-based row number within partitions defined by `keys`, ordered
+descending by `column`, named `name` (default `"group_row_number_desc"`).
+
+```lua
+local numbered = df:group_row_number_desc("team", "score")
+```
+
+### `df:row_number_by(columns [, name]) -> DataFrame`
+
+Appends a 1-based row number ordered ascending by a name or list of columns,
+named `name` (default `"row_number_by"`).
+
+```lua
+local numbered = df:row_number_by({ "team", "score" })
+```
+
+Empty, non-contiguous, duplicate, or unknown columns, colliding output names,
+and closed frames are errors.
+
 ### `df:corr(left, right) -> number|nil`
 
 Returns the Pearson correlation between two numeric columns. Both columns must

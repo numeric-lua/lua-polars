@@ -120,7 +120,8 @@ end
   `count_true`/`count_false`/`corr`/`covar`/`covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
   `value_at`, `row_values`/`row_array`/`first_row_values`/
-  `last_row_values`/`cell`,
+  `last_row_values`/`cell`, `row_number`/`row_number_desc`/
+  `group_row_number`/`group_row_number_desc`/`row_number_by`,
   `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
   `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
   `describe`,
@@ -280,7 +281,8 @@ shuffle/sample/bootstrap/splits, index/chunk/random partitions, Parquet
 metadata and serialization controls, row/column stacking, schema and column
 lookup, column reordering/renaming/slicing/cleaning,
 null/constancy/duplicate profiling, estimated size,
-chunk counts, rechunking, shrinking, head, tail, slice, row indexing/editing,
+chunk counts, rechunking, shrinking, head, tail, slice, row indexing/editing
+and window numbering,
 projection, row reversal, transpose,
 sortedness checks, cumulative transforms, struct unnest, strict casting, subset
 distinct rows, list-column explode, filtering, sorting with null placement,
@@ -488,6 +490,11 @@ df:row_array(1)
 df:first_row_values()
 df:last_row_values()
 df:cell(1, "name")
+df:row_number("score")
+df:row_number_desc("score")
+df:group_row_number("team", "score")
+df:group_row_number_desc("team", "score")
+df:row_number_by({ "team", "score" })
 df:min_max("score")
 df:range("score")
 df:midrange("score")

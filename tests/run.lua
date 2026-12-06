@@ -9011,6 +9011,61 @@ test("row value helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed row_values error")
 end)
 
+test("row-number helpers assign global and grouped positions", function()
+  local df = polars.read_csv(fixture)
+  local global = df:row_number("score")
+  eq(global:to_table()[1].row_number, 4)
+  eq(global:to_table()[3].row_number, 5)
+  eq(global:to_table()[4].row_number, 1)
+  global:close()
+  local descending = df:row_number_desc("score")
+  eq(descending:to_table()[1].row_number_desc, 2)
+  eq(descending:to_table()[3].row_number_desc, 1)
+  descending:close()
+  local grouped = df:group_row_number("team", "score")
+  eq(grouped:to_table()[1].group_row_number, 3)
+  eq(grouped:to_table()[2].group_row_number, 1)
+  eq(grouped:to_table()[3].group_row_number, 2)
+  grouped:close()
+  local grouped_desc = df:group_row_number_desc("team", "score")
+  eq(grouped_desc:to_table()[1].group_row_number_desc, 1)
+  eq(grouped_desc:to_table()[2].group_row_number_desc, 3)
+  eq(grouped_desc:to_table()[3].group_row_number_desc, 1)
+  grouped_desc:close()
+  local by_columns = df:row_number_by({ "team", "score" })
+  eq(by_columns:to_table()[1].row_number_by, 5)
+  eq(by_columns:to_table()[3].row_number_by, 2)
+  by_columns:close()
+  df:close()
+end)
+
+test("row-number helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { "row_number", { "missing" }, "is not a column" },
+    { "row_number_desc", { "missing" }, "is not a column" },
+    { "row_number_by", { {} }, "must not be empty" },
+    { "group_row_number", { "team", "missing" }, "is not a column" },
+    { "group_row_number_desc", { "missing", "score" }, "is not a column" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function()
+      df[case[1]](df, unpack(case[2]))
+    end)
+    eq(ok, false, case[1] .. " accepted invalid columns")
+    truthy(tostring(err):find(case[3], 1, true),
+      case[1] .. " error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:row_number("score", "score") end)
+  eq(ok, false, "row_number accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "row_number collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:row_number("score") end)
+  eq(ok, false, "closed row_number accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed row_number error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

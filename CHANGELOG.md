@@ -41,6 +41,18 @@
 - `./scripts/test.sh` passes 343 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five window row-number additions:
+  - `df:row_number(column [, name])` and
+    `df:row_number_desc(column [, name])`;
+  - `df:group_row_number(keys, column [, name])` and
+    `df:group_row_number_desc(keys, column [, name])`;
+  - `df:row_number_by(columns [, name])` orders by a column list;
+- these additions reuse the existing SQL window entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers empty, unknown, or colliding columns and closed frames;
+- `./scripts/test.sh` passes 345 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

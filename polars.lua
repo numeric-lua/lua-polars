@@ -3133,6 +3133,65 @@ local function append_expression(frame, name, expression, label)
     quote_identifier(name) .. " FROM df")
 end
 
+local function window_order(frame, columns, label)
+  local selected = subset_columns(frame, columns, label)
+  if selected == nil then
+    error(label .. " columns must be a column name or a list of names", 2)
+  end
+  local parts = {}
+  for _, name in ipairs(selected) do
+    parts[#parts + 1] = quote_identifier(name)
+  end
+  return table.concat(parts, ", ")
+end
+
+local function window_group_order(frame, keys, column, label)
+  local selected = subset_columns(frame, keys, label)
+  if selected == nil then
+    error(label .. " keys must be a column name or a list of names", 2)
+  end
+  local parts = {}
+  for _, name in ipairs(selected) do
+    parts[#parts + 1] = quote_identifier(name)
+  end
+  local order = window_order(frame, column, label)
+  return "PARTITION BY " .. table.concat(parts, ", ") .. " ORDER BY " .. order
+end
+
+-- Appends a 1-based row number ordered by a column or column list.
+function DataFrame:row_number_by(columns, name)
+  return append_expression(self, name,
+    "ROW_NUMBER() OVER (ORDER BY " .. window_order(self, columns,
+      "row_number_by") .. ")", "row_number_by")
+end
+
+-- Appends a row number ordered ascending by one column.
+function DataFrame:row_number(column, name)
+  return self:row_number_by(column, name or "row_number")
+end
+
+-- Appends a row number ordered descending by one column.
+function DataFrame:row_number_desc(column, name)
+  local order = window_order(self, column, "row_number_desc")
+  return append_expression(self, name,
+    "ROW_NUMBER() OVER (ORDER BY " .. order .. " DESC)", "row_number_desc")
+end
+
+-- Appends a row number within key partitions, ascending by a column.
+function DataFrame:group_row_number(keys, column, name)
+  local window = window_group_order(self, keys, column, "group_row_number")
+  return append_expression(self, name,
+    "ROW_NUMBER() OVER (" .. window .. ")", "group_row_number")
+end
+
+-- Appends a row number within key partitions, descending by a column.
+function DataFrame:group_row_number_desc(keys, column, name)
+  local window = window_group_order(self, keys, column,
+    "group_row_number_desc")
+  return append_expression(self, name,
+    "ROW_NUMBER() OVER (" .. window .. " DESC)", "group_row_number_desc")
+end
+
 -- True when a string column contains a non-empty literal substring.
 function DataFrame:contains(column, needle, name)
   local source = string_marker_column(self, column, "contains")
