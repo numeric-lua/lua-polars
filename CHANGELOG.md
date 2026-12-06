@@ -53,6 +53,19 @@
 - `./scripts/test.sh` passes 345 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five window/rank additions:
+  - `df:percent_rank(column [, name])`;
+  - `df:group_sum_over(keys, column [, name])` and
+    `df:group_mean_over(keys, column [, name])`;
+  - `df:group_min_over(keys, column [, name])` and
+    `df:group_max_over(keys, column [, name])`;
+- these additions reuse the existing SQL window entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric or unknown columns, empty/unknown keys,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 347 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

@@ -2435,6 +2435,55 @@ local numbered = df:row_number_by({ "team", "score" })
 Empty, non-contiguous, duplicate, or unknown columns, colliding output names,
 and closed frames are errors.
 
+### `df:percent_rank(column [, name]) -> DataFrame`
+
+Appends a 0..1 percent rank ordered ascending by one numeric column, named
+`name` (default `"percent_rank"`). Ties may receive arbitrary ranks; a
+one-row frame yields null.
+
+```lua
+local ranks = df:percent_rank("score")
+```
+
+### `df:group_sum_over(keys, column [, name]) -> DataFrame`
+
+Appends the per-partition sum of one numeric column to every row, named `name`
+(default `"group_sum_over"`).
+
+```lua
+local totals = df:group_sum_over("team", "score")
+```
+
+### `df:group_mean_over(keys, column [, name]) -> DataFrame`
+
+Appends the per-partition mean of one numeric column to every row, named `name`
+(default `"group_mean_over"`).
+
+```lua
+local averages = df:group_mean_over("team", "score")
+```
+
+### `df:group_min_over(keys, column [, name]) -> DataFrame`
+
+Appends the per-partition minimum of one numeric column to every row, named
+`name` (default `"group_min_over"`).
+
+```lua
+local lows = df:group_min_over("team", "score")
+```
+
+### `df:group_max_over(keys, column [, name]) -> DataFrame`
+
+Appends the per-partition maximum of one numeric column to every row, named
+`name` (default `"group_max_over"`).
+
+```lua
+local highs = df:group_max_over("team", "score")
+```
+
+Non-numeric or unknown columns, empty/unknown keys, colliding output names, and
+closed frames are errors.
+
 ### `df:corr(left, right) -> number|nil`
 
 Returns the Pearson correlation between two numeric columns. Both columns must

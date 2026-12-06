@@ -3192,6 +3192,49 @@ function DataFrame:group_row_number_desc(keys, column, name)
     "ROW_NUMBER() OVER (" .. window .. " DESC)", "group_row_number_desc")
 end
 
+-- Appends a 0..1 percent rank ordered ascending by a numeric column.
+function DataFrame:percent_rank(column, name)
+  local source = numeric_column_name(self, column, "percent_rank")
+  return append_expression(self, name,
+    "((ROW_NUMBER() OVER (ORDER BY " .. quote_identifier(source) ..
+    ") - 1) / NULLIF(COUNT(*) OVER () - 1, 0))", "percent_rank")
+end
+
+local function group_window(self, keys, column, function_name, label, name)
+  local selected = subset_columns(self, keys, label)
+  if selected == nil then
+    error(label .. " keys must be a column name or a list of names", 2)
+  end
+  local source = numeric_column_name(self, column, label)
+  local partitions = {}
+  for _, key in ipairs(selected) do
+    partitions[#partitions + 1] = quote_identifier(key)
+  end
+  return append_expression(self, name,
+    function_name .. "(" .. quote_identifier(source) ..
+    ") OVER (PARTITION BY " .. table.concat(partitions, ", ") .. ")", label)
+end
+
+-- Appends the group sum to every row.
+function DataFrame:group_sum_over(keys, column, name)
+  return group_window(self, keys, column, "SUM", "group_sum_over", name)
+end
+
+-- Appends the group mean to every row.
+function DataFrame:group_mean_over(keys, column, name)
+  return group_window(self, keys, column, "AVG", "group_mean_over", name)
+end
+
+-- Appends the group minimum to every row.
+function DataFrame:group_min_over(keys, column, name)
+  return group_window(self, keys, column, "MIN", "group_min_over", name)
+end
+
+-- Appends the group maximum to every row.
+function DataFrame:group_max_over(keys, column, name)
+  return group_window(self, keys, column, "MAX", "group_max_over", name)
+end
+
 -- True when a string column contains a non-empty literal substring.
 function DataFrame:contains(column, needle, name)
   local source = string_marker_column(self, column, "contains")

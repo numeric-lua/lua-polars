@@ -1100,6 +1100,28 @@ do
     "unexpected row_number_by")
   by_columns:close()
 end
+do
+  local rank = row_tools:percent_rank("score")
+  check(rank:to_table()[1].percent_rank == 0.75,
+    "unexpected percent_rank")
+  rank:close()
+  local sum = row_tools:group_sum_over("team", "score")
+  check(sum:to_table()[1].group_sum_over == 26,
+    "unexpected group_sum_over")
+  sum:close()
+  local mean = row_tools:group_mean_over("team", "score")
+  check(math.abs(mean:to_table()[1].group_mean_over - 26 / 3) < 1e-12,
+    "unexpected group_mean_over")
+  mean:close()
+  local minimum = row_tools:group_min_over("team", "score")
+  check(minimum:to_table()[1].group_min_over == 7,
+    "unexpected group_min_over")
+  minimum:close()
+  local maximum = row_tools:group_max_over("team", "score")
+  check(maximum:to_table()[1].group_max_over == 10,
+    "unexpected group_max_over")
+  maximum:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

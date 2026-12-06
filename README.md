@@ -121,7 +121,9 @@ end
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
   `value_at`, `row_values`/`row_array`/`first_row_values`/
   `last_row_values`/`cell`, `row_number`/`row_number_desc`/
-  `group_row_number`/`group_row_number_desc`/`row_number_by`,
+  `group_row_number`/`group_row_number_desc`/`row_number_by`/
+  `percent_rank`/`group_sum_over`/`group_mean_over`/`group_min_over`/
+  `group_max_over`,
   `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
   `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
   `describe`,
@@ -495,6 +497,11 @@ df:row_number_desc("score")
 df:group_row_number("team", "score")
 df:group_row_number_desc("team", "score")
 df:row_number_by({ "team", "score" })
+df:percent_rank("score")
+df:group_sum_over("team", "score")
+df:group_mean_over("team", "score")
+df:group_min_over("team", "score")
+df:group_max_over("team", "score")
 df:min_max("score")
 df:range("score")
 df:midrange("score")

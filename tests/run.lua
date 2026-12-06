@@ -9066,6 +9066,66 @@ test("row-number helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed row_number error")
 end)
 
+test("percent rank and grouped window aggregates append to rows", function()
+  local df = polars.read_csv(fixture)
+  local rank = df:percent_rank("score")
+  eq(rank:to_table()[1].percent_rank, 0.75)
+  eq(rank:to_table()[2].percent_rank, 0.25)
+  eq(rank:to_table()[3].percent_rank, 1)
+  eq(rank:to_table()[4].percent_rank, 0)
+  rank:close()
+  local sum = df:group_sum_over("team", "score")
+  eq(sum:to_table()[1].group_sum_over, 26)
+  eq(sum:to_table()[3].group_sum_over, 17)
+  sum:close()
+  local mean = df:group_mean_over("team", "score")
+  truthy(math.abs(mean:to_table()[1].group_mean_over - 26 / 3) < 1e-12,
+    "unexpected grouped window mean")
+  eq(mean:to_table()[3].group_mean_over, 8.5)
+  mean:close()
+  local minimum = df:group_min_over("team", "score")
+  eq(minimum:to_table()[1].group_min_over, 7)
+  eq(minimum:to_table()[3].group_min_over, 5)
+  minimum:close()
+  local maximum = df:group_max_over("team", "score")
+  eq(maximum:to_table()[1].group_max_over, 10)
+  eq(maximum:to_table()[3].group_max_over, 12)
+  maximum:close()
+  df:close()
+end)
+
+test("percent rank and grouped window aggregates reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:percent_rank("name") end)
+  eq(ok, false, "percent_rank accepted a string column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "percent_rank dtype error: " .. tostring(err))
+  for _, method in ipairs({ "group_sum_over", "group_mean_over",
+      "group_min_over", "group_max_over" }) do
+    ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing", "score") end)
+    eq(ok, false, method .. " accepted an unknown key")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " key error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, {}, "score") end)
+    eq(ok, false, method .. " accepted empty keys")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty key error: " .. tostring(err))
+  end
+  ok, err = pcall(function() df:group_sum_over("team", "score", "score") end)
+  eq(ok, false, "group_sum_over accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "group_sum_over collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:percent_rank("score") end)
+  eq(ok, false, "closed percent_rank accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed percent_rank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
