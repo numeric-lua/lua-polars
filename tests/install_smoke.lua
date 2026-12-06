@@ -1713,6 +1713,15 @@ do
     "unexpected Parquet column chunk offset index")
   check(polars.parquet_column_chunk_column_index_offset(parquet_out, 1, 1) > 0,
     "unexpected Parquet column chunk column index")
+  check(polars.parquet_column_chunk_has_offset_index(parquet_out, 1, 1) == true,
+    "unexpected Parquet column chunk offset index presence")
+  check(polars.parquet_column_chunk_offset_index_length(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk offset index length")
+  check(polars.parquet_column_chunk_column_index_length(parquet_out, 1, 1) > 0,
+    "unexpected Parquet column chunk column index length")
+  check(polars.parquet_column_chunk_byte_range_start(parquet_out, 1, 1) <
+    polars.parquet_column_chunk_byte_range_end(parquet_out, 1, 1),
+    "unexpected Parquet column chunk byte range")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

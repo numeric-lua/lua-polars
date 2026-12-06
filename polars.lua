@@ -6652,6 +6652,38 @@ function polars.parquet_column_chunk_column_index_offset(path, row_group, column
     "parquet_column_chunk_column_index_offset").column_index_offset
 end
 
+-- Reports whether a 1-based column chunk has an offset index.
+function polars.parquet_column_chunk_has_offset_index(path, row_group, column)
+  local chunk = parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_offset_index")
+  return chunk.offset_index_offset ~= json.null or
+    chunk.offset_index_length ~= json.null
+end
+
+-- Returns the offset-index length or null.
+function polars.parquet_column_chunk_offset_index_length(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_offset_index_length").offset_index_length
+end
+
+-- Returns the column-index length or null.
+function polars.parquet_column_chunk_column_index_length(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_column_index_length").column_index_length
+end
+
+-- Returns the first file offset of a 1-based column chunk.
+function polars.parquet_column_chunk_byte_range_start(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_byte_range_start").byte_range_start
+end
+
+-- Returns the exclusive end file offset of a 1-based column chunk.
+function polars.parquet_column_chunk_byte_range_end(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_byte_range_end").byte_range_end
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

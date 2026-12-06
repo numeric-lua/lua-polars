@@ -2070,6 +2070,29 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
                     "column_index_offset".to_string(),
                     optional_offset(chunk.column_index_offset()),
                 );
+                details.insert(
+                    "offset_index_length".to_string(),
+                    match chunk.offset_index_length() {
+                        Some(value) => Value::from(value as u64),
+                        None => Value::Null,
+                    },
+                );
+                details.insert(
+                    "column_index_length".to_string(),
+                    match chunk.column_index_length() {
+                        Some(value) => Value::from(value as u64),
+                        None => Value::Null,
+                    },
+                );
+                let byte_range = chunk.byte_range();
+                details.insert(
+                    "byte_range_start".to_string(),
+                    Value::from(byte_range.start),
+                );
+                details.insert(
+                    "byte_range_end".to_string(),
+                    Value::from(byte_range.end),
+                );
                 chunks.push(Value::Object(details));
             }
             info.insert("column_chunks".to_string(), Value::Array(chunks));

@@ -502,6 +502,54 @@ local offset =
 Invalid 1-based row-group or column indexes, invalid paths, missing files, and
 non-Parquet files are errors.
 
+### `polars.parquet_column_chunk_has_offset_index(path, row_group, column) -> boolean`
+
+Reports whether a 1-based column chunk has an offset-index offset or length.
+
+```lua
+local present =
+  polars.parquet_column_chunk_has_offset_index("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_offset_index_length(path, row_group, column) -> integer|nil`
+
+Returns the offset-index length, or `polars.null` when absent.
+
+```lua
+local length =
+  polars.parquet_column_chunk_offset_index_length("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_column_index_length(path, row_group, column) -> integer|nil`
+
+Returns the column-index length, or `polars.null` when absent.
+
+```lua
+local length =
+  polars.parquet_column_chunk_column_index_length("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_byte_range_start(path, row_group, column) -> integer`
+
+Returns the first file offset of a 1-based column chunk.
+
+```lua
+local start =
+  polars.parquet_column_chunk_byte_range_start("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_byte_range_end(path, row_group, column) -> integer`
+
+Returns the exclusive end file offset of a 1-based column chunk.
+
+```lua
+local finish =
+  polars.parquet_column_chunk_byte_range_end("data.parquet", 1, 1)
+```
+
+Invalid 1-based row-group or column indexes, invalid paths, missing files, and
+non-Parquet files are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -4983,8 +5031,9 @@ with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
 `total_compressed_size`, `total_uncompressed_size`, `data_page_offset`,
 `has_index_page`, `index_page_offset`, `dictionary_page_offset`,
 `bloom_filter_offset`, `compression`, `bloom_filter_length`,
-`offset_index_offset`, and `column_index_offset`. The result must be freed with
-`pl_string_free`; errors return null with `err` set.
+`offset_index_offset`, `column_index_offset`, `offset_index_length`,
+`column_index_length`, `byte_range_start`, and `byte_range_end`. The result
+must be freed with `pl_string_free`; errors return null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

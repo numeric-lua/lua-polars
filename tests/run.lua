@@ -6340,6 +6340,19 @@ test("Parquet footer metadata can be inspected", function()
         chunk.offset_index_offset)
       eq(polars.parquet_column_chunk_column_index_offset(path, index, column),
         chunk.column_index_offset)
+      eq(polars.parquet_column_chunk_has_offset_index(path, index, column),
+        chunk.offset_index_offset ~= polars.null or
+          chunk.offset_index_length ~= polars.null)
+      eq(polars.parquet_column_chunk_offset_index_length(path, index, column),
+        chunk.offset_index_length)
+      eq(polars.parquet_column_chunk_column_index_length(path, index, column),
+        chunk.column_index_length)
+      eq(polars.parquet_column_chunk_byte_range_start(path, index, column),
+        chunk.byte_range_start)
+      eq(polars.parquet_column_chunk_byte_range_end(path, index, column),
+        chunk.byte_range_end)
+      truthy(chunk.byte_range_start < chunk.byte_range_end,
+        "unexpected column-chunk byte range")
       truthy(chunk.num_values >= 0, "unexpected column-chunk value count")
       truthy(chunk.data_page_offset > 0, "unexpected data page offset")
     end
@@ -6480,6 +6493,33 @@ test("Parquet chunk compression and index helpers validate chunks", function()
   eq(ok, false, "invalid offset-index row group accepted")
   truthy(tostring(err):find("out of range", 1, true),
     "offset-index row-group error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet chunk index-length and byte-range helpers validate", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  eq(polars.parquet_column_chunk_has_offset_index(path, 1, 1), true)
+  truthy(polars.parquet_column_chunk_offset_index_length(path, 1, 1) > 0,
+    "unexpected offset-index length")
+  truthy(polars.parquet_column_chunk_column_index_length(path, 1, 1) > 0,
+    "unexpected column-index length")
+  truthy(polars.parquet_column_chunk_byte_range_start(path, 1, 1) <
+    polars.parquet_column_chunk_byte_range_end(path, 1, 1),
+    "unexpected column-chunk byte range")
+  local ok, err = pcall(function()
+    polars.parquet_column_chunk_has_offset_index(path, 1, 0)
+  end)
+  eq(ok, false, "invalid offset-index column accepted")
+  truthy(tostring(err):find("column", 1, true),
+    "offset-index column error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_column_chunk_byte_range_start(path, 1, 99)
+  end)
+  eq(ok, false, "out-of-range byte-range column accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "byte-range column error: " .. tostring(err))
   df:close()
 end)
 

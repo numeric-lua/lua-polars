@@ -28,6 +28,19 @@
 - `./scripts/test.sh` passes 342 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five Parquet column-chunk range/index additions:
+  - `polars.parquet_column_chunk_has_offset_index(path, row_group, column)`;
+  - `polars.parquet_column_chunk_offset_index_length(...)` and
+    `polars.parquet_column_chunk_column_index_length(...)`;
+  - `polars.parquet_column_chunk_byte_range_start(...)` and
+    `polars.parquet_column_chunk_byte_range_end(...)`;
+- `pl_parquet_metadata_json` column-chunk entries now also expose
+  `offset_index_length`, `column_index_length`, `byte_range_start`, and
+  `byte_range_end`; every earlier field and signature is unchanged;
+- validation covers invalid or out-of-range 1-based indexes;
+- `./scripts/test.sh` passes 343 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 
