@@ -4035,6 +4035,47 @@ function DataFrame:is_datetime_string(column, name)
     "is_datetime_string", name)
 end
 
+-- True when a string column is uppercase and contains a cased character.
+function DataFrame:is_uppercase(column, name)
+  local source = string_marker_column(self, column, "is_uppercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "(" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+    " <> LOWER(" .. quoted .. "))", "is_uppercase")
+end
+
+-- True when a string column is lowercase and contains a cased character.
+function DataFrame:is_lowercase(column, name)
+  local source = string_marker_column(self, column, "is_lowercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "(" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+    " <> UPPER(" .. quoted .. "))", "is_lowercase")
+end
+
+-- True when a string column contains at least one uppercase character.
+function DataFrame:has_uppercase(column, name)
+  local source = string_marker_column(self, column, "has_uppercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "(" .. quoted .. " <> LOWER(" .. quoted .. "))", "has_uppercase")
+end
+
+-- True when a string column contains at least one lowercase character.
+function DataFrame:has_lowercase(column, name)
+  local source = string_marker_column(self, column, "has_lowercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "(" .. quoted .. " <> UPPER(" .. quoted .. "))", "has_lowercase")
+end
+
+-- True when a string column contains an ASCII digit.
+function DataFrame:has_digit(column, name)
+  local source = string_marker_column(self, column, "has_digit")
+  return marker_frame(self, name,
+    "REGEXP_LIKE(" .. quote_identifier(source) .. ", '[0-9]')", "has_digit")
+end
+
 -- Appends one field of a string split by a literal separator.
 function DataFrame:split_part(column, separator, index, name)
   local source = string_marker_column(self, column, "split_part")

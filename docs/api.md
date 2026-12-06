@@ -3549,6 +3549,56 @@ local stamps = df:is_datetime_string("value")
 Non-string or unknown columns, colliding marker names, and closed frames are
 errors.
 
+### `df:is_uppercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when the value equals its uppercase form
+and contains at least one cased character, named `name` (default
+`"is_uppercase"`).
+
+```lua
+local upper = df:is_uppercase("value")
+```
+
+### `df:is_lowercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when the value equals its lowercase form
+and contains at least one cased character, named `name` (default
+`"is_lowercase"`).
+
+```lua
+local lower = df:is_lowercase("value")
+```
+
+### `df:has_uppercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when lowercasing the value changes it,
+named `name` (default `"has_uppercase"`).
+
+```lua
+local mixed = df:has_uppercase("value")
+```
+
+### `df:has_lowercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when uppercasing the value changes it,
+named `name` (default `"has_lowercase"`).
+
+```lua
+local mixed = df:has_lowercase("value")
+```
+
+### `df:has_digit(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when the value contains an ASCII digit,
+named `name` (default `"has_digit"`).
+
+```lua
+local numbered = df:has_digit("value")
+```
+
+Non-string or unknown columns, colliding marker names, and closed frames are
+errors.
+
 ### `df:split_part(column, separator, index [, name]) -> DataFrame`
 
 Appends the 1-based field `index` from splitting a `str` column by the

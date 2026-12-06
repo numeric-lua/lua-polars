@@ -1181,6 +1181,23 @@ do
   check(datetime:to_table()[1].is_datetime_string == false,
     "unexpected is_datetime_string")
   datetime:close()
+  local upper = text:is_uppercase("to_str")
+  check(upper:to_table()[1].is_uppercase == false, "unexpected is_uppercase")
+  upper:close()
+  local lower = text:is_lowercase("to_str")
+  check(lower:to_table()[1].is_lowercase == false, "unexpected is_lowercase")
+  lower:close()
+  local has_upper = text:has_uppercase("to_str")
+  check(has_upper:to_table()[1].has_uppercase == false,
+    "unexpected has_uppercase")
+  has_upper:close()
+  local has_lower = text:has_lowercase("to_str")
+  check(has_lower:to_table()[1].has_lowercase == false,
+    "unexpected has_lowercase")
+  has_lower:close()
+  local has_digit = text:has_digit("to_str")
+  check(has_digit:to_table()[1].has_digit == true, "unexpected has_digit")
+  has_digit:close()
   text:close()
 end
 local mean_filled = row_tools:fill_null_mean("score")

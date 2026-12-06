@@ -103,6 +103,19 @@
 - `./scripts/test.sh` passes 353 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five case/digit marker additions:
+  - `df:is_uppercase(column [, name])` and
+    `df:is_lowercase(column [, name])`;
+  - `df:has_uppercase(column [, name])` and
+    `df:has_lowercase(column [, name])`;
+  - `df:has_digit(column [, name])`;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 355 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

@@ -150,7 +150,8 @@ end
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`is_integer_string`/`is_decimal_string`/
   `is_hex_string`/`is_uuid`/`is_email`/`is_ipv4`/`is_url`/
-  `is_date_string`/`is_time_string`/`is_datetime_string`/
+  `is_date_string`/`is_time_string`/`is_datetime_string`/`is_uppercase`/
+  `is_lowercase`/`has_uppercase`/`has_lowercase`/`has_digit`/
   `pad_left`/`pad_right`/`repeat_str`/
   `reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
@@ -707,6 +708,11 @@ df:is_url("name")
 df:is_date_string("name")
 df:is_time_string("name")
 df:is_datetime_string("name")
+df:is_uppercase("name")
+df:is_lowercase("name")
+df:has_uppercase("name")
+df:has_lowercase("name")
+df:has_digit("name")
 df:split_part("name", "a", 2)
 df:strpos("name", "a")
 df:char_at("name", 2)
