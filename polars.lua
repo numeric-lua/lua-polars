@@ -4572,6 +4572,70 @@ function DataFrame:modulo_columns(left, right, name)
   return binary_arithmetic(self, left, right, "%", "modulo_columns", name)
 end
 
+local function safe_number(value, label)
+  if type(value) ~= "number" or value ~= value or value == math.huge or
+      value == -math.huge then
+    error(label .. " must be a finite number", 2)
+  end
+  return string.format("%.17g", value)
+end
+
+-- Divides by a scalar, using a fallback when the divisor is zero.
+function DataFrame:divide_or(column, divisor, fallback, name)
+  local source = numeric_column_name(self, column, "divide_or")
+  local divisor_literal = safe_number(divisor, "divide_or divisor")
+  local fallback_literal = safe_number(fallback, "divide_or fallback")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. divisor_literal .. " = 0 THEN " .. fallback_literal ..
+    " ELSE " .. quoted .. " / " .. divisor_literal .. " END", "divide_or")
+end
+
+-- Divides two numeric columns, using a fallback when the divisor is zero.
+function DataFrame:divide_columns_or(left, right, fallback, name)
+  local left_name = numeric_column_name(self, left, "divide_columns_or")
+  local right_name = numeric_column_name(self, right, "divide_columns_or")
+  local fallback_literal = safe_number(fallback, "divide_columns_or fallback")
+  local quoted_right = quote_identifier(right_name)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted_right .. " = 0 THEN " .. fallback_literal ..
+    " ELSE " .. quote_identifier(left_name) .. " / " .. quoted_right ..
+    " END", "divide_columns_or")
+end
+
+-- Appends the reciprocal, using a fallback at zero.
+function DataFrame:reciprocal_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "reciprocal_or")
+  local fallback_literal = safe_number(fallback, "reciprocal_or fallback")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " = 0 THEN " .. fallback_literal ..
+    " ELSE 1 / " .. quoted .. " END", "reciprocal_or")
+end
+
+-- Takes the modulo by a scalar, using a fallback at zero.
+function DataFrame:modulo_or(column, divisor, fallback, name)
+  local source = numeric_column_name(self, column, "modulo_or")
+  local divisor_literal = safe_number(divisor, "modulo_or divisor")
+  local fallback_literal = safe_number(fallback, "modulo_or fallback")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. divisor_literal .. " = 0 THEN " .. fallback_literal ..
+    " ELSE " .. quoted .. " % " .. divisor_literal .. " END", "modulo_or")
+end
+
+-- Takes the row-wise modulo, using a fallback when the divisor is zero.
+function DataFrame:modulo_columns_or(left, right, fallback, name)
+  local left_name = numeric_column_name(self, left, "modulo_columns_or")
+  local right_name = numeric_column_name(self, right, "modulo_columns_or")
+  local fallback_literal = safe_number(fallback, "modulo_columns_or fallback")
+  local quoted_right = quote_identifier(right_name)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted_right .. " = 0 THEN " .. fallback_literal ..
+    " ELSE " .. quote_identifier(left_name) .. " % " .. quoted_right ..
+    " END", "modulo_columns_or")
+end
+
 local function horizontal_columns(frame, columns, label, numeric)
   local selected = subset_columns(frame, columns, label)
   if selected == nil then

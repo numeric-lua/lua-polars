@@ -116,6 +116,19 @@
 - `./scripts/test.sh` passes 355 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five safe-arithmetic additions:
+  - `df:divide_or(column, divisor, fallback [, name])` and
+    `df:divide_columns_or(left, right, fallback [, name])`;
+  - `df:reciprocal_or(column, fallback [, name])`;
+  - `df:modulo_or(column, divisor, fallback [, name])` and
+    `df:modulo_columns_or(left, right, fallback [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, non-finite divisors/fallbacks,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 357 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

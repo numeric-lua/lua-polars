@@ -4149,6 +4149,54 @@ local remainder = df:modulo_columns("score", "bonus")
 Non-numeric or unknown operands, empty or colliding output names, and closed
 frames are errors.
 
+### `df:divide_or(column, divisor, fallback [, name]) -> DataFrame`
+
+Divides a numeric column by a finite scalar, returning the finite `fallback`
+when `divisor` is zero. The output is named `name` (default `"divide_or"`).
+
+```lua
+local ratio = df:divide_or("score", 0, 0)
+```
+
+### `df:divide_columns_or(left, right, fallback [, name]) -> DataFrame`
+
+Divides two numeric columns, returning `fallback` for rows where `right` is
+zero. The output is named `name` (default `"divide_columns_or"`).
+
+```lua
+local ratio = df:divide_columns_or("score", "bonus", 0)
+```
+
+### `df:reciprocal_or(column, fallback [, name]) -> DataFrame`
+
+Appends `1 / column`, returning `fallback` where the column is zero, named
+`name` (default `"reciprocal_or"`).
+
+```lua
+local inverse = df:reciprocal_or("score", 0)
+```
+
+### `df:modulo_or(column, divisor, fallback [, name]) -> DataFrame`
+
+Takes the modulo by a finite scalar, returning `fallback` when `divisor` is
+zero, named `name` (default `"modulo_or"`).
+
+```lua
+local remainder = df:modulo_or("score", 0, 0)
+```
+
+### `df:modulo_columns_or(left, right, fallback [, name]) -> DataFrame`
+
+Takes the row-wise modulo of two numeric columns, returning `fallback` where
+the right operand is zero, named `name` (default `"modulo_columns_or"`).
+
+```lua
+local remainder = df:modulo_columns_or("score", "bonus", 0)
+```
+
+Non-numeric or unknown operands, non-finite divisors or fallbacks, empty or
+colliding output names, and closed frames are errors.
+
 ### `df:sum_columns(columns [, name]) -> DataFrame`
 
 Appends the row-wise sum of a non-empty list of numeric columns, named `name`

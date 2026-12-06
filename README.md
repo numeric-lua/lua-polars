@@ -164,7 +164,8 @@ end
   `degrees`/`radians`/`cot`/`sec`/`atan2` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
-  `modulo_columns`, plus horizontal `sum_columns`/`mean_columns`/
+  `modulo_columns`/`divide_or`/`divide_columns_or`/`reciprocal_or`/
+  `modulo_or`/`modulo_columns_or`, plus horizontal `sum_columns`/`mean_columns`/
   `min_columns`/`max_columns`/`count_columns`/`product_columns`/
   `any_columns`/`all_columns`/`count_true_columns`/
   `first_non_null_columns` derived columns and
@@ -656,6 +657,11 @@ df:subtract_columns("score", "bonus")
 df:multiply_columns("score", "bonus")
 df:divide_columns("score", "bonus")
 df:modulo_columns("score", "bonus")
+df:divide_or("score", 0, 0)
+df:divide_columns_or("score", "bonus", 0)
+df:reciprocal_or("score", 0)
+df:modulo_or("score", 0, 0)
+df:modulo_columns_or("score", "bonus", 0)
 df:sum_columns({ "score", "bonus" })
 df:mean_columns({ "score", "bonus" })
 df:min_columns({ "score", "bonus" })

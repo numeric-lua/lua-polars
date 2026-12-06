@@ -1200,6 +1200,32 @@ do
   has_digit:close()
   text:close()
 end
+do
+  local divided = row_tools:divide_or("score", 2, 0)
+  check(divided:to_table()[1].divide_or == 5, "unexpected divide_or")
+  divided:close()
+  divided = row_tools:divide_or("score", 0, 99)
+  check(divided:to_table()[1].divide_or == 99,
+    "unexpected divide_or fallback")
+  divided:close()
+  local columns = row_tools:divide_columns_or("score", "score", 99)
+  check(columns:to_table()[1].divide_columns_or == 1,
+    "unexpected divide_columns_or")
+  columns:close()
+  local zero = row_tools:subtract("score", 10)
+  local reciprocal = zero:reciprocal_or("subtract", 99)
+  check(reciprocal:to_table()[1].reciprocal_or == 99,
+    "unexpected reciprocal_or")
+  reciprocal:close()
+  zero:close()
+  local modulo = row_tools:modulo_or("score", 0, 99)
+  check(modulo:to_table()[1].modulo_or == 99, "unexpected modulo_or")
+  modulo:close()
+  local modulo_columns = row_tools:modulo_columns_or("score", "score", 99)
+  check(modulo_columns:to_table()[1].modulo_columns_or == 0,
+    "unexpected modulo_columns_or")
+  modulo_columns:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

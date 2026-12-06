@@ -9323,6 +9323,72 @@ test("case and digit markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_digit error")
 end)
 
+test("safe division and modulo helpers use fallbacks", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\n10,2\n10,0\n0,2\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local divided = df:divide_or("a", 2, 99)
+  eq(divided:to_table()[1].divide_or, 5)
+  eq(divided:to_table()[3].divide_or, 0)
+  divided:close()
+  divided = df:divide_or("a", 0, 99)
+  eq(divided:to_table()[1].divide_or, 99)
+  divided:close()
+  local columns = df:divide_columns_or("a", "b", 99)
+  eq(columns:to_table()[1].divide_columns_or, 5)
+  eq(columns:to_table()[2].divide_columns_or, 99)
+  columns:close()
+  local reciprocal = df:reciprocal_or("a", 99)
+  eq(reciprocal:to_table()[1].reciprocal_or, 0.1)
+  eq(reciprocal:to_table()[3].reciprocal_or, 99)
+  reciprocal:close()
+  local modulo = df:modulo_or("a", 0, 99)
+  eq(modulo:to_table()[1].modulo_or, 99)
+  modulo:close()
+  local modulo_columns = df:modulo_columns_or("a", "b", 99)
+  eq(modulo_columns:to_table()[1].modulo_columns_or, 0)
+  eq(modulo_columns:to_table()[2].modulo_columns_or, 99)
+  modulo_columns:close()
+  df:close()
+end)
+
+test("safe division and modulo helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { "divide_or", { "score", 2, math.huge }, "fallback" },
+    { "divide_or", { "score", math.huge, 0 }, "divisor" },
+    { "reciprocal_or", { "score", 0 / 0 }, "fallback" },
+    { "modulo_or", { "score", 0, math.huge }, "fallback" },
+  }
+  for _, case in ipairs(cases) do
+    local ok, err = pcall(function() df[case[1]](df, unpack(case[2])) end)
+    eq(ok, false, case[1] .. " accepted a non-finite value")
+    truthy(tostring(err):find(case[3], 1, true),
+      case[1] .. " numeric error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "divide_or", "divide_columns_or",
+      "reciprocal_or", "modulo_or", "modulo_columns_or" }) do
+    local ok, err = pcall(function()
+      if method == "divide_or" or method == "modulo_or" then
+        df[method](df, "name", 2, 0)
+      elseif method == "reciprocal_or" then
+        df[method](df, "name", 0)
+      else
+        df[method](df, "name", "score", 0)
+      end
+    end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:divide_or("score", 2, 0) end)
+  eq(ok, false, "closed divide_or accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed divide_or error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
