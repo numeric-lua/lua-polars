@@ -79,6 +79,18 @@
 - `./scripts/test.sh` passes 349 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string-format marker additions:
+  - `df:is_integer_string(column [, name])` and
+    `df:is_decimal_string(column [, name])`;
+  - `df:is_hex_string(column [, name])`, `df:is_uuid(column [, name])`, and
+    `df:is_email(column [, name])`;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 351 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

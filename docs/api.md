@@ -3449,6 +3449,56 @@ local digits = df:is_digit("name")
 Non-string or unknown columns, empty affixes or needles, colliding marker
 names, and closed frames are errors.
 
+### `df:is_integer_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for an optionally signed decimal integer
+string, named `name` (default `"is_integer_string"`).
+
+```lua
+local integers = df:is_integer_string("value")
+```
+
+### `df:is_decimal_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for an optionally signed decimal string,
+including forms such as `1`, `1.`, `.5`, and `-2.75`, named `name` (default
+`"is_decimal_string"`).
+
+```lua
+local decimals = df:is_decimal_string("value")
+```
+
+### `df:is_hex_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true when the value contains only hexadecimal
+digits, named `name` (default `"is_hex_string"`).
+
+```lua
+local hex = df:is_hex_string("value")
+```
+
+### `df:is_uuid(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a canonical UUID shape, named `name`
+(default `"is_uuid"`). It validates shape, not version bits.
+
+```lua
+local ids = df:is_uuid("value")
+```
+
+### `df:is_email(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a simple `local@domain.tld` shape,
+named `name` (default `"is_email"`). It is a syntactic check, not full RFC
+validation.
+
+```lua
+local emails = df:is_email("value")
+```
+
+Non-string or unknown columns, colliding marker names, and closed frames are
+errors.
+
 ### `df:split_part(column, separator, index [, name]) -> DataFrame`
 
 Appends the 1-based field `index` from splitting a `str` column by the

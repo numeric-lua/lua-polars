@@ -1143,6 +1143,28 @@ do
   count:close()
   source:close()
 end
+do
+  local text = row_tools:to_str("score")
+  local integer = text:is_integer_string("to_str")
+  check(integer:to_table()[1].is_integer_string == true,
+    "unexpected is_integer_string")
+  integer:close()
+  local decimal = text:is_decimal_string("to_str")
+  check(decimal:to_table()[1].is_decimal_string == true,
+    "unexpected is_decimal_string")
+  decimal:close()
+  local hex = text:is_hex_string("to_str")
+  check(hex:to_table()[1].is_hex_string == true,
+    "unexpected is_hex_string")
+  hex:close()
+  local uuid = text:is_uuid("to_str")
+  check(uuid:to_table()[1].is_uuid == false, "unexpected is_uuid")
+  uuid:close()
+  local email = text:is_email("to_str")
+  check(email:to_table()[1].is_email == false, "unexpected is_email")
+  email:close()
+  text:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

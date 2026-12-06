@@ -148,7 +148,9 @@ end
   `replace_str`/`substr`/`prepend_str`/`append_str`/`surround_str`/
   `quote_str`/`parenthesize`/`before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
-  `is_alpha`/`is_digit`/`pad_left`/`pad_right`/`repeat_str`/`reverse_str`/
+  `is_alpha`/`is_digit`/`is_integer_string`/`is_decimal_string`/
+  `is_hex_string`/`is_uuid`/`is_email`/`pad_left`/`pad_right`/`repeat_str`/
+  `reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
@@ -693,6 +695,11 @@ df:split_count("name", "-")
 df:count_substring("name", "a")
 df:is_alpha("name")
 df:is_digit("name")
+df:is_integer_string("name")
+df:is_decimal_string("name")
+df:is_hex_string("name")
+df:is_uuid("name")
+df:is_email("name")
 df:split_part("name", "a", 2)
 df:strpos("name", "a")
 df:char_at("name", 2)
