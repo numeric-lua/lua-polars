@@ -1,5 +1,21 @@
 ## Unreleased
 
+### Added
+
+- five Parquet row-group summary additions:
+  - `polars.parquet_row_group_num_columns(path, index)`;
+  - `polars.parquet_row_group_compressed_bytes(path, index)`;
+  - `polars.parquet_row_group_byte_range_start(path, index)` and
+    `polars.parquet_row_group_byte_range_end(path, index)`;
+  - `polars.parquet_row_group_has_sorting_columns(path, index)`;
+- `pl_parquet_metadata_json` row-group entries now also expose
+  `compressed_size`, `byte_range_start`, `byte_range_end`, and
+  `has_sorting_columns`; every earlier field and signature is unchanged;
+- validation covers invalid or out-of-range 1-based row-group indexes;
+- `./scripts/test.sh` passes 341 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
+
 ## [0.25.0] — 2026-12-05
 
 This release collects the accumulated Unreleased work since 0.24.0: additive

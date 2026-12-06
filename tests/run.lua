@@ -6296,7 +6296,18 @@ test("Parquet footer metadata can be inspected", function()
     grouped_rows = grouped_rows + group.num_rows
     eq(polars.parquet_row_group_num_rows(path, index), group.num_rows)
     eq(polars.parquet_row_group_bytes(path, index), group.total_byte_size)
+    eq(polars.parquet_row_group_num_columns(path, index), group.num_columns)
+    eq(polars.parquet_row_group_compressed_bytes(path, index),
+      group.compressed_size)
+    eq(polars.parquet_row_group_byte_range_start(path, index),
+      group.byte_range_start)
+    eq(polars.parquet_row_group_byte_range_end(path, index),
+      group.byte_range_end)
+    eq(polars.parquet_row_group_has_sorting_columns(path, index),
+      group.has_sorting_columns)
     truthy(group.total_byte_size >= 0, "unexpected row-group byte size")
+    truthy(group.byte_range_start < group.byte_range_end,
+      "unexpected row-group byte range")
     local chunks = polars.parquet_column_chunks(path, index)
     eq(#chunks, group.num_columns)
     for column, chunk in ipairs(chunks) do
@@ -6406,6 +6417,32 @@ test("Parquet page metadata helpers validate chunks", function()
   eq(ok, false, "invalid dictionary column accepted")
   truthy(tostring(err):find("column", 1, true),
     "dictionary column error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet row-group summary helpers validate indexes", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  eq(polars.parquet_row_group_num_columns(path, 1), 4)
+  truthy(polars.parquet_row_group_compressed_bytes(path, 1) > 0,
+    "unexpected compressed row-group size")
+  truthy(polars.parquet_row_group_byte_range_start(path, 1) <
+    polars.parquet_row_group_byte_range_end(path, 1),
+    "unexpected row-group byte range")
+  eq(type(polars.parquet_row_group_has_sorting_columns(path, 1)), "boolean")
+  local ok, err = pcall(function()
+    polars.parquet_row_group_num_columns(path, 0)
+  end)
+  eq(ok, false, "invalid row-group summary index accepted")
+  truthy(tostring(err):find("index", 1, true),
+    "row-group summary error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_row_group_compressed_bytes(path, 99)
+  end)
+  eq(ok, false, "out-of-range summary index accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "row-group summary range error: " .. tostring(err))
   df:close()
 end)
 

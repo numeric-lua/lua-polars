@@ -1998,6 +1998,20 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
                 "num_columns".to_string(),
                 Value::from(group.n_columns() as u64),
             );
+            info.insert(
+                "compressed_size".to_string(),
+                Value::from(group.compressed_size() as u64),
+            );
+            let byte_range = group.full_byte_range();
+            info.insert(
+                "byte_range_start".to_string(),
+                Value::from(byte_range.start),
+            );
+            info.insert("byte_range_end".to_string(), Value::from(byte_range.end));
+            info.insert(
+                "has_sorting_columns".to_string(),
+                Value::Bool(group.sorting_columns().is_some()),
+            );
             let mut chunks = Vec::with_capacity(group.n_columns());
             for chunk in group.parquet_columns() {
                 let mut details = Map::new();

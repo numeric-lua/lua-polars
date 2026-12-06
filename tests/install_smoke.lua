@@ -1674,6 +1674,15 @@ do
     "unexpected Parquet row group rows")
   check(polars.parquet_row_group_bytes(parquet_out, 1) >= 0,
     "unexpected Parquet row group bytes")
+  check(polars.parquet_row_group_num_columns(parquet_out, 1) ==
+    footer.num_columns, "unexpected Parquet row group columns")
+  check(polars.parquet_row_group_compressed_bytes(parquet_out, 1) >= 0,
+    "unexpected Parquet row group compressed bytes")
+  check(polars.parquet_row_group_byte_range_start(parquet_out, 1) <
+    polars.parquet_row_group_byte_range_end(parquet_out, 1),
+    "unexpected Parquet row group byte range")
+  check(polars.parquet_row_group_has_sorting_columns(parquet_out, 1) == false,
+    "unexpected Parquet row group sorting columns")
   local chunks = polars.parquet_column_chunks(parquet_out, 1)
   check(#chunks == footer.num_columns, "unexpected Parquet column chunks")
   check(polars.parquet_column_chunk_num_values(parquet_out, 1, 1) >= 1,

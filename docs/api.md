@@ -321,6 +321,49 @@ local bytes = polars.parquet_row_group_bytes("data.parquet", 1)
 Invalid or out-of-range 1-based row-group indexes, invalid paths, missing
 files, and non-Parquet files are errors.
 
+### `polars.parquet_row_group_num_columns(path, index) -> integer`
+
+Returns the column count of a 1-based row group.
+
+```lua
+local columns = polars.parquet_row_group_num_columns("data.parquet", 1)
+```
+
+### `polars.parquet_row_group_compressed_bytes(path, index) -> integer`
+
+Returns the compressed byte size of a 1-based row group.
+
+```lua
+local bytes = polars.parquet_row_group_compressed_bytes("data.parquet", 1)
+```
+
+### `polars.parquet_row_group_byte_range_start(path, index) -> integer`
+
+Returns the first file offset of a 1-based row group.
+
+```lua
+local start = polars.parquet_row_group_byte_range_start("data.parquet", 1)
+```
+
+### `polars.parquet_row_group_byte_range_end(path, index) -> integer`
+
+Returns the exclusive end file offset of a 1-based row group.
+
+```lua
+local finish = polars.parquet_row_group_byte_range_end("data.parquet", 1)
+```
+
+### `polars.parquet_row_group_has_sorting_columns(path, index) -> boolean`
+
+Reports whether a 1-based row group records sorting columns.
+
+```lua
+local sorted = polars.parquet_row_group_has_sorting_columns("data.parquet", 1)
+```
+
+Invalid or out-of-range 1-based row-group indexes, invalid paths, missing
+files, and non-Parquet files are errors.
+
 ### `polars.parquet_column_chunks(path, row_group) -> table`
 
 Returns one table per column chunk in a 1-based row group, with `num_values`,
@@ -4888,7 +4931,8 @@ the row window.
 with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
 `created_by`, `key_value_metadata`, `num_columns`, `column_names`, and
 `row_groups`. Each row-group entry exposes `num_rows`, `total_byte_size`,
-`num_columns`, and a `column_chunks` array with `num_values`,
+`num_columns`, `compressed_size`, `byte_range_start`, `byte_range_end`,
+`has_sorting_columns`, and a `column_chunks` array with `num_values`,
 `total_compressed_size`, `total_uncompressed_size`, `data_page_offset`,
 `has_index_page`, `index_page_offset`, `dictionary_page_offset`, and
 `bloom_filter_offset`. The result must be freed with `pl_string_free`; errors

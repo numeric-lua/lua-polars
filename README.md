@@ -62,7 +62,11 @@ end
   `parquet_num_row_groups`, `parquet_created_by`,
   `parquet_key_value_metadata`, `parquet_column_names`, `parquet_num_columns`,
   `parquet_row_groups`, `parquet_row_group_num_rows`,
-  `parquet_row_group_bytes`, `parquet_column_chunks`,
+  `parquet_row_group_bytes`, `parquet_row_group_num_columns`,
+  `parquet_row_group_compressed_bytes`,
+  `parquet_row_group_byte_range_start`,
+  `parquet_row_group_byte_range_end`,
+  `parquet_row_group_has_sorting_columns`, `parquet_column_chunks`,
   `parquet_column_chunk_num_values`,
   `parquet_column_chunk_compressed_bytes`,
   `parquet_column_chunk_uncompressed_bytes`, `parquet_column_chunk_offset`,
@@ -374,6 +378,11 @@ polars.parquet_num_columns(path)
 polars.parquet_row_groups(path)
 polars.parquet_row_group_num_rows(path, 1)
 polars.parquet_row_group_bytes(path, 1)
+polars.parquet_row_group_num_columns(path, 1)
+polars.parquet_row_group_compressed_bytes(path, 1)
+polars.parquet_row_group_byte_range_start(path, 1)
+polars.parquet_row_group_byte_range_end(path, 1)
+polars.parquet_row_group_has_sorting_columns(path, 1)
 polars.parquet_column_chunks(path, 1)
 polars.parquet_column_chunk_num_values(path, 1, 1)
 polars.parquet_column_chunk_compressed_bytes(path, 1, 1)

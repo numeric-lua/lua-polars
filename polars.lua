@@ -6518,6 +6518,36 @@ function polars.parquet_row_group_bytes(path, index)
   return parquet_row_group(path, index, "parquet_row_group_bytes").total_byte_size
 end
 
+-- Returns the column count of a 1-based row group.
+function polars.parquet_row_group_num_columns(path, index)
+  return parquet_row_group(path, index,
+    "parquet_row_group_num_columns").num_columns
+end
+
+-- Returns the compressed byte size of a 1-based row group.
+function polars.parquet_row_group_compressed_bytes(path, index)
+  return parquet_row_group(path, index,
+    "parquet_row_group_compressed_bytes").compressed_size
+end
+
+-- Returns the first byte offset of a 1-based row group.
+function polars.parquet_row_group_byte_range_start(path, index)
+  return parquet_row_group(path, index,
+    "parquet_row_group_byte_range_start").byte_range_start
+end
+
+-- Returns the exclusive end byte offset of a 1-based row group.
+function polars.parquet_row_group_byte_range_end(path, index)
+  return parquet_row_group(path, index,
+    "parquet_row_group_byte_range_end").byte_range_end
+end
+
+-- Reports whether a 1-based row group records sorting columns.
+function polars.parquet_row_group_has_sorting_columns(path, index)
+  return parquet_row_group(path, index,
+    "parquet_row_group_has_sorting_columns").has_sorting_columns
+end
+
 -- Returns per-column chunk footer information for a 1-based row group.
 function polars.parquet_column_chunks(path, index)
   return parquet_row_group(path, index, "parquet_column_chunks").column_chunks
