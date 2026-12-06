@@ -3499,6 +3499,56 @@ local emails = df:is_email("value")
 Non-string or unknown columns, colliding marker names, and closed frames are
 errors.
 
+### `df:is_ipv4(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a dotted-quad IPv4 address with
+octets in `0..255`, named `name` (default `"is_ipv4"`).
+
+```lua
+local addresses = df:is_ipv4("value")
+```
+
+### `df:is_url(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a scheme-based URL shape such as
+`https://host/path`, named `name` (default `"is_url"`). It is a syntactic
+check, not a full URL parser.
+
+```lua
+local urls = df:is_url("value")
+```
+
+### `df:is_date_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a `YYYY-MM-DD` shape, named `name`
+(default `"is_date_string"`). Calendar validity is not checked.
+
+```lua
+local dates = df:is_date_string("value")
+```
+
+### `df:is_time_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for `HH:MM` or `HH:MM:SS` shapes, named
+`name` (default `"is_time_string"`). Range validity is not checked.
+
+```lua
+local times = df:is_time_string("value")
+```
+
+### `df:is_datetime_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker that is true for a date followed by `T` or space and a
+time, named `name` (default `"is_datetime_string"`). Calendar and clock
+validity are not checked.
+
+```lua
+local stamps = df:is_datetime_string("value")
+```
+
+Non-string or unknown columns, colliding marker names, and closed frames are
+errors.
+
 ### `df:split_part(column, separator, index [, name]) -> DataFrame`
 
 Appends the 1-based field `index` from splitting a `str` column by the

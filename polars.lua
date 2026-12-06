@@ -4003,6 +4003,38 @@ function DataFrame:is_email(column, name)
     '^[^@ ]+@[^@ ]+[.][^@ ]+$', "is_email", name)
 end
 
+-- True when a string column has a dotted-quad IPv4 shape.
+function DataFrame:is_ipv4(column, name)
+  return regex_marker(self, column,
+    '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}' ..
+    '(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', "is_ipv4", name)
+end
+
+-- True when a string column has a scheme-based URL shape.
+function DataFrame:is_url(column, name)
+  return regex_marker(self, column,
+    '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$', "is_url", name)
+end
+
+-- True when a string column has a YYYY-MM-DD shape.
+function DataFrame:is_date_string(column, name)
+  return regex_marker(self, column, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+    "is_date_string", name)
+end
+
+-- True when a string column has an HH:MM or HH:MM:SS shape.
+function DataFrame:is_time_string(column, name)
+  return regex_marker(self, column,
+    '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$', "is_time_string", name)
+end
+
+-- True when a string column has a date and time separated by T or space.
+function DataFrame:is_datetime_string(column, name)
+  return regex_marker(self, column,
+    '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$',
+    "is_datetime_string", name)
+end
+
 -- Appends one field of a string split by a literal separator.
 function DataFrame:split_part(column, separator, index, name)
   local source = string_marker_column(self, column, "split_part")

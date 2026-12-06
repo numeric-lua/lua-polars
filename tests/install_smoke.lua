@@ -1163,6 +1163,24 @@ do
   local email = text:is_email("to_str")
   check(email:to_table()[1].is_email == false, "unexpected is_email")
   email:close()
+  local ipv4 = text:is_ipv4("to_str")
+  check(ipv4:to_table()[1].is_ipv4 == false, "unexpected is_ipv4")
+  ipv4:close()
+  local url = text:is_url("to_str")
+  check(url:to_table()[1].is_url == false, "unexpected is_url")
+  url:close()
+  local date = text:is_date_string("to_str")
+  check(date:to_table()[1].is_date_string == false,
+    "unexpected is_date_string")
+  date:close()
+  local time = text:is_time_string("to_str")
+  check(time:to_table()[1].is_time_string == false,
+    "unexpected is_time_string")
+  time:close()
+  local datetime = text:is_datetime_string("to_str")
+  check(datetime:to_table()[1].is_datetime_string == false,
+    "unexpected is_datetime_string")
+  datetime:close()
   text:close()
 end
 local mean_filled = row_tools:fill_null_mean("score")

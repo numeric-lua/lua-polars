@@ -91,6 +91,18 @@
 - `./scripts/test.sh` passes 351 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string-shape marker additions:
+  - `df:is_ipv4(column [, name])` and `df:is_url(column [, name])`;
+  - `df:is_date_string(column [, name])` and
+    `df:is_time_string(column [, name])`;
+  - `df:is_datetime_string(column [, name])`;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 353 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 
