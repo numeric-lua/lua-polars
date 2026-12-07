@@ -1226,6 +1226,28 @@ do
     "unexpected modulo_columns_or")
   modulo_columns:close()
 end
+do
+  local root = row_tools:sqrt_or("score", 0)
+  check(math.abs(root:to_table()[1].sqrt_or - math.sqrt(10)) < 1e-12,
+    "unexpected sqrt_or")
+  root:close()
+  local natural = row_tools:ln_or("score", 0)
+  check(math.abs(natural:to_table()[1].ln_or - math.log(10)) < 1e-12,
+    "unexpected ln_or")
+  natural:close()
+  local binary = row_tools:log2_or("score", 0)
+  check(math.abs(binary:to_table()[1].log2_or - math.log(10, 2)) < 1e-12,
+    "unexpected log2_or")
+  binary:close()
+  local logged = row_tools:log_or("score", 2, 0)
+  check(math.abs(logged:to_table()[1].log_or - math.log(10, 2)) < 1e-12,
+    "unexpected log_or")
+  logged:close()
+  local nth = row_tools:root_or("score", 2, 0)
+  check(math.abs(nth:to_table()[1].root_or - math.sqrt(10)) < 1e-12,
+    "unexpected root_or")
+  nth:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

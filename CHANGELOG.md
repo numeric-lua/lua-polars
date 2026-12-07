@@ -129,6 +129,20 @@
 - `./scripts/test.sh` passes 357 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five domain-safe math additions:
+  - `df:sqrt_or(column, fallback [, name])` and
+    `df:ln_or(column, fallback [, name])`;
+  - `df:log2_or(column, fallback [, name])` and
+    `df:log_or(column, base, fallback [, name])`;
+  - `df:root_or(column, degree, fallback [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- odd roots of negative values use `SIGN * POW(ABS, 1/degree)`;
+- validation covers non-numeric columns, invalid bases/degrees, non-finite
+  fallbacks, colliding output names, and closed frames;
+- `./scripts/test.sh` passes 359 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 

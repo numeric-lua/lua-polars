@@ -4382,6 +4382,69 @@ function DataFrame:exp10(column, name)
     "POW(10.0, " .. quote_identifier(source) .. ")", "exp10")
 end
 
+-- Appends a square root, using a fallback for negative values.
+function DataFrame:sqrt_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "sqrt_or")
+  local literal = numeric_fallback(fallback, "sqrt_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < 0 THEN " .. literal .. " ELSE SQRT(" ..
+    quoted .. ") END", "sqrt_or")
+end
+
+-- Appends a natural logarithm, using a fallback for non-positive values.
+function DataFrame:ln_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "ln_or")
+  local literal = numeric_fallback(fallback, "ln_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " <= 0 THEN " .. literal .. " ELSE LN(" ..
+    quoted .. ") END", "ln_or")
+end
+
+-- Appends a base-2 logarithm, using a fallback for non-positive values.
+function DataFrame:log2_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "log2_or")
+  local literal = numeric_fallback(fallback, "log2_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " <= 0 THEN " .. literal .. " ELSE LOG2(" ..
+    quoted .. ") END", "log2_or")
+end
+
+-- Appends a logarithm in a base, using a fallback for non-positive values.
+function DataFrame:log_or(column, base, fallback, name)
+  local source = numeric_column_name(self, column, "log_or")
+  if type(base) ~= "number" or base ~= base or base == math.huge or
+      base == -math.huge or base <= 0 or base == 1 then
+    error("log_or base must be finite, greater than zero, and not one", 2)
+  end
+  local literal = numeric_fallback(fallback, "log_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " <= 0 THEN " .. literal .. " ELSE LOG(" ..
+    quoted .. ", " .. string.format("%.17g", base) .. ") END", "log_or")
+end
+
+-- Appends an nth root, using a fallback for invalid negative even roots.
+function DataFrame:root_or(column, degree, fallback, name)
+  local source = numeric_column_name(self, column, "root_or")
+  if type(degree) ~= "number" or degree % 1 ~= 0 or degree < 2 then
+    error("root_or degree must be an integer greater than one", 2)
+  end
+  local literal = numeric_fallback(fallback, "root_or")
+  local quoted = quote_identifier(source)
+  local exponent = string.format("%.17g", 1 / degree)
+  if degree % 2 == 0 then
+    return append_expression(self, name,
+      "CASE WHEN " .. quoted .. " < 0 THEN " .. literal .. " ELSE POW(" ..
+      quoted .. ", " .. exponent .. ") END", "root_or")
+  end
+  return append_expression(self, name,
+    "(SIGN(" .. quoted .. ") * POW(ABS(" .. quoted .. "), " .. exponent ..
+    "))", "root_or")
+end
+
 -- Appends a numeric column raised to a finite scalar exponent.
 function DataFrame:pow(column, exponent, name)
   local source = numeric_column_name(self, column, "pow")

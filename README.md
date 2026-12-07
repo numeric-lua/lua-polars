@@ -157,6 +157,7 @@ end
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
+  `sqrt_or`/`ln_or`/`log2_or`/`log_or`/`root_or`/
   `negate`/`square`/`cube`/`reciprocal`/`linear`/`trunc`/`trunc_to`/`fract`/
   `floor_to`/`ceil_to`/`clip_min`/`clip_max`/`clip_range`/`clip_symmetric`/
   `clip_columns`/
@@ -613,6 +614,11 @@ df:center("score")
 df:log1p("score")
 df:exp("score")
 df:sqrt("score")
+df:sqrt_or("score", 0)
+df:ln_or("score", 0)
+df:log2_or("score", 0)
+df:log_or("score", 2, 0)
+df:root_or("score", 2, 0)
 df:cbrt("score")
 df:ln("score")
 df:log10("score")

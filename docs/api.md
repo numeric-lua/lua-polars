@@ -3891,6 +3891,55 @@ Appends the `degree`-th root of a numeric column, named `name` (default
 local rooted = df:root("score", 2)
 ```
 
+### `df:sqrt_or(column, fallback [, name]) -> DataFrame`
+
+Appends a square root, using the finite `fallback` for negative values. The
+output is named `name` (default `"sqrt_or"`).
+
+```lua
+local rooted = df:sqrt_or("score", 0)
+```
+
+### `df:ln_or(column, fallback [, name]) -> DataFrame`
+
+Appends a natural logarithm, using `fallback` for values at or below zero,
+named `name` (default `"ln_or"`).
+
+```lua
+local logged = df:ln_or("score", 0)
+```
+
+### `df:log2_or(column, fallback [, name]) -> DataFrame`
+
+Appends a base-2 logarithm, using `fallback` for values at or below zero,
+named `name` (default `"log2_or"`).
+
+```lua
+local logged = df:log2_or("score", 0)
+```
+
+### `df:log_or(column, base, fallback [, name]) -> DataFrame`
+
+Appends a logarithm in a finite valid `base`, using `fallback` for values at
+or below zero, named `name` (default `"log_or"`).
+
+```lua
+local logged = df:log_or("score", 2, 0)
+```
+
+### `df:root_or(column, degree, fallback [, name]) -> DataFrame`
+
+Appends an nth root. For even degrees, negative values use `fallback`; odd
+degrees handle negative values. The output is named `name` (default
+`"root_or"`).
+
+```lua
+local rooted = df:root_or("score", 2, 0)
+```
+
+Non-numeric or unknown columns, invalid bases or degrees, non-finite fallbacks,
+empty or colliding output names, and closed frames are errors.
+
 ### `df:exp10(column [, name]) -> DataFrame`
 
 Appends ten raised to each numeric column value, named `name` (default
