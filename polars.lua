@@ -6263,7 +6263,7 @@ function DataFrame:hstack(other)
 end
 
 local polars = {
-  _VERSION = "0.25.0",
+  _VERSION = "0.26.0",
   null = json.null,
   DataFrame = DataFrame,
 }

@@ -1,3 +1,29 @@
+# lua-polars 0.26.0
+
+0.26.0 collects the Unreleased work since 0.25.0: an additive batch of
+Parquet metadata, window/rank, string-shape, numeric fallback, and IO helpers.
+Existing APIs keep their signatures and defaults.
+
+## Parquet metadata
+
+- row-group summaries: column count, compressed bytes, byte range, sorting
+  columns;
+- column-chunk compression/bloom filter and offset/column index lengths;
+- column-chunk byte ranges and offset/column index presence;
+- all exposed through the existing `pl_parquet_metadata_json` fields.
+
+## DataFrames
+
+- row-number, group row-number, percent-rank and grouped window aggregates;
+- delimiter-relative string helpers, case/digit markers, IPv4/URL/shape
+  markers, string validation markers;
+- domain-safe math fallbacks and safe division/modulo helpers.
+
+## Validation
+
+- 361 tests passing; `scripts/smoke.sh` and `scripts/rockspec.sh` validate the
+  installed layouts.
+
 # lua-polars 0.25.0
 
 0.25.0 collects the Unreleased work since 0.24.0: a large additive batch of
