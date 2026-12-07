@@ -4059,6 +4059,54 @@ local angles = df:atan2("y", "x")
 Non-numeric or unknown columns, empty or colliding output names, and closed
 frames are errors.
 
+### `df:asin_or(column, fallback [, name]) -> DataFrame`
+
+Appends an arcsine, using the finite `fallback` outside `[-1, 1]`, named `name`
+(default `"asin_or"`).
+
+```lua
+local angles = df:asin_or("value", 0)
+```
+
+### `df:acos_or(column, fallback [, name]) -> DataFrame`
+
+Appends an arccosine, using `fallback` outside `[-1, 1]`, named `name`
+(default `"acos_or"`).
+
+```lua
+local angles = df:acos_or("value", 0)
+```
+
+### `df:cot_or(column, fallback [, name]) -> DataFrame`
+
+Appends a cotangent, using `fallback` where `TAN(value)` is zero, named `name`
+(default `"cot_or"`).
+
+```lua
+local values = df:cot_or("angle", 0)
+```
+
+### `df:sec_or(column, fallback [, name]) -> DataFrame`
+
+Appends a secant, using `fallback` where `COS(value)` is zero, named `name`
+(default `"sec_or"`).
+
+```lua
+local values = df:sec_or("angle", 0)
+```
+
+### `df:atan2_or(left, right, fallback [, name]) -> DataFrame`
+
+Appends the two-argument arctangent, using `fallback` when both columns are
+zero, named `name` (default `"atan2_or"`).
+
+```lua
+local angles = df:atan2_or("y", "x", 0)
+```
+
+Non-numeric or unknown columns, non-finite fallbacks, empty or colliding output
+names, and closed frames are errors.
+
 ### `df:negate(column [, name]) -> DataFrame`
 
 Appends the additive inverse of a numeric column, named `name` (default

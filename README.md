@@ -162,7 +162,8 @@ end
   `floor_to`/`ceil_to`/`clip_min`/`clip_max`/`clip_range`/`clip_symmetric`/
   `clip_columns`/
   `sin`/`cos`/`tan`/`asin`/`acos`/
-  `degrees`/`radians`/`cot`/`sec`/`atan2` and scalar
+  `degrees`/`radians`/`cot`/`sec`/`atan2`/`asin_or`/`acos_or`/`cot_or`/
+  `sec_or`/`atan2_or` and scalar
   `add`/`subtract`/`multiply`/`divide`/`modulo`, plus row-wise
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns`/`divide_or`/`divide_columns_or`/`reciprocal_or`/
@@ -653,6 +654,11 @@ df:radians("score")
 df:cot("score")
 df:sec("score")
 df:atan2("score", "bonus")
+df:asin_or("score", 0)
+df:acos_or("score", 0)
+df:cot_or("score", 0)
+df:sec_or("score", 0)
+df:atan2_or("score", "bonus", 0)
 df:add("score", 5)
 df:subtract("score", 5)
 df:multiply("score", 3)

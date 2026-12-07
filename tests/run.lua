@@ -9455,6 +9455,65 @@ test("math fallback helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed ln_or error")
 end)
 
+test("trigonometric fallback helpers protect domains and poles", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v,w\n-2,0\n0,0\n2,1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local asin = df:asin_or("v", 99)
+  eq(asin:to_table()[1].asin_or, 99)
+  eq(asin:to_table()[2].asin_or, 0)
+  eq(asin:to_table()[3].asin_or, 99)
+  asin:close()
+  local acos = df:acos_or("v", 99)
+  eq(acos:to_table()[1].acos_or, 99)
+  truthy(math.abs(acos:to_table()[2].acos_or - math.pi / 2) < 1e-12,
+    "unexpected acos_or")
+  acos:close()
+  local cot = df:cot_or("v", 99)
+  truthy(math.abs(cot:to_table()[1].cot_or - 1 / math.tan(-2)) < 1e-12,
+    "unexpected cot_or")
+  eq(cot:to_table()[2].cot_or, 99)
+  cot:close()
+  local sec = df:sec_or("v", 99)
+  truthy(math.abs(sec:to_table()[1].sec_or - 1 / math.cos(-2)) < 1e-12,
+    "unexpected sec_or")
+  sec:close()
+  local atan2 = df:atan2_or("v", "w", 99)
+  truthy(math.abs(atan2:to_table()[1].atan2_or + math.pi / 2) < 1e-12,
+    "unexpected atan2_or")
+  eq(atan2:to_table()[2].atan2_or, 99)
+  atan2:close()
+  df:close()
+end)
+
+test("trigonometric fallback helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "asin_or", "acos_or", "cot_or", "sec_or" }) do
+    local ok, err = pcall(function() df[method](df, "name", 0) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", math.huge) end)
+    eq(ok, false, method .. " accepted an infinite fallback")
+    truthy(tostring(err):find("fallback must be a finite number", 1, true),
+      method .. " fallback error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:atan2_or("score", "name", 0) end)
+  eq(ok, false, "atan2_or accepted a string right column")
+  truthy(tostring(err):find("must be numeric", 1, true),
+    "atan2_or dtype error: " .. tostring(err))
+  ok, err = pcall(function() df:sec_or("score", 0, "score") end)
+  eq(ok, false, "sec_or accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "sec_or collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:asin_or("score", 0) end)
+  eq(ok, false, "closed asin_or accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed asin_or error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -4515,6 +4515,59 @@ function DataFrame:atan2(left, right, name)
     quote_identifier(right_name) .. ")", "atan2")
 end
 
+-- Appends an arcsine, using a fallback outside [-1, 1].
+function DataFrame:asin_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "asin_or")
+  local literal = numeric_fallback(fallback, "asin_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < -1 OR " .. quoted .. " > 1 THEN " ..
+    literal .. " ELSE ASIN(" .. quoted .. ") END", "asin_or")
+end
+
+-- Appends an arccosine, using a fallback outside [-1, 1].
+function DataFrame:acos_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "acos_or")
+  local literal = numeric_fallback(fallback, "acos_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted .. " < -1 OR " .. quoted .. " > 1 THEN " ..
+    literal .. " ELSE ACOS(" .. quoted .. ") END", "acos_or")
+end
+
+-- Appends a cotangent, using a fallback where TAN is zero.
+function DataFrame:cot_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "cot_or")
+  local literal = numeric_fallback(fallback, "cot_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN TAN(" .. quoted .. ") = 0 THEN " .. literal ..
+    " ELSE 1 / TAN(" .. quoted .. ") END", "cot_or")
+end
+
+-- Appends a secant, using a fallback where COS is zero.
+function DataFrame:sec_or(column, fallback, name)
+  local source = numeric_column_name(self, column, "sec_or")
+  local literal = numeric_fallback(fallback, "sec_or")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN COS(" .. quoted .. ") = 0 THEN " .. literal ..
+    " ELSE 1 / COS(" .. quoted .. ") END", "sec_or")
+end
+
+-- Appends atan2, using a fallback when both operands are zero.
+function DataFrame:atan2_or(left, right, fallback, name)
+  local left_name = numeric_column_name(self, left, "atan2_or")
+  local right_name = numeric_column_name(self, right, "atan2_or")
+  local literal = numeric_fallback(fallback, "atan2_or")
+  local quoted_left = quote_identifier(left_name)
+  local quoted_right = quote_identifier(right_name)
+  return append_expression(self, name,
+    "CASE WHEN " .. quoted_left .. " = 0 AND " .. quoted_right .. " = 0 THEN " ..
+    literal .. " ELSE ATAN2(" .. quoted_left .. ", " .. quoted_right .. ") END",
+    "atan2_or")
+end
+
 local function scalar_arithmetic(self, column, value, operator, label, name,
     nonzero)
   local source = numeric_column_name(self, column, label)

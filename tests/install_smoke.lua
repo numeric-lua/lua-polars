@@ -1248,6 +1248,26 @@ do
     "unexpected root_or")
   nth:close()
 end
+do
+  local asin = row_tools:asin_or("score", 99)
+  check(asin:to_table()[1].asin_or == 99, "unexpected asin_or")
+  asin:close()
+  local acos = row_tools:acos_or("score", 99)
+  check(acos:to_table()[1].acos_or == 99, "unexpected acos_or")
+  acos:close()
+  local cot = row_tools:cot_or("score", 99)
+  check(math.abs(cot:to_table()[1].cot_or - 1 / math.tan(10)) < 1e-12,
+    "unexpected cot_or")
+  cot:close()
+  local sec = row_tools:sec_or("score", 99)
+  check(math.abs(sec:to_table()[1].sec_or - 1 / math.cos(10)) < 1e-12,
+    "unexpected sec_or")
+  sec:close()
+  local atan2 = row_tools:atan2_or("score", "score", 99)
+  check(math.abs(atan2:to_table()[1].atan2_or - math.pi / 4) < 1e-12,
+    "unexpected atan2_or")
+  atan2:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

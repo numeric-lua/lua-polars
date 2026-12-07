@@ -143,6 +143,19 @@
 - `./scripts/test.sh` passes 359 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five domain-safe trigonometric additions:
+  - `df:asin_or(column, fallback [, name])` and
+    `df:acos_or(column, fallback [, name])`;
+  - `df:cot_or(column, fallback [, name])` and
+    `df:sec_or(column, fallback [, name])`;
+  - `df:atan2_or(left, right, fallback [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, non-finite fallbacks, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 361 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.25.0] — 2026-12-05
 
