@@ -2603,6 +2603,46 @@ Counts numeric values less than zero; nulls are ignored.
 local negative = df:count_negative("score")
 ```
 
+### `df:count_non_negative(column) -> integer`
+
+Counts numeric values greater than or equal to zero; nulls are ignored.
+
+```lua
+local values = df:count_non_negative("score")
+```
+
+### `df:count_zero(column) -> integer`
+
+Counts numeric values equal to zero; nulls are ignored.
+
+```lua
+local zeros = df:count_zero("score")
+```
+
+### `df:count_not_blank(column) -> integer`
+
+Counts strings with at least one non-whitespace character; nulls are ignored.
+
+```lua
+local present = df:count_not_blank("note")
+```
+
+### `df:count_even(column) -> integer`
+
+Counts even integer values; nulls are ignored.
+
+```lua
+local even = df:count_even("score")
+```
+
+### `df:count_odd(column) -> integer`
+
+Counts odd integer values; nulls are ignored.
+
+```lua
+local odd = df:count_odd("score")
+```
+
 ### `df:replace(old, new, columns) -> DataFrame`
 
 Replaces scalar `old` values with scalar `new` in the selected columns. Each

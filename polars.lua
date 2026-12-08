@@ -2819,6 +2819,46 @@ function DataFrame:count_negative(column)
   end, "count_negative")
 end
 
+-- Counts non-negative numeric values; nulls are ignored.
+function DataFrame:count_non_negative(column)
+  return count_numeric_condition(self, column, function(quoted)
+    return quoted .. " >= 0"
+  end, "count_non_negative")
+end
+
+-- Counts zero numeric values; nulls are ignored.
+function DataFrame:count_zero(column)
+  return count_numeric_condition(self, column, function(quoted)
+    return quoted .. " = 0"
+  end, "count_zero")
+end
+
+-- Counts non-blank strings; nulls are ignored.
+function DataFrame:count_not_blank(column)
+  return count_string_condition(self, column, function(quoted)
+    return "TRIM(" .. quoted .. ") <> ''"
+  end, "count_not_blank")
+end
+
+local function count_parity(self, column, remainder, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    quote_identifier(source) .. " % 2 " .. remainder)
+end
+
+-- Counts even integer values; nulls are ignored.
+function DataFrame:count_even(column)
+  return count_parity(self, column, "= 0", "count_even")
+end
+
+-- Counts odd integer values; nulls are ignored.
+function DataFrame:count_odd(column)
+  return count_parity(self, column, "<> 0", "count_odd")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")

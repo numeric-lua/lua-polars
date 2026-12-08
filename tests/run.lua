@@ -9722,6 +9722,50 @@ test("text and sign count helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed count_blank error")
 end)
 
+test("additional count helpers report zero, parity, and blanks", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s,v\n\"\",-2\n ,0\nabc,3\n,\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_not_blank("s"), 1)
+  eq(df:count_non_negative("v"), 2)
+  eq(df:count_zero("v"), 1)
+  eq(df:count_even("v"), 2)
+  eq(df:count_odd("v"), 1)
+  df:close()
+end)
+
+test("additional count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:count_not_blank("score") end)
+  eq(ok, false, "count_not_blank accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "count_not_blank dtype error: " .. tostring(err))
+  for _, method in ipairs({ "count_non_negative", "count_zero" }) do
+    ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "count_even", "count_odd" }) do
+    ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  ok, err = pcall(function() df:count_zero("score") end)
+  eq(ok, false, "closed count_zero accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed count_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

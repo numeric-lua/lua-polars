@@ -118,7 +118,8 @@ end
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
-  `count_whitespace`/`count_positive`/`count_negative`/`corr`/`covar`/
+  `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
+  `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`corr`/`covar`/
   `covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
   `value_at`, `row_values`/`row_array`/`first_row_values`/
@@ -502,6 +503,11 @@ df:count_empty_string("name")
 df:count_whitespace("name")
 df:count_positive("score")
 df:count_negative("score")
+df:count_non_negative("score")
+df:count_zero("score")
+df:count_not_blank("name")
+df:count_even("score")
+df:count_odd("score")
 df:column_values("name")
 df:distinct_values("team")
 df:first_non_null("note")

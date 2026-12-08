@@ -1294,6 +1294,15 @@ do
   check(row_tools:count_positive("score") == 5, "unexpected count_positive")
   check(row_tools:count_negative("score") == 0, "unexpected count_negative")
 end
+do
+  check(row_tools:count_not_blank("name") == 5,
+    "unexpected count_not_blank")
+  check(row_tools:count_non_negative("score") == 5,
+    "unexpected count_non_negative")
+  check(row_tools:count_zero("score") == 0, "unexpected count_zero")
+  check(row_tools:count_even("score") == 2, "unexpected count_even")
+  check(row_tools:count_odd("score") == 3, "unexpected count_odd")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
