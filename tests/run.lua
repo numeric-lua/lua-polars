@@ -9811,6 +9811,40 @@ test("string count helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed count_alpha error")
 end)
 
+test("case and digit count helpers count string classes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nABC\nabc\nA1\n123\naBc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_uppercase("s"), 2)
+  eq(df:count_lowercase("s"), 1)
+  eq(df:count_has_uppercase("s"), 3)
+  eq(df:count_has_lowercase("s"), 2)
+  eq(df:count_has_digit("s"), 2)
+  df:close()
+end)
+
+test("case and digit count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_uppercase", "count_lowercase",
+      "count_has_uppercase", "count_has_lowercase", "count_has_digit" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_uppercase("name") end)
+  eq(ok, false, "closed count_uppercase accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_uppercase error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

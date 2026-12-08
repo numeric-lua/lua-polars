@@ -2683,8 +2683,47 @@ Counts strings containing only ASCII letters.
 local alpha = df:count_alpha("name")
 ```
 
-Non-string or unknown columns, empty or invalid literals/patterns, and closed
-frames are errors.
+### `df:count_uppercase(column) -> integer`
+
+Counts uppercase strings with at least one cased character.
+
+```lua
+local upper = df:count_uppercase("name")
+```
+
+### `df:count_lowercase(column) -> integer`
+
+Counts lowercase strings with at least one cased character.
+
+```lua
+local lower = df:count_lowercase("name")
+```
+
+### `df:count_has_uppercase(column) -> integer`
+
+Counts strings containing at least one uppercase character.
+
+```lua
+local mixed = df:count_has_uppercase("name")
+```
+
+### `df:count_has_lowercase(column) -> integer`
+
+Counts strings containing at least one lowercase character.
+
+```lua
+local mixed = df:count_has_lowercase("name")
+```
+
+### `df:count_has_digit(column) -> integer`
+
+Counts strings containing at least one ASCII digit.
+
+```lua
+local numbered = df:count_has_digit("name")
+```
+
+Non-string or unknown columns and closed frames are errors.
 
 ### `df:replace(old, new, columns) -> DataFrame`
 

@@ -1314,6 +1314,18 @@ do
     "unexpected count_regex")
   check(row_tools:count_alpha("name") == 5, "unexpected count_alpha")
 end
+do
+  check(row_tools:count_uppercase("name") == 0,
+    "unexpected count_uppercase")
+  check(row_tools:count_lowercase("name") == 5,
+    "unexpected count_lowercase")
+  check(row_tools:count_has_uppercase("name") == 0,
+    "unexpected count_has_uppercase")
+  check(row_tools:count_has_lowercase("name") == 5,
+    "unexpected count_has_lowercase")
+  check(row_tools:count_has_digit("name") == 0,
+    "unexpected count_has_digit")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -2910,6 +2910,43 @@ function DataFrame:count_alpha(column)
   end, "count_alpha")
 end
 
+-- Counts uppercase strings with at least one cased character.
+function DataFrame:count_uppercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+      " <> LOWER(" .. quoted .. "))"
+  end, "count_uppercase")
+end
+
+-- Counts lowercase strings with at least one cased character.
+function DataFrame:count_lowercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+      " <> UPPER(" .. quoted .. "))"
+  end, "count_lowercase")
+end
+
+-- Counts strings containing at least one uppercase character.
+function DataFrame:count_has_uppercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(" .. quoted .. " <> LOWER(" .. quoted .. "))"
+  end, "count_has_uppercase")
+end
+
+-- Counts strings containing at least one lowercase character.
+function DataFrame:count_has_lowercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(" .. quoted .. " <> UPPER(" .. quoted .. "))"
+  end, "count_has_lowercase")
+end
+
+-- Counts strings containing an ASCII digit.
+function DataFrame:count_has_digit(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[0-9]')"
+  end, "count_has_digit")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")
