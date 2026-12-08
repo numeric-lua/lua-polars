@@ -4685,6 +4685,54 @@ local compact = df:format_compact("day")
 Non-temporal or unknown columns, date-only inputs for time formats, colliding
 output names, and closed frames are errors.
 
+### `df:parse_date(column [, name]) -> DataFrame`
+
+Parses `YYYY-MM-DD` text into a `datetime` column, named `name` (default
+`"parse_date"`).
+
+```lua
+local parsed = df:parse_date("date_text")
+```
+
+### `df:parse_datetime(column [, name]) -> DataFrame`
+
+Parses `YYYY-MM-DD HH:MM:SS` text into a `datetime` column, named `name`
+(default `"parse_datetime"`).
+
+```lua
+local parsed = df:parse_datetime("stamp_text")
+```
+
+### `df:parse_iso_datetime(column [, name]) -> DataFrame`
+
+Parses `YYYY-MM-DDTHH:MM:SS` text into a `datetime` column, named `name`
+(default `"parse_iso_datetime"`).
+
+```lua
+local parsed = df:parse_iso_datetime("stamp_text")
+```
+
+### `df:parse_compact_date(column [, name]) -> DataFrame`
+
+Parses compact `YYYYMMDD` text into a `datetime` column, named `name`
+(default `"parse_compact_date"`).
+
+```lua
+local parsed = df:parse_compact_date("date_text")
+```
+
+### `df:parse_us_date(column [, name]) -> DataFrame`
+
+Parses `MM/DD/YYYY` text into a `datetime` column, named `name` (default
+`"parse_us_date"`).
+
+```lua
+local parsed = df:parse_us_date("date_text")
+```
+
+Non-string or unknown columns, invalid format/data combinations reported by
+Polars, colliding output names, and closed frames are errors.
+
 ### `df:to_i32(column [, name]) -> DataFrame`
 
 Appends a 32-bit integer cast of a column, named `name` (default `"to_i32"`).

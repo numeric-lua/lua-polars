@@ -178,7 +178,8 @@ end
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
   `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
-  `format_compact`,
+  `format_compact`/`parse_date`/`parse_datetime`/`parse_iso_datetime`/
+  `parse_compact_date`/`parse_us_date`,
   `to_i32`/`to_i64`/`to_f64`/`to_str`/`to_bool` cast copies, `top_k`/`bottom_k`,
   group-by with `group_count`/`group_sum`/`group_mean`/`group_min`/
   `group_max`/`group_median`/`group_std`/`group_var`/`group_n_unique`/
@@ -756,6 +757,11 @@ df:format_time("stamp")
 df:format_datetime("stamp")
 df:format_iso_week("day")
 df:format_compact("day")
+df:parse_date("date_text")
+df:parse_datetime("stamp_text")
+df:parse_iso_datetime("iso_text")
+df:parse_compact_date("compact_text")
+df:parse_us_date("us_text")
 df:to_i32("score")
 df:to_i64("score")
 df:to_f64("score")

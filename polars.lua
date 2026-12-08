@@ -5053,6 +5053,32 @@ function DataFrame:format_compact(column, name)
   return self:strftime(column, "%Y%m%d", name or "format_compact")
 end
 
+-- Parses YYYY-MM-DD text into a datetime column.
+function DataFrame:parse_date(column, name)
+  return self:strptime(column, "%Y-%m-%d", name or "parse_date")
+end
+
+-- Parses YYYY-MM-DD HH:MM:SS text into a datetime column.
+function DataFrame:parse_datetime(column, name)
+  return self:strptime(column, "%Y-%m-%d %H:%M:%S", name or "parse_datetime")
+end
+
+-- Parses YYYY-MM-DDTHH:MM:SS text into a datetime column.
+function DataFrame:parse_iso_datetime(column, name)
+  return self:strptime(column, "%Y-%m-%dT%H:%M:%S",
+    name or "parse_iso_datetime")
+end
+
+-- Parses compact YYYYMMDD text into a datetime column.
+function DataFrame:parse_compact_date(column, name)
+  return self:strptime(column, "%Y%m%d", name or "parse_compact_date")
+end
+
+-- Parses MM/DD/YYYY text into a datetime column.
+function DataFrame:parse_us_date(column, name)
+  return self:strptime(column, "%m/%d/%Y", name or "parse_us_date")
+end
+
 local function cast_copy(self, column, sql_type, label, name)
   column = column_name_argument(column, label)
   local source = subset_columns(self, column, label)[1]

@@ -9570,6 +9570,58 @@ test("temporal format helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed format_date error")
 end)
 
+test("parse presets convert common date text formats", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d,dt,iso,c,us\n" ..
+    "2024-05-17,2024-05-17 03:04:05,2024-05-17T03:04:05," ..
+    "20240517,05/17/2024\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local date = df:parse_date("d")
+  eq(date:to_table()[1].parse_date, "2024-05-17 00:00:00")
+  date:close()
+  local datetime = df:parse_datetime("dt")
+  eq(datetime:to_table()[1].parse_datetime, "2024-05-17 03:04:05")
+  datetime:close()
+  local iso = df:parse_iso_datetime("iso")
+  eq(iso:to_table()[1].parse_iso_datetime, "2024-05-17 03:04:05")
+  iso:close()
+  local us = df:parse_us_date("us")
+  eq(us:to_table()[1].parse_us_date, "2024-05-17 00:00:00")
+  us:close()
+  local text = df:to_str("c")
+  local compact = text:parse_compact_date("to_str")
+  eq(compact:to_table()[1].parse_compact_date, "2024-05-17 00:00:00")
+  compact:close()
+  text:close()
+  df:close()
+end)
+
+test("parse presets reject invalid arguments and data", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "parse_date", "parse_datetime",
+      "parse_iso_datetime", "parse_compact_date", "parse_us_date" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:parse_date("name") end)
+  eq(ok, false, "parse_date accepted invalid date data")
+  truthy(tostring(err):find("conversion", 1, true),
+    "parse_date data error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:parse_us_date("name") end)
+  eq(ok, false, "closed parse_us_date accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed parse_us_date error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
