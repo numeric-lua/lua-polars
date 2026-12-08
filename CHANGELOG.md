@@ -96,6 +96,17 @@
 - `./scripts/test.sh` passes 377 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five shape-count additions:
+  - `df:count_ipv4(column)` and `df:count_url(column)`;
+  - `df:count_date_string(column)` and
+    `df:count_time_string(column)`;
+  - `df:count_datetime_string(column)`;
+- these additions reuse existing SQL aggregates, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 379 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

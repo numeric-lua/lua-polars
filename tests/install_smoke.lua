@@ -1336,6 +1336,14 @@ do
     "unexpected count_hex_string")
   check(text:count_uuid("to_str") == 0, "unexpected count_uuid")
   check(text:count_email("to_str") == 0, "unexpected count_email")
+  check(text:count_ipv4("to_str") == 0, "unexpected count_ipv4")
+  check(text:count_url("to_str") == 0, "unexpected count_url")
+  check(text:count_date_string("to_str") == 0,
+    "unexpected count_date_string")
+  check(text:count_time_string("to_str") == 0,
+    "unexpected count_time_string")
+  check(text:count_datetime_string("to_str") == 0,
+    "unexpected count_datetime_string")
   text:close()
 end
 local mean_filled = row_tools:fill_null_mean("score")

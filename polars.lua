@@ -2984,6 +2984,38 @@ function DataFrame:count_email(column)
     '^[^@ ]+@[^@ ]+[.][^@ ]+$', "count_email")
 end
 
+-- Counts dotted-quad IPv4-shaped strings.
+function DataFrame:count_ipv4(column)
+  return count_regex_pattern(self, column,
+    '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}' ..
+    '(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', "count_ipv4")
+end
+
+-- Counts scheme-based URL-shaped strings.
+function DataFrame:count_url(column)
+  return count_regex_pattern(self, column,
+    '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$', "count_url")
+end
+
+-- Counts YYYY-MM-DD shaped strings.
+function DataFrame:count_date_string(column)
+  return count_regex_pattern(self, column, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+    "count_date_string")
+end
+
+-- Counts HH:MM or HH:MM:SS shaped strings.
+function DataFrame:count_time_string(column)
+  return count_regex_pattern(self, column,
+    '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$', "count_time_string")
+end
+
+-- Counts date-and-time shaped strings.
+function DataFrame:count_datetime_string(column)
+  return count_regex_pattern(self, column,
+    '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$',
+    "count_datetime_string")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")

@@ -2763,6 +2763,46 @@ Counts simple `local@domain.tld` shaped strings.
 local emails = df:count_email("value")
 ```
 
+### `df:count_ipv4(column) -> integer`
+
+Counts dotted-quad IPv4-shaped strings with octets in `0..255`.
+
+```lua
+local addresses = df:count_ipv4("value")
+```
+
+### `df:count_url(column) -> integer`
+
+Counts scheme-based URL-shaped strings.
+
+```lua
+local urls = df:count_url("value")
+```
+
+### `df:count_date_string(column) -> integer`
+
+Counts `YYYY-MM-DD` shaped strings.
+
+```lua
+local dates = df:count_date_string("value")
+```
+
+### `df:count_time_string(column) -> integer`
+
+Counts `HH:MM` or `HH:MM:SS` shaped strings.
+
+```lua
+local times = df:count_time_string("value")
+```
+
+### `df:count_datetime_string(column) -> integer`
+
+Counts date-and-time shaped strings separated by `T` or space.
+
+```lua
+local stamps = df:count_datetime_string("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:replace(old, new, columns) -> DataFrame`

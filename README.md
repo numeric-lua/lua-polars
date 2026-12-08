@@ -124,7 +124,8 @@ end
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
   `count_has_lowercase`/`count_has_digit`/`count_integer_string`/
   `count_decimal_string`/`count_hex_string`/`count_uuid`/`count_email`/
-  `corr`/
+  `count_ipv4`/`count_url`/`count_date_string`/`count_time_string`/
+  `count_datetime_string`/`corr`/
   `covar`/
   `covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
@@ -529,6 +530,11 @@ df:count_decimal_string("name")
 df:count_hex_string("name")
 df:count_uuid("name")
 df:count_email("name")
+df:count_ipv4("name")
+df:count_url("name")
+df:count_date_string("name")
+df:count_time_string("name")
+df:count_datetime_string("name")
 df:column_values("name")
 df:distinct_values("team")
 df:first_non_null("note")

@@ -9879,6 +9879,40 @@ test("format count helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed count_email error")
 end)
 
+test("shape count helpers count network and temporal shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n192.168.0.1\nhttps://example.com/x\n2024-01-02\n" ..
+    "03:04\n2024-01-02 03:04:05\nnope\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_ipv4("s"), 1)
+  eq(df:count_url("s"), 1)
+  eq(df:count_date_string("s"), 1)
+  eq(df:count_time_string("s"), 1)
+  eq(df:count_datetime_string("s"), 1)
+  df:close()
+end)
+
+test("shape count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_ipv4", "count_url", "count_date_string",
+      "count_time_string", "count_datetime_string" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_ipv4("name") end)
+  eq(ok, false, "closed count_ipv4 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed count_ipv4 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
