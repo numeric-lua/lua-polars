@@ -117,7 +117,9 @@ end
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
-  `count_true`/`count_false`/`corr`/`covar`/`covar_pop`, plus
+  `count_true`/`count_false`/`count_blank`/`count_empty_string`/
+  `count_whitespace`/`count_positive`/`count_negative`/`corr`/`covar`/
+  `covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
   `value_at`, `row_values`/`row_array`/`first_row_values`/
   `last_row_values`/`cell`, `row_number`/`row_number_desc`/
@@ -495,6 +497,11 @@ df:q1("score")
 df:q3("score")
 df:count_true("active")
 df:count_false("active")
+df:count_blank("name")
+df:count_empty_string("name")
+df:count_whitespace("name")
+df:count_positive("score")
+df:count_negative("score")
 df:column_values("name")
 df:distinct_values("team")
 df:first_non_null("note")

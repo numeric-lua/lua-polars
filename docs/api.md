@@ -2563,6 +2563,46 @@ Counts false values in a `bool` column; nulls are ignored.
 local falses = df:count_false("active")
 ```
 
+### `df:count_blank(column) -> integer`
+
+Counts empty or whitespace-only strings; nulls are ignored.
+
+```lua
+local blanks = df:count_blank("note")
+```
+
+### `df:count_empty_string(column) -> integer`
+
+Counts exactly empty strings; nulls are ignored.
+
+```lua
+local empty = df:count_empty_string("note")
+```
+
+### `df:count_whitespace(column) -> integer`
+
+Counts non-empty strings containing only whitespace; nulls are ignored.
+
+```lua
+local spaces = df:count_whitespace("note")
+```
+
+### `df:count_positive(column) -> integer`
+
+Counts numeric values greater than zero; nulls are ignored.
+
+```lua
+local positive = df:count_positive("score")
+```
+
+### `df:count_negative(column) -> integer`
+
+Counts numeric values less than zero; nulls are ignored.
+
+```lua
+local negative = df:count_negative("score")
+```
+
 ### `df:replace(old, new, columns) -> DataFrame`
 
 Replaces scalar `old` values with scalar `new` in the selected columns. Each

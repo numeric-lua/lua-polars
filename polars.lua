@@ -2766,6 +2766,59 @@ function DataFrame:count_false(column)
     quote_identifier(name) .. " = false")
 end
 
+local function count_string_condition(self, column, condition, label)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, label)[1]
+  if self:schema()[source] ~= "str" then
+    error(label .. " column must have str dtype", 2)
+  end
+  return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    condition(quote_identifier(source)))
+end
+
+-- Counts blank strings; nulls are ignored.
+function DataFrame:count_blank(column)
+  return count_string_condition(self, column, function(quoted)
+    return "TRIM(" .. quoted .. ") = ''"
+  end, "count_blank")
+end
+
+-- Counts exactly empty strings; nulls are ignored.
+function DataFrame:count_empty_string(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = ''"
+  end, "count_empty_string")
+end
+
+-- Counts non-empty whitespace-only strings; nulls are ignored.
+function DataFrame:count_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(TRIM(" .. quoted .. ") = '' AND " .. quoted .. " <> '')"
+  end, "count_whitespace")
+end
+
+local function count_numeric_condition(self, column, condition, label)
+  local source = numeric_column_name(self, column, label)
+  return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    condition(quote_identifier(source)))
+end
+
+-- Counts positive numeric values; nulls are ignored.
+function DataFrame:count_positive(column)
+  return count_numeric_condition(self, column, function(quoted)
+    return quoted .. " > 0"
+  end, "count_positive")
+end
+
+-- Counts negative numeric values; nulls are ignored.
+function DataFrame:count_negative(column)
+  return count_numeric_condition(self, column, function(quoted)
+    return quoted .. " < 0"
+  end, "count_negative")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")

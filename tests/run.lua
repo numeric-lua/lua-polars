@@ -9683,6 +9683,45 @@ test("numeric row filters reject invalid arguments", function()
     "closed filter_positive error")
 end)
 
+test("text and sign count helpers report row counts", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s,v\n\"\",-2\n ,0\nabc,3\n,\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_blank("s"), 2)
+  eq(df:count_empty_string("s"), 1)
+  eq(df:count_whitespace("s"), 1)
+  eq(df:count_positive("v"), 1)
+  eq(df:count_negative("v"), 1)
+  df:close()
+end)
+
+test("text and sign count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_blank", "count_empty_string",
+      "count_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "count_positive", "count_negative" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_blank("name") end)
+  eq(ok, false, "closed count_blank accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed count_blank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
