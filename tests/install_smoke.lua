@@ -1989,6 +1989,15 @@ do
   check(polars.parquet_column_chunk_byte_range_start(parquet_out, 1, 1) <
     polars.parquet_column_chunk_byte_range_end(parquet_out, 1, 1),
     "unexpected Parquet column chunk byte range")
+  check(polars.parquet_column_chunk_has_statistics(parquet_out, 1, 1) == true,
+    "unexpected Parquet column chunk statistics")
+  check(polars.parquet_column_chunk_null_count(parquet_out, 1, 1) == 0,
+    "unexpected Parquet column chunk null count")
+  check(polars.parquet_column_chunk_has_min_max(parquet_out, 1, 1) == true,
+    "unexpected Parquet column chunk min/max")
+  local statistics = polars.parquet_column_chunk_statistics(parquet_out, 1, 1)
+  check(statistics.has_statistics == true and statistics.null_count == 0,
+    "unexpected Parquet column chunk statistics table")
 end
 local bad_compression = pcall(function()
   writer:write_parquet(parquet_out, { compression = "lzo" })

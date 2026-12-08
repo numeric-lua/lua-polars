@@ -6353,6 +6353,21 @@ test("Parquet footer metadata can be inspected", function()
         chunk.byte_range_end)
       truthy(chunk.byte_range_start < chunk.byte_range_end,
         "unexpected column-chunk byte range")
+      local statistics = polars.parquet_column_chunk_statistics(path, index,
+        column)
+      eq(statistics.has_statistics, chunk.has_statistics)
+      eq(statistics.null_count, chunk.null_count)
+      eq(statistics.distinct_count, chunk.distinct_count)
+      eq(statistics.has_min_max, chunk.has_min_max)
+      eq(statistics.min_max_exact, chunk.min_max_exact)
+      eq(polars.parquet_column_chunk_has_statistics(path, index, column),
+        chunk.has_statistics)
+      eq(polars.parquet_column_chunk_null_count(path, index, column),
+        chunk.null_count)
+      eq(polars.parquet_column_chunk_distinct_count(path, index, column),
+        chunk.distinct_count)
+      eq(polars.parquet_column_chunk_has_min_max(path, index, column),
+        chunk.has_min_max)
       truthy(chunk.num_values >= 0, "unexpected column-chunk value count")
       truthy(chunk.data_page_offset > 0, "unexpected data page offset")
     end
@@ -6520,6 +6535,32 @@ test("Parquet chunk index-length and byte-range helpers validate", function()
   eq(ok, false, "out-of-range byte-range column accepted")
   truthy(tostring(err):find("out of range", 1, true),
     "byte-range column error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet statistics helpers validate chunks", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  eq(polars.parquet_column_chunk_has_statistics(path, 1, 1), true)
+  eq(polars.parquet_column_chunk_null_count(path, 1, 1), 0)
+  eq(polars.parquet_column_chunk_has_min_max(path, 1, 1), true)
+  local statistics = polars.parquet_column_chunk_statistics(path, 1, 1)
+  eq(statistics.has_statistics, true)
+  eq(statistics.null_count, 0)
+  eq(type(statistics.has_min_max), "boolean")
+  local ok, err = pcall(function()
+    polars.parquet_column_chunk_has_statistics(path, 1, 0)
+  end)
+  eq(ok, false, "invalid statistics column accepted")
+  truthy(tostring(err):find("column", 1, true),
+    "statistics column error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_column_chunk_null_count(path, 99, 1)
+  end)
+  eq(ok, false, "invalid statistics row group accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "statistics row-group error: " .. tostring(err))
   df:close()
 end)
 

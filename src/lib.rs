@@ -2093,6 +2093,56 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
                     "byte_range_end".to_string(),
                     Value::from(byte_range.end),
                 );
+                let statistics = chunk.statistics(&metadata.footer_buf);
+                if let Some(Ok(statistics)) = statistics {
+                    let serialized = statistics.serialize();
+                    details.insert(
+                        "has_statistics".to_string(),
+                        Value::Bool(true),
+                    );
+                    details.insert(
+                        "null_count".to_string(),
+                        match serialized.null_count {
+                            Some(value) => Value::from(value as u64),
+                            None => Value::Null,
+                        },
+                    );
+                    details.insert(
+                        "distinct_count".to_string(),
+                        match serialized.distinct_count {
+                            Some(value) => Value::from(value as u64),
+                            None => Value::Null,
+                        },
+                    );
+                    details.insert(
+                        "has_min_max".to_string(),
+                        Value::Bool(
+                            serialized.min_value.is_some()
+                                || serialized.max_value.is_some()
+                                || serialized.min.is_some()
+                                || serialized.max.is_some(),
+                        ),
+                    );
+                    details.insert(
+                        "min_max_exact".to_string(),
+                        Value::Bool(
+                            serialized.is_min_value_exact == Some(true)
+                                && serialized.is_max_value_exact == Some(true),
+                        ),
+                    );
+                } else {
+                    details.insert(
+                        "has_statistics".to_string(),
+                        Value::Bool(false),
+                    );
+                    details.insert("null_count".to_string(), Value::Null);
+                    details.insert("distinct_count".to_string(), Value::Null);
+                    details.insert("has_min_max".to_string(), Value::Bool(false));
+                    details.insert(
+                        "min_max_exact".to_string(),
+                        Value::Bool(false),
+                    );
+                }
                 chunks.push(Value::Object(details));
             }
             info.insert("column_chunks".to_string(), Value::Array(chunks));

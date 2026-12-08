@@ -107,6 +107,20 @@
 - `./scripts/test.sh` passes 379 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five Parquet statistics additions:
+  - `polars.parquet_column_chunk_statistics(path, row_group, column)` returns a
+    summary table;
+  - `polars.parquet_column_chunk_has_statistics(...)`;
+  - `polars.parquet_column_chunk_null_count(...)` and
+    `polars.parquet_column_chunk_distinct_count(...)`;
+  - `polars.parquet_column_chunk_has_min_max(...)`;
+- `pl_parquet_metadata_json` column-chunk entries now also expose
+  `has_statistics`, `null_count`, `distinct_count`, `has_min_max`, and
+  `min_max_exact`; every earlier field and signature is unchanged;
+- validation covers invalid or out-of-range 1-based indexes;
+- `./scripts/test.sh` passes 380 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

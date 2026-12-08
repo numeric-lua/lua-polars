@@ -550,6 +550,51 @@ local finish =
 Invalid 1-based row-group or column indexes, invalid paths, missing files, and
 non-Parquet files are errors.
 
+### `polars.parquet_column_chunk_statistics(path, row_group, column) -> table`
+
+Returns a statistics summary table with `has_statistics`, `null_count`,
+`distinct_count`, `has_min_max`, and `min_max_exact`. Unavailable numeric
+fields are `polars.null`.
+
+```lua
+local statistics = polars.parquet_column_chunk_statistics("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_has_statistics(path, row_group, column) -> boolean`
+
+Reports whether a 1-based column chunk has footer statistics.
+
+```lua
+local present = polars.parquet_column_chunk_has_statistics("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_null_count(path, row_group, column) -> integer|nil`
+
+Returns the statistics null count, or `polars.null` when absent.
+
+```lua
+local nulls = polars.parquet_column_chunk_null_count("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_distinct_count(path, row_group, column) -> integer|nil`
+
+Returns the statistics distinct count, or `polars.null` when absent.
+
+```lua
+local distinct = polars.parquet_column_chunk_distinct_count("data.parquet", 1, 1)
+```
+
+### `polars.parquet_column_chunk_has_min_max(path, row_group, column) -> boolean`
+
+Reports whether a 1-based column chunk records min/max bounds.
+
+```lua
+local bounded = polars.parquet_column_chunk_has_min_max("data.parquet", 1, 1)
+```
+
+Invalid 1-based row-group or column indexes, invalid paths, missing files, and
+non-Parquet files are errors.
+
 ### `polars.read_json(path [, options]) -> DataFrame`
 
 Reads a JSON file whose top level is either a single array of row objects or
@@ -5854,8 +5899,10 @@ with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
 `has_index_page`, `index_page_offset`, `dictionary_page_offset`,
 `bloom_filter_offset`, `compression`, `bloom_filter_length`,
 `offset_index_offset`, `column_index_offset`, `offset_index_length`,
-`column_index_length`, `byte_range_start`, and `byte_range_end`. The result
-must be freed with `pl_string_free`; errors return null with `err` set.
+`column_index_length`, `byte_range_start`, `byte_range_end`,
+`has_statistics`, `null_count`, `distinct_count`, `has_min_max`, and
+`min_max_exact`. The result must be freed with `pl_string_free`; errors return
+null with `err` set.
 
 `pl_dataframe_write_parquet_options` is additive; `pl_dataframe_write_parquet`
 keeps its signature and Zstd/statistics/default-chunking behavior. A null or

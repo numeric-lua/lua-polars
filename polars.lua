@@ -7489,6 +7489,43 @@ function polars.parquet_column_chunk_byte_range_end(path, row_group, column)
     "parquet_column_chunk_byte_range_end").byte_range_end
 end
 
+-- Returns a statistics summary for a 1-based column chunk.
+function polars.parquet_column_chunk_statistics(path, row_group, column)
+  local chunk = parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_statistics")
+  return {
+    has_statistics = chunk.has_statistics,
+    null_count = chunk.null_count,
+    distinct_count = chunk.distinct_count,
+    has_min_max = chunk.has_min_max,
+    min_max_exact = chunk.min_max_exact,
+  }
+end
+
+-- Reports whether a 1-based column chunk has footer statistics.
+function polars.parquet_column_chunk_has_statistics(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_statistics").has_statistics
+end
+
+-- Returns the statistics null count or null.
+function polars.parquet_column_chunk_null_count(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_null_count").null_count
+end
+
+-- Returns the statistics distinct count or null.
+function polars.parquet_column_chunk_distinct_count(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_distinct_count").distinct_count
+end
+
+-- Reports whether a 1-based column chunk records min/max bounds.
+function polars.parquet_column_chunk_has_min_max(path, row_group, column)
+  return parquet_column_chunk(path, row_group, column,
+    "parquet_column_chunk_has_min_max").has_min_max
+end
+
 local JSON_READ_OPTION_KEYS = {
   format = true,
   columns = true,

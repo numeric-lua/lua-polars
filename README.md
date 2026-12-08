@@ -83,8 +83,13 @@ end
   `parquet_column_chunk_has_offset_index`,
   `parquet_column_chunk_offset_index_length`,
   `parquet_column_chunk_column_index_length`,
-  `parquet_column_chunk_byte_range_start`, and
-  `parquet_column_chunk_byte_range_end`
+  `parquet_column_chunk_byte_range_start`,
+  `parquet_column_chunk_byte_range_end`,
+  `parquet_column_chunk_statistics`,
+  `parquet_column_chunk_has_statistics`,
+  `parquet_column_chunk_null_count`,
+  `parquet_column_chunk_distinct_count`, and
+  `parquet_column_chunk_has_min_max`
 - Parquet writer options: a `compression` codec (`zstd`, `snappy`, `gzip`,
   `brotli`, `lz4`, `uncompressed`), a codec-specific `compression_level`,
   `statistics = false` to skip column statistics, positive
@@ -440,6 +445,11 @@ polars.parquet_column_chunk_offset_index_length(path, 1, 1)
 polars.parquet_column_chunk_column_index_length(path, 1, 1)
 polars.parquet_column_chunk_byte_range_start(path, 1, 1)
 polars.parquet_column_chunk_byte_range_end(path, 1, 1)
+polars.parquet_column_chunk_statistics(path, 1, 1)
+polars.parquet_column_chunk_has_statistics(path, 1, 1)
+polars.parquet_column_chunk_null_count(path, 1, 1)
+polars.parquet_column_chunk_distinct_count(path, 1, 1)
+polars.parquet_column_chunk_has_min_max(path, 1, 1)
 polars.read_json(path)
 polars.read_json(path, {
   format = "lines",
