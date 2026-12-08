@@ -29,6 +29,17 @@
 - `./scripts/test.sh` passes 365 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five numeric row-filter additions:
+  - `df:filter_positive(column)`, `df:filter_negative(column)`, and
+    `df:filter_zero(column)`;
+  - `df:filter_even(column)` and `df:filter_odd(column)` for integer columns;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, unknown columns,
+  and closed frames;
+- `./scripts/test.sh` passes 367 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

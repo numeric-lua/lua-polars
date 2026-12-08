@@ -2810,6 +2810,49 @@ Keeps rows where a `str` column does not match the non-empty regular expression
 local other = df:filter_not_regex("name", "^a")
 ```
 
+### `df:filter_positive(column) -> DataFrame`
+
+Keeps rows with numeric values greater than zero. Nulls are not matched.
+
+```lua
+local positive = df:filter_positive("score")
+```
+
+### `df:filter_negative(column) -> DataFrame`
+
+Keeps rows with numeric values less than zero.
+
+```lua
+local negative = df:filter_negative("score")
+```
+
+### `df:filter_zero(column) -> DataFrame`
+
+Keeps rows with numeric values equal to zero.
+
+```lua
+local zero = df:filter_zero("score")
+```
+
+### `df:filter_even(column) -> DataFrame`
+
+Keeps rows whose integer values are even.
+
+```lua
+local even = df:filter_even("score")
+```
+
+### `df:filter_odd(column) -> DataFrame`
+
+Keeps rows whose integer values are odd.
+
+```lua
+local odd = df:filter_odd("score")
+```
+
+Non-numeric or unknown columns, non-integer columns for parity filters, and
+closed frames are errors.
+
 ### `df:filter_eq_column(left, right) -> DataFrame`
 
 Keeps rows where two columns are equal. Null comparisons do not match and the

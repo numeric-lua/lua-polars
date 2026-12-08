@@ -2913,6 +2913,52 @@ function DataFrame:filter_greater_equal(column, value)
     "filter_greater_equal")
 end
 
+local function filter_numeric_condition(self, column, condition, label)
+  local source = numeric_column_name(self, column, label)
+  return self:sql("SELECT * FROM df WHERE " .. condition(
+    quote_identifier(source)))
+end
+
+-- Keeps rows with positive numeric values.
+function DataFrame:filter_positive(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " > 0"
+  end, "filter_positive")
+end
+
+-- Keeps rows with negative numeric values.
+function DataFrame:filter_negative(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " < 0"
+  end, "filter_negative")
+end
+
+-- Keeps rows with zero numeric values.
+function DataFrame:filter_zero(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " = 0"
+  end, "filter_zero")
+end
+
+local function filter_parity(self, column, remainder, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " % 2 " .. remainder)
+end
+
+-- Keeps rows with even integer values.
+function DataFrame:filter_even(column)
+  return filter_parity(self, column, "= 0", "filter_even")
+end
+
+-- Keeps rows with odd integer values.
+function DataFrame:filter_odd(column)
+  return filter_parity(self, column, "<> 0", "filter_odd")
+end
+
 local function marker_column(frame, name, label)
   name = name == nil and label or name
   if type(name) ~= "string" or name == "" then

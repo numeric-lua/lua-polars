@@ -9622,6 +9622,67 @@ test("parse presets reject invalid arguments and data", function()
     "closed parse_us_date error")
 end)
 
+test("numeric row filters select signs and parity", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local positive = df:filter_positive("v")
+  eq(positive:shape(), 2)
+  eq(positive:to_table()[1].v, 3)
+  positive:close()
+  local negative = df:filter_negative("v")
+  eq(negative:shape(), 1)
+  eq(negative:to_table()[1].v, -2)
+  negative:close()
+  local zero = df:filter_zero("v")
+  eq(zero:shape(), 1)
+  eq(zero:to_table()[1].v, 0)
+  zero:close()
+  local even = df:filter_even("v")
+  eq(even:shape(), 3)
+  eq(even:to_table()[1].v, -2)
+  even:close()
+  local odd = df:filter_odd("v")
+  eq(odd:shape(), 1)
+  eq(odd:to_table()[1].v, 3)
+  odd:close()
+  df:close()
+end)
+
+test("numeric row filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_positive", "filter_negative",
+      "filter_zero", "filter_even", "filter_odd" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "filter_even", "filter_odd" }) do
+    local ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:filter_positive("score") end)
+  eq(ok, false, "closed filter_positive accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_positive error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

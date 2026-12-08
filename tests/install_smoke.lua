@@ -1268,6 +1268,23 @@ do
     "unexpected atan2_or")
   atan2:close()
 end
+do
+  local positive = row_tools:filter_positive("score")
+  check(positive:shape() == 5, "unexpected filter_positive shape")
+  positive:close()
+  local negative = row_tools:filter_negative("score")
+  check(negative:shape() == 0, "unexpected filter_negative shape")
+  negative:close()
+  local zero = row_tools:filter_zero("score")
+  check(zero:shape() == 0, "unexpected filter_zero shape")
+  zero:close()
+  local even = row_tools:filter_even("score")
+  check(even:shape() == 2, "unexpected filter_even shape")
+  even:close()
+  local odd = row_tools:filter_odd("score")
+  check(odd:shape() == 3, "unexpected filter_odd shape")
+  odd:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
