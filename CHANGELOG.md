@@ -85,6 +85,17 @@
 - `./scripts/test.sh` passes 375 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five format-count additions:
+  - `df:count_integer_string(column)` and
+    `df:count_decimal_string(column)`;
+  - `df:count_hex_string(column)`;
+  - `df:count_uuid(column)` and `df:count_email(column)`;
+- these additions reuse existing SQL aggregates, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 377 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

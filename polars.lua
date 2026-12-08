@@ -2947,6 +2947,43 @@ function DataFrame:count_has_digit(column)
   end, "count_has_digit")
 end
 
+local function count_regex_pattern(self, column, pattern, label)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '" .. pattern .. "')"
+  end, label)
+end
+
+-- Counts optionally signed integer strings.
+function DataFrame:count_integer_string(column)
+  return count_regex_pattern(self, column, '^[+-]?[0-9]+$',
+    "count_integer_string")
+end
+
+-- Counts optionally signed decimal strings.
+function DataFrame:count_decimal_string(column)
+  return count_regex_pattern(self, column,
+    '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$', "count_decimal_string")
+end
+
+-- Counts hexadecimal strings.
+function DataFrame:count_hex_string(column)
+  return count_regex_pattern(self, column, '^[0-9A-Fa-f]+$',
+    "count_hex_string")
+end
+
+-- Counts canonical UUID-shaped strings.
+function DataFrame:count_uuid(column)
+  return count_regex_pattern(self, column,
+    '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-' ..
+    '[0-9A-Fa-f]{12}$', "count_uuid")
+end
+
+-- Counts simple email-shaped strings.
+function DataFrame:count_email(column)
+  return count_regex_pattern(self, column,
+    '^[^@ ]+@[^@ ]+[.][^@ ]+$', "count_email")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")

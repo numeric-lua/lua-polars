@@ -2723,6 +2723,46 @@ Counts strings containing at least one ASCII digit.
 local numbered = df:count_has_digit("name")
 ```
 
+### `df:count_integer_string(column) -> integer`
+
+Counts optionally signed decimal integer strings.
+
+```lua
+local integers = df:count_integer_string("value")
+```
+
+### `df:count_decimal_string(column) -> integer`
+
+Counts optionally signed decimal strings.
+
+```lua
+local decimals = df:count_decimal_string("value")
+```
+
+### `df:count_hex_string(column) -> integer`
+
+Counts hexadecimal strings.
+
+```lua
+local hex = df:count_hex_string("value")
+```
+
+### `df:count_uuid(column) -> integer`
+
+Counts canonical UUID-shaped strings.
+
+```lua
+local ids = df:count_uuid("value")
+```
+
+### `df:count_email(column) -> integer`
+
+Counts simple `local@domain.tld` shaped strings.
+
+```lua
+local emails = df:count_email("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:replace(old, new, columns) -> DataFrame`

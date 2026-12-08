@@ -122,7 +122,9 @@ end
   `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`count_contains`/
   `count_starts_with`/`count_ends_with`/`count_regex`/`count_alpha`/
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
-  `count_has_lowercase`/`count_has_digit`/`corr`/
+  `count_has_lowercase`/`count_has_digit`/`count_integer_string`/
+  `count_decimal_string`/`count_hex_string`/`count_uuid`/`count_email`/
+  `corr`/
   `covar`/
   `covar_pop`, plus
   `column_values`/`distinct_values`/`first_non_null`/`last_non_null`/
@@ -522,6 +524,11 @@ df:count_lowercase("name")
 df:count_has_uppercase("name")
 df:count_has_lowercase("name")
 df:count_has_digit("name")
+df:count_integer_string("name")
+df:count_decimal_string("name")
+df:count_hex_string("name")
+df:count_uuid("name")
+df:count_email("name")
 df:column_values("name")
 df:distinct_values("team")
 df:first_non_null("note")

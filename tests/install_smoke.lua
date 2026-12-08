@@ -1326,6 +1326,18 @@ do
   check(row_tools:count_has_digit("name") == 0,
     "unexpected count_has_digit")
 end
+do
+  local text = row_tools:to_str("score")
+  check(text:count_integer_string("to_str") == 5,
+    "unexpected count_integer_string")
+  check(text:count_decimal_string("to_str") == 5,
+    "unexpected count_decimal_string")
+  check(text:count_hex_string("to_str") == 5,
+    "unexpected count_hex_string")
+  check(text:count_uuid("to_str") == 0, "unexpected count_uuid")
+  check(text:count_email("to_str") == 0, "unexpected count_email")
+  text:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
