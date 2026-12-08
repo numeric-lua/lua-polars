@@ -5027,6 +5027,32 @@ function DataFrame:strftime(column, format, name)
     sql_scalar_literal(format, "strftime format") .. ")", "strftime")
 end
 
+-- Formats a temporal column as YYYY-MM-DD.
+function DataFrame:format_date(column, name)
+  return self:strftime(column, "%Y-%m-%d", name or "format_date")
+end
+
+-- Formats a datetime column as HH:MM:SS.
+function DataFrame:format_time(column, name)
+  return self:strftime(column, "%H:%M:%S", name or "format_time")
+end
+
+-- Formats a datetime column as YYYY-MM-DD HH:MM:SS.
+function DataFrame:format_datetime(column, name)
+  return self:strftime(column, "%Y-%m-%d %H:%M:%S",
+    name or "format_datetime")
+end
+
+-- Formats a temporal column as ISO week `YYYY-Www`.
+function DataFrame:format_iso_week(column, name)
+  return self:strftime(column, "%G-W%V", name or "format_iso_week")
+end
+
+-- Formats a temporal column as compact YYYYMMDD.
+function DataFrame:format_compact(column, name)
+  return self:strftime(column, "%Y%m%d", name or "format_compact")
+end
+
 local function cast_copy(self, column, sql_type, label, name)
   column = column_name_argument(column, label)
   local source = subset_columns(self, column, label)[1]

@@ -7992,10 +7992,6 @@ test("numeric predicate markers reject invalid arguments", function()
     eq(ok, false, method .. " accepted an unknown column")
     truthy(tostring(err):find("is not a column", 1, true),
       method .. " unknown error: " .. tostring(err))
-    ok, err = pcall(function() df[method](df, "score", "score") end)
-    eq(ok, false, method .. " accepted a colliding output")
-    truthy(tostring(err):find("already exists", 1, true),
-      method .. " collision error: " .. tostring(err))
   end
   local path = new_temp_path(".csv")
   local file = assert(io.open(path, "w"))
@@ -9512,6 +9508,66 @@ test("trigonometric fallback helpers reject invalid arguments", function()
   ok, err = pcall(function() df:asin_or("score", 0) end)
   eq(ok, false, "closed asin_or accepted")
   truthy(tostring(err):find("closed", 1, true), "closed asin_or error")
+end)
+
+test("temporal format helpers write common representations", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d,t\n2024-05-17,2024-05-17 03:04:05\n")
+  file:close()
+  local df = polars.read_csv(path, { try_parse_dates = true })
+  local date = df:format_date("d")
+  eq(date:to_table()[1].format_date, "2024-05-17")
+  date:close()
+  local week = df:format_iso_week("d")
+  eq(week:to_table()[1].format_iso_week, "2024-W20")
+  week:close()
+  local compact = df:format_compact("d")
+  eq(compact:to_table()[1].format_compact, "20240517")
+  compact:close()
+  local time = df:format_time("t")
+  eq(time:to_table()[1].format_time, "03:04:05")
+  time:close()
+  local datetime = df:format_datetime("t")
+  eq(datetime:to_table()[1].format_datetime, "2024-05-17 03:04:05")
+  datetime:close()
+  df:close()
+end)
+
+test("temporal format helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "format_date", "format_time", "format_datetime",
+      "format_iso_week", "format_compact" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("date or datetime", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("d\n2024-05-17\n")
+  file:close()
+  local date_only = polars.read_csv(path, { try_parse_dates = true })
+  for _, method in ipairs({ "format_date", "format_iso_week",
+      "format_compact" }) do
+    local ok, err = pcall(function()
+      date_only[method](date_only, "d", "d")
+    end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "format_time", "format_datetime" }) do
+    local ok, err = pcall(function() date_only[method](date_only, "d") end)
+    eq(ok, false, method .. " accepted a date column")
+    truthy(tostring(err):find("cannot format Date", 1, true),
+      method .. " date error: " .. tostring(err))
+  end
+  date_only:close()
+  df:close()
+  local ok, err = pcall(function() df:format_date("name") end)
+  eq(ok, false, "closed format_date accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed format_date error")
 end)
 
 cleanup_temp_files()

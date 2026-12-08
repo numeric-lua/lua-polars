@@ -177,6 +177,8 @@ end
   `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
   `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
+  `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
+  `format_compact`,
   `to_i32`/`to_i64`/`to_f64`/`to_str`/`to_bool` cast copies, `top_k`/`bottom_k`,
   group-by with `group_count`/`group_sum`/`group_mean`/`group_min`/
   `group_max`/`group_median`/`group_std`/`group_var`/`group_n_unique`/
@@ -749,6 +751,11 @@ df:to_date("stamp")
 df:to_datetime("day")
 df:strftime("stamp", "%Y-%m-%d %H:%M")
 df:strptime("date_text", "%Y-%m-%d")
+df:format_date("day")
+df:format_time("stamp")
+df:format_datetime("stamp")
+df:format_iso_week("day")
+df:format_compact("day")
 df:to_i32("score")
 df:to_i64("score")
 df:to_f64("score")

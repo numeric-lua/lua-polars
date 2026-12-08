@@ -1,3 +1,21 @@
+## Unreleased
+
+### Added
+
+- five temporal-format additions:
+  - `df:format_date(column [, name])` and
+    `df:format_time(column [, name])`;
+  - `df:format_datetime(column [, name])`;
+  - `df:format_iso_week(column [, name])` and
+    `df:format_compact(column [, name])`;
+- these additions reuse the existing `strftime` entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-temporal columns, date columns for time formats,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 363 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
+
 ## [0.26.0] — 2026-12-07
 
 ### Added

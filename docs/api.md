@@ -4637,6 +4637,54 @@ Non-temporal or unknown columns, `strptime` on non-string columns, empty or
 non-string formats, invalid format/data combinations reported by Polars, empty
 or colliding output names, and closed frames are errors.
 
+### `df:format_date(column [, name]) -> DataFrame`
+
+Formats a `date` or `datetime` column as `YYYY-MM-DD`, named `name` (default
+`"format_date"`).
+
+```lua
+local dates = df:format_date("day")
+```
+
+### `df:format_time(column [, name]) -> DataFrame`
+
+Formats a `datetime` column as `HH:MM:SS`, named `name` (default
+`"format_time"`). A date-only column is an error.
+
+```lua
+local times = df:format_time("stamp")
+```
+
+### `df:format_datetime(column [, name]) -> DataFrame`
+
+Formats a `datetime` column as `YYYY-MM-DD HH:MM:SS`, named `name` (default
+`"format_datetime"`). A date-only column is an error.
+
+```lua
+local stamps = df:format_datetime("stamp")
+```
+
+### `df:format_iso_week(column [, name]) -> DataFrame`
+
+Formats a `date` or `datetime` column as ISO week `YYYY-Www`, named `name`
+(default `"format_iso_week"`).
+
+```lua
+local weeks = df:format_iso_week("day")
+```
+
+### `df:format_compact(column [, name]) -> DataFrame`
+
+Formats a `date` or `datetime` column as compact `YYYYMMDD`, named `name`
+(default `"format_compact"`).
+
+```lua
+local compact = df:format_compact("day")
+```
+
+Non-temporal or unknown columns, date-only inputs for time formats, colliding
+output names, and closed frames are errors.
+
 ### `df:to_i32(column [, name]) -> DataFrame`
 
 Appends a 32-bit integer cast of a column, named `name` (default `"to_i32"`).
