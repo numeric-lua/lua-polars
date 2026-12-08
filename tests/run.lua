@@ -9766,6 +9766,51 @@ test("additional count helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed count_zero error")
 end)
 
+test("string count helpers count literals, prefixes, and regexes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nana\nbia\ncaio\na1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_contains("s", "a"), 4)
+  eq(df:count_starts_with("s", "a"), 2)
+  eq(df:count_ends_with("s", "a"), 2)
+  eq(df:count_regex("s", "^a"), 2)
+  eq(df:count_alpha("s"), 3)
+  df:close()
+end)
+
+test("string count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_contains", "count_starts_with",
+      "count_ends_with" }) do
+    local ok, err = pcall(function() df[method](df, "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " literal error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:count_regex("name", "") end)
+  eq(ok, false, "count_regex accepted an empty pattern")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "count_regex pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:count_regex("name", "[") end)
+  eq(ok, false, "count_regex accepted an invalid pattern")
+  truthy(tostring(err):find("regex", 1, true),
+    "count_regex invalid pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:count_alpha("score") end)
+  eq(ok, false, "count_alpha accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "count_alpha dtype error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:count_alpha("name") end)
+  eq(ok, false, "closed count_alpha accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed count_alpha error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

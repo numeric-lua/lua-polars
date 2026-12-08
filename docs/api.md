@@ -2643,6 +2643,49 @@ Counts odd integer values; nulls are ignored.
 local odd = df:count_odd("score")
 ```
 
+### `df:count_contains(column, needle) -> integer`
+
+Counts strings containing the non-empty literal `needle`; nulls are ignored.
+
+```lua
+local matched = df:count_contains("name", "a")
+```
+
+### `df:count_starts_with(column, prefix) -> integer`
+
+Counts strings starting with the non-empty literal `prefix`.
+
+```lua
+local matched = df:count_starts_with("name", "a")
+```
+
+### `df:count_ends_with(column, suffix) -> integer`
+
+Counts strings ending with the non-empty literal `suffix`.
+
+```lua
+local matched = df:count_ends_with("name", "a")
+```
+
+### `df:count_regex(column, pattern) -> integer`
+
+Counts strings matching the non-empty regular expression `pattern`.
+
+```lua
+local matched = df:count_regex("name", "^a")
+```
+
+### `df:count_alpha(column) -> integer`
+
+Counts strings containing only ASCII letters.
+
+```lua
+local alpha = df:count_alpha("name")
+```
+
+Non-string or unknown columns, empty or invalid literals/patterns, and closed
+frames are errors.
+
 ### `df:replace(old, new, columns) -> DataFrame`
 
 Replaces scalar `old` values with scalar `new` in the selected columns. Each

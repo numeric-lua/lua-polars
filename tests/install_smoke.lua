@@ -1303,6 +1303,17 @@ do
   check(row_tools:count_even("score") == 2, "unexpected count_even")
   check(row_tools:count_odd("score") == 3, "unexpected count_odd")
 end
+do
+  check(row_tools:count_contains("name", "a") == 5,
+    "unexpected count_contains")
+  check(row_tools:count_starts_with("name", "a") == 1,
+    "unexpected count_starts_with")
+  check(row_tools:count_ends_with("name", "a") == 4,
+    "unexpected count_ends_with")
+  check(row_tools:count_regex("name", "^a") == 1,
+    "unexpected count_regex")
+  check(row_tools:count_alpha("name") == 5, "unexpected count_alpha")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

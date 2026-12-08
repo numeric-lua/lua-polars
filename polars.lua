@@ -2859,6 +2859,57 @@ function DataFrame:count_odd(column)
   return count_parity(self, column, "<> 0", "count_odd")
 end
 
+-- Counts strings containing a non-empty literal.
+function DataFrame:count_contains(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("count_contains needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle, "count_contains needle")
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "count_contains")
+end
+
+-- Counts strings starting with a non-empty literal.
+function DataFrame:count_starts_with(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("count_starts_with prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix, "count_starts_with prefix")
+  return count_string_condition(self, column, function(quoted)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_starts_with")
+end
+
+-- Counts strings ending with a non-empty literal.
+function DataFrame:count_ends_with(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("count_ends_with suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix, "count_ends_with suffix")
+  return count_string_condition(self, column, function(quoted)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_ends_with")
+end
+
+-- Counts strings matching a non-empty regular expression.
+function DataFrame:count_regex(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_regex pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "count_regex pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "count_regex")
+end
+
+-- Counts strings containing only ASCII letters.
+function DataFrame:count_alpha(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '^[A-Za-z]+$')"
+  end, "count_alpha")
+end
+
 -- Replaces scalar old values with a scalar new value in selected columns.
 function DataFrame:replace(old, new, columns)
   local old_literal = sql_scalar_literal(old, "replace old value")
