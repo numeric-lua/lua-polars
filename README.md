@@ -121,7 +121,8 @@ end
   (`head_columns`, `tail_columns`, `slice_columns`, `take_columns`,
   `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
   `is_constant`, `null_fraction`, `non_null_fraction`,
-  `duplicate_row_count`)
+  `duplicate_row_count`, `has_blank`, `has_empty_string`, `has_whitespace`,
+  `has_duplicates`, `has_constant_columns`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -501,6 +502,11 @@ df:replace_column_prefix("tmp_", "x_")
 df:replace_column_suffix("_v", "_x")
 df:trim_column_names()
 df:has_nulls("score")
+df:has_blank("name")
+df:has_empty_string("name")
+df:has_whitespace("name")
+df:has_duplicates()
+df:has_constant_columns()
 df:is_constant("team")
 df:null_fraction("score")
 df:non_null_fraction("score")

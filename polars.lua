@@ -5549,6 +5549,36 @@ function DataFrame:duplicate_row_count()
   return rows - unique_rows
 end
 
+-- Reports whether a column has blank strings.
+function DataFrame:has_blank(column)
+  return self:count_blank(column) > 0
+end
+
+-- Reports whether a column has exactly empty strings.
+function DataFrame:has_empty_string(column)
+  return self:count_empty_string(column) > 0
+end
+
+-- Reports whether a column has non-empty whitespace-only strings.
+function DataFrame:has_whitespace(column)
+  return self:count_whitespace(column) > 0
+end
+
+-- Reports whether the frame has duplicate full rows.
+function DataFrame:has_duplicates()
+  return self:duplicate_row_count() > 0
+end
+
+-- Reports whether any column has at most one distinct non-null value.
+function DataFrame:has_constant_columns()
+  for _, name in ipairs(self:columns()) do
+    if self:n_unique(name) <= 1 then
+      return true
+    end
+  end
+  return false
+end
+
 local function drop_columns_where(frame, predicate, label)
   local kept = {}
   for _, name in ipairs(frame:columns()) do

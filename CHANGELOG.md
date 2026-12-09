@@ -133,6 +133,16 @@
 - `./scripts/test.sh` passes 381 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five boolean profiling additions:
+  - `df:has_blank(column)`, `df:has_empty_string(column)`, and
+    `df:has_whitespace(column)`;
+  - `df:has_duplicates()` and `df:has_constant_columns()`;
+- these additions reuse existing counts/profile entry points, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 383 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

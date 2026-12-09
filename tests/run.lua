@@ -9988,6 +9988,42 @@ test("shape count helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed count_ipv4 error")
 end)
 
+test("has helpers report blanks, duplicates, and constant columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s,c\n\"\",1\n ,1\nabc,2\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_blank("s"), true)
+  eq(df:has_empty_string("s"), true)
+  eq(df:has_whitespace("s"), true)
+  eq(df:has_duplicates(), false)
+  eq(df:has_constant_columns(), false)
+  local doubled = df:concat(df)
+  eq(doubled:has_duplicates(), true)
+  doubled:close()
+  local constant = df:select({ "c" }):head(2)
+  eq(constant:has_constant_columns(), true)
+  constant:close()
+  df:close()
+end)
+
+test("has helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_blank", "has_empty_string",
+      "has_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_duplicates() end)
+  eq(ok, false, "closed has_duplicates accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed has_duplicates error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

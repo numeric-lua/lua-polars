@@ -2331,6 +2331,48 @@ Reports whether a column contains at least one null.
 local missing = df:has_nulls("note")
 ```
 
+### `df:has_blank(column) -> boolean`
+
+Reports whether a `str` column has empty or whitespace-only values.
+
+```lua
+local blanks = df:has_blank("note")
+```
+
+### `df:has_empty_string(column) -> boolean`
+
+Reports whether a `str` column has exactly empty values.
+
+```lua
+local empty = df:has_empty_string("note")
+```
+
+### `df:has_whitespace(column) -> boolean`
+
+Reports whether a `str` column has non-empty whitespace-only values.
+
+```lua
+local spaces = df:has_whitespace("note")
+```
+
+### `df:has_duplicates() -> boolean`
+
+Reports whether the frame has excess duplicate full rows.
+
+```lua
+local repeated = df:has_duplicates()
+```
+
+### `df:has_constant_columns() -> boolean`
+
+Reports whether any column has at most one distinct non-null value.
+
+```lua
+local constants = df:has_constant_columns()
+```
+
+Non-string columns for the string checks and closed frames are errors.
+
 ### `df:is_constant(column) -> boolean`
 
 Reports whether a column has at most one distinct non-null value. Nulls are

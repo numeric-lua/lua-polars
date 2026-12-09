@@ -1346,6 +1346,16 @@ do
     "unexpected count_datetime_string")
   text:close()
 end
+do
+  check(row_tools:has_blank("name") == false, "unexpected has_blank")
+  check(row_tools:has_empty_string("name") == false,
+    "unexpected has_empty_string")
+  check(row_tools:has_whitespace("name") == false,
+    "unexpected has_whitespace")
+  check(row_tools:has_duplicates() == false, "unexpected has_duplicates")
+  check(row_tools:has_constant_columns() == false,
+    "unexpected has_constant_columns")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
