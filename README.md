@@ -124,7 +124,9 @@ end
   `duplicate_row_count`, `has_blank`, `has_empty_string`, `has_whitespace`,
   `has_duplicates`, `has_constant_columns`, `has_positive`, `has_negative`,
   `has_zero`, `has_even`, `has_odd`, `has_integer_string`,
-  `has_decimal_string`, `has_hex_string`, `has_uuid`, `has_email`)
+  `has_decimal_string`, `has_hex_string`, `has_uuid`, `has_email`,
+  `has_ipv4`, `has_url`, `has_date_string`, `has_time_string`,
+  `has_datetime_string`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -519,6 +521,11 @@ df:has_decimal_string("name")
 df:has_hex_string("name")
 df:has_uuid("name")
 df:has_email("name")
+df:has_ipv4("name")
+df:has_url("name")
+df:has_date_string("name")
+df:has_time_string("name")
+df:has_datetime_string("name")
 df:is_constant("team")
 df:null_fraction("score")
 df:non_null_fraction("score")

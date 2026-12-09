@@ -2454,6 +2454,46 @@ Reports whether a string column has simple email-shaped values.
 local emails = df:has_email("value")
 ```
 
+### `df:has_ipv4(column) -> boolean`
+
+Reports whether a string column has IPv4-shaped values.
+
+```lua
+local addresses = df:has_ipv4("value")
+```
+
+### `df:has_url(column) -> boolean`
+
+Reports whether a string column has scheme-based URL-shaped values.
+
+```lua
+local urls = df:has_url("value")
+```
+
+### `df:has_date_string(column) -> boolean`
+
+Reports whether a string column has `YYYY-MM-DD` shaped values.
+
+```lua
+local dates = df:has_date_string("value")
+```
+
+### `df:has_time_string(column) -> boolean`
+
+Reports whether a string column has `HH:MM` or `HH:MM:SS` shaped values.
+
+```lua
+local times = df:has_time_string("value")
+```
+
+### `df:has_datetime_string(column) -> boolean`
+
+Reports whether a string column has date-and-time shaped values.
+
+```lua
+local stamps = df:has_datetime_string("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:is_constant(column) -> boolean`

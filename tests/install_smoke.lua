@@ -1374,6 +1374,14 @@ do
     "unexpected has_hex_string")
   check(text:has_uuid("to_str") == false, "unexpected has_uuid")
   check(text:has_email("to_str") == false, "unexpected has_email")
+  check(text:has_ipv4("to_str") == false, "unexpected has_ipv4")
+  check(text:has_url("to_str") == false, "unexpected has_url")
+  check(text:has_date_string("to_str") == false,
+    "unexpected has_date_string")
+  check(text:has_time_string("to_str") == false,
+    "unexpected has_time_string")
+  check(text:has_datetime_string("to_str") == false,
+    "unexpected has_datetime_string")
   text:close()
 end
 local mean_filled = row_tools:fill_null_mean("score")

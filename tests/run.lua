@@ -10099,6 +10099,40 @@ test("has format helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_uuid error")
 end)
 
+test("has shape helpers report network and temporal shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n192.168.0.1\nhttps://example.com/x\n2024-01-02\n" ..
+    "03:04\n2024-01-02 03:04:05\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_ipv4("s"), true)
+  eq(df:has_url("s"), true)
+  eq(df:has_date_string("s"), true)
+  eq(df:has_time_string("s"), true)
+  eq(df:has_datetime_string("s"), true)
+  df:close()
+end)
+
+test("has shape helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_ipv4", "has_url", "has_date_string",
+      "has_time_string", "has_datetime_string" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_ipv4("name") end)
+  eq(ok, false, "closed has_ipv4 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_ipv4 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

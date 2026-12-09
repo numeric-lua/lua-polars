@@ -5629,6 +5629,31 @@ function DataFrame:has_email(column)
   return self:count_email(column) > 0
 end
 
+-- Reports whether a string column has IPv4-shaped values.
+function DataFrame:has_ipv4(column)
+  return self:count_ipv4(column) > 0
+end
+
+-- Reports whether a string column has URL-shaped values.
+function DataFrame:has_url(column)
+  return self:count_url(column) > 0
+end
+
+-- Reports whether a string column has YYYY-MM-DD shaped values.
+function DataFrame:has_date_string(column)
+  return self:count_date_string(column) > 0
+end
+
+-- Reports whether a string column has HH:MM or HH:MM:SS shaped values.
+function DataFrame:has_time_string(column)
+  return self:count_time_string(column) > 0
+end
+
+-- Reports whether a string column has date-and-time shaped values.
+function DataFrame:has_datetime_string(column)
+  return self:count_datetime_string(column) > 0
+end
+
 local function drop_columns_where(frame, predicate, label)
   local kept = {}
   for _, name in ipairs(frame:columns()) do

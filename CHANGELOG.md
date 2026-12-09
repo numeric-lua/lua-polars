@@ -165,6 +165,17 @@
 - `./scripts/test.sh` passes 387 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five shape-presence helpers:
+  - `df:has_ipv4(column)` and `df:has_url(column)`;
+  - `df:has_date_string(column)` and
+    `df:has_time_string(column)`;
+  - `df:has_datetime_string(column)`;
+- these additions reuse existing count entry points, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 389 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 
