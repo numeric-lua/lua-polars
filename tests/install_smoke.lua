@@ -1425,6 +1425,23 @@ do
   check(like:to_table()[1].like_any == true, "unexpected like_any")
   like:close()
 end
+do
+  local contains = row_tools:filter_contains_any("name", { "an", "io" })
+  check(contains:shape() == 2, "unexpected filter_contains_any")
+  contains:close()
+  local not_contains = row_tools:filter_not_contains_any("name", { "an", "io" })
+  check(not_contains:shape() == 3, "unexpected filter_not_contains_any")
+  not_contains:close()
+  local starts = row_tools:filter_starts_with_any("name", { "a", "e" })
+  check(starts:shape() == 2, "unexpected filter_starts_with_any")
+  starts:close()
+  local ends = row_tools:filter_ends_with_any("name", { "a", "o" })
+  check(ends:shape() == 5, "unexpected filter_ends_with_any")
+  ends:close()
+  local like = row_tools:filter_like_any("name", { "a%", "c%" })
+  check(like:shape() == 2, "unexpected filter_like_any")
+  like:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

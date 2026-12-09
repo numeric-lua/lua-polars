@@ -10246,6 +10246,52 @@ test("any-value string markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed like_any error")
 end)
 
+test("multi-value string filters keep matching rows", function()
+  local df = polars.read_csv(fixture)
+  local contains = df:filter_contains_any("name", { "an", "io" })
+  eq(contains:shape(), 2)
+  contains:close()
+  local not_contains = df:filter_not_contains_any("name", { "an", "io" })
+  eq(not_contains:shape(), 3)
+  not_contains:close()
+  local starts = df:filter_starts_with_any("name", { "a", "e" })
+  eq(starts:shape(), 2)
+  eq(starts:to_table()[1].name, "ana")
+  starts:close()
+  local ends = df:filter_ends_with_any("name", { "a", "o" })
+  eq(ends:shape(), 5)
+  ends:close()
+  local like = df:filter_like_any("name", { "a%", "c%" })
+  eq(like:shape(), 2)
+  eq(like:to_table()[2].name, "caio")
+  like:close()
+  df:close()
+end)
+
+test("multi-value string filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_contains_any", "filter_not_contains_any",
+      "filter_starts_with_any", "filter_ends_with_any", "filter_like_any" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "a" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty list of strings", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", { "" }) end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty strings", 1, true),
+      method .. " literal error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_like_any("name", { "a%" }) end)
+  eq(ok, false, "closed filter_like_any accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_like_any error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

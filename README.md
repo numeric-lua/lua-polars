@@ -158,6 +158,8 @@ end
   `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`/
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
   `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
+  `filter_contains_any`/`filter_not_contains_any`/
+  `filter_starts_with_any`/`filter_ends_with_any`/`filter_like_any`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
   `filter_even`/`filter_odd`/`filter_eq_column`/`filter_ne_column`/
   `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
@@ -654,6 +656,11 @@ df:filter_negative("score")
 df:filter_zero("score")
 df:filter_even("score")
 df:filter_odd("score")
+df:filter_contains_any("name", { "an", "io" })
+df:filter_not_contains_any("name", { "zz" })
+df:filter_starts_with_any("name", { "a", "e" })
+df:filter_ends_with_any("name", { "a", "o" })
+df:filter_like_any("name", { "a%", "c%" })
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
 df:filter_less_column("score", "bonus")

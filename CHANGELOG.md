@@ -201,6 +201,19 @@
 - `./scripts/test.sh` passes 393 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five multi-value string filters:
+  - `df:filter_contains_any(column, values)` and
+    `df:filter_not_contains_any(column, values)`;
+  - `df:filter_starts_with_any(column, values)` and
+    `df:filter_ends_with_any(column, values)`;
+  - `df:filter_like_any(column, patterns)`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, empty/non-contiguous lists, empty or
+  non-string entries, and closed frames;
+- `./scripts/test.sh` passes 395 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

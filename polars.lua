@@ -3643,6 +3643,57 @@ function DataFrame:like_any(column, values, name)
   end, "like_any", name, false)
 end
 
+local function filter_any_string(self, column, values, build, label, negate)
+  local source = string_marker_column(self, column, label)
+  local list = nonempty_string_list(values, label)
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    parts[index] = build(quoted, sql_scalar_literal(value,
+      label .. " value"))
+  end
+  local condition = "(" .. table.concat(parts, " OR ") .. ")"
+  if negate then
+    condition = "NOT " .. condition
+  end
+  return self:sql("SELECT * FROM df WHERE " .. condition)
+end
+
+-- Keeps rows containing any listed literal.
+function DataFrame:filter_contains_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "filter_contains_any", false)
+end
+
+-- Keeps rows containing none of the listed literals.
+function DataFrame:filter_not_contains_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "filter_not_contains_any", true)
+end
+
+-- Keeps rows starting with any listed prefix.
+function DataFrame:filter_starts_with_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_starts_with_any", false)
+end
+
+-- Keeps rows ending with any listed suffix.
+function DataFrame:filter_ends_with_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_ends_with_any", false)
+end
+
+-- Keeps rows matching any listed SQL LIKE pattern.
+function DataFrame:filter_like_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return quoted .. " LIKE " .. literal
+  end, "filter_like_any", false)
+end
+
 -- True when a column equals one of a non-empty list of scalar values.
 function DataFrame:is_in(column, values, name)
   if type(column) ~= "string" or column == "" then

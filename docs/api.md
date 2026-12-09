@@ -3307,6 +3307,49 @@ Keeps rows where a `str` column does not match the non-empty regular expression
 local other = df:filter_not_regex("name", "^a")
 ```
 
+### `df:filter_contains_any(column, values) -> DataFrame`
+
+Keeps rows containing any non-empty literal from `values`.
+
+```lua
+local marked = df:filter_contains_any("name", { "an", "io" })
+```
+
+### `df:filter_not_contains_any(column, values) -> DataFrame`
+
+Keeps rows containing none of the listed literals.
+
+```lua
+local marked = df:filter_not_contains_any("name", { "zz" })
+```
+
+### `df:filter_starts_with_any(column, values) -> DataFrame`
+
+Keeps rows starting with any listed prefix.
+
+```lua
+local marked = df:filter_starts_with_any("name", { "a", "e" })
+```
+
+### `df:filter_ends_with_any(column, values) -> DataFrame`
+
+Keeps rows ending with any listed suffix.
+
+```lua
+local marked = df:filter_ends_with_any("name", { "a", "o" })
+```
+
+### `df:filter_like_any(column, patterns) -> DataFrame`
+
+Keeps rows matching any listed SQL `LIKE` pattern.
+
+```lua
+local marked = df:filter_like_any("name", { "a%", "c%" })
+```
+
+Non-string or unknown columns, empty/non-contiguous lists, empty or non-string
+entries, and closed frames are errors.
+
 ### `df:filter_positive(column) -> DataFrame`
 
 Keeps rows with numeric values greater than zero. Nulls are not matched.
