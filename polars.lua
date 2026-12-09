@@ -5604,6 +5604,31 @@ function DataFrame:has_odd(column)
   return self:count_odd(column) > 0
 end
 
+-- Reports whether a string column has integer-shaped values.
+function DataFrame:has_integer_string(column)
+  return self:count_integer_string(column) > 0
+end
+
+-- Reports whether a string column has decimal-shaped values.
+function DataFrame:has_decimal_string(column)
+  return self:count_decimal_string(column) > 0
+end
+
+-- Reports whether a string column has hexadecimal values.
+function DataFrame:has_hex_string(column)
+  return self:count_hex_string(column) > 0
+end
+
+-- Reports whether a string column has UUID-shaped values.
+function DataFrame:has_uuid(column)
+  return self:count_uuid(column) > 0
+end
+
+-- Reports whether a string column has email-shaped values.
+function DataFrame:has_email(column)
+  return self:count_email(column) > 0
+end
+
 local function drop_columns_where(frame, predicate, label)
   local kept = {}
   for _, name in ipairs(frame:columns()) do

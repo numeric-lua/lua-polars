@@ -2414,6 +2414,48 @@ local odd = df:has_odd("score")
 Non-string columns for the string checks, non-numeric columns, non-integer
 parity inputs, and closed frames are errors.
 
+### `df:has_integer_string(column) -> boolean`
+
+Reports whether a string column has optionally signed integer values.
+
+```lua
+local integers = df:has_integer_string("value")
+```
+
+### `df:has_decimal_string(column) -> boolean`
+
+Reports whether a string column has optionally signed decimal values.
+
+```lua
+local decimals = df:has_decimal_string("value")
+```
+
+### `df:has_hex_string(column) -> boolean`
+
+Reports whether a string column has hexadecimal values.
+
+```lua
+local hex = df:has_hex_string("value")
+```
+
+### `df:has_uuid(column) -> boolean`
+
+Reports whether a string column has canonical UUID-shaped values.
+
+```lua
+local ids = df:has_uuid("value")
+```
+
+### `df:has_email(column) -> boolean`
+
+Reports whether a string column has simple email-shaped values.
+
+```lua
+local emails = df:has_email("value")
+```
+
+Non-string or unknown columns and closed frames are errors.
+
 ### `df:is_constant(column) -> boolean`
 
 Reports whether a column has at most one distinct non-null value. Nulls are

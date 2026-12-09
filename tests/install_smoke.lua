@@ -1364,6 +1364,18 @@ do
   check(row_tools:has_even("score") == true, "unexpected has_even")
   check(row_tools:has_odd("score") == true, "unexpected has_odd")
 end
+do
+  local text = row_tools:to_str("score")
+  check(text:has_integer_string("to_str") == true,
+    "unexpected has_integer_string")
+  check(text:has_decimal_string("to_str") == true,
+    "unexpected has_decimal_string")
+  check(text:has_hex_string("to_str") == true,
+    "unexpected has_hex_string")
+  check(text:has_uuid("to_str") == false, "unexpected has_uuid")
+  check(text:has_email("to_str") == false, "unexpected has_email")
+  text:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

@@ -123,7 +123,8 @@ end
   `is_constant`, `null_fraction`, `non_null_fraction`,
   `duplicate_row_count`, `has_blank`, `has_empty_string`, `has_whitespace`,
   `has_duplicates`, `has_constant_columns`, `has_positive`, `has_negative`,
-  `has_zero`, `has_even`, `has_odd`)
+  `has_zero`, `has_even`, `has_odd`, `has_integer_string`,
+  `has_decimal_string`, `has_hex_string`, `has_uuid`, `has_email`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -513,6 +514,11 @@ df:has_negative("score")
 df:has_zero("score")
 df:has_even("score")
 df:has_odd("score")
+df:has_integer_string("name")
+df:has_decimal_string("name")
+df:has_hex_string("name")
+df:has_uuid("name")
+df:has_email("name")
 df:is_constant("team")
 df:null_fraction("score")
 df:non_null_fraction("score")

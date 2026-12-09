@@ -154,6 +154,17 @@
 - `./scripts/test.sh` passes 385 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five format-presence helpers:
+  - `df:has_integer_string(column)` and
+    `df:has_decimal_string(column)`;
+  - `df:has_hex_string(column)`;
+  - `df:has_uuid(column)` and `df:has_email(column)`;
+- these additions reuse existing count entry points, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 387 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

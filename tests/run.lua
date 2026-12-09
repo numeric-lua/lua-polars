@@ -10065,6 +10065,40 @@ test("numeric has helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_zero error")
 end)
 
+test("has format helpers report numeric and identifier shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n-123\n1.5\ndeadBEEF\n" ..
+    "123e4567-e89b-12d3-a456-426614174000\na@b.com\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_integer_string("s"), true)
+  eq(df:has_decimal_string("s"), true)
+  eq(df:has_hex_string("s"), true)
+  eq(df:has_uuid("s"), true)
+  eq(df:has_email("s"), true)
+  df:close()
+end)
+
+test("has format helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_integer_string", "has_decimal_string",
+      "has_hex_string", "has_uuid", "has_email" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_uuid("name") end)
+  eq(ok, false, "closed has_uuid accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_uuid error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
