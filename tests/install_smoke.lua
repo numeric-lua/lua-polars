@@ -1384,6 +1384,26 @@ do
     "unexpected has_datetime_string")
   text:close()
 end
+do
+  local spaces = row_tools:remove_spaces("name")
+  check(spaces:to_table()[1].remove_spaces == "ana", "unexpected remove_spaces")
+  spaces:close()
+  local tabs = row_tools:remove_tabs("name")
+  check(tabs:to_table()[1].remove_tabs == "ana", "unexpected remove_tabs")
+  tabs:close()
+  local lines = row_tools:remove_newlines("name")
+  check(lines:to_table()[1].remove_newlines == "ana",
+    "unexpected remove_newlines")
+  lines:close()
+  local returns = row_tools:remove_carriage_returns("name")
+  check(returns:to_table()[1].remove_carriage_returns == "ana",
+    "unexpected remove_carriage_returns")
+  returns:close()
+  local all = row_tools:remove_whitespace("name")
+  check(all:to_table()[1].remove_whitespace == "ana",
+    "unexpected remove_whitespace")
+  all:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

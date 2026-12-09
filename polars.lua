@@ -4025,6 +4025,45 @@ function DataFrame:rtrim(column, name)
   return single_string_expression(self, column, "RTRIM", "rtrim", name)
 end
 
+local function remove_character(self, column, character, label, name)
+  local source = string_marker_column(self, column, label)
+  local literal = sql_scalar_literal(character, label .. " character")
+  return append_expression(self, name,
+    "REPLACE(" .. quote_identifier(source) .. ", " .. literal .. ", '')",
+    label)
+end
+
+-- Removes ASCII spaces from a string column.
+function DataFrame:remove_spaces(column, name)
+  return remove_character(self, column, " ", "remove_spaces", name)
+end
+
+-- Removes tab characters from a string column.
+function DataFrame:remove_tabs(column, name)
+  return remove_character(self, column, "\t", "remove_tabs", name)
+end
+
+-- Removes newline characters from a string column.
+function DataFrame:remove_newlines(column, name)
+  return remove_character(self, column, "\n", "remove_newlines", name)
+end
+
+-- Removes carriage-return characters from a string column.
+function DataFrame:remove_carriage_returns(column, name)
+  return remove_character(self, column, "\r", "remove_carriage_returns", name)
+end
+
+-- Removes spaces, tabs, newlines, and carriage returns.
+function DataFrame:remove_whitespace(column, name)
+  local source = string_marker_column(self, column, "remove_whitespace")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ " ", "\t", "\n", "\r" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_whitespace character") .. ", '')"
+  end
+  return append_expression(self, name, expression, "remove_whitespace")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

@@ -10133,6 +10133,58 @@ test("has shape helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_ipv4 error")
 end)
 
+test("whitespace removal helpers strip individual character classes", function()
+  local tab = string.char(9)
+  local newline = string.char(10)
+  local carriage = string.char(13)
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n\"a b\"\n\"a" .. tab .. "b\"\n\"a" .. newline ..
+    "b\"\n\"a" .. carriage .. "b\"\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local spaces = df:remove_spaces("s")
+  eq(spaces:to_table()[1].remove_spaces, "ab")
+  eq(spaces:to_table()[2].remove_spaces, "a" .. tab .. "b")
+  spaces:close()
+  local tabs = df:remove_tabs("s")
+  eq(tabs:to_table()[1].remove_tabs, "a b")
+  eq(tabs:to_table()[2].remove_tabs, "ab")
+  tabs:close()
+  local lines = df:remove_newlines("s")
+  eq(lines:to_table()[3].remove_newlines, "ab")
+  lines:close()
+  local returns = df:remove_carriage_returns("s")
+  eq(returns:to_table()[4].remove_carriage_returns, "ab")
+  returns:close()
+  local all = df:remove_whitespace("s")
+  for index = 1, 4 do
+    eq(all:to_table()[index].remove_whitespace, "ab")
+  end
+  all:close()
+  df:close()
+end)
+
+test("whitespace removal helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_spaces", "remove_tabs",
+      "remove_newlines", "remove_carriage_returns", "remove_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:remove_spaces("name") end)
+  eq(ok, false, "closed remove_spaces accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed remove_spaces error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

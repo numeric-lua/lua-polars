@@ -3941,6 +3941,52 @@ local wrapped = df:parenthesize("name")
 Non-string or unknown columns, non-string literals, empty or colliding output
 names, and closed frames are errors.
 
+### `df:remove_spaces(column [, name]) -> DataFrame`
+
+Removes ASCII spaces from each value, named `name` (default
+`"remove_spaces"`).
+
+```lua
+local compact = df:remove_spaces("name")
+```
+
+### `df:remove_tabs(column [, name]) -> DataFrame`
+
+Removes tab characters, named `name` (default `"remove_tabs"`).
+
+```lua
+local compact = df:remove_tabs("name")
+```
+
+### `df:remove_newlines(column [, name]) -> DataFrame`
+
+Removes newline characters, named `name` (default `"remove_newlines"`).
+
+```lua
+local compact = df:remove_newlines("name")
+```
+
+### `df:remove_carriage_returns(column [, name]) -> DataFrame`
+
+Removes carriage-return characters, named `name` (default
+`"remove_carriage_returns"`).
+
+```lua
+local compact = df:remove_carriage_returns("name")
+```
+
+### `df:remove_whitespace(column [, name]) -> DataFrame`
+
+Removes spaces, tabs, newlines, and carriage returns, named `name` (default
+`"remove_whitespace"`).
+
+```lua
+local compact = df:remove_whitespace("name")
+```
+
+Non-string or unknown columns, colliding output names, and closed frames are
+errors.
+
 ### `df:strip_prefix(column, prefix [, name]) -> DataFrame`
 
 Removes one leading non-empty literal `prefix` when present, otherwise leaves

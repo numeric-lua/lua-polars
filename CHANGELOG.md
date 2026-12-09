@@ -176,6 +176,18 @@
 - `./scripts/test.sh` passes 389 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five whitespace-removal additions:
+  - `df:remove_spaces(column [, name])`, `df:remove_tabs(column [, name])`,
+    `df:remove_newlines(column [, name])`, and
+    `df:remove_carriage_returns(column [, name])`;
+  - `df:remove_whitespace(column [, name])` removes all four classes;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 391 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

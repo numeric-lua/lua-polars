@@ -171,7 +171,9 @@ end
   `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`prepend_str`/`append_str`/`surround_str`/
-  `quote_str`/`parenthesize`/`before`/`after`/`before_last`/`after_last`/
+  `quote_str`/`parenthesize`/`remove_spaces`/`remove_tabs`/
+  `remove_newlines`/`remove_carriage_returns`/`remove_whitespace`/
+  `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`is_integer_string`/`is_decimal_string`/
   `is_hex_string`/`is_uuid`/`is_email`/`is_ipv4`/`is_url`/
@@ -801,6 +803,11 @@ df:append_str("name", ">")
 df:surround_str("name", "[", "]")
 df:quote_str("name")
 df:parenthesize("name")
+df:remove_spaces("name")
+df:remove_tabs("name")
+df:remove_newlines("name")
+df:remove_carriage_returns("name")
+df:remove_whitespace("name")
 df:before("name", "-")
 df:after("name", "-")
 df:before_last("name", "-")
