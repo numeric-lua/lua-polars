@@ -3443,6 +3443,50 @@ literal suffix on a `str` column.
 local marked = df:ends_with("name", "a")
 ```
 
+### `df:contains_any(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string contains any non-empty literal
+from `values`, named `name` (default `"contains_any"`).
+
+```lua
+local marked = df:contains_any("name", { "an", "io" })
+```
+
+### `df:not_contains_any(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string contains none of the literals.
+
+```lua
+local marked = df:not_contains_any("name", { "zz" })
+```
+
+### `df:starts_with_any(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string starts with any listed prefix.
+
+```lua
+local marked = df:starts_with_any("name", { "a", "e" })
+```
+
+### `df:ends_with_any(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string ends with any listed suffix.
+
+```lua
+local marked = df:ends_with_any("name", { "a", "o" })
+```
+
+### `df:like_any(column, patterns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string matches any SQL `LIKE` pattern.
+
+```lua
+local marked = df:like_any("name", { "a%", "c%" })
+```
+
+Non-string or unknown columns, empty or non-contiguous lists, empty or
+non-string entries, colliding marker names, and closed frames are errors.
+
 ### `df:is_in(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"is_in"`) that is true when the

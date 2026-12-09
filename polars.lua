@@ -3567,6 +3567,82 @@ function DataFrame:ends_with(column, suffix, name)
     "ends_with")
 end
 
+local function nonempty_string_list(values, label)
+  if type(values) ~= "table" or #values == 0 then
+    error(label .. " values must be a non-empty list of strings", 2)
+  end
+  local keys = {}
+  for key in pairs(values) do
+    if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then
+      error(label .. " values must be a contiguous list", 2)
+    end
+    keys[#keys + 1] = key
+  end
+  table.sort(keys)
+  for index, key in ipairs(keys) do
+    if key ~= index then
+      error(label .. " values must be a contiguous list", 2)
+    end
+    local value = values[index]
+    if type(value) ~= "string" or value == "" then
+      error(label .. " values entries must be non-empty strings", 2)
+    end
+  end
+  return values
+end
+
+local function any_string_marker(self, column, values, build, label, name,
+    negate)
+  local source = string_marker_column(self, column, label)
+  local list = nonempty_string_list(values, label)
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    parts[index] = build(quoted, sql_scalar_literal(value,
+      label .. " value"))
+  end
+  local condition = "(" .. table.concat(parts, " OR ") .. ")"
+  if negate then
+    condition = "NOT " .. condition
+  end
+  return marker_frame(self, name, condition, label)
+end
+
+-- True when a string contains any of the listed literals.
+function DataFrame:contains_any(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "contains_any", name, false)
+end
+
+-- True when a string contains none of the listed literals.
+function DataFrame:not_contains_any(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "not_contains_any", name, true)
+end
+
+-- True when a string starts with any of the listed prefixes.
+function DataFrame:starts_with_any(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "starts_with_any", name, false)
+end
+
+-- True when a string ends with any of the listed suffixes.
+function DataFrame:ends_with_any(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "ends_with_any", name, false)
+end
+
+-- True when a string matches any of the listed SQL LIKE patterns.
+function DataFrame:like_any(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return quoted .. " LIKE " .. literal
+  end, "like_any", name, false)
+end
+
 -- True when a column equals one of a non-empty list of scalar values.
 function DataFrame:is_in(column, values, name)
   if type(column) ~= "string" or column == "" then

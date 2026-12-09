@@ -188,6 +188,19 @@
 - `./scripts/test.sh` passes 391 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five multi-value string marker additions:
+  - `df:contains_any(column, values [, name])` and
+    `df:not_contains_any(column, values [, name])`;
+  - `df:starts_with_any(column, values [, name])` and
+    `df:ends_with_any(column, values [, name])`;
+  - `df:like_any(column, patterns [, name])`;
+- these additions reuse the existing SQL marker entry point, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty/non-contiguous lists, empty or
+  non-string entries, colliding marker names, and closed frames;
+- `./scripts/test.sh` passes 393 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

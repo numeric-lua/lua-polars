@@ -1404,6 +1404,27 @@ do
     "unexpected remove_whitespace")
   all:close()
 end
+do
+  local contains = row_tools:contains_any("name", { "an", "io" })
+  check(contains:to_table()[1].contains_any == true,
+    "unexpected contains_any")
+  contains:close()
+  local not_contains = row_tools:not_contains_any("name", { "zz" })
+  check(not_contains:to_table()[1].not_contains_any == true,
+    "unexpected not_contains_any")
+  not_contains:close()
+  local starts = row_tools:starts_with_any("name", { "a", "e" })
+  check(starts:to_table()[1].starts_with_any == true,
+    "unexpected starts_with_any")
+  starts:close()
+  local ends = row_tools:ends_with_any("name", { "a", "o" })
+  check(ends:to_table()[1].ends_with_any == true,
+    "unexpected ends_with_any")
+  ends:close()
+  local like = row_tools:like_any("name", { "a%", "c%" })
+  check(like:to_table()[1].like_any == true, "unexpected like_any")
+  like:close()
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")
