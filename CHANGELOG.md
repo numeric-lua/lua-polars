@@ -214,6 +214,19 @@
 - `./scripts/test.sh` passes 395 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five punctuation-removal additions:
+  - `df:remove_hyphens(column [, name])`,
+    `df:remove_underscores(column [, name])`, and
+    `df:remove_dots(column [, name])`;
+  - `df:remove_slashes(column [, name])` and
+    `df:remove_backslashes(column [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 397 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

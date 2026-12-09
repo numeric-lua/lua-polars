@@ -4071,6 +4071,46 @@ Removes spaces, tabs, newlines, and carriage returns, named `name` (default
 local compact = df:remove_whitespace("name")
 ```
 
+### `df:remove_hyphens(column [, name]) -> DataFrame`
+
+Removes hyphens, named `name` (default `"remove_hyphens"`).
+
+```lua
+local compact = df:remove_hyphens("name")
+```
+
+### `df:remove_underscores(column [, name]) -> DataFrame`
+
+Removes underscores, named `name` (default `"remove_underscores"`).
+
+```lua
+local compact = df:remove_underscores("name")
+```
+
+### `df:remove_dots(column [, name]) -> DataFrame`
+
+Removes periods, named `name` (default `"remove_dots"`).
+
+```lua
+local compact = df:remove_dots("name")
+```
+
+### `df:remove_slashes(column [, name]) -> DataFrame`
+
+Removes forward slashes, named `name` (default `"remove_slashes"`).
+
+```lua
+local compact = df:remove_slashes("name")
+```
+
+### `df:remove_backslashes(column [, name]) -> DataFrame`
+
+Removes backslashes, named `name` (default `"remove_backslashes"`).
+
+```lua
+local compact = df:remove_backslashes("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 

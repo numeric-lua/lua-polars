@@ -1405,6 +1405,15 @@ do
   all:close()
 end
 do
+  for _, method in ipairs({ "remove_hyphens", "remove_underscores",
+      "remove_dots", "remove_slashes", "remove_backslashes" }) do
+    local cleared = row_tools[method](row_tools, "name")
+    check(cleared:to_table()[1][method] == "ana",
+      "unexpected " .. method)
+    cleared:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

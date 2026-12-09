@@ -4191,6 +4191,31 @@ function DataFrame:remove_whitespace(column, name)
   return append_expression(self, name, expression, "remove_whitespace")
 end
 
+-- Removes hyphens from a string column.
+function DataFrame:remove_hyphens(column, name)
+  return remove_character(self, column, "-", "remove_hyphens", name)
+end
+
+-- Removes underscores from a string column.
+function DataFrame:remove_underscores(column, name)
+  return remove_character(self, column, "_", "remove_underscores", name)
+end
+
+-- Removes periods from a string column.
+function DataFrame:remove_dots(column, name)
+  return remove_character(self, column, ".", "remove_dots", name)
+end
+
+-- Removes forward slashes from a string column.
+function DataFrame:remove_slashes(column, name)
+  return remove_character(self, column, "/", "remove_slashes", name)
+end
+
+-- Removes backslashes from a string column.
+function DataFrame:remove_backslashes(column, name)
+  return remove_character(self, column, "\\", "remove_backslashes", name)
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")
