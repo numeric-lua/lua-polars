@@ -5579,6 +5579,31 @@ function DataFrame:has_constant_columns()
   return false
 end
 
+-- Reports whether a numeric column has positive values.
+function DataFrame:has_positive(column)
+  return self:count_positive(column) > 0
+end
+
+-- Reports whether a numeric column has negative values.
+function DataFrame:has_negative(column)
+  return self:count_negative(column) > 0
+end
+
+-- Reports whether a numeric column has zero values.
+function DataFrame:has_zero(column)
+  return self:count_zero(column) > 0
+end
+
+-- Reports whether an integer column has even values.
+function DataFrame:has_even(column)
+  return self:count_even(column) > 0
+end
+
+-- Reports whether an integer column has odd values.
+function DataFrame:has_odd(column)
+  return self:count_odd(column) > 0
+end
+
 local function drop_columns_where(frame, predicate, label)
   local kept = {}
   for _, name in ipairs(frame:columns()) do

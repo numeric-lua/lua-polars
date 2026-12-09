@@ -1356,6 +1356,14 @@ do
   check(row_tools:has_constant_columns() == false,
     "unexpected has_constant_columns")
 end
+do
+  check(row_tools:has_positive("score") == true, "unexpected has_positive")
+  check(row_tools:has_negative("score") == false,
+    "unexpected has_negative")
+  check(row_tools:has_zero("score") == false, "unexpected has_zero")
+  check(row_tools:has_even("score") == true, "unexpected has_even")
+  check(row_tools:has_odd("score") == true, "unexpected has_odd")
+end
 local mean_filled = row_tools:fill_null_mean("score")
 check(mean_filled:to_table()[1].score == 10,
   "unexpected mean-filled value")

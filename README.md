@@ -122,7 +122,8 @@ end
   `drop_columns`), and null/constancy/duplicate profiling (`has_nulls`,
   `is_constant`, `null_fraction`, `non_null_fraction`,
   `duplicate_row_count`, `has_blank`, `has_empty_string`, `has_whitespace`,
-  `has_duplicates`, `has_constant_columns`)
+  `has_duplicates`, `has_constant_columns`, `has_positive`, `has_negative`,
+  `has_zero`, `has_even`, `has_odd`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
@@ -507,6 +508,11 @@ df:has_empty_string("name")
 df:has_whitespace("name")
 df:has_duplicates()
 df:has_constant_columns()
+df:has_positive("score")
+df:has_negative("score")
+df:has_zero("score")
+df:has_even("score")
+df:has_odd("score")
 df:is_constant("team")
 df:null_fraction("score")
 df:non_null_fraction("score")

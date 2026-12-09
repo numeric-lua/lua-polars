@@ -143,6 +143,17 @@
 - `./scripts/test.sh` passes 383 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five numeric presence helpers:
+  - `df:has_positive(column)`, `df:has_negative(column)`, and
+    `df:has_zero(column)`;
+  - `df:has_even(column)` and `df:has_odd(column)` for integer columns;
+- these additions reuse existing count entry points, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, and closed
+  frames;
+- `./scripts/test.sh` passes 385 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

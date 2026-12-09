@@ -2371,7 +2371,48 @@ Reports whether any column has at most one distinct non-null value.
 local constants = df:has_constant_columns()
 ```
 
-Non-string columns for the string checks and closed frames are errors.
+### `df:has_positive(column) -> boolean`
+
+Reports whether a numeric column has values greater than zero.
+
+```lua
+local positive = df:has_positive("score")
+```
+
+### `df:has_negative(column) -> boolean`
+
+Reports whether a numeric column has values less than zero.
+
+```lua
+local negative = df:has_negative("score")
+```
+
+### `df:has_zero(column) -> boolean`
+
+Reports whether a numeric column has values equal to zero.
+
+```lua
+local zero = df:has_zero("score")
+```
+
+### `df:has_even(column) -> boolean`
+
+Reports whether an integer column has even values.
+
+```lua
+local even = df:has_even("score")
+```
+
+### `df:has_odd(column) -> boolean`
+
+Reports whether an integer column has odd values.
+
+```lua
+local odd = df:has_odd("score")
+```
+
+Non-string columns for the string checks, non-numeric columns, non-integer
+parity inputs, and closed frames are errors.
 
 ### `df:is_constant(column) -> boolean`
 

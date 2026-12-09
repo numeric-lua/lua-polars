@@ -10024,6 +10024,47 @@ test("has helpers reject invalid arguments", function()
     "closed has_duplicates error")
 end)
 
+test("numeric has helpers report signs and parity", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_positive("v"), true)
+  eq(df:has_negative("v"), true)
+  eq(df:has_zero("v"), true)
+  eq(df:has_even("v"), true)
+  eq(df:has_odd("v"), true)
+  df:close()
+end)
+
+test("numeric has helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_positive", "has_negative", "has_zero",
+      "has_even", "has_odd" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "has_even", "has_odd" }) do
+    local ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:has_zero("score") end)
+  eq(ok, false, "closed has_zero accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
