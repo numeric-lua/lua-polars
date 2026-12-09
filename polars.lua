@@ -7297,6 +7297,50 @@ function polars.parquet_num_columns(path)
   return parquet_metadata_table(path).num_columns
 end
 
+-- Returns the number of physical leaf columns.
+function polars.parquet_num_physical_columns(path)
+  return parquet_metadata_table(path).num_physical_columns
+end
+
+-- Returns physical leaf column names.
+function polars.parquet_physical_column_names(path)
+  local columns = parquet_metadata_table(path).physical_columns
+  local names = {}
+  for index, column in ipairs(columns) do
+    names[index] = column.name
+  end
+  return names
+end
+
+local function physical_column(path, index, label)
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 then
+    error(label .. " index must be a positive integer", 3)
+  end
+  local columns = parquet_metadata_table(path).physical_columns
+  if index > #columns then
+    error(label .. " index is out of range", 3)
+  end
+  return columns[index]
+end
+
+-- Returns the physical type of a 1-based leaf column.
+function polars.parquet_physical_column_type(path, index)
+  return physical_column(path, index,
+    "parquet_physical_column_type").physical_type
+end
+
+-- Returns the max definition level of a 1-based leaf column.
+function polars.parquet_physical_column_max_definition_level(path, index)
+  return physical_column(path, index,
+    "parquet_physical_column_max_definition_level").max_definition_level
+end
+
+-- Returns the max repetition level of a 1-based leaf column.
+function polars.parquet_physical_column_max_repetition_level(path, index)
+  return physical_column(path, index,
+    "parquet_physical_column_max_repetition_level").max_repetition_level
+end
+
 -- Returns per-row-group footer information.
 function polars.parquet_row_groups(path)
   return parquet_metadata_table(path).row_groups

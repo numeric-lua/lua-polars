@@ -1935,6 +1935,16 @@ do
     "unexpected Parquet column names")
   check(polars.parquet_num_columns(parquet_out) == footer.num_columns,
     "unexpected Parquet column count helper")
+  check(polars.parquet_num_physical_columns(parquet_out) ==
+    footer.num_physical_columns, "unexpected Parquet physical column count")
+  check(#polars.parquet_physical_column_names(parquet_out) ==
+    footer.num_physical_columns, "unexpected Parquet physical column names")
+  check(polars.parquet_physical_column_type(parquet_out, 1) ~= nil,
+    "unexpected Parquet physical column type")
+  check(polars.parquet_physical_column_max_definition_level(parquet_out, 1) >=
+    0, "unexpected Parquet max definition level")
+  check(polars.parquet_physical_column_max_repetition_level(parquet_out, 1) >=
+    0, "unexpected Parquet max repetition level")
   check(#footer.row_groups == footer.num_row_groups,
     "unexpected Parquet row group list")
   check(polars.parquet_row_group_num_rows(parquet_out, 1) >= 1,

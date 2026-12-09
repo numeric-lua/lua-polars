@@ -6290,6 +6290,13 @@ test("Parquet footer metadata can be inspected", function()
   eq(table.concat(polars.parquet_column_names(path), ","),
     "name,team,score,active")
   eq(polars.parquet_num_columns(path), 4)
+  eq(metadata.num_physical_columns, 4)
+  eq(table.concat(polars.parquet_physical_column_names(path), ","),
+    "name,team,score,active")
+  eq(polars.parquet_num_physical_columns(path), 4)
+  eq(polars.parquet_physical_column_type(path, 3), "int64")
+  eq(polars.parquet_physical_column_max_definition_level(path, 1), 1)
+  eq(polars.parquet_physical_column_max_repetition_level(path, 1), 0)
   eq(#metadata.row_groups, metadata.num_row_groups)
   local grouped_rows = 0
   for index, group in ipairs(metadata.row_groups) do
@@ -6561,6 +6568,33 @@ test("Parquet statistics helpers validate chunks", function()
   eq(ok, false, "invalid statistics row group accepted")
   truthy(tostring(err):find("out of range", 1, true),
     "statistics row-group error: " .. tostring(err))
+  df:close()
+end)
+
+test("Parquet physical-column helpers validate indexes", function()
+  local df = polars.read_csv(fixture)
+  local path = new_temp_path(".parquet")
+  df:write_parquet(path, { row_group_size = 2 })
+  eq(polars.parquet_num_physical_columns(path), 4)
+  eq(polars.parquet_physical_column_type(path, 1), "bytearray")
+  local ok, err = pcall(function()
+    polars.parquet_physical_column_type(path, 0)
+  end)
+  eq(ok, false, "invalid physical column accepted")
+  truthy(tostring(err):find("index", 1, true),
+    "physical column error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_physical_column_max_definition_level(path, 99)
+  end)
+  eq(ok, false, "out-of-range physical column accepted")
+  truthy(tostring(err):find("out of range", 1, true),
+    "physical column range error: " .. tostring(err))
+  ok, err = pcall(function()
+    polars.parquet_physical_column_names("/definitely/missing.parquet")
+  end)
+  eq(ok, false, "missing physical-column file accepted")
+  truthy(tostring(err):find("No such file", 1, true),
+    "physical-column path error: " .. tostring(err))
   df:close()
 end)
 

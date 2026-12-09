@@ -61,6 +61,10 @@ end
 - Parquet footer inspection: `parquet_metadata`, `parquet_num_rows`,
   `parquet_num_row_groups`, `parquet_created_by`,
   `parquet_key_value_metadata`, `parquet_column_names`, `parquet_num_columns`,
+  `parquet_num_physical_columns`, `parquet_physical_column_names`,
+  `parquet_physical_column_type`,
+  `parquet_physical_column_max_definition_level`,
+  `parquet_physical_column_max_repetition_level`,
   `parquet_row_groups`, `parquet_row_group_num_rows`,
   `parquet_row_group_bytes`, `parquet_row_group_num_columns`,
   `parquet_row_group_compressed_bytes`,
@@ -417,6 +421,11 @@ polars.parquet_created_by(path)
 polars.parquet_key_value_metadata(path)
 polars.parquet_column_names(path)
 polars.parquet_num_columns(path)
+polars.parquet_num_physical_columns(path)
+polars.parquet_physical_column_names(path)
+polars.parquet_physical_column_type(path, 1)
+polars.parquet_physical_column_max_definition_level(path, 1)
+polars.parquet_physical_column_max_repetition_level(path, 1)
 polars.parquet_row_groups(path)
 polars.parquet_row_group_num_rows(path, 1)
 polars.parquet_row_group_bytes(path, 1)

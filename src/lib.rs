@@ -1986,6 +1986,38 @@ pub unsafe extern "C" fn pl_parquet_metadata_json(
             }
         }
         output.insert("key_value_metadata".to_string(), Value::Object(entries));
+        let mut physical_columns = Vec::new();
+        for descriptor in metadata.schema().columns() {
+            let mut column = Map::new();
+            let name = descriptor
+                .path_in_schema
+                .iter()
+                .map(|part| part.as_str())
+                .collect::<Vec<_>>()
+                .join(".");
+            column.insert("name".to_string(), Value::String(name));
+            column.insert(
+                "physical_type".to_string(),
+                Value::String(format!("{:?}", descriptor.descriptor.primitive_type.physical_type).to_lowercase()),
+            );
+            column.insert(
+                "max_definition_level".to_string(),
+                Value::from(descriptor.descriptor.max_def_level as u64),
+            );
+            column.insert(
+                "max_repetition_level".to_string(),
+                Value::from(descriptor.descriptor.max_rep_level as u64),
+            );
+            physical_columns.push(Value::Object(column));
+        }
+        output.insert(
+            "num_physical_columns".to_string(),
+            Value::from(physical_columns.len() as u64),
+        );
+        output.insert(
+            "physical_columns".to_string(),
+            Value::Array(physical_columns),
+        );
         let mut row_groups = Vec::with_capacity(metadata.row_groups.len());
         for group in &metadata.row_groups {
             let mut info = Map::new();

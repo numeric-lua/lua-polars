@@ -121,6 +121,18 @@
 - `./scripts/test.sh` passes 380 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five Parquet physical-schema additions:
+  - `polars.parquet_num_physical_columns(path)` and
+    `polars.parquet_physical_column_names(path)`;
+  - `polars.parquet_physical_column_type(path, index)`;
+  - `polars.parquet_physical_column_max_definition_level(path, index)` and
+    `polars.parquet_physical_column_max_repetition_level(path, index)`;
+- `pl_parquet_metadata_json` now also exposes `num_physical_columns` and
+  `physical_columns` with name, physical type, and max levels;
+- validation covers invalid or out-of-range 1-based indexes and missing files;
+- `./scripts/test.sh` passes 381 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

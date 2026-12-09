@@ -290,6 +290,51 @@ Returns the number of top-level columns.
 local count = polars.parquet_num_columns("data.parquet")
 ```
 
+### `polars.parquet_num_physical_columns(path) -> integer`
+
+Returns the number of physical leaf columns, including nested paths.
+
+```lua
+local count = polars.parquet_num_physical_columns("data.parquet")
+```
+
+### `polars.parquet_physical_column_names(path) -> table`
+
+Returns physical leaf column paths in schema order.
+
+```lua
+local names = polars.parquet_physical_column_names("data.parquet")
+```
+
+### `polars.parquet_physical_column_type(path, index) -> string`
+
+Returns the lowercase physical type of a 1-based leaf column.
+
+```lua
+local kind = polars.parquet_physical_column_type("data.parquet", 1)
+```
+
+### `polars.parquet_physical_column_max_definition_level(path, index) -> integer`
+
+Returns the maximum definition level of a 1-based leaf column.
+
+```lua
+local level =
+  polars.parquet_physical_column_max_definition_level("data.parquet", 1)
+```
+
+### `polars.parquet_physical_column_max_repetition_level(path, index) -> integer`
+
+Returns the maximum repetition level of a 1-based leaf column.
+
+```lua
+local level =
+  polars.parquet_physical_column_max_repetition_level("data.parquet", 1)
+```
+
+Invalid 1-based indexes, invalid paths, missing files, and non-Parquet files are
+errors.
+
 ### `polars.parquet_row_groups(path) -> table`
 
 Returns one table per row group with `num_rows`, `total_byte_size` (uncompressed
@@ -5891,8 +5936,11 @@ the row window.
 
 `pl_parquet_metadata_json` is additive and returns a newly allocated JSON object
 with the Parquet footer fields `version`, `num_rows`, `num_row_groups`,
-`created_by`, `key_value_metadata`, `num_columns`, `column_names`, and
-`row_groups`. Each row-group entry exposes `num_rows`, `total_byte_size`,
+`created_by`, `key_value_metadata`, `num_columns`, `column_names`,
+`num_physical_columns`, `physical_columns`, and `row_groups`. Each physical
+column exposes `name`, `physical_type`, `max_definition_level`, and
+`max_repetition_level`. Each row-group entry exposes `num_rows`,
+`total_byte_size`,
 `num_columns`, `compressed_size`, `byte_range_start`, `byte_range_end`,
 `has_sorting_columns`, and a `column_chunks` array with `num_values`,
 `total_compressed_size`, `total_uncompressed_size`, `data_page_offset`,
