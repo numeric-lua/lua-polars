@@ -132,7 +132,8 @@ end
   checks, scalar `count`/`sum`/`sum_positive`/`sum_negative`/`sum_abs`/
   `sum_even`/`sum_odd`/`mean`/`mean_positive`/`mean_negative`/`mean_abs`/
   `mean_even`/`mean_odd`/`min_positive`/`max_positive`/`min_negative`/
-  `max_negative`/`min_abs`/`std`/`var`/`min`/`max`/`median`/
+  `max_negative`/`min_abs`/`std`/`var`/`std_positive`/`var_positive`/
+  `std_negative`/`var_negative`/`std_abs`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
@@ -567,6 +568,11 @@ df:min_negative("score")
 df:max_negative("score")
 df:min_abs("score")
 df:std("score")
+df:std_positive("score")
+df:var_positive("score")
+df:std_negative("score")
+df:var_negative("score")
+df:std_abs("score")
 df:var("score")
 df:min("score")
 df:max("score")

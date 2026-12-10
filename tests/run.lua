@@ -10494,6 +10494,43 @@ test("conditional extrema helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed min_abs error")
 end)
 
+test("conditional deviation helpers measure signs and magnitudes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n-4\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local std_positive = df:std_positive("v")
+  local var_positive = df:var_positive("v")
+  truthy(math.abs(std_positive * std_positive - var_positive) < 1e-12,
+    "unexpected positive deviation")
+  local std_negative = df:std_negative("v")
+  local var_negative = df:var_negative("v")
+  truthy(math.abs(std_negative * std_negative - var_negative) < 1e-12,
+    "unexpected negative deviation")
+  truthy(df:std_abs("v") > 0, "unexpected absolute deviation")
+  df:close()
+end)
+
+test("conditional deviation helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "std_positive", "var_positive", "std_negative",
+      "var_negative", "std_abs" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:std_abs("score") end)
+  eq(ok, false, "closed std_abs accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed std_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

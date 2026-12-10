@@ -1448,6 +1448,17 @@ do
   check(row_tools:min_abs("score") == 5, "unexpected min_abs")
 end
 do
+  local std_positive = row_tools:std_positive("score")
+  local var_positive = row_tools:var_positive("score")
+  check(math.abs(std_positive * std_positive - var_positive) < 1e-9,
+    "unexpected std_positive")
+  check(row_tools:std_negative("score") == polars.null,
+    "unexpected std_negative")
+  check(row_tools:var_negative("score") == polars.null,
+    "unexpected var_negative")
+  check(row_tools:std_abs("score") > 0, "unexpected std_abs")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

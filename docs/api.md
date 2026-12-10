@@ -2299,6 +2299,48 @@ as `std`.
 local variance = df:var("score")
 ```
 
+### `df:std_positive(column) -> number|nil`
+
+Returns the sample standard deviation of positive values.
+
+```lua
+local deviation = df:std_positive("score")
+```
+
+### `df:var_positive(column) -> number|nil`
+
+Returns the sample variance of positive values.
+
+```lua
+local variance = df:var_positive("score")
+```
+
+### `df:std_negative(column) -> number|nil`
+
+Returns the sample standard deviation of negative values.
+
+```lua
+local deviation = df:std_negative("score")
+```
+
+### `df:var_negative(column) -> number|nil`
+
+Returns the sample variance of negative values.
+
+```lua
+local variance = df:var_negative("score")
+```
+
+### `df:std_abs(column) -> number|nil`
+
+Returns the sample standard deviation of absolute values.
+
+```lua
+local deviation = df:std_abs("score")
+```
+
+Non-numeric or unknown columns and closed frames are errors.
+
 ### `df:median(column) -> value|nil`
 
 Returns the median of one orderable column. No values returns `polars.null`.

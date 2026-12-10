@@ -2625,6 +2625,48 @@ function DataFrame:var(column)
   return aggregate_value(self, column, "VARIANCE", "var")
 end
 
+local function deviation_expression(self, column, function_name, expression,
+    label)
+  local source = numeric_column_name(self, column, label)
+  return query_value(self, "SELECT " .. function_name .. "(" ..
+    expression(quote_identifier(source)) .. ") AS value FROM df")
+end
+
+-- Sample standard deviation of positive values.
+function DataFrame:std_positive(column)
+  return deviation_expression(self, column, "STDDEV", function(quoted)
+    return "CASE WHEN " .. quoted .. " > 0 THEN " .. quoted .. " END"
+  end, "std_positive")
+end
+
+-- Sample variance of positive values.
+function DataFrame:var_positive(column)
+  return deviation_expression(self, column, "VARIANCE", function(quoted)
+    return "CASE WHEN " .. quoted .. " > 0 THEN " .. quoted .. " END"
+  end, "var_positive")
+end
+
+-- Sample standard deviation of negative values.
+function DataFrame:std_negative(column)
+  return deviation_expression(self, column, "STDDEV", function(quoted)
+    return "CASE WHEN " .. quoted .. " < 0 THEN " .. quoted .. " END"
+  end, "std_negative")
+end
+
+-- Sample variance of negative values.
+function DataFrame:var_negative(column)
+  return deviation_expression(self, column, "VARIANCE", function(quoted)
+    return "CASE WHEN " .. quoted .. " < 0 THEN " .. quoted .. " END"
+  end, "var_negative")
+end
+
+-- Sample standard deviation of absolute values.
+function DataFrame:std_abs(column)
+  return deviation_expression(self, column, "STDDEV", function(quoted)
+    return "ABS(" .. quoted .. ")"
+  end, "std_abs")
+end
+
 -- Median of an orderable column; null when no values exist.
 function DataFrame:median(column)
   return aggregate_value(self, column, "MEDIAN", "median")
