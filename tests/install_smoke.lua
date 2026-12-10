@@ -1468,6 +1468,30 @@ do
   check(row_tools:median_odd("score") == 7, "unexpected median_odd")
 end
 do
+  local function sums_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = sums_for("group_sum_positive", "sum_positive")
+  check(positive.red == 26 and positive.blue == 17,
+    "unexpected group_sum_positive")
+  local negative = sums_for("group_sum_negative", "sum_negative")
+  check(negative.red == 0 and negative.blue == 0,
+    "unexpected group_sum_negative")
+  local absolute = sums_for("group_sum_abs", "sum_abs")
+  check(absolute.red == 26 and absolute.blue == 17,
+    "unexpected group_sum_abs")
+  local even = sums_for("group_sum_even", "sum_even")
+  check(even.red == 10 and even.blue == 12, "unexpected group_sum_even")
+  local odd = sums_for("group_sum_odd", "sum_odd")
+  check(odd.red == 16 and odd.blue == 5, "unexpected group_sum_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

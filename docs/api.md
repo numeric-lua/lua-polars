@@ -2027,9 +2027,55 @@ Groups numeric rows and appends `max - min`, named `name` (default `"range"`).
 local spread = df:group_range("team", "score")
 ```
 
+### `df:group_sum_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the sum of positive values, named `name`
+(default `"sum_positive"`).
+
+```lua
+local totals = df:group_sum_positive("team", "score")
+```
+
+### `df:group_sum_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the sum of negative values, named `name`
+(default `"sum_negative"`).
+
+```lua
+local totals = df:group_sum_negative("team", "score")
+```
+
+### `df:group_sum_abs(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the sum of absolute values, named `name`
+(default `"sum_abs"`).
+
+```lua
+local totals = df:group_sum_abs("team", "score")
+```
+
+### `df:group_sum_even(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the sum of even values, named `name` (default
+`"sum_even"`).
+
+```lua
+local totals = df:group_sum_even("team", "score")
+```
+
+### `df:group_sum_odd(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the sum of odd values, named `name` (default
+`"sum_odd"`).
+
+```lua
+local totals = df:group_sum_odd("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
-numeric; probabilities must be finite and within `[0, 1]`; output names must not
-collide with group keys; closed frames are errors.
+numeric (and integer for parity), probabilities must be finite and within
+`[0, 1]`, output names must not collide with group keys, and closed frames are
+errors.
 
 ### `df:group_min_text(keys, column [, name]) -> DataFrame`
 
