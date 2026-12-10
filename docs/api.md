@@ -2117,6 +2117,51 @@ Groups integer rows and appends the mean of odd values, named `name` (default
 local averages = df:group_mean_odd("team", "score")
 ```
 
+### `df:group_min_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the minimum positive value, named `name`
+(default `"min_positive"`).
+
+```lua
+local smallest = df:group_min_positive("team", "score")
+```
+
+### `df:group_max_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the maximum positive value, named `name`
+(default `"max_positive"`).
+
+```lua
+local largest = df:group_max_positive("team", "score")
+```
+
+### `df:group_min_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the minimum negative value, named `name`
+(default `"min_negative"`).
+
+```lua
+local smallest = df:group_min_negative("team", "score")
+```
+
+### `df:group_max_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the maximum negative value, named `name`
+(default `"max_negative"`).
+
+```lua
+local largest = df:group_max_negative("team", "score")
+```
+
+### `df:group_min_abs(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the minimum absolute value, named `name`
+(default `"min_abs"`).
+
+```lua
+local smallest = df:group_min_abs("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

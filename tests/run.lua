@@ -10693,6 +10693,61 @@ test("grouped conditional means reject invalid arguments", function()
     "closed group_mean_abs error")
 end)
 
+test("grouped conditional extrema select signs and magnitudes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,v\na,-2\na,3\nb,4\nb,5\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local methods = {
+    group_min_positive = "min_positive",
+    group_max_positive = "max_positive",
+    group_min_negative = "min_negative",
+    group_max_negative = "max_negative",
+    group_min_abs = "min_abs",
+  }
+  local expected = {
+    min_positive = { a = 3, b = 4 },
+    max_positive = { a = 3, b = 5 },
+    min_negative = { a = -2 },
+    max_negative = { a = -2 },
+    min_abs = { a = 2, b = 4 },
+  }
+  for method, output in pairs(methods) do
+    local grouped = df[method](df, "g", "v")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = expected[output][row.g]
+      if want == nil then
+        eq(row[output], polars.null, method .. " for " .. row.g)
+      else
+        eq(row[output], want, method .. " for " .. row.g)
+      end
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped conditional extrema reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_min_positive", "group_max_positive",
+      "group_min_negative", "group_max_negative", "group_min_abs" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "score", "team") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("collides", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_min_abs("team", "score") end)
+  eq(ok, false, "closed group_min_abs accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_min_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

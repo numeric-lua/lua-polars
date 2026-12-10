@@ -1517,6 +1517,34 @@ do
   check(odd.red == 8 and odd.blue == 5, "unexpected group_mean_odd")
 end
 do
+  local function extrema_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local min_positive = extrema_for("group_min_positive", "min_positive")
+  check(min_positive.red == 7 and min_positive.blue == 5,
+    "unexpected group_min_positive")
+  local max_positive = extrema_for("group_max_positive", "max_positive")
+  check(max_positive.red == 10 and max_positive.blue == 12,
+    "unexpected group_max_positive")
+  local min_negative = extrema_for("group_min_negative", "min_negative")
+  check(min_negative.red == polars.null and
+    min_negative.blue == polars.null,
+    "unexpected group_min_negative")
+  local max_negative = extrema_for("group_max_negative", "max_negative")
+  check(max_negative.red == polars.null and
+    max_negative.blue == polars.null,
+    "unexpected group_max_negative")
+  local min_abs = extrema_for("group_min_abs", "min_abs")
+  check(min_abs.red == 7 and min_abs.blue == 5,
+    "unexpected group_min_abs")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

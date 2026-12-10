@@ -7001,6 +7001,45 @@ function DataFrame:group_mean_odd(keys, column, name)
     "group_mean_odd", name)
 end
 
+-- Groups numeric rows and appends the minimum positive value.
+function DataFrame:group_min_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MIN(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "min_positive", "group_min_positive", name)
+end
+
+-- Groups numeric rows and appends the maximum positive value.
+function DataFrame:group_max_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MAX(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "max_positive", "group_max_positive", name)
+end
+
+-- Groups numeric rows and appends the minimum negative value.
+function DataFrame:group_min_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MIN(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "min_negative", "group_min_negative", name)
+end
+
+-- Groups numeric rows and appends the maximum negative value.
+function DataFrame:group_max_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MAX(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "max_negative", "group_max_negative", name)
+end
+
+-- Groups numeric rows and appends the minimum absolute value.
+function DataFrame:group_min_abs(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "MIN(ABS(" .. quote_identifier(source) .. "))"
+  end, "min_abs", "group_min_abs", name)
+end
+
 local function group_text(self, keys, column, expression, default, label, name)
   keys = group_keys(self, keys, label)
   if type(column) ~= "string" or column == "" then

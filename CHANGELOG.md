@@ -319,6 +319,19 @@
 - `./scripts/test.sh` passes 413 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped conditional extrema additions:
+  - `df:group_min_positive(keys, column [, name])` and
+    `df:group_max_positive(keys, column [, name])`;
+  - `df:group_min_negative(keys, column [, name])` and
+    `df:group_max_negative(keys, column [, name])`;
+  - `df:group_min_abs(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 415 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 
