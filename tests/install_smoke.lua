@@ -1430,6 +1430,15 @@ do
   check(row_tools:sum_odd("score") == 21, "unexpected sum_odd")
 end
 do
+  check(row_tools:mean_positive("score") == 8.6,
+    "unexpected mean_positive")
+  check(row_tools:mean_negative("score") == polars.null,
+    "unexpected mean_negative")
+  check(row_tools:mean_abs("score") == 8.6, "unexpected mean_abs")
+  check(row_tools:mean_even("score") == 11, "unexpected mean_even")
+  check(row_tools:mean_odd("score") == 7, "unexpected mean_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

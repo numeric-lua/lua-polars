@@ -130,7 +130,8 @@ end
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`sum_positive`/`sum_negative`/`sum_abs`/
-  `sum_even`/`sum_odd`/`mean`/`std`/`var`/`min`/`max`/`median`/
+  `sum_even`/`sum_odd`/`mean`/`mean_positive`/`mean_negative`/`mean_abs`/
+  `mean_even`/`mean_odd`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
@@ -554,6 +555,11 @@ df:sum_abs("score")
 df:sum_even("score")
 df:sum_odd("score")
 df:mean("score")
+df:mean_positive("score")
+df:mean_negative("score")
+df:mean_abs("score")
+df:mean_even("score")
+df:mean_odd("score")
 df:std("score")
 df:var("score")
 df:min("score")

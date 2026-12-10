@@ -2167,6 +2167,48 @@ returns `polars.null`.
 local average = df:mean("score")
 ```
 
+### `df:mean_positive(column) -> number|nil`
+
+Returns the mean of positive values; `polars.null` when none are present.
+
+```lua
+local average = df:mean_positive("score")
+```
+
+### `df:mean_negative(column) -> number|nil`
+
+Returns the mean of negative values; `polars.null` when none are present.
+
+```lua
+local average = df:mean_negative("score")
+```
+
+### `df:mean_abs(column) -> number|nil`
+
+Returns the mean of absolute values.
+
+```lua
+local average = df:mean_abs("score")
+```
+
+### `df:mean_even(column) -> number|nil`
+
+Returns the mean of even integer values; `polars.null` when none are present.
+
+```lua
+local average = df:mean_even("score")
+```
+
+### `df:mean_odd(column) -> number|nil`
+
+Returns the mean of odd integer values; `polars.null` when none are present.
+
+```lua
+local average = df:mean_odd("score")
+```
+
+Non-numeric columns, non-integer parity inputs, and closed frames are errors.
+
 ### `df:min(column) -> value|nil`
 
 Returns the scalar minimum of one orderable column, including string columns.

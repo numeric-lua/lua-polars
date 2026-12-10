@@ -2499,6 +2499,53 @@ function DataFrame:sum_odd(column)
   return sum_parity(self, column, "<> 0", "sum_odd")
 end
 
+local function mean_expression(self, column, expression, label)
+  local source = numeric_column_name(self, column, label)
+  return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..
+    " AS value FROM df")
+end
+
+-- Scalar mean of positive values; null when none are present.
+function DataFrame:mean_positive(column)
+  return mean_expression(self, column, function(quoted)
+    return "AVG(CASE WHEN " .. quoted .. " > 0 THEN " .. quoted .. " END)"
+  end, "mean_positive")
+end
+
+-- Scalar mean of negative values; null when none are present.
+function DataFrame:mean_negative(column)
+  return mean_expression(self, column, function(quoted)
+    return "AVG(CASE WHEN " .. quoted .. " < 0 THEN " .. quoted .. " END)"
+  end, "mean_negative")
+end
+
+-- Scalar mean of absolute numeric values.
+function DataFrame:mean_abs(column)
+  return mean_expression(self, column, function(quoted)
+    return "AVG(ABS(" .. quoted .. "))"
+  end, "mean_abs")
+end
+
+local function mean_parity(self, column, remainder, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  return query_value(self, "SELECT AVG(CASE WHEN " ..
+    quote_identifier(source) .. " % 2 " .. remainder .. " THEN " ..
+    quote_identifier(source) .. " END) AS value FROM df")
+end
+
+-- Scalar mean of even integer values; null when none are present.
+function DataFrame:mean_even(column)
+  return mean_parity(self, column, "= 0", "mean_even")
+end
+
+-- Scalar mean of odd integer values; null when none are present.
+function DataFrame:mean_odd(column)
+  return mean_parity(self, column, "<> 0", "mean_odd")
+end
+
 -- Scalar mean of a numeric column; null when no values are present.
 function DataFrame:mean(column)
   return aggregate_value(self, column, "AVG", "mean")
