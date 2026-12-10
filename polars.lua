@@ -6951,6 +6951,56 @@ function DataFrame:group_sum_odd(keys, column, name)
     "group_sum_odd", name)
 end
 
+-- Groups numeric rows and appends the mean of positive values.
+function DataFrame:group_mean_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "AVG(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "mean_positive", "group_mean_positive", name)
+end
+
+-- Groups numeric rows and appends the mean of negative values.
+function DataFrame:group_mean_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "AVG(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "mean_negative", "group_mean_negative", name)
+end
+
+-- Groups numeric rows and appends the mean of absolute values.
+function DataFrame:group_mean_abs(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "AVG(ABS(" .. quote_identifier(source) .. "))"
+  end, "mean_abs", "group_mean_abs", name)
+end
+
+local function group_mean_parity(self, keys, column, remainder, default, label,
+    name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  name = group_output_name(keys, name, default, label)
+  local quoted = quote_identifier(source)
+  return self:group_by(keys, {
+    "AVG(CASE WHEN " .. quoted .. " % 2 " .. remainder .. " THEN " ..
+      quoted .. " END) AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups integer rows and appends the mean of even values.
+function DataFrame:group_mean_even(keys, column, name)
+  return group_mean_parity(self, keys, column, "= 0", "mean_even",
+    "group_mean_even", name)
+end
+
+-- Groups integer rows and appends the mean of odd values.
+function DataFrame:group_mean_odd(keys, column, name)
+  return group_mean_parity(self, keys, column, "<> 0", "mean_odd",
+    "group_mean_odd", name)
+end
+
 local function group_text(self, keys, column, expression, default, label, name)
   keys = group_keys(self, keys, label)
   if type(column) ~= "string" or column == "" then

@@ -1492,6 +1492,31 @@ do
   check(odd.red == 16 and odd.blue == 5, "unexpected group_sum_odd")
 end
 do
+  local function means_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = means_for("group_mean_positive", "mean_positive")
+  check(math.abs(positive.red - 26 / 3) < 1e-12 and
+    positive.blue == 8.5, "unexpected group_mean_positive")
+  local negative = means_for("group_mean_negative", "mean_negative")
+  check(negative.red == polars.null and negative.blue == polars.null,
+    "unexpected group_mean_negative")
+  local absolute = means_for("group_mean_abs", "mean_abs")
+  check(math.abs(absolute.red - 26 / 3) < 1e-12 and
+    absolute.blue == 8.5, "unexpected group_mean_abs")
+  local even = means_for("group_mean_even", "mean_even")
+  check(even.red == 10 and even.blue == 12,
+    "unexpected group_mean_even")
+  local odd = means_for("group_mean_odd", "mean_odd")
+  check(odd.red == 8 and odd.blue == 5, "unexpected group_mean_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

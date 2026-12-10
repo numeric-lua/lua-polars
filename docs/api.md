@@ -2072,6 +2072,51 @@ Groups integer rows and appends the sum of odd values, named `name` (default
 local totals = df:group_sum_odd("team", "score")
 ```
 
+### `df:group_mean_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the mean of positive values, named `name`
+(default `"mean_positive"`).
+
+```lua
+local averages = df:group_mean_positive("team", "score")
+```
+
+### `df:group_mean_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the mean of negative values, named `name`
+(default `"mean_negative"`).
+
+```lua
+local averages = df:group_mean_negative("team", "score")
+```
+
+### `df:group_mean_abs(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the mean of absolute values, named `name`
+(default `"mean_abs"`).
+
+```lua
+local averages = df:group_mean_abs("team", "score")
+```
+
+### `df:group_mean_even(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the mean of even values, named `name` (default
+`"mean_even"`).
+
+```lua
+local averages = df:group_mean_even("team", "score")
+```
+
+### `df:group_mean_odd(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the mean of odd values, named `name` (default
+`"mean_odd"`).
+
+```lua
+local averages = df:group_mean_odd("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

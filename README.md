@@ -226,7 +226,9 @@ end
   `group_first`/`group_last`/`group_any`/`group_all`/`group_count_true`/
   `group_count_false`/`group_quantile`/`group_q1`/`group_q3`/`group_iqr`/
   `group_range`/`group_sum_positive`/`group_sum_negative`/`group_sum_abs`/
-  `group_sum_even`/`group_sum_odd`/`group_min_text`/`group_max_text`/
+  `group_sum_even`/`group_sum_odd`/`group_mean_positive`/
+  `group_mean_negative`/`group_mean_abs`/`group_mean_even`/`group_mean_odd`/
+  `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
   and with-columns that preserve column order
@@ -1006,6 +1008,11 @@ df:group_sum_negative("team", "score")
 df:group_sum_abs("team", "score")
 df:group_sum_even("team", "score")
 df:group_sum_odd("team", "score")
+df:group_mean_positive("team", "score")
+df:group_mean_negative("team", "score")
+df:group_mean_abs("team", "score")
+df:group_mean_even("team", "score")
+df:group_mean_odd("team", "score")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")
