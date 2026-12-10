@@ -10531,6 +10531,47 @@ test("conditional deviation helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed std_abs error")
 end)
 
+test("conditional median helpers select signs and parity", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:median_positive("v"), 3.5)
+  eq(df:median_negative("v"), -2)
+  eq(df:median_abs("v"), 2.5)
+  eq(df:median_even("v"), 0)
+  eq(df:median_odd("v"), 3)
+  df:close()
+end)
+
+test("conditional median helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "median_positive", "median_negative",
+      "median_abs", "median_even", "median_odd" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "median_even", "median_odd" }) do
+    local ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:median_abs("score") end)
+  eq(ok, false, "closed median_abs accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed median_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

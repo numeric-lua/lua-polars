@@ -1459,6 +1459,15 @@ do
   check(row_tools:std_abs("score") > 0, "unexpected std_abs")
 end
 do
+  check(row_tools:median_positive("score") == 9,
+    "unexpected median_positive")
+  check(row_tools:median_negative("score") == polars.null,
+    "unexpected median_negative")
+  check(row_tools:median_abs("score") == 9, "unexpected median_abs")
+  check(row_tools:median_even("score") == 11, "unexpected median_even")
+  check(row_tools:median_odd("score") == 7, "unexpected median_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

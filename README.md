@@ -134,6 +134,7 @@ end
   `mean_even`/`mean_odd`/`min_positive`/`max_positive`/`min_negative`/
   `max_negative`/`min_abs`/`std`/`var`/`std_positive`/`var_positive`/
   `std_negative`/`var_negative`/`std_abs`/`min`/`max`/`median`/
+  `median_positive`/`median_negative`/`median_abs`/`median_even`/`median_odd`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
@@ -577,6 +578,11 @@ df:var("score")
 df:min("score")
 df:max("score")
 df:median("score")
+df:median_positive("score")
+df:median_negative("score")
+df:median_abs("score")
+df:median_even("score")
+df:median_odd("score")
 df:quantile("score", 0.5)
 df:percentile("score", 0.5)
 df:q1("score")

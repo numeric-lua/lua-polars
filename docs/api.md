@@ -2349,6 +2349,48 @@ Returns the median of one orderable column. No values returns `polars.null`.
 local middle = df:median("score")
 ```
 
+### `df:median_positive(column) -> number|nil`
+
+Returns the median of positive values; `polars.null` when none are present.
+
+```lua
+local middle = df:median_positive("score")
+```
+
+### `df:median_negative(column) -> number|nil`
+
+Returns the median of negative values; `polars.null` when none are present.
+
+```lua
+local middle = df:median_negative("score")
+```
+
+### `df:median_abs(column) -> number|nil`
+
+Returns the median of absolute values.
+
+```lua
+local middle = df:median_abs("score")
+```
+
+### `df:median_even(column) -> number|nil`
+
+Returns the median of even integer values; `polars.null` when none are present.
+
+```lua
+local middle = df:median_even("score")
+```
+
+### `df:median_odd(column) -> number|nil`
+
+Returns the median of odd integer values; `polars.null` when none are present.
+
+```lua
+local middle = df:median_odd("score")
+```
+
+Non-numeric columns, non-integer parity inputs, and closed frames are errors.
+
 ### `df:quantile(column, probability) -> number|nil`
 
 Returns the continuous quantile for a probability in `[0, 1]` for one numeric
