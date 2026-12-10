@@ -227,6 +227,19 @@
 - `./scripts/test.sh` passes 397 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five delimiter-removal additions:
+  - `df:remove_commas(column [, name])`,
+    `df:remove_colons(column [, name])`, and
+    `df:remove_semicolons(column [, name])`;
+  - `df:remove_quotes(column [, name])` and
+    `df:remove_parentheses(column [, name])`;
+- these additions reuse the existing SQL entry point, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 399 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

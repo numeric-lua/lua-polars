@@ -178,6 +178,8 @@ end
   `quote_str`/`parenthesize`/`remove_spaces`/`remove_tabs`/
   `remove_newlines`/`remove_carriage_returns`/`remove_whitespace`/
   `remove_hyphens`/`remove_underscores`/`remove_dots`/`remove_slashes`/
+  `remove_commas`/`remove_colons`/`remove_semicolons`/`remove_quotes`/
+  `remove_parentheses`/
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
@@ -829,6 +831,11 @@ df:remove_underscores("name")
 df:remove_dots("name")
 df:remove_slashes("name")
 df:remove_backslashes("name")
+df:remove_commas("name")
+df:remove_colons("name")
+df:remove_semicolons("name")
+df:remove_quotes("name")
+df:remove_parentheses("name")
 df:before("name", "-")
 df:after("name", "-")
 df:before_last("name", "-")

@@ -4216,6 +4216,43 @@ function DataFrame:remove_backslashes(column, name)
   return remove_character(self, column, "\\", "remove_backslashes", name)
 end
 
+-- Removes commas from a string column.
+function DataFrame:remove_commas(column, name)
+  return remove_character(self, column, ",", "remove_commas", name)
+end
+
+-- Removes colons from a string column.
+function DataFrame:remove_colons(column, name)
+  return remove_character(self, column, ":", "remove_colons", name)
+end
+
+-- Removes semicolons from a string column.
+function DataFrame:remove_semicolons(column, name)
+  return remove_character(self, column, ";", "remove_semicolons", name)
+end
+
+-- Removes single and double quotes from a string column.
+function DataFrame:remove_quotes(column, name)
+  local source = string_marker_column(self, column, "remove_quotes")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "'", '"' }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_quotes character") .. ", '')"
+  end
+  return append_expression(self, name, expression, "remove_quotes")
+end
+
+-- Removes opening and closing parentheses from a string column.
+function DataFrame:remove_parentheses(column, name)
+  local source = string_marker_column(self, column, "remove_parentheses")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "(", ")" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_parentheses character") .. ", '')"
+  end
+  return append_expression(self, name, expression, "remove_parentheses")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

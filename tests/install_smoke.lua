@@ -1414,6 +1414,15 @@ do
   end
 end
 do
+  for _, method in ipairs({ "remove_commas", "remove_colons",
+      "remove_semicolons", "remove_quotes", "remove_parentheses" }) do
+    local cleared = row_tools[method](row_tools, "name")
+    check(cleared:to_table()[1][method] == "ana",
+      "unexpected " .. method)
+    cleared:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

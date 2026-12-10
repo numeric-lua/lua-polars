@@ -4111,6 +4111,47 @@ Removes backslashes, named `name` (default `"remove_backslashes"`).
 local compact = df:remove_backslashes("name")
 ```
 
+### `df:remove_commas(column [, name]) -> DataFrame`
+
+Removes commas, named `name` (default `"remove_commas"`).
+
+```lua
+local compact = df:remove_commas("name")
+```
+
+### `df:remove_colons(column [, name]) -> DataFrame`
+
+Removes colons, named `name` (default `"remove_colons"`).
+
+```lua
+local compact = df:remove_colons("name")
+```
+
+### `df:remove_semicolons(column [, name]) -> DataFrame`
+
+Removes semicolons, named `name` (default `"remove_semicolons"`).
+
+```lua
+local compact = df:remove_semicolons("name")
+```
+
+### `df:remove_quotes(column [, name]) -> DataFrame`
+
+Removes single and double quotes, named `name` (default `"remove_quotes"`).
+
+```lua
+local compact = df:remove_quotes("name")
+```
+
+### `df:remove_parentheses(column [, name]) -> DataFrame`
+
+Removes opening and closing parentheses, named `name` (default
+`"remove_parentheses"`).
+
+```lua
+local compact = df:remove_parentheses("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 
