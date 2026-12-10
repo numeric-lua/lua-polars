@@ -7040,6 +7040,56 @@ function DataFrame:group_min_abs(keys, column, name)
   end, "min_abs", "group_min_abs", name)
 end
 
+-- Groups numeric rows and appends the median of positive values.
+function DataFrame:group_median_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MEDIAN(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "median_positive", "group_median_positive", name)
+end
+
+-- Groups numeric rows and appends the median of negative values.
+function DataFrame:group_median_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MEDIAN(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "median_negative", "group_median_negative", name)
+end
+
+-- Groups numeric rows and appends the median of absolute values.
+function DataFrame:group_median_abs(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "MEDIAN(ABS(" .. quote_identifier(source) .. "))"
+  end, "median_abs", "group_median_abs", name)
+end
+
+local function group_median_parity(self, keys, column, remainder, default,
+    label, name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  name = group_output_name(keys, name, default, label)
+  local quoted = quote_identifier(source)
+  return self:group_by(keys, {
+    "MEDIAN(CASE WHEN " .. quoted .. " % 2 " .. remainder .. " THEN " ..
+      quoted .. " END) AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups integer rows and appends the median of even values.
+function DataFrame:group_median_even(keys, column, name)
+  return group_median_parity(self, keys, column, "= 0", "median_even",
+    "group_median_even", name)
+end
+
+-- Groups integer rows and appends the median of odd values.
+function DataFrame:group_median_odd(keys, column, name)
+  return group_median_parity(self, keys, column, "<> 0", "median_odd",
+    "group_median_odd", name)
+end
+
 local function group_text(self, keys, column, expression, default, label, name)
   keys = group_keys(self, keys, label)
   if type(column) ~= "string" or column == "" then

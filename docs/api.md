@@ -2162,6 +2162,51 @@ Groups numeric rows and appends the minimum absolute value, named `name`
 local smallest = df:group_min_abs("team", "score")
 ```
 
+### `df:group_median_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the median of positive values, named `name`
+(default `"median_positive"`).
+
+```lua
+local middles = df:group_median_positive("team", "score")
+```
+
+### `df:group_median_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the median of negative values, named `name`
+(default `"median_negative"`).
+
+```lua
+local middles = df:group_median_negative("team", "score")
+```
+
+### `df:group_median_abs(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the median of absolute values, named `name`
+(default `"median_abs"`).
+
+```lua
+local middles = df:group_median_abs("team", "score")
+```
+
+### `df:group_median_even(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the median of even values, named `name`
+(default `"median_even"`).
+
+```lua
+local middles = df:group_median_even("team", "score")
+```
+
+### `df:group_median_odd(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the median of odd values, named `name`
+(default `"median_odd"`).
+
+```lua
+local middles = df:group_median_odd("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

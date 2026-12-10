@@ -1545,6 +1545,31 @@ do
     "unexpected group_min_abs")
 end
 do
+  local function medians_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = medians_for("group_median_positive", "median_positive")
+  check(positive.red == 9 and positive.blue == 8.5,
+    "unexpected group_median_positive")
+  local negative = medians_for("group_median_negative", "median_negative")
+  check(negative.red == polars.null and negative.blue == polars.null,
+    "unexpected group_median_negative")
+  local absolute = medians_for("group_median_abs", "median_abs")
+  check(absolute.red == 9 and absolute.blue == 8.5,
+    "unexpected group_median_abs")
+  local even = medians_for("group_median_even", "median_even")
+  check(even.red == 10 and even.blue == 12,
+    "unexpected group_median_even")
+  local odd = medians_for("group_median_odd", "median_odd")
+  check(odd.red == 8 and odd.blue == 5, "unexpected group_median_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

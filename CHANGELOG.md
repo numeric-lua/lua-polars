@@ -332,6 +332,19 @@
 - `./scripts/test.sh` passes 415 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped conditional median additions:
+  - `df:group_median_positive(keys, column [, name])` and
+    `df:group_median_negative(keys, column [, name])`;
+  - `df:group_median_abs(keys, column [, name])`;
+  - `df:group_median_even(keys, column [, name])` and
+    `df:group_median_odd(keys, column [, name])` for integer columns;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, and closed
+  frames;
+- `./scripts/test.sh` passes 417 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 
