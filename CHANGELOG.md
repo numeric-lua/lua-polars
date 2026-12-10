@@ -262,6 +262,16 @@
 - `./scripts/test.sh` passes 403 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five conditional extrema additions:
+  - `df:min_positive(column)` and `df:max_positive(column)`;
+  - `df:min_negative(column)` and `df:max_negative(column)`;
+  - `df:min_abs(column)`;
+- these additions reuse existing SQL aggregates, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric or unknown columns and closed frames;
+- `./scripts/test.sh` passes 405 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

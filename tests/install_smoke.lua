@@ -1439,6 +1439,15 @@ do
   check(row_tools:mean_odd("score") == 7, "unexpected mean_odd")
 end
 do
+  check(row_tools:min_positive("score") == 5, "unexpected min_positive")
+  check(row_tools:max_positive("score") == 12, "unexpected max_positive")
+  check(row_tools:min_negative("score") == polars.null,
+    "unexpected min_negative")
+  check(row_tools:max_negative("score") == polars.null,
+    "unexpected max_negative")
+  check(row_tools:min_abs("score") == 5, "unexpected min_abs")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

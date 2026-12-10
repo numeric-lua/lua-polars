@@ -10461,6 +10461,39 @@ test("conditional mean helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed mean_abs error")
 end)
 
+test("conditional extrema helpers select signs and absolute values", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:min_positive("v"), 3)
+  eq(df:max_positive("v"), 4)
+  eq(df:min_negative("v"), -2)
+  eq(df:max_negative("v"), -2)
+  eq(df:min_abs("v"), 0)
+  df:close()
+end)
+
+test("conditional extrema helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "min_positive", "max_positive", "min_negative",
+      "max_negative", "min_abs" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:min_abs("score") end)
+  eq(ok, false, "closed min_abs accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed min_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

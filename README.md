@@ -131,7 +131,8 @@ end
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`sum_positive`/`sum_negative`/`sum_abs`/
   `sum_even`/`sum_odd`/`mean`/`mean_positive`/`mean_negative`/`mean_abs`/
-  `mean_even`/`mean_odd`/`std`/`var`/`min`/`max`/`median`/
+  `mean_even`/`mean_odd`/`min_positive`/`max_positive`/`min_negative`/
+  `max_negative`/`min_abs`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
@@ -560,6 +561,11 @@ df:mean_negative("score")
 df:mean_abs("score")
 df:mean_even("score")
 df:mean_odd("score")
+df:min_positive("score")
+df:max_positive("score")
+df:min_negative("score")
+df:max_negative("score")
+df:min_abs("score")
 df:std("score")
 df:var("score")
 df:min("score")

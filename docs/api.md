@@ -2209,6 +2209,48 @@ local average = df:mean_odd("score")
 
 Non-numeric columns, non-integer parity inputs, and closed frames are errors.
 
+### `df:min_positive(column) -> number|nil`
+
+Returns the smallest positive value; `polars.null` when none are present.
+
+```lua
+local smallest = df:min_positive("score")
+```
+
+### `df:max_positive(column) -> number|nil`
+
+Returns the largest positive value; `polars.null` when none are present.
+
+```lua
+local largest = df:max_positive("score")
+```
+
+### `df:min_negative(column) -> number|nil`
+
+Returns the smallest negative value; `polars.null` when none are present.
+
+```lua
+local smallest = df:min_negative("score")
+```
+
+### `df:max_negative(column) -> number|nil`
+
+Returns the largest negative value; `polars.null` when none are present.
+
+```lua
+local largest = df:max_negative("score")
+```
+
+### `df:min_abs(column) -> number|nil`
+
+Returns the smallest absolute value; `polars.null` when no values are present.
+
+```lua
+local smallest = df:min_abs("score")
+```
+
+Non-numeric or unknown columns and closed frames are errors.
+
 ### `df:min(column) -> value|nil`
 
 Returns the scalar minimum of one orderable column, including string columns.

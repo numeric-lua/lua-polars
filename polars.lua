@@ -2546,6 +2546,47 @@ function DataFrame:mean_odd(column)
   return mean_parity(self, column, "<> 0", "mean_odd")
 end
 
+local function extreme_expression(self, column, expression, label)
+  local source = numeric_column_name(self, column, label)
+  return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..
+    " AS value FROM df")
+end
+
+-- Scalar minimum positive value; null when none are present.
+function DataFrame:min_positive(column)
+  return extreme_expression(self, column, function(quoted)
+    return "MIN(CASE WHEN " .. quoted .. " > 0 THEN " .. quoted .. " END)"
+  end, "min_positive")
+end
+
+-- Scalar maximum positive value; null when none are present.
+function DataFrame:max_positive(column)
+  return extreme_expression(self, column, function(quoted)
+    return "MAX(CASE WHEN " .. quoted .. " > 0 THEN " .. quoted .. " END)"
+  end, "max_positive")
+end
+
+-- Scalar minimum negative value; null when none are present.
+function DataFrame:min_negative(column)
+  return extreme_expression(self, column, function(quoted)
+    return "MIN(CASE WHEN " .. quoted .. " < 0 THEN " .. quoted .. " END)"
+  end, "min_negative")
+end
+
+-- Scalar maximum negative value; null when none are present.
+function DataFrame:max_negative(column)
+  return extreme_expression(self, column, function(quoted)
+    return "MAX(CASE WHEN " .. quoted .. " < 0 THEN " .. quoted .. " END)"
+  end, "max_negative")
+end
+
+-- Scalar minimum absolute value; null when no values are present.
+function DataFrame:min_abs(column)
+  return extreme_expression(self, column, function(quoted)
+    return "MIN(ABS(" .. quoted .. "))"
+  end, "min_abs")
+end
+
 -- Scalar mean of a numeric column; null when no values are present.
 function DataFrame:mean(column)
   return aggregate_value(self, column, "AVG", "mean")
