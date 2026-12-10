@@ -10378,6 +10378,47 @@ test("punctuation removal helpers strip delimiters safely", function()
   truthy(tostring(err):find("closed", 1, true), "closed remove_quotes error")
 end)
 
+test("conditional sum helpers aggregate signs and parity", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:sum_positive("v"), 7)
+  eq(df:sum_negative("v"), -2)
+  eq(df:sum_abs("v"), 9)
+  eq(df:sum_even("v"), 2)
+  eq(df:sum_odd("v"), 3)
+  df:close()
+end)
+
+test("conditional sum helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "sum_positive", "sum_negative", "sum_abs",
+      "sum_even", "sum_odd" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "sum_even", "sum_odd" }) do
+    local ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:sum_abs("score") end)
+  eq(ok, false, "closed sum_abs accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed sum_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

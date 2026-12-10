@@ -2114,6 +2114,50 @@ unsupported dtype is reported by Polars.
 local total = df:sum("score")
 ```
 
+### `df:sum_positive(column) -> number|nil`
+
+Returns the sum of values greater than zero; other values and nulls contribute
+zero.
+
+```lua
+local total = df:sum_positive("score")
+```
+
+### `df:sum_negative(column) -> number|nil`
+
+Returns the sum of values less than zero; other values and nulls contribute
+zero.
+
+```lua
+local total = df:sum_negative("score")
+```
+
+### `df:sum_abs(column) -> number|nil`
+
+Returns the sum of absolute values.
+
+```lua
+local total = df:sum_abs("score")
+```
+
+### `df:sum_even(column) -> number|nil`
+
+Returns the sum of even integer values.
+
+```lua
+local total = df:sum_even("score")
+```
+
+### `df:sum_odd(column) -> number|nil`
+
+Returns the sum of odd integer values.
+
+```lua
+local total = df:sum_odd("score")
+```
+
+Non-numeric columns, non-integer parity inputs, and closed frames are errors.
+
 ### `df:mean(column) -> number|nil`
 
 Returns the scalar mean of one numeric column. Nulls are ignored; no values

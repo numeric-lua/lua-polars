@@ -240,6 +240,17 @@
 - `./scripts/test.sh` passes 399 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five conditional sum additions:
+  - `df:sum_positive(column)` and `df:sum_negative(column)`;
+  - `df:sum_abs(column)`;
+  - `df:sum_even(column)` and `df:sum_odd(column)` for integer columns;
+- these additions reuse existing SQL aggregates, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, and closed
+  frames;
+- `./scripts/test.sh` passes 401 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

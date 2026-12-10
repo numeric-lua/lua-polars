@@ -1423,6 +1423,13 @@ do
   end
 end
 do
+  check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
+  check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
+  check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")
+  check(row_tools:sum_even("score") == 22, "unexpected sum_even")
+  check(row_tools:sum_odd("score") == 21, "unexpected sum_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

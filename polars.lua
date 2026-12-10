@@ -2450,6 +2450,55 @@ function DataFrame:sum(column)
   return aggregate_value(self, column, "SUM", "sum")
 end
 
+local function sum_expression(self, column, expression, label)
+  local source = numeric_column_name(self, column, label)
+  return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..
+    " AS value FROM df")
+end
+
+-- Scalar sum of positive values; nulls and non-positive values contribute 0.
+function DataFrame:sum_positive(column)
+  return sum_expression(self, column, function(quoted)
+    return "SUM(CASE WHEN " .. quoted .. " > 0 THEN " .. quoted ..
+      " ELSE 0 END)"
+  end, "sum_positive")
+end
+
+-- Scalar sum of negative values; nulls and non-negative values contribute 0.
+function DataFrame:sum_negative(column)
+  return sum_expression(self, column, function(quoted)
+    return "SUM(CASE WHEN " .. quoted .. " < 0 THEN " .. quoted ..
+      " ELSE 0 END)"
+  end, "sum_negative")
+end
+
+-- Scalar sum of absolute numeric values.
+function DataFrame:sum_abs(column)
+  return sum_expression(self, column, function(quoted)
+    return "SUM(ABS(" .. quoted .. "))"
+  end, "sum_abs")
+end
+
+local function sum_parity(self, column, remainder, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  return query_value(self, "SELECT SUM(CASE WHEN " .. quote_identifier(source) ..
+    " % 2 " .. remainder .. " THEN " .. quote_identifier(source) ..
+    " ELSE 0 END) AS value FROM df")
+end
+
+-- Scalar sum of even integer values.
+function DataFrame:sum_even(column)
+  return sum_parity(self, column, "= 0", "sum_even")
+end
+
+-- Scalar sum of odd integer values.
+function DataFrame:sum_odd(column)
+  return sum_parity(self, column, "<> 0", "sum_odd")
+end
+
 -- Scalar mean of a numeric column; null when no values are present.
 function DataFrame:mean(column)
   return aggregate_value(self, column, "AVG", "mean")

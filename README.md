@@ -129,7 +129,8 @@ end
   `has_datetime_string`)
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
-  checks, scalar `count`/`sum`/`mean`/`std`/`var`/`min`/`max`/`median`/
+  checks, scalar `count`/`sum`/`sum_positive`/`sum_negative`/`sum_abs`/
+  `sum_even`/`sum_odd`/`mean`/`std`/`var`/`min`/`max`/`median`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`count_blank`/`count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
@@ -547,6 +548,11 @@ df:shrink_to_fit()
 df:count()
 df:count("score")
 df:sum("score")
+df:sum_positive("score")
+df:sum_negative("score")
+df:sum_abs("score")
+df:sum_even("score")
+df:sum_odd("score")
 df:mean("score")
 df:std("score")
 df:var("score")
