@@ -7524,6 +7524,47 @@ function DataFrame:group_has_ends_with(keys, column, suffix, name)
   end, "has_ends_with", "group_has_ends_with", name)
 end
 
+-- Groups text rows and marks groups matching a regular expression.
+function DataFrame:group_has_regex(keys, column, pattern, name)
+  return group_has_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "has_regex", "group_has_regex", name)
+end
+
+-- Groups text rows and marks groups with integer-shaped values.
+function DataFrame:group_has_integer_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[+-]?[0-9]+$') THEN 1 ELSE 0 END) = 1"
+  end, "has_integer_string", "group_has_integer_string", name)
+end
+
+-- Groups text rows and marks groups with decimal-shaped values.
+function DataFrame:group_has_decimal_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$') THEN 1 ELSE 0 END) = 1"
+  end, "has_decimal_string", "group_has_decimal_string", name)
+end
+
+-- Groups text rows and marks groups with hexadecimal values.
+function DataFrame:group_has_hex_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9A-Fa-f]+$') THEN 1 ELSE 0 END) = 1"
+  end, "has_hex_string", "group_has_hex_string", name)
+end
+
+-- Groups text rows and marks groups with UUID-shaped values.
+function DataFrame:group_has_uuid(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-" ..
+      "[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$') THEN 1 ELSE 0 END) = 1"
+  end, "has_uuid", "group_has_uuid", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

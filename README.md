@@ -245,7 +245,9 @@ end
   `group_count_has_lowercase`/`group_count_has_digit`/`group_has_positive`/
   `group_has_negative`/`group_has_zero`/`group_has_even`/`group_has_odd`/
   `group_has_blank`/`group_has_not_blank`/`group_has_contains`/
-  `group_has_starts_with`/`group_has_ends_with`/
+  `group_has_starts_with`/`group_has_ends_with`/`group_has_regex`/
+  `group_has_integer_string`/`group_has_decimal_string`/
+  `group_has_hex_string`/`group_has_uuid`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1081,6 +1083,11 @@ df:group_has_not_blank("team", "name")
 df:group_has_contains("team", "name", "a")
 df:group_has_starts_with("team", "name", "a")
 df:group_has_ends_with("team", "name", "a")
+df:group_has_regex("team", "name", "^a")
+df:group_has_integer_string("team", "name")
+df:group_has_decimal_string("team", "name")
+df:group_has_hex_string("team", "name")
+df:group_has_uuid("team", "name")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")

@@ -1769,6 +1769,36 @@ do
     "unexpected group_has_ends_with")
 end
 do
+  local function shape_presence_for(method, output, argument)
+    local grouped
+    if argument == nil then
+      grouped = row_tools[method](row_tools, "team", "name")
+    else
+      grouped = row_tools[method](row_tools, "team", "name", argument)
+    end
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local regex = shape_presence_for("group_has_regex", "has_regex", "^a")
+  check(regex.red == true and regex.blue == false,
+    "unexpected group_has_regex")
+  local outputs = {
+    group_has_integer_string = "has_integer_string",
+    group_has_decimal_string = "has_decimal_string",
+    group_has_hex_string = "has_hex_string",
+    group_has_uuid = "has_uuid",
+  }
+  for method, output in pairs(outputs) do
+    local values = shape_presence_for(method, output)
+    check(values.red == false and values.blue == false,
+      "unexpected " .. method)
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

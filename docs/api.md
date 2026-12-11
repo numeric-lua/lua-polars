@@ -2538,6 +2538,46 @@ Groups text rows and marks groups ending with a non-empty suffix.
 local marked = df:group_has_ends_with("team", "name", "a")
 ```
 
+### `df:group_has_regex(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups matching a non-empty regular expression.
+
+```lua
+local marked = df:group_has_regex("team", "name", "^a")
+```
+
+### `df:group_has_integer_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with integer-shaped values.
+
+```lua
+local marked = df:group_has_integer_string("team", "name")
+```
+
+### `df:group_has_decimal_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with decimal-shaped values.
+
+```lua
+local marked = df:group_has_decimal_string("team", "name")
+```
+
+### `df:group_has_hex_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with hexadecimal values.
+
+```lua
+local marked = df:group_has_hex_string("team", "name")
+```
+
+### `df:group_has_uuid(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with UUID-shaped values.
+
+```lua
+local marked = df:group_has_uuid("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

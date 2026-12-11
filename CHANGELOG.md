@@ -446,6 +446,18 @@
 - `./scripts/test.sh` passes 433 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped format-presence additions:
+  - `df:group_has_regex(keys, column, pattern [, name])`;
+  - `df:group_has_integer_string(keys, column [, name])` and
+    `df:group_has_decimal_string(keys, column [, name])`;
+  - `df:group_has_hex_string(keys, column [, name])` and
+    `df:group_has_uuid(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, empty patterns, and closed frames;
+- `./scripts/test.sh` passes 435 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

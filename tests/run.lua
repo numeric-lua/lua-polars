@@ -11246,6 +11246,63 @@ test("grouped text presence rejects invalid arguments", function()
     "closed group_has_blank error")
 end)
 
+test("grouped format presence marks shapes per group", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,-123\na,1.5\nb,deadBEEF\n" ..
+    "b,123e4567-e89b-12d3-a456-426614174000\nc,abc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_regex = {
+      output = "has_regex", argument = "^a",
+      a = false, b = false, c = true },
+    group_has_integer_string = {
+      output = "has_integer_string", a = true, b = false, c = false },
+    group_has_decimal_string = {
+      output = "has_decimal_string", a = true, b = false, c = false },
+    group_has_hex_string = {
+      output = "has_hex_string", a = false, b = true, c = true },
+    group_has_uuid = {
+      output = "has_uuid", a = false, b = true, c = false },
+  }
+  for method, wants in pairs(expected) do
+    local grouped
+    if wants.argument == nil then
+      grouped = df[method](df, "g", "s")
+    else
+      grouped = df[method](df, "g", "s", wants.argument)
+    end
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped format presence rejects invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_integer_string",
+      "group_has_decimal_string", "group_has_hex_string",
+      "group_has_uuid" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:group_has_regex("team", "name", "") end)
+  eq(ok, false, "group_has_regex accepted an empty pattern")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "group_has_regex pattern error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:group_has_uuid("team", "name") end)
+  eq(ok, false, "closed group_has_uuid accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_uuid error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
