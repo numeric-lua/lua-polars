@@ -1570,6 +1570,35 @@ do
   check(odd.red == 8 and odd.blue == 5, "unexpected group_median_odd")
 end
 do
+  local function deviations_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = deviations_for("group_std_positive", "std_positive")
+  local positive_variance = deviations_for("group_var_positive",
+    "var_positive")
+  for team, deviation in pairs(positive) do
+    check(math.abs(deviation * deviation - positive_variance[team]) < 1e-9,
+      "unexpected group_std_positive for " .. team)
+  end
+  local negative = deviations_for("group_std_negative", "std_negative")
+  check(negative.red == polars.null and negative.blue == polars.null,
+    "unexpected group_std_negative")
+  local negative_variance = deviations_for("group_var_negative",
+    "var_negative")
+  check(negative_variance.red == polars.null and
+    negative_variance.blue == polars.null,
+    "unexpected group_var_negative")
+  local absolute = deviations_for("group_std_abs", "std_abs")
+  check(absolute.red > 0 and absolute.blue > 0,
+    "unexpected group_std_abs")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

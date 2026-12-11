@@ -345,6 +345,18 @@
 - `./scripts/test.sh` passes 417 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped conditional deviation additions:
+  - `df:group_std_positive(keys, column [, name])` and
+    `df:group_var_positive(keys, column [, name])`;
+  - `df:group_std_negative(keys, column [, name])` and
+    `df:group_var_negative(keys, column [, name])`;
+  - `df:group_std_abs(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns and closed frames;
+- `./scripts/test.sh` passes 419 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

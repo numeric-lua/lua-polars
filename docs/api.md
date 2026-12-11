@@ -2207,6 +2207,51 @@ Groups integer rows and appends the median of odd values, named `name`
 local middles = df:group_median_odd("team", "score")
 ```
 
+### `df:group_std_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the positive sample standard deviation, named
+`name` (default `"std_positive"`).
+
+```lua
+local deviations = df:group_std_positive("team", "score")
+```
+
+### `df:group_var_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the positive sample variance, named `name`
+(default `"var_positive"`).
+
+```lua
+local variances = df:group_var_positive("team", "score")
+```
+
+### `df:group_std_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the negative sample standard deviation, named
+`name` (default `"std_negative"`).
+
+```lua
+local deviations = df:group_std_negative("team", "score")
+```
+
+### `df:group_var_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the negative sample variance, named `name`
+(default `"var_negative"`).
+
+```lua
+local variances = df:group_var_negative("team", "score")
+```
+
+### `df:group_std_abs(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the absolute sample standard deviation, named
+`name` (default `"std_abs"`).
+
+```lua
+local deviations = df:group_std_abs("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

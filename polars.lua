@@ -7090,6 +7090,45 @@ function DataFrame:group_median_odd(keys, column, name)
     "group_median_odd", name)
 end
 
+-- Groups numeric rows and appends the positive sample standard deviation.
+function DataFrame:group_std_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "STDDEV(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "std_positive", "group_std_positive", name)
+end
+
+-- Groups numeric rows and appends the positive sample variance.
+function DataFrame:group_var_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "VARIANCE(CASE WHEN " .. column .. " > 0 THEN " .. column .. " END)"
+  end, "var_positive", "group_var_positive", name)
+end
+
+-- Groups numeric rows and appends the negative sample standard deviation.
+function DataFrame:group_std_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "STDDEV(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "std_negative", "group_std_negative", name)
+end
+
+-- Groups numeric rows and appends the negative sample variance.
+function DataFrame:group_var_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "VARIANCE(CASE WHEN " .. column .. " < 0 THEN " .. column .. " END)"
+  end, "var_negative", "group_var_negative", name)
+end
+
+-- Groups numeric rows and appends the absolute sample standard deviation.
+function DataFrame:group_std_abs(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    return "STDDEV(ABS(" .. quote_identifier(source) .. "))"
+  end, "std_abs", "group_std_abs", name)
+end
+
 local function group_text(self, keys, column, expression, default, label, name)
   keys = group_keys(self, keys, label)
   if type(column) ~= "string" or column == "" then

@@ -10811,6 +10811,58 @@ test("grouped conditional medians reject invalid arguments", function()
     "closed group_median_abs error")
 end)
 
+test("grouped conditional deviations measure signs and magnitudes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,v\na,3\na,5\nb,-2\nb,-4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local methods = {
+    group_std_positive = "std_positive",
+    group_var_positive = "var_positive",
+    group_std_negative = "std_negative",
+    group_var_negative = "var_negative",
+    group_std_abs = "std_abs",
+  }
+  local expected = {
+    std_positive = { a = math.sqrt(2) },
+    var_positive = { a = 2 },
+    std_negative = { b = math.sqrt(2) },
+    var_negative = { b = 2 },
+    std_abs = { a = math.sqrt(2), b = math.sqrt(2) },
+  }
+  for method, output in pairs(methods) do
+    local grouped = df[method](df, "g", "v")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = expected[output][row.g]
+      if want == nil then
+        eq(row[output], polars.null, method .. " for " .. row.g)
+      else
+        truthy(math.abs(row[output] - want) < 1e-12,
+          method .. " for " .. row.g)
+      end
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped conditional deviations reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_std_positive", "group_var_positive",
+      "group_std_negative", "group_var_negative", "group_std_abs" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_std_abs("team", "score") end)
+  eq(ok, false, "closed group_std_abs accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_std_abs error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
