@@ -1657,6 +1657,22 @@ do
     "unexpected group_count_regex")
 end
 do
+  local outputs = {
+    group_count_integer_string = "count_integer_string",
+    group_count_decimal_string = "count_decimal_string",
+    group_count_hex_string = "count_hex_string",
+    group_count_uuid = "count_uuid",
+    group_count_email = "count_email",
+  }
+  for method, output in pairs(outputs) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == 0, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

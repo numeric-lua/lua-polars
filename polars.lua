@@ -7293,6 +7293,47 @@ function DataFrame:group_count_regex(keys, column, pattern, name)
   end, "count_regex", "group_count_regex", name)
 end
 
+-- Groups text rows and appends the count of integer-shaped values.
+function DataFrame:group_count_integer_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[+-]?[0-9]+$') THEN 1 ELSE 0 END)"
+  end, "count_integer_string", "group_count_integer_string", name)
+end
+
+-- Groups text rows and appends the count of decimal-shaped values.
+function DataFrame:group_count_decimal_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$') THEN 1 ELSE 0 END)"
+  end, "count_decimal_string", "group_count_decimal_string", name)
+end
+
+-- Groups text rows and appends the count of hexadecimal values.
+function DataFrame:group_count_hex_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9A-Fa-f]+$') THEN 1 ELSE 0 END)"
+  end, "count_hex_string", "group_count_hex_string", name)
+end
+
+-- Groups text rows and appends the count of UUID-shaped values.
+function DataFrame:group_count_uuid(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-" ..
+      "[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$') THEN 1 ELSE 0 END)"
+  end, "count_uuid", "group_count_uuid", name)
+end
+
+-- Groups text rows and appends the count of email-shaped values.
+function DataFrame:group_count_email(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[^@ ]+@[^@ ]+[.][^@ ]+$') THEN 1 ELSE 0 END)"
+  end, "count_email", "group_count_email", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

@@ -2338,6 +2338,46 @@ Groups text rows and appends the count matching a non-empty regular expression.
 local counts = df:group_count_regex("team", "name", "^a")
 ```
 
+### `df:group_count_integer_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of integer-shaped values.
+
+```lua
+local counts = df:group_count_integer_string("team", "name")
+```
+
+### `df:group_count_decimal_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of decimal-shaped values.
+
+```lua
+local counts = df:group_count_decimal_string("team", "name")
+```
+
+### `df:group_count_hex_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of hexadecimal values.
+
+```lua
+local counts = df:group_count_hex_string("team", "name")
+```
+
+### `df:group_count_uuid(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of UUID-shaped values.
+
+```lua
+local counts = df:group_count_uuid("team", "name")
+```
+
+### `df:group_count_email(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of email-shaped values.
+
+```lua
+local counts = df:group_count_email("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

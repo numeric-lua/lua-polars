@@ -382,6 +382,19 @@
 - `./scripts/test.sh` passes 423 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped format-count additions:
+  - `df:group_count_integer_string(keys, column [, name])` and
+    `df:group_count_decimal_string(keys, column [, name])`;
+  - `df:group_count_hex_string(keys, column [, name])`;
+  - `df:group_count_uuid(keys, column [, name])` and
+    `df:group_count_email(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 425 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 
