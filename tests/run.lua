@@ -11186,6 +11186,66 @@ test("grouped presence helpers reject invalid arguments", function()
     "closed group_has_zero error")
 end)
 
+test("grouped text presence marks blanks and patterns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,ana\na,\"\"\nb,bia\nb,caio\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_blank = {
+      output = "has_blank", a = true, b = false },
+    group_has_not_blank = {
+      output = "has_not_blank", a = true, b = true },
+    group_has_contains = {
+      output = "has_contains", argument = "a", a = true, b = true },
+    group_has_starts_with = {
+      output = "has_starts_with", argument = "a", a = true, b = false },
+    group_has_ends_with = {
+      output = "has_ends_with", argument = "o", a = false, b = true },
+  }
+  for method, wants in pairs(expected) do
+    local grouped
+    if wants.argument == nil then
+      grouped = df[method](df, "g", "s")
+    else
+      grouped = df[method](df, "g", "s", wants.argument)
+    end
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped text presence rejects invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_blank", "group_has_not_blank" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_has_contains",
+      "group_has_starts_with", "group_has_ends_with" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " literal error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_has_blank("team", "name") end)
+  eq(ok, false, "closed group_has_blank accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_blank error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

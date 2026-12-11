@@ -434,6 +434,18 @@
 - `./scripts/test.sh` passes 431 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped text presence additions:
+  - `df:group_has_blank(keys, column [, name])` and
+    `df:group_has_not_blank(keys, column [, name])`;
+  - `df:group_has_contains(keys, column, needle [, name])` and
+    `df:group_has_starts_with(keys, column, prefix [, name])`;
+  - `df:group_has_ends_with(keys, column, suffix [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, empty literals, and closed frames;
+- `./scripts/test.sh` passes 433 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

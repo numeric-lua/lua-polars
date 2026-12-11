@@ -7472,6 +7472,58 @@ function DataFrame:group_has_odd(keys, column, name)
     "group_has_odd", name)
 end
 
+-- Groups text rows and marks groups with blank values.
+function DataFrame:group_has_blank(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN TRIM(" .. quote_identifier(source) ..
+      ") = '' THEN 1 ELSE 0 END) = 1"
+  end, "has_blank", "group_has_blank", name)
+end
+
+-- Groups text rows and marks groups with non-blank values.
+function DataFrame:group_has_not_blank(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN TRIM(" .. quote_identifier(source) ..
+      ") <> '' THEN 1 ELSE 0 END) = 1"
+  end, "has_not_blank", "group_has_not_blank", name)
+end
+
+local function group_has_literal(self, keys, column, value, build, default,
+    label, name)
+  if type(value) ~= "string" or value == "" then
+    error(label .. " value must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(value, label .. " value")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN " .. build(quote_identifier(source), literal) ..
+      " THEN 1 ELSE 0 END) = 1"
+  end, default, label, name)
+end
+
+-- Groups text rows and marks groups containing a literal.
+function DataFrame:group_has_contains(keys, column, needle, name)
+  return group_has_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "has_contains", "group_has_contains", name)
+end
+
+-- Groups text rows and marks groups starting with a prefix.
+function DataFrame:group_has_starts_with(keys, column, prefix, name)
+  return group_has_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "has_starts_with", "group_has_starts_with", name)
+end
+
+-- Groups text rows and marks groups ending with a suffix.
+function DataFrame:group_has_ends_with(keys, column, suffix, name)
+  return group_has_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "has_ends_with", "group_has_ends_with", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

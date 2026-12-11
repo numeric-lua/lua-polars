@@ -2498,8 +2498,48 @@ Groups integer rows and marks groups with odd values.
 local marked = df:group_has_odd("team", "score")
 ```
 
+### `df:group_has_blank(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with blank values.
+
+```lua
+local marked = df:group_has_blank("team", "name")
+```
+
+### `df:group_has_not_blank(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with non-blank values.
+
+```lua
+local marked = df:group_has_not_blank("team", "name")
+```
+
+### `df:group_has_contains(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing a non-empty literal.
+
+```lua
+local marked = df:group_has_contains("team", "name", "a")
+```
+
+### `df:group_has_starts_with(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and marks groups starting with a non-empty prefix.
+
+```lua
+local marked = df:group_has_starts_with("team", "name", "a")
+```
+
+### `df:group_has_ends_with(keys, column, suffix [, name]) -> DataFrame`
+
+Groups text rows and marks groups ending with a non-empty suffix.
+
+```lua
+local marked = df:group_has_ends_with("team", "name", "a")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
-numeric (and integer for parity), probabilities must be finite and within
+numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
 errors.
 
