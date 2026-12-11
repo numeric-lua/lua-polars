@@ -2297,8 +2297,49 @@ Groups integer rows and appends the count of odd values, named `name` (default
 local counts = df:group_count_odd("team", "score")
 ```
 
+### `df:group_count_not_blank(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of non-blank values, named `name`
+(default `"count_not_blank"`).
+
+```lua
+local counts = df:group_count_not_blank("team", "name")
+```
+
+### `df:group_count_contains(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing a non-empty literal.
+
+```lua
+local counts = df:group_count_contains("team", "name", "a")
+```
+
+### `df:group_count_starts_with(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and appends the count starting with a non-empty prefix.
+
+```lua
+local counts = df:group_count_starts_with("team", "name", "a")
+```
+
+### `df:group_count_ends_with(keys, column, suffix [, name]) -> DataFrame`
+
+Groups text rows and appends the count ending with a non-empty suffix.
+
+```lua
+local counts = df:group_count_ends_with("team", "name", "a")
+```
+
+### `df:group_count_regex(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and appends the count matching a non-empty regular expression.
+
+```lua
+local counts = df:group_count_regex("team", "name", "^a")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
-numeric (and integer for parity), probabilities must be finite and within
+numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
 errors.
 

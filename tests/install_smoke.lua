@@ -1622,6 +1622,41 @@ do
   check(odd.red == 2 and odd.blue == 1, "unexpected group_count_odd")
 end
 do
+  local function text_counts_for(method, output, argument)
+    local grouped
+    if argument == nil then
+      grouped = row_tools[method](row_tools, "team", "name")
+    else
+      grouped = row_tools[method](row_tools, "team", "name", argument)
+    end
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local not_blank = text_counts_for("group_count_not_blank",
+    "count_not_blank")
+  check(not_blank.red == 3 and not_blank.blue == 2,
+    "unexpected group_count_not_blank")
+  local contains = text_counts_for("group_count_contains",
+    "count_contains", "a")
+  check(contains.red == 3 and contains.blue == 2,
+    "unexpected group_count_contains")
+  local starts = text_counts_for("group_count_starts_with",
+    "count_starts_with", "a")
+  check(starts.red == 1 and starts.blue == 0,
+    "unexpected group_count_starts_with")
+  local ends = text_counts_for("group_count_ends_with", "count_ends_with",
+    "a")
+  check(ends.red == 3 and ends.blue == 1,
+    "unexpected group_count_ends_with")
+  local regex = text_counts_for("group_count_regex", "count_regex", "^a")
+  check(regex.red == 1 and regex.blue == 0,
+    "unexpected group_count_regex")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

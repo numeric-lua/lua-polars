@@ -7241,6 +7241,58 @@ function DataFrame:group_count_blank(keys, column, name)
   end, "count_blank", "group_count_blank", name)
 end
 
+-- Groups text rows and appends the count of non-blank values.
+function DataFrame:group_count_not_blank(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN TRIM(" .. quote_identifier(source) ..
+      ") <> '' THEN 1 ELSE 0 END)"
+  end, "count_not_blank", "group_count_not_blank", name)
+end
+
+local function group_count_literal(self, keys, column, value, build, default,
+    label, name)
+  if type(value) ~= "string" or value == "" then
+    error(label .. " value must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(value, label .. " value")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN " .. build(quote_identifier(source), literal) ..
+      " THEN 1 ELSE 0 END)"
+  end, default, label, name)
+end
+
+-- Groups text rows and appends the count containing a literal.
+function DataFrame:group_count_contains(keys, column, needle, name)
+  return group_count_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end, "count_contains", "group_count_contains", name)
+end
+
+-- Groups text rows and appends the count starting with a prefix.
+function DataFrame:group_count_starts_with(keys, column, prefix, name)
+  return group_count_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_starts_with", "group_count_starts_with", name)
+end
+
+-- Groups text rows and appends the count ending with a suffix.
+function DataFrame:group_count_ends_with(keys, column, suffix, name)
+  return group_count_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_ends_with", "group_count_ends_with", name)
+end
+
+-- Groups text rows and appends the count matching a regular expression.
+function DataFrame:group_count_regex(keys, column, pattern, name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "count_regex", "group_count_regex", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

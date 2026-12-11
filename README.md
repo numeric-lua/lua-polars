@@ -234,7 +234,9 @@ end
   `group_median_odd`/`group_std_positive`/`group_var_positive`/
   `group_std_negative`/`group_var_negative`/`group_std_abs`/
   `group_count_positive`/`group_count_negative`/`group_count_zero`/
-  `group_count_even`/`group_count_odd`/
+  `group_count_even`/`group_count_odd`/`group_count_not_blank`/
+  `group_count_contains`/`group_count_starts_with`/`group_count_ends_with`/
+  `group_count_regex`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1040,6 +1042,11 @@ df:group_count_negative("team", "score")
 df:group_count_zero("team", "score")
 df:group_count_even("team", "score")
 df:group_count_odd("team", "score")
+df:group_count_not_blank("team", "name")
+df:group_count_contains("team", "name", "a")
+df:group_count_starts_with("team", "name", "a")
+df:group_count_ends_with("team", "name", "a")
+df:group_count_regex("team", "name", "^a")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")

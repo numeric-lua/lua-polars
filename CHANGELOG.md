@@ -370,6 +370,18 @@
 - `./scripts/test.sh` passes 421 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped text-count additions:
+  - `df:group_count_not_blank(keys, column [, name])`;
+  - `df:group_count_contains(keys, column, needle [, name])` and
+    `df:group_count_starts_with(keys, column, prefix [, name])`;
+  - `df:group_count_ends_with(keys, column, suffix [, name])` and
+    `df:group_count_regex(keys, column, pattern [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, empty literals, and closed frames;
+- `./scripts/test.sh` passes 423 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

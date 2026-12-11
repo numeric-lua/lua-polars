@@ -10921,6 +10921,65 @@ test("grouped conditional counts reject invalid arguments", function()
     "closed group_count_zero error")
 end)
 
+test("grouped text count helpers count blanks and patterns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,ana\na,\"\"\nb,bia\nb,caio\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "group_count_not_blank", output = "count_not_blank",
+      expected = { a = 1, b = 2 } },
+    { method = "group_count_contains", output = "count_contains",
+      argument = "a", expected = { a = 1, b = 2 } },
+    { method = "group_count_starts_with", output = "count_starts_with",
+      argument = "a", expected = { a = 1, b = 0 } },
+    { method = "group_count_ends_with", output = "count_ends_with",
+      argument = "o", expected = { a = 0, b = 1 } },
+    { method = "group_count_regex", output = "count_regex",
+      argument = "^a", expected = { a = 1, b = 0 } },
+  }
+  for _, case in ipairs(cases) do
+    local grouped
+    if case.argument == nil then
+      grouped = df[case.method](df, "g", "s")
+    else
+      grouped = df[case.method](df, "g", "s", case.argument)
+    end
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[case.output], case.expected[row.g],
+        case.method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped text count helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:group_count_not_blank("team", "score") end)
+  eq(ok, false, "group_count_not_blank accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "group_count_not_blank dtype error: " .. tostring(err))
+  for _, method in ipairs({ "group_count_contains",
+      "group_count_starts_with", "group_count_ends_with",
+      "group_count_regex" }) do
+    ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " literal error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:group_count_regex("team", "name", "^a") end)
+  eq(ok, false, "closed group_count_regex accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_count_regex error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
