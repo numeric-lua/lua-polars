@@ -11129,6 +11129,63 @@ test("grouped case and digit counts reject invalid arguments", function()
     "closed group_count_uppercase error")
 end)
 
+test("grouped presence helpers mark signs and parity", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,v\na,-2\na,3\nb,0\nb,4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_positive = {
+      output = "has_positive", a = true, b = true },
+    group_has_negative = {
+      output = "has_negative", a = true, b = false },
+    group_has_zero = {
+      output = "has_zero", a = false, b = true },
+    group_has_even = {
+      output = "has_even", a = true, b = true },
+    group_has_odd = {
+      output = "has_odd", a = true, b = false },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "v")
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_positive", "group_has_negative",
+      "group_has_zero", "group_has_even", "group_has_odd" }) do
+    local ok, err = pcall(function() df[method](df, "team", "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,v\na,1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "group_has_even", "group_has_odd" }) do
+    local ok, err = pcall(function() float[method](float, "g", "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:group_has_zero("team", "score") end)
+  eq(ok, false, "closed group_has_zero accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

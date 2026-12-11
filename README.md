@@ -242,7 +242,8 @@ end
   `group_count_date_string`/`group_count_time_string`/
   `group_count_datetime_string`/`group_count_uppercase`/
   `group_count_lowercase`/`group_count_has_uppercase`/
-  `group_count_has_lowercase`/`group_count_has_digit`/
+  `group_count_has_lowercase`/`group_count_has_digit`/`group_has_positive`/
+  `group_has_negative`/`group_has_zero`/`group_has_even`/`group_has_odd`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1068,6 +1069,11 @@ df:group_count_lowercase("team", "name")
 df:group_count_has_uppercase("team", "name")
 df:group_count_has_lowercase("team", "name")
 df:group_count_has_digit("team", "name")
+df:group_has_positive("team", "score")
+df:group_has_negative("team", "score")
+df:group_has_zero("team", "score")
+df:group_has_even("team", "score")
+df:group_has_odd("team", "score")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")

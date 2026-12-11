@@ -7421,6 +7421,57 @@ function DataFrame:group_count_has_digit(keys, column, name)
   end, "count_has_digit", "group_count_has_digit", name)
 end
 
+-- Groups numeric rows and marks groups with positive values.
+function DataFrame:group_has_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MAX(CASE WHEN " .. column .. " > 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_positive", "group_has_positive", name)
+end
+
+-- Groups numeric rows and marks groups with negative values.
+function DataFrame:group_has_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MAX(CASE WHEN " .. column .. " < 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_negative", "group_has_negative", name)
+end
+
+-- Groups numeric rows and marks groups with zero values.
+function DataFrame:group_has_zero(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "MAX(CASE WHEN " .. column .. " = 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_zero", "group_has_zero", name)
+end
+
+local function group_has_parity(self, keys, column, remainder, default, label,
+    name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  name = group_output_name(keys, name, default, label)
+  local quoted = quote_identifier(source)
+  return self:group_by(keys, {
+    "MAX(CASE WHEN " .. quoted .. " % 2 " .. remainder ..
+      " THEN 1 ELSE 0 END) = 1 AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups integer rows and marks groups with even values.
+function DataFrame:group_has_even(keys, column, name)
+  return group_has_parity(self, keys, column, "= 0", "has_even",
+    "group_has_even", name)
+end
+
+-- Groups integer rows and marks groups with odd values.
+function DataFrame:group_has_odd(keys, column, name)
+  return group_has_parity(self, keys, column, "<> 0", "has_odd",
+    "group_has_odd", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

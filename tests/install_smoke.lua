@@ -1709,6 +1709,32 @@ do
     "unexpected group_count_has_digit")
 end
 do
+  local function presence_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = presence_for("group_has_positive", "has_positive")
+  check(positive.red == true and positive.blue == true,
+    "unexpected group_has_positive")
+  local negative = presence_for("group_has_negative", "has_negative")
+  check(negative.red == false and negative.blue == false,
+    "unexpected group_has_negative")
+  local zero = presence_for("group_has_zero", "has_zero")
+  check(zero.red == false and zero.blue == false,
+    "unexpected group_has_zero")
+  local even = presence_for("group_has_even", "has_even")
+  check(even.red == true and even.blue == true,
+    "unexpected group_has_even")
+  local odd = presence_for("group_has_odd", "has_odd")
+  check(odd.red == true and odd.blue == true,
+    "unexpected group_has_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

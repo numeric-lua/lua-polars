@@ -421,6 +421,19 @@
 - `./scripts/test.sh` passes 429 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped presence additions:
+  - `df:group_has_positive(keys, column [, name])`,
+    `df:group_has_negative(keys, column [, name])`, and
+    `df:group_has_zero(keys, column [, name])`;
+  - `df:group_has_even(keys, column [, name])` and
+    `df:group_has_odd(keys, column [, name])` for integer columns;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, and closed
+  frames;
+- `./scripts/test.sh` passes 431 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

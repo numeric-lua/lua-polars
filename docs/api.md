@@ -2458,8 +2458,48 @@ Groups text rows and appends the count containing ASCII digits.
 local counts = df:group_count_has_digit("team", "name")
 ```
 
+### `df:group_has_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and marks groups with positive values.
+
+```lua
+local marked = df:group_has_positive("team", "score")
+```
+
+### `df:group_has_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and marks groups with negative values.
+
+```lua
+local marked = df:group_has_negative("team", "score")
+```
+
+### `df:group_has_zero(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and marks groups with zero values.
+
+```lua
+local marked = df:group_has_zero("team", "score")
+```
+
+### `df:group_has_even(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and marks groups with even values.
+
+```lua
+local marked = df:group_has_even("team", "score")
+```
+
+### `df:group_has_odd(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and marks groups with odd values.
+
+```lua
+local marked = df:group_has_odd("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
-numeric or string as appropriate, probabilities must be finite and within
+numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
 errors.
 
