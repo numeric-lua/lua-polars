@@ -1599,6 +1599,29 @@ do
     "unexpected group_std_abs")
 end
 do
+  local function counts_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "score")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local positive = counts_for("group_count_positive", "count_positive")
+  check(positive.red == 3 and positive.blue == 2,
+    "unexpected group_count_positive")
+  local negative = counts_for("group_count_negative", "count_negative")
+  check(negative.red == 0 and negative.blue == 0,
+    "unexpected group_count_negative")
+  local zero = counts_for("group_count_zero", "count_zero")
+  check(zero.red == 0 and zero.blue == 0, "unexpected group_count_zero")
+  local even = counts_for("group_count_even", "count_even")
+  check(even.red == 1 and even.blue == 1, "unexpected group_count_even")
+  local odd = counts_for("group_count_odd", "count_odd")
+  check(odd.red == 2 and odd.blue == 1, "unexpected group_count_odd")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

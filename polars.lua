@@ -7129,6 +7129,57 @@ function DataFrame:group_std_abs(keys, column, name)
   end, "std_abs", "group_std_abs", name)
 end
 
+-- Groups numeric rows and appends the count of positive values.
+function DataFrame:group_count_positive(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "SUM(CASE WHEN " .. column .. " > 0 THEN 1 ELSE 0 END)"
+  end, "count_positive", "group_count_positive", name)
+end
+
+-- Groups numeric rows and appends the count of negative values.
+function DataFrame:group_count_negative(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "SUM(CASE WHEN " .. column .. " < 0 THEN 1 ELSE 0 END)"
+  end, "count_negative", "group_count_negative", name)
+end
+
+-- Groups numeric rows and appends the count of zero values.
+function DataFrame:group_count_zero(keys, column, name)
+  return group_numeric_expression(self, keys, column, function(source)
+    local column = quote_identifier(source)
+    return "SUM(CASE WHEN " .. column .. " = 0 THEN 1 ELSE 0 END)"
+  end, "count_zero", "group_count_zero", name)
+end
+
+local function group_count_parity(self, keys, column, remainder, default,
+    label, name)
+  keys = group_keys(self, keys, label)
+  local source = numeric_column_name(self, column, label)
+  if self:schema()[source]:match("^[iu]%d+$") == nil then
+    error(label .. " column must have integer dtype", 2)
+  end
+  name = group_output_name(keys, name, default, label)
+  local quoted = quote_identifier(source)
+  return self:group_by(keys, {
+    "SUM(CASE WHEN " .. quoted .. " % 2 " .. remainder ..
+      " THEN 1 ELSE 0 END) AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups integer rows and appends the count of even values.
+function DataFrame:group_count_even(keys, column, name)
+  return group_count_parity(self, keys, column, "= 0", "count_even",
+    "group_count_even", name)
+end
+
+-- Groups integer rows and appends the count of odd values.
+function DataFrame:group_count_odd(keys, column, name)
+  return group_count_parity(self, keys, column, "<> 0", "count_odd",
+    "group_count_odd", name)
+end
+
 local function group_text(self, keys, column, expression, default, label, name)
   keys = group_keys(self, keys, label)
   if type(column) ~= "string" or column == "" then

@@ -2252,6 +2252,51 @@ Groups numeric rows and appends the absolute sample standard deviation, named
 local deviations = df:group_std_abs("team", "score")
 ```
 
+### `df:group_count_positive(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the count of positive values, named `name`
+(default `"count_positive"`).
+
+```lua
+local counts = df:group_count_positive("team", "score")
+```
+
+### `df:group_count_negative(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the count of negative values, named `name`
+(default `"count_negative"`).
+
+```lua
+local counts = df:group_count_negative("team", "score")
+```
+
+### `df:group_count_zero(keys, column [, name]) -> DataFrame`
+
+Groups numeric rows and appends the count of zero values, named `name`
+(default `"count_zero"`).
+
+```lua
+local counts = df:group_count_zero("team", "score")
+```
+
+### `df:group_count_even(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the count of even values, named `name`
+(default `"count_even"`).
+
+```lua
+local counts = df:group_count_even("team", "score")
+```
+
+### `df:group_count_odd(keys, column [, name]) -> DataFrame`
+
+Groups integer rows and appends the count of odd values, named `name` (default
+`"count_odd"`).
+
+```lua
+local counts = df:group_count_odd("team", "score")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric (and integer for parity), probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

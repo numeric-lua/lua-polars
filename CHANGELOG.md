@@ -357,6 +357,19 @@
 - `./scripts/test.sh` passes 419 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped conditional count additions:
+  - `df:group_count_positive(keys, column [, name])`,
+    `df:group_count_negative(keys, column [, name])`, and
+    `df:group_count_zero(keys, column [, name])`;
+  - `df:group_count_even(keys, column [, name])` and
+    `df:group_count_odd(keys, column [, name])` for integer columns;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, and closed
+  frames;
+- `./scripts/test.sh` passes 421 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 
