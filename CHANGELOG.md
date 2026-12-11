@@ -408,6 +408,19 @@
 - `./scripts/test.sh` passes 427 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped case/digit count additions:
+  - `df:group_count_uppercase(keys, column [, name])` and
+    `df:group_count_lowercase(keys, column [, name])`;
+  - `df:group_count_has_uppercase(keys, column [, name])` and
+    `df:group_count_has_lowercase(keys, column [, name])`;
+  - `df:group_count_has_digit(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 429 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.26.0] — 2026-12-07
 

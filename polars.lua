@@ -7377,6 +7377,50 @@ function DataFrame:group_count_datetime_string(keys, column, name)
   end, "count_datetime_string", "group_count_datetime_string", name)
 end
 
+-- Groups text rows and appends the count of uppercase values.
+function DataFrame:group_count_uppercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " = UPPER(" .. quoted .. ") AND " ..
+      quoted .. " <> LOWER(" .. quoted .. ") THEN 1 ELSE 0 END)"
+  end, "count_uppercase", "group_count_uppercase", name)
+end
+
+-- Groups text rows and appends the count of lowercase values.
+function DataFrame:group_count_lowercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " = LOWER(" .. quoted .. ") AND " ..
+      quoted .. " <> UPPER(" .. quoted .. ") THEN 1 ELSE 0 END)"
+  end, "count_lowercase", "group_count_lowercase", name)
+end
+
+-- Groups text rows and appends the count containing uppercase characters.
+function DataFrame:group_count_has_uppercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " <> LOWER(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_has_uppercase", "group_count_has_uppercase", name)
+end
+
+-- Groups text rows and appends the count containing lowercase characters.
+function DataFrame:group_count_has_lowercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " <> UPPER(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_has_lowercase", "group_count_has_lowercase", name)
+end
+
+-- Groups text rows and appends the count containing ASCII digits.
+function DataFrame:group_count_has_digit(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[0-9]') THEN 1 ELSE 0 END)"
+  end, "count_has_digit", "group_count_has_digit", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

@@ -2418,6 +2418,46 @@ Groups text rows and appends the count of date-and-time shaped values.
 local counts = df:group_count_datetime_string("team", "name")
 ```
 
+### `df:group_count_uppercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of uppercase values.
+
+```lua
+local counts = df:group_count_uppercase("team", "name")
+```
+
+### `df:group_count_lowercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of lowercase values.
+
+```lua
+local counts = df:group_count_lowercase("team", "name")
+```
+
+### `df:group_count_has_uppercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing uppercase characters.
+
+```lua
+local counts = df:group_count_has_uppercase("team", "name")
+```
+
+### `df:group_count_has_lowercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing lowercase characters.
+
+```lua
+local counts = df:group_count_has_lowercase("team", "name")
+```
+
+### `df:group_count_has_digit(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII digits.
+
+```lua
+local counts = df:group_count_has_digit("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

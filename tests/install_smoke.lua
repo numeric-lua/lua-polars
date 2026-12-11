@@ -1678,6 +1678,37 @@ do
   end
 end
 do
+  local function case_counts_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "name")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local uppercase = case_counts_for("group_count_uppercase",
+    "count_uppercase")
+  check(uppercase.red == 0 and uppercase.blue == 0,
+    "unexpected group_count_uppercase")
+  local lowercase = case_counts_for("group_count_lowercase",
+    "count_lowercase")
+  check(lowercase.red == 3 and lowercase.blue == 2,
+    "unexpected group_count_lowercase")
+  local has_uppercase = case_counts_for("group_count_has_uppercase",
+    "count_has_uppercase")
+  check(has_uppercase.red == 0 and has_uppercase.blue == 0,
+    "unexpected group_count_has_uppercase")
+  local has_lowercase = case_counts_for("group_count_has_lowercase",
+    "count_has_lowercase")
+  check(has_lowercase.red == 3 and has_lowercase.blue == 2,
+    "unexpected group_count_has_lowercase")
+  local has_digit = case_counts_for("group_count_has_digit",
+    "count_has_digit")
+  check(has_digit.red == 0 and has_digit.blue == 0,
+    "unexpected group_count_has_digit")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
