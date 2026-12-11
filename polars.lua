@@ -7334,6 +7334,49 @@ function DataFrame:group_count_email(keys, column, name)
   end, "count_email", "group_count_email", name)
 end
 
+-- Groups text rows and appends the count of IPv4-shaped values.
+function DataFrame:group_count_ipv4(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}" ..
+      "(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$') " ..
+      "THEN 1 ELSE 0 END)"
+  end, "count_ipv4", "group_count_ipv4", name)
+end
+
+-- Groups text rows and appends the count of URL-shaped values.
+function DataFrame:group_count_url(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$') THEN 1 ELSE 0 END)"
+  end, "count_url", "group_count_url", name)
+end
+
+-- Groups text rows and appends the count of date-shaped values.
+function DataFrame:group_count_date_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') THEN 1 ELSE 0 END)"
+  end, "count_date_string", "group_count_date_string", name)
+end
+
+-- Groups text rows and appends the count of time-shaped values.
+function DataFrame:group_count_time_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$') THEN 1 ELSE 0 END)"
+  end, "count_time_string", "group_count_time_string", name)
+end
+
+-- Groups text rows and appends the count of datetime-shaped values.
+function DataFrame:group_count_datetime_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}" ..
+      "(:[0-9]{2})?$') THEN 1 ELSE 0 END)"
+  end, "count_datetime_string", "group_count_datetime_string", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

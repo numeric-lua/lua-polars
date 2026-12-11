@@ -1663,6 +1663,11 @@ do
     group_count_hex_string = "count_hex_string",
     group_count_uuid = "count_uuid",
     group_count_email = "count_email",
+    group_count_ipv4 = "count_ipv4",
+    group_count_url = "count_url",
+    group_count_date_string = "count_date_string",
+    group_count_time_string = "count_time_string",
+    group_count_datetime_string = "count_datetime_string",
   }
   for method, output in pairs(outputs) do
     local grouped = row_tools[method](row_tools, "team", "name")

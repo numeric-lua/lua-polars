@@ -238,7 +238,9 @@ end
   `group_count_contains`/`group_count_starts_with`/`group_count_ends_with`/
   `group_count_regex`/`group_count_integer_string`/
   `group_count_decimal_string`/`group_count_hex_string`/`group_count_uuid`/
-  `group_count_email`/
+  `group_count_email`/`group_count_ipv4`/`group_count_url`/
+  `group_count_date_string`/`group_count_time_string`/
+  `group_count_datetime_string`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1054,6 +1056,11 @@ df:group_count_decimal_string("team", "name")
 df:group_count_hex_string("team", "name")
 df:group_count_uuid("team", "name")
 df:group_count_email("team", "name")
+df:group_count_ipv4("team", "name")
+df:group_count_url("team", "name")
+df:group_count_date_string("team", "name")
+df:group_count_time_string("team", "name")
+df:group_count_datetime_string("team", "name")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")

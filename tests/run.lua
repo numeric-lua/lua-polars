@@ -11030,6 +11030,56 @@ test("grouped format counts reject invalid arguments", function()
     "closed group_count_email error")
 end)
 
+test("grouped shape counts count network and temporal shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,192.168.0.1\na,https://example.com/x\n" ..
+    "b,2024-01-02\nb,03:04\nc,2024-01-02 03:04:05\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_count_ipv4 = {
+      output = "count_ipv4", a = 1, b = 0, c = 0 },
+    group_count_url = {
+      output = "count_url", a = 1, b = 0, c = 0 },
+    group_count_date_string = {
+      output = "count_date_string", a = 0, b = 1, c = 0 },
+    group_count_time_string = {
+      output = "count_time_string", a = 0, b = 1, c = 0 },
+    group_count_datetime_string = {
+      output = "count_datetime_string", a = 0, b = 0, c = 1 },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped shape counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_ipv4", "group_count_url",
+      "group_count_date_string", "group_count_time_string",
+      "group_count_datetime_string" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "team") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("collides", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_count_ipv4("team", "name") end)
+  eq(ok, false, "closed group_count_ipv4 accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_count_ipv4 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
