@@ -4803,6 +4803,34 @@ function DataFrame:is_lowercase(column, name)
     " <> UPPER(" .. quoted .. "))", "is_lowercase")
 end
 
+-- True when a string column has only ASCII letters and digits.
+function DataFrame:is_alnum(column, name)
+  return regex_marker(self, column, '^[A-Za-z0-9]+$', "is_alnum", name)
+end
+
+-- True when a string column has printable ASCII characters.
+function DataFrame:is_printable_ascii(column, name)
+  return regex_marker(self, column, '^[ -~]+$', "is_printable_ascii", name)
+end
+
+-- True when a string column is lower_snake_case.
+function DataFrame:is_snake_case(column, name)
+  return regex_marker(self, column, '^[a-z][a-z0-9_]*$', "is_snake_case",
+    name)
+end
+
+-- True when a string column is lower-kebab-case.
+function DataFrame:is_kebab_case(column, name)
+  return regex_marker(self, column, '^[a-z][a-z0-9-]*$', "is_kebab_case",
+    name)
+end
+
+-- True when a string column is lowerCamelCase.
+function DataFrame:is_camel_case(column, name)
+  return regex_marker(self, column, '^[a-z]+([A-Z][a-z0-9]*)*$',
+    "is_camel_case", name)
+end
+
 -- True when a string column contains at least one uppercase character.
 function DataFrame:has_uppercase(column, name)
   local source = string_marker_column(self, column, "has_uppercase")

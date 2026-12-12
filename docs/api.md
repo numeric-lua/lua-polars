@@ -5207,6 +5207,46 @@ and contains at least one cased character, named `name` (default
 local lower = df:is_lowercase("value")
 ```
 
+### `df:is_alnum(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for strings with only ASCII letters and digits.
+
+```lua
+local marker = df:is_alnum("value")
+```
+
+### `df:is_printable_ascii(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for strings with printable ASCII characters.
+
+```lua
+local marker = df:is_printable_ascii("value")
+```
+
+### `df:is_snake_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for lower_snake_case strings.
+
+```lua
+local marker = df:is_snake_case("value")
+```
+
+### `df:is_kebab_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for lower-kebab-case strings.
+
+```lua
+local marker = df:is_kebab_case("value")
+```
+
+### `df:is_camel_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for lowerCamelCase strings.
+
+```lua
+local marker = df:is_camel_case("value")
+```
+
 ### `df:has_uppercase(column [, name]) -> DataFrame`
 
 Appends a Boolean marker that is true when lowercasing the value changes it,

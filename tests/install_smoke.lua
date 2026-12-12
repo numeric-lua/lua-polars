@@ -1859,6 +1859,15 @@ do
     "unexpected group_has_whitespace")
 end
 do
+  for _, method in ipairs({ "is_alnum", "is_printable_ascii",
+      "is_snake_case", "is_kebab_case", "is_camel_case" }) do
+    local marked = row_tools[method](row_tools, "name")
+    check(marked:to_table()[1][method] == true,
+      "unexpected " .. method)
+    marked:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

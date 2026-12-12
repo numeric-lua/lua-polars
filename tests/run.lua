@@ -11449,6 +11449,53 @@ test("grouped empty and alpha counts reject invalid arguments", function()
     "closed group_count_alpha error")
 end)
 
+test("string naming and ASCII markers classify text", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nabc123\nabc_1\nabc-1\nabcDef\nabc def\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_alnum", expected = { true, false, false, true, false } },
+    { method = "is_printable_ascii",
+      expected = { true, true, true, true, true } },
+    { method = "is_snake_case",
+      expected = { true, true, false, false, false } },
+    { method = "is_kebab_case",
+      expected = { true, false, true, false, false } },
+    { method = "is_camel_case",
+      expected = { false, false, false, true, false } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("string naming and ASCII markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_alnum", "is_printable_ascii",
+      "is_snake_case", "is_kebab_case", "is_camel_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_alnum("name") end)
+  eq(ok, false, "closed is_alnum accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_alnum error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

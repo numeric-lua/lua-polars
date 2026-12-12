@@ -40,6 +40,19 @@
 - `./scripts/test.sh` passes 441 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string naming/character-set markers:
+  - `df:is_alnum(column [, name])` and
+    `df:is_printable_ascii(column [, name])`;
+  - `df:is_snake_case(column [, name])` and
+    `df:is_kebab_case(column [, name])`;
+  - `df:is_camel_case(column [, name])`;
+- these additions reuse the existing SQL marker path, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 443 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
