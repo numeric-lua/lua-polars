@@ -2658,6 +2658,46 @@ Groups text rows and marks groups with only ASCII letters.
 local marked = df:group_has_alpha("team", "name")
 ```
 
+### `df:group_count_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of exactly empty values.
+
+```lua
+local counts = df:group_count_empty_string("team", "name")
+```
+
+### `df:group_count_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of whitespace-only values.
+
+```lua
+local counts = df:group_count_whitespace("team", "name")
+```
+
+### `df:group_count_alpha(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of only-letter values.
+
+```lua
+local counts = df:group_count_alpha("team", "name")
+```
+
+### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with exactly empty values.
+
+```lua
+local marked = df:group_has_empty_string("team", "name")
+```
+
+### `df:group_has_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with whitespace-only values.
+
+```lua
+local marked = df:group_has_whitespace("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

@@ -11400,6 +11400,55 @@ test("grouped datetime and case presence reject invalid arguments", function()
     "closed group_has_alpha error")
 end)
 
+test("grouped empty and alpha counts classify text", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,\"\"\na, \nb,abc\nb,a1\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_count_empty_string = {
+      output = "count_empty_string", a = 1, b = 0 },
+    group_count_whitespace = {
+      output = "count_whitespace", a = 1, b = 0 },
+    group_count_alpha = {
+      output = "count_alpha", a = 0, b = 1 },
+    group_has_empty_string = {
+      output = "has_empty_string", a = true, b = false },
+    group_has_whitespace = {
+      output = "has_whitespace", a = true, b = false },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped empty and alpha counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_empty_string",
+      "group_count_whitespace", "group_count_alpha",
+      "group_has_empty_string", "group_has_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "team") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("collides", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_count_alpha("team", "name") end)
+  eq(ok, false, "closed group_count_alpha accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_count_alpha error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

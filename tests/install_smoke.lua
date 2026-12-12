@@ -1830,6 +1830,35 @@ do
     "unexpected group_has_alpha")
 end
 do
+  local function empty_counts_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "name")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local empty = empty_counts_for("group_count_empty_string",
+    "count_empty_string")
+  check(empty.red == 0 and empty.blue == 0,
+    "unexpected group_count_empty_string")
+  local whitespace = empty_counts_for("group_count_whitespace",
+    "count_whitespace")
+  check(whitespace.red == 0 and whitespace.blue == 0,
+    "unexpected group_count_whitespace")
+  local alpha = empty_counts_for("group_count_alpha", "count_alpha")
+  check(alpha.red == 3 and alpha.blue == 2, "unexpected group_count_alpha")
+  local has_empty = empty_counts_for("group_has_empty_string",
+    "has_empty_string")
+  check(has_empty.red == false and has_empty.blue == false,
+    "unexpected group_has_empty_string")
+  local has_whitespace = empty_counts_for("group_has_whitespace",
+    "has_whitespace")
+  check(has_whitespace.red == false and has_whitespace.blue == false,
+    "unexpected group_has_whitespace")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

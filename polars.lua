@@ -7650,6 +7650,48 @@ function DataFrame:group_has_alpha(keys, column, name)
   end, "has_alpha", "group_has_alpha", name)
 end
 
+-- Groups text rows and appends the count of exactly empty values.
+function DataFrame:group_count_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN " .. quote_identifier(source) ..
+      " = '' THEN 1 ELSE 0 END)"
+  end, "count_empty_string", "group_count_empty_string", name)
+end
+
+-- Groups text rows and appends the count of whitespace-only values.
+function DataFrame:group_count_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN TRIM(" .. quoted .. ") = '' AND " .. quoted ..
+      " <> '' THEN 1 ELSE 0 END)"
+  end, "count_whitespace", "group_count_whitespace", name)
+end
+
+-- Groups text rows and appends the count of only-letter values.
+function DataFrame:group_count_alpha(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Za-z]+$') THEN 1 ELSE 0 END)"
+  end, "count_alpha", "group_count_alpha", name)
+end
+
+-- Groups text rows and marks groups with exactly empty values.
+function DataFrame:group_has_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN " .. quote_identifier(source) ..
+      " = '' THEN 1 ELSE 0 END) = 1"
+  end, "has_empty_string", "group_has_empty_string", name)
+end
+
+-- Groups text rows and marks groups with whitespace-only values.
+function DataFrame:group_has_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN TRIM(" .. quoted .. ") = '' AND " .. quoted ..
+      " <> '' THEN 1 ELSE 0 END) = 1"
+  end, "has_whitespace", "group_has_whitespace", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

@@ -27,6 +27,19 @@
 - `./scripts/test.sh` passes 439 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped blank/alpha additions:
+  - `df:group_count_empty_string(keys, column [, name])` and
+    `df:group_count_whitespace(keys, column [, name])`;
+  - `df:group_count_alpha(keys, column [, name])`;
+  - `df:group_has_empty_string(keys, column [, name])` and
+    `df:group_has_whitespace(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 441 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

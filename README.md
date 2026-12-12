@@ -251,7 +251,8 @@ end
   `group_has_ipv4`/`group_has_url`/`group_has_date_string`/
   `group_has_time_string`/`group_has_datetime_string`/
   `group_has_uppercase`/`group_has_lowercase`/`group_has_digit`/
-  `group_has_alpha`/
+  `group_has_alpha`/`group_count_empty_string`/`group_count_whitespace`/
+  `group_count_alpha`/`group_has_empty_string`/`group_has_whitespace`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1102,6 +1103,11 @@ df:group_has_uppercase("team", "name")
 df:group_has_lowercase("team", "name")
 df:group_has_digit("team", "name")
 df:group_has_alpha("team", "name")
+df:group_count_empty_string("team", "name")
+df:group_count_whitespace("team", "name")
+df:group_count_alpha("team", "name")
+df:group_has_empty_string("team", "name")
+df:group_has_whitespace("team", "name")
 df:group_min_text("team", "name")
 df:group_max_text("team", "name")
 df:group_concat("team", "name", ", ")
