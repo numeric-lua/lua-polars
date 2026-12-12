@@ -11303,6 +11303,56 @@ test("grouped format presence rejects invalid arguments", function()
     "closed group_has_uuid error")
 end)
 
+test("grouped network and temporal presence marks shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,192.168.0.1\na,https://example.com/x\n" ..
+    "b,2024-01-02\nb,03:04\nc,a@b.com\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_email = {
+      output = "has_email", a = false, b = false, c = true },
+    group_has_ipv4 = {
+      output = "has_ipv4", a = true, b = false, c = false },
+    group_has_url = {
+      output = "has_url", a = true, b = false, c = false },
+    group_has_date_string = {
+      output = "has_date_string", a = false, b = true, c = false },
+    group_has_time_string = {
+      output = "has_time_string", a = false, b = true, c = false },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped network and temporal presence reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_email", "group_has_ipv4",
+      "group_has_url", "group_has_date_string", "group_has_time_string" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "team") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("collides", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_has_ipv4("team", "name") end)
+  eq(ok, false, "closed group_has_ipv4 accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_ipv4 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

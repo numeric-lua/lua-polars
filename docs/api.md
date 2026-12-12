@@ -2578,6 +2578,46 @@ Groups text rows and marks groups with UUID-shaped values.
 local marked = df:group_has_uuid("team", "name")
 ```
 
+### `df:group_has_email(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with email-shaped values.
+
+```lua
+local marked = df:group_has_email("team", "name")
+```
+
+### `df:group_has_ipv4(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with IPv4-shaped values.
+
+```lua
+local marked = df:group_has_ipv4("team", "name")
+```
+
+### `df:group_has_url(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with URL-shaped values.
+
+```lua
+local marked = df:group_has_url("team", "name")
+```
+
+### `df:group_has_date_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with date-shaped values.
+
+```lua
+local marked = df:group_has_date_string("team", "name")
+```
+
+### `df:group_has_time_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with time-shaped values.
+
+```lua
+local marked = df:group_has_time_string("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

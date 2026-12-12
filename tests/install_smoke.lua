@@ -1791,6 +1791,11 @@ do
     group_has_decimal_string = "has_decimal_string",
     group_has_hex_string = "has_hex_string",
     group_has_uuid = "has_uuid",
+    group_has_email = "has_email",
+    group_has_ipv4 = "has_ipv4",
+    group_has_url = "has_url",
+    group_has_date_string = "has_date_string",
+    group_has_time_string = "has_time_string",
   }
   for method, output in pairs(outputs) do
     local values = shape_presence_for(method, output)

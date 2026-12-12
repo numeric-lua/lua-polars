@@ -1,3 +1,21 @@
+## Unreleased
+
+### Added
+
+- five grouped network/temporal presence additions:
+  - `df:group_has_email(keys, column [, name])`;
+  - `df:group_has_ipv4(keys, column [, name])` and
+    `df:group_has_url(keys, column [, name])`;
+  - `df:group_has_date_string(keys, column [, name])` and
+    `df:group_has_time_string(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 437 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
+
 ## [0.27.0] — 2026-12-11
 
 ### Added

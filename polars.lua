@@ -7565,6 +7565,48 @@ function DataFrame:group_has_uuid(keys, column, name)
   end, "has_uuid", "group_has_uuid", name)
 end
 
+-- Groups text rows and marks groups with email-shaped values.
+function DataFrame:group_has_email(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[^@ ]+@[^@ ]+[.][^@ ]+$') THEN 1 ELSE 0 END) = 1"
+  end, "has_email", "group_has_email", name)
+end
+
+-- Groups text rows and marks groups with IPv4-shaped values.
+function DataFrame:group_has_ipv4(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}" ..
+      "(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$') " ..
+      "THEN 1 ELSE 0 END) = 1"
+  end, "has_ipv4", "group_has_ipv4", name)
+end
+
+-- Groups text rows and marks groups with URL-shaped values.
+function DataFrame:group_has_url(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$') THEN 1 ELSE 0 END) = 1"
+  end, "has_url", "group_has_url", name)
+end
+
+-- Groups text rows and marks groups with date-shaped values.
+function DataFrame:group_has_date_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') THEN 1 ELSE 0 END) = 1"
+  end, "has_date_string", "group_has_date_string", name)
+end
+
+-- Groups text rows and marks groups with time-shaped values.
+function DataFrame:group_has_time_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$') THEN 1 ELSE 0 END) = 1"
+  end, "has_time_string", "group_has_time_string", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)
