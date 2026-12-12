@@ -11546,6 +11546,47 @@ test("string naming markers reject invalid arguments", function()
     "closed is_pascal_case error")
 end)
 
+test("string naming filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nabc123\nabc_1\nabc-1\nabcDef\nPascalCase\nabc def\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_alnum", rows = 3 },
+    { method = "filter_snake_case", rows = 2 },
+    { method = "filter_kebab_case", rows = 2 },
+    { method = "filter_camel_case", rows = 1 },
+    { method = "filter_pascal_case", rows = 1 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("string naming filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_alnum", "filter_snake_case",
+      "filter_kebab_case", "filter_camel_case", "filter_pascal_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_alnum("name") end)
+  eq(ok, false, "closed filter_alnum accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_alnum error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

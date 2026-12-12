@@ -4234,6 +4234,48 @@ local marked = df:filter_like_any("name", { "a%", "c%" })
 Non-string or unknown columns, empty/non-contiguous lists, empty or non-string
 entries, and closed frames are errors.
 
+### `df:filter_alnum(column) -> DataFrame`
+
+Keeps rows with only ASCII letters and digits.
+
+```lua
+local marked = df:filter_alnum("name")
+```
+
+### `df:filter_snake_case(column) -> DataFrame`
+
+Keeps rows in `lower_snake_case`.
+
+```lua
+local marked = df:filter_snake_case("name")
+```
+
+### `df:filter_kebab_case(column) -> DataFrame`
+
+Keeps rows in `lower-kebab-case`.
+
+```lua
+local marked = df:filter_kebab_case("name")
+```
+
+### `df:filter_camel_case(column) -> DataFrame`
+
+Keeps rows in `lowerCamelCase`.
+
+```lua
+local marked = df:filter_camel_case("name")
+```
+
+### `df:filter_pascal_case(column) -> DataFrame`
+
+Keeps rows in `PascalCase`.
+
+```lua
+local marked = df:filter_pascal_case("name")
+```
+
+Non-string or unknown columns and closed frames are errors.
+
 ### `df:filter_positive(column) -> DataFrame`
 
 Keeps rows with numeric values greater than zero. Nulls are not matched.

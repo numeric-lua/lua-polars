@@ -163,6 +163,8 @@ end
   `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`/
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
   `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
+  `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
+  `filter_camel_case`/`filter_pascal_case`/
   `filter_contains_any`/`filter_not_contains_any`/
   `filter_starts_with_any`/`filter_ends_with_any`/`filter_like_any`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
@@ -717,6 +719,11 @@ df:filter_blank("note")
 df:filter_not_blank("name")
 df:filter_regex("name", "^a")
 df:filter_not_regex("name", "^a")
+df:filter_alnum("name")
+df:filter_snake_case("name")
+df:filter_kebab_case("name")
+df:filter_camel_case("name")
+df:filter_pascal_case("name")
 df:filter_positive("score")
 df:filter_negative("score")
 df:filter_zero("score")
