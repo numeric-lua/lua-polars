@@ -11496,6 +11496,56 @@ test("string naming and ASCII markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_alnum error")
 end)
 
+test("string naming markers classify case conventions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nPascalCase\nUPPER_SNAKE\nUPPER-KEBAB\nTitle Case\n" ..
+    "Sentence case\nlower\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_pascal_case",
+      expected = { true, false, false, false, false, false } },
+    { method = "is_upper_snake_case",
+      expected = { false, true, false, false, false, false } },
+    { method = "is_upper_kebab_case",
+      expected = { false, false, true, false, false, false } },
+    { method = "is_title_case",
+      expected = { false, false, false, true, false, false } },
+    { method = "is_sentence_case",
+      expected = { false, false, false, false, true, false } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("string naming markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_pascal_case", "is_upper_snake_case",
+      "is_upper_kebab_case", "is_title_case", "is_sentence_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "name") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_pascal_case("name") end)
+  eq(ok, false, "closed is_pascal_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed is_pascal_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

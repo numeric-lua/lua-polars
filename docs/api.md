@@ -5247,6 +5247,46 @@ Appends a Boolean marker true for lowerCamelCase strings.
 local marker = df:is_camel_case("value")
 ```
 
+### `df:is_pascal_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for PascalCase strings.
+
+```lua
+local marker = df:is_pascal_case("value")
+```
+
+### `df:is_upper_snake_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for `UPPER_SNAKE_CASE` strings.
+
+```lua
+local marker = df:is_upper_snake_case("value")
+```
+
+### `df:is_upper_kebab_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for `UPPER-KEBAB-CASE` strings.
+
+```lua
+local marker = df:is_upper_kebab_case("value")
+```
+
+### `df:is_title_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for `Title Case` words.
+
+```lua
+local marker = df:is_title_case("value")
+```
+
+### `df:is_sentence_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for `Sentence case` words.
+
+```lua
+local marker = df:is_sentence_case("value")
+```
+
 ### `df:has_uppercase(column [, name]) -> DataFrame`
 
 Appends a Boolean marker that is true when lowercasing the value changes it,

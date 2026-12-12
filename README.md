@@ -189,7 +189,9 @@ end
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`is_alnum`/`is_printable_ascii`/`is_snake_case`/
-  `is_kebab_case`/`is_camel_case`/`is_integer_string`/`is_decimal_string`/
+  `is_kebab_case`/`is_camel_case`/`is_pascal_case`/`is_upper_snake_case`/
+  `is_upper_kebab_case`/`is_title_case`/`is_sentence_case`/
+  `is_integer_string`/`is_decimal_string`/
   `is_hex_string`/`is_uuid`/`is_email`/`is_ipv4`/`is_url`/
   `is_date_string`/`is_time_string`/`is_datetime_string`/`is_uppercase`/
   `is_lowercase`/`has_uppercase`/`has_lowercase`/`has_digit`/

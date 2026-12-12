@@ -1868,6 +1868,15 @@ do
   end
 end
 do
+  for _, method in ipairs({ "is_pascal_case", "is_upper_snake_case",
+      "is_upper_kebab_case", "is_title_case", "is_sentence_case" }) do
+    local marked = row_tools[method](row_tools, "name")
+    check(marked:to_table()[1][method] == false,
+      "unexpected " .. method)
+    marked:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

@@ -4831,6 +4831,36 @@ function DataFrame:is_camel_case(column, name)
     "is_camel_case", name)
 end
 
+-- True when a string column is PascalCase.
+function DataFrame:is_pascal_case(column, name)
+  return regex_marker(self, column, '^[A-Z][A-Za-z0-9]*$',
+    "is_pascal_case", name)
+end
+
+-- True when a string column is UPPER_SNAKE_CASE.
+function DataFrame:is_upper_snake_case(column, name)
+  return regex_marker(self, column, '^[A-Z][A-Z0-9_]*$',
+    "is_upper_snake_case", name)
+end
+
+-- True when a string column is UPPER-KEBAB-CASE.
+function DataFrame:is_upper_kebab_case(column, name)
+  return regex_marker(self, column, '^[A-Z][A-Z0-9-]*$',
+    "is_upper_kebab_case", name)
+end
+
+-- True when a string column is Title Case words.
+function DataFrame:is_title_case(column, name)
+  return regex_marker(self, column, '^[A-Z][a-z]+( [A-Z][a-z]+)*$',
+    "is_title_case", name)
+end
+
+-- True when a string column is Sentence case words.
+function DataFrame:is_sentence_case(column, name)
+  return regex_marker(self, column, '^[A-Z][a-z]*( [a-z]+)*$',
+    "is_sentence_case", name)
+end
+
 -- True when a string column contains at least one uppercase character.
 function DataFrame:has_uppercase(column, name)
   local source = string_marker_column(self, column, "has_uppercase")
