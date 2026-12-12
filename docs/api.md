@@ -4274,6 +4274,46 @@ Keeps rows in `PascalCase`.
 local marked = df:filter_pascal_case("name")
 ```
 
+### `df:filter_printable_ascii(column) -> DataFrame`
+
+Keeps rows with printable ASCII characters.
+
+```lua
+local marked = df:filter_printable_ascii("name")
+```
+
+### `df:filter_upper_snake_case(column) -> DataFrame`
+
+Keeps rows in `UPPER_SNAKE_CASE`.
+
+```lua
+local marked = df:filter_upper_snake_case("name")
+```
+
+### `df:filter_upper_kebab_case(column) -> DataFrame`
+
+Keeps rows in `UPPER-KEBAB-CASE`.
+
+```lua
+local marked = df:filter_upper_kebab_case("name")
+```
+
+### `df:filter_title_case(column) -> DataFrame`
+
+Keeps rows in `Title Case` words.
+
+```lua
+local marked = df:filter_title_case("name")
+```
+
+### `df:filter_sentence_case(column) -> DataFrame`
+
+Keeps rows in `Sentence case` words.
+
+```lua
+local marked = df:filter_sentence_case("name")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

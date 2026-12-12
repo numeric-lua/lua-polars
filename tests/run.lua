@@ -11587,6 +11587,45 @@ test("string naming filters reject invalid arguments", function()
     "closed filter_alnum error")
 end)
 
+test("additional naming filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nUPPER_SNAKE\nUPPER-KEBAB\nTitle Case\nSentence case\n" ..
+    "abc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_printable_ascii", rows = 5 },
+    { method = "filter_upper_snake_case", rows = 1 },
+    { method = "filter_upper_kebab_case", rows = 1 },
+    { method = "filter_title_case", rows = 1 },
+    { method = "filter_sentence_case", rows = 1 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("additional naming filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_printable_ascii",
+      "filter_upper_snake_case", "filter_upper_kebab_case",
+      "filter_title_case", "filter_sentence_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_title_case("name") end)
+  eq(ok, false, "closed filter_title_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_title_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

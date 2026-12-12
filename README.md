@@ -164,7 +164,9 @@ end
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
   `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
   `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
-  `filter_camel_case`/`filter_pascal_case`/
+  `filter_camel_case`/`filter_pascal_case`/`filter_printable_ascii`/
+  `filter_upper_snake_case`/`filter_upper_kebab_case`/`filter_title_case`/
+  `filter_sentence_case`/
   `filter_contains_any`/`filter_not_contains_any`/
   `filter_starts_with_any`/`filter_ends_with_any`/`filter_like_any`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
@@ -724,6 +726,11 @@ df:filter_snake_case("name")
 df:filter_kebab_case("name")
 df:filter_camel_case("name")
 df:filter_pascal_case("name")
+df:filter_printable_ascii("name")
+df:filter_upper_snake_case("name")
+df:filter_upper_kebab_case("name")
+df:filter_title_case("name")
+df:filter_sentence_case("name")
 df:filter_positive("score")
 df:filter_negative("score")
 df:filter_zero("score")

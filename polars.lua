@@ -3611,6 +3611,31 @@ function DataFrame:filter_pascal_case(column)
   return self:filter_regex(column, '^[A-Z][A-Za-z0-9]*$')
 end
 
+-- Keeps rows with printable ASCII characters.
+function DataFrame:filter_printable_ascii(column)
+  return self:filter_regex(column, '^[ -~]+$')
+end
+
+-- Keeps rows in UPPER_SNAKE_CASE.
+function DataFrame:filter_upper_snake_case(column)
+  return self:filter_regex(column, '^[A-Z][A-Z0-9_]*$')
+end
+
+-- Keeps rows in UPPER-KEBAB-CASE.
+function DataFrame:filter_upper_kebab_case(column)
+  return self:filter_regex(column, '^[A-Z][A-Z0-9-]*$')
+end
+
+-- Keeps rows in Title Case words.
+function DataFrame:filter_title_case(column)
+  return self:filter_regex(column, '^[A-Z][a-z]+( [A-Z][a-z]+)*$')
+end
+
+-- Keeps rows in Sentence case words.
+function DataFrame:filter_sentence_case(column)
+  return self:filter_regex(column, '^[A-Z][a-z]*( [a-z]+)*$')
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)

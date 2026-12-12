@@ -1883,6 +1883,11 @@ do
     filter_kebab_case = 5,
     filter_camel_case = 5,
     filter_pascal_case = 0,
+    filter_printable_ascii = 5,
+    filter_upper_snake_case = 0,
+    filter_upper_kebab_case = 0,
+    filter_title_case = 0,
+    filter_sentence_case = 0,
   }
   for method, rows in pairs(filters) do
     local filtered = row_tools[method](row_tools, "name")
