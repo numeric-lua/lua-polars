@@ -7607,6 +7607,49 @@ function DataFrame:group_has_time_string(keys, column, name)
   end, "has_time_string", "group_has_time_string", name)
 end
 
+-- Groups text rows and marks groups with datetime-shaped values.
+function DataFrame:group_has_datetime_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}" ..
+      "(:[0-9]{2})?$') THEN 1 ELSE 0 END) = 1"
+  end, "has_datetime_string", "group_has_datetime_string", name)
+end
+
+-- Groups text rows and marks groups with uppercase values.
+function DataFrame:group_has_uppercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " = UPPER(" .. quoted .. ") AND " ..
+      quoted .. " <> LOWER(" .. quoted .. ") THEN 1 ELSE 0 END) = 1"
+  end, "has_uppercase", "group_has_uppercase", name)
+end
+
+-- Groups text rows and marks groups with lowercase values.
+function DataFrame:group_has_lowercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " = LOWER(" .. quoted .. ") AND " ..
+      quoted .. " <> UPPER(" .. quoted .. ") THEN 1 ELSE 0 END) = 1"
+  end, "has_lowercase", "group_has_lowercase", name)
+end
+
+-- Groups text rows and marks groups containing ASCII digits.
+function DataFrame:group_has_digit(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[0-9]') THEN 1 ELSE 0 END) = 1"
+  end, "has_digit", "group_has_digit", name)
+end
+
+-- Groups text rows and marks groups with only ASCII letters.
+function DataFrame:group_has_alpha(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Za-z]+$') THEN 1 ELSE 0 END) = 1"
+  end, "has_alpha", "group_has_alpha", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

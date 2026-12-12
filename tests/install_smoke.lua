@@ -1796,12 +1796,38 @@ do
     group_has_url = "has_url",
     group_has_date_string = "has_date_string",
     group_has_time_string = "has_time_string",
+    group_has_datetime_string = "has_datetime_string",
   }
   for method, output in pairs(outputs) do
     local values = shape_presence_for(method, output)
     check(values.red == false and values.blue == false,
       "unexpected " .. method)
   end
+end
+do
+  local function class_presence_for(method, output)
+    local grouped = row_tools[method](row_tools, "team", "name")
+    local values = {}
+    for _, row in ipairs(grouped:to_table()) do
+      values[row.team] = row[output]
+    end
+    grouped:close()
+    return values
+  end
+  local uppercase = class_presence_for("group_has_uppercase",
+    "has_uppercase")
+  check(uppercase.red == false and uppercase.blue == false,
+    "unexpected group_has_uppercase")
+  local lowercase = class_presence_for("group_has_lowercase",
+    "has_lowercase")
+  check(lowercase.red == true and lowercase.blue == true,
+    "unexpected group_has_lowercase")
+  local digit = class_presence_for("group_has_digit", "has_digit")
+  check(digit.red == false and digit.blue == false,
+    "unexpected group_has_digit")
+  local alpha = class_presence_for("group_has_alpha", "has_alpha")
+  check(alpha.red == true and alpha.blue == true,
+    "unexpected group_has_alpha")
 end
 do
   local contains = row_tools:contains_any("name", { "an", "io" })

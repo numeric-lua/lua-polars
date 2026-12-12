@@ -2618,6 +2618,46 @@ Groups text rows and marks groups with time-shaped values.
 local marked = df:group_has_time_string("team", "name")
 ```
 
+### `df:group_has_datetime_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with datetime-shaped values.
+
+```lua
+local marked = df:group_has_datetime_string("team", "name")
+```
+
+### `df:group_has_uppercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with uppercase values.
+
+```lua
+local marked = df:group_has_uppercase("team", "name")
+```
+
+### `df:group_has_lowercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with lowercase values.
+
+```lua
+local marked = df:group_has_lowercase("team", "name")
+```
+
+### `df:group_has_digit(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing ASCII digits.
+
+```lua
+local marked = df:group_has_digit("team", "name")
+```
+
+### `df:group_has_alpha(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with only ASCII letters.
+
+```lua
+local marked = df:group_has_alpha("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
