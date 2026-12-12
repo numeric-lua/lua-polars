@@ -85,10 +85,10 @@ end
 
 current = "module"
 test("version is exposed", function()
-  eq(polars.version(), "0.26.0")
+  eq(polars.version(), "0.27.0")
 end)
 test("package version", function()
-  eq(polars._VERSION, "0.26.0")
+  eq(polars._VERSION, "0.27.0")
 end)
 
 current = "csv"

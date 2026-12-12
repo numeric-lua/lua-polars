@@ -1,3 +1,45 @@
+# lua-polars 0.27.0
+
+0.27.0 collects the Unreleased work since 0.26.0: an additive batch of
+temporal presets, row filters, conditional and grouped aggregates, string
+cleanup, presence profiling, and Parquet schema helpers. Existing APIs keep
+their signatures and defaults, and no new C ABI symbol is added.
+
+## Temporal helpers
+
+- `df:parse_date`, `df:parse_datetime`, `df:parse_iso_datetime`,
+  `df:parse_compact_date`, and `df:parse_us_date` reuse `strptime`.
+- `df:format_date`, `df:format_time`, `df:format_datetime`,
+  `df:format_iso_week`, and `df:format_compact` reuse `strftime`.
+
+## Filters and aggregates
+
+- Row filters for numeric sign and parity: `filter_positive`,
+  `filter_negative`, `filter_zero`, `filter_even`, `filter_odd`.
+- Conditional aggregates: `sum`, `mean`, `median`, `deviation`, and
+  `extrema` over a row predicate.
+- Grouped conditional variants of the same five aggregates.
+- String filters and markers that accept multiple values.
+
+## Counting and profiling
+
+- Case, digit, pattern, sign, parity, non-blank, text, and format counts.
+- Network and temporal shape counts.
+- Boolean, numeric-presence, format-presence, and shape-presence profiling.
+- Grouped count helpers for shape, format, text, conditional values, case,
+  digits, and presence.
+
+## Strings and Parquet
+
+- Whitespace, delimiter, and punctuation removal helpers.
+- Parquet physical-schema and column-chunk statistics helpers.
+
+## Verification
+
+- `./scripts/test.sh` passes 435 tests.
+- `./scripts/smoke.sh` and `./scripts/rockspec.sh` validate the installed
+  layouts.
+
 # lua-polars 0.26.0
 
 0.26.0 collects the Unreleased work since 0.25.0: an additive batch of
