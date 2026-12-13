@@ -11769,6 +11769,53 @@ test("grouped naming presence rejects invalid arguments", function()
     "closed group_has_pascal_case error")
 end)
 
+test("grouped naming presence marks remaining conventions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,UPPER_SNAKE\na,UPPER-KEBAB\nb,Title Case\n" ..
+    "b,Sentence case\nc,abc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_printable_ascii = {
+      output = "has_printable_ascii", a = true, b = true, c = true },
+    group_has_upper_snake_case = {
+      output = "has_upper_snake_case", a = true, b = false, c = false },
+    group_has_upper_kebab_case = {
+      output = "has_upper_kebab_case", a = true, b = false, c = false },
+    group_has_title_case = {
+      output = "has_title_case", a = false, b = true, c = false },
+    group_has_sentence_case = {
+      output = "has_sentence_case", a = false, b = true, c = false },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped naming presence rejects invalid remaining arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_printable_ascii",
+      "group_has_upper_snake_case", "group_has_upper_kebab_case",
+      "group_has_title_case", "group_has_sentence_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_has_title_case("team", "name") end)
+  eq(ok, false, "closed group_has_title_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_title_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

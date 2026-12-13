@@ -1941,6 +1941,11 @@ do
     group_has_kebab_case = true,
     group_has_camel_case = true,
     group_has_pascal_case = false,
+    group_has_printable_ascii = true,
+    group_has_upper_snake_case = false,
+    group_has_upper_kebab_case = false,
+    group_has_title_case = false,
+    group_has_sentence_case = false,
   }
   for method, want in pairs(expected) do
     local grouped = row_tools[method](row_tools, "team", "name")

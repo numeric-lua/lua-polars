@@ -2802,6 +2802,46 @@ Groups text rows and marks groups in `PascalCase`.
 local marked = df:group_has_pascal_case("team", "name")
 ```
 
+### `df:group_has_printable_ascii(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with printable ASCII values.
+
+```lua
+local marked = df:group_has_printable_ascii("team", "name")
+```
+
+### `df:group_has_upper_snake_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `UPPER_SNAKE_CASE`.
+
+```lua
+local marked = df:group_has_upper_snake_case("team", "name")
+```
+
+### `df:group_has_upper_kebab_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `UPPER-KEBAB-CASE`.
+
+```lua
+local marked = df:group_has_upper_kebab_case("team", "name")
+```
+
+### `df:group_has_title_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `Title Case` words.
+
+```lua
+local marked = df:group_has_title_case("team", "name")
+```
+
+### `df:group_has_sentence_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `Sentence case` words.
+
+```lua
+local marked = df:group_has_sentence_case("team", "name")
+```
+
 ### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups with exactly empty values.
