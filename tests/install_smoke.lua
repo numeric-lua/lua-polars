@@ -1974,6 +1974,21 @@ do
   replaced:close()
 end
 do
+  check(row_tools:has_column("score") == true, "unexpected has_column")
+  check(row_tools:has_column("missing") == false,
+    "unexpected missing has_column")
+  check(row_tools:column_index("score") == 3, "unexpected column_index")
+  local renamed = row_tools:rename_column("score", "points")
+  check(renamed:columns()[3] == "points", "unexpected rename_column")
+  renamed:close()
+  local front = row_tools:move_column_to_front("active")
+  check(front:columns()[1] == "active", "unexpected move_column_to_front")
+  front:close()
+  local back = row_tools:move_column_to_back("name")
+  check(back:columns()[4] == "name", "unexpected move_column_to_back")
+  back:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

@@ -6801,6 +6801,49 @@ local replaced = df:replace_column_names("a", "A")
 Empty arguments, empty transformed names, duplicate resulting names, and closed
 frames are errors.
 
+### `df:has_column(column) -> boolean`
+
+Reports whether a non-empty column name exists.
+
+```lua
+local present = df:has_column("score")
+```
+
+### `df:column_index(column) -> integer`
+
+Returns the 1-based position of a non-empty column name.
+
+```lua
+local position = df:column_index("score")
+```
+
+### `df:rename_column(old, new) -> DataFrame`
+
+Renames exactly one column. Renaming to the same name returns an unchanged
+frame.
+
+```lua
+local renamed = df:rename_column("score", "points")
+```
+
+### `df:move_column_to_front(column) -> DataFrame`
+
+Moves a column to the first position, preserving the other columns' order.
+
+```lua
+local moved = df:move_column_to_front("active")
+```
+
+### `df:move_column_to_back(column) -> DataFrame`
+
+Moves a column to the last position, preserving the other columns' order.
+
+```lua
+local moved = df:move_column_to_back("name")
+```
+
+Empty or unknown names, rename collisions, and closed frames are errors.
+
 ### `df:with_columns(...) -> DataFrame`
 
 Appends trusted SQL expressions as new columns, keeping the existing columns

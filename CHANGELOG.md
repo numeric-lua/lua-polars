@@ -147,6 +147,18 @@
 - `./scripts/test.sh` passes 459 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five column position helpers:
+  - `df:has_column(column)` and `df:column_index(column)`;
+  - `df:rename_column(old, new)`;
+  - `df:move_column_to_front(column)` and
+    `df:move_column_to_back(column)`;
+- these additions reuse existing schema and select paths, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers empty or unknown names, rename collisions, and closed
+  frames;
+- `./scripts/test.sh` passes 461 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

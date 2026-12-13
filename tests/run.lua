@@ -11867,6 +11867,51 @@ test("column name transforms reject invalid arguments and collisions", function(
     "closed prefix_columns error")
 end)
 
+test("column position helpers query, rename, and reorder columns", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_column("score"), true)
+  eq(df:has_column("missing"), false)
+  eq(df:column_index("name"), 1)
+  eq(df:column_index("score"), 3)
+  local renamed = df:rename_column("score", "points")
+  eq(table.concat(renamed:columns(), ","), "name,team,points,active")
+  renamed:close()
+  local front = df:move_column_to_front("active")
+  eq(table.concat(front:columns(), ","), "active,name,team,score")
+  front:close()
+  local back = df:move_column_to_back("name")
+  eq(table.concat(back:columns(), ","), "team,score,active,name")
+  back:close()
+  df:close()
+end)
+
+test("column position helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_column", "column_index" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty name")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:column_index("missing") end)
+  eq(ok, false, "column_index accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "column_index unknown error: " .. tostring(err))
+  ok, err = pcall(function() df:rename_column("score", "team") end)
+  eq(ok, false, "rename_column accepted a collision")
+  truthy(tostring(err):find("already exists", 1, true),
+    "rename_column collision error: " .. tostring(err))
+  ok, err = pcall(function() df:move_column_to_back("missing") end)
+  eq(ok, false, "move_column_to_back accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "move_column_to_back unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:move_column_to_front("name") end)
+  eq(ok, false, "closed move_column_to_front accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed move_column_to_front error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

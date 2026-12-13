@@ -274,7 +274,8 @@ end
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
   `prefix_columns`/`suffix_columns`/`strip_column_prefix`/
-  `strip_column_suffix`/`replace_column_names`,
+  `strip_column_suffix`/`replace_column_names`/`has_column`/`column_index`/
+  `rename_column`/`move_column_to_front`/`move_column_to_back`,
   and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -1168,6 +1169,11 @@ df:suffix_columns("_x")
 df:strip_column_prefix("x_")
 df:strip_column_suffix("_x")
 df:replace_column_names("a", "A")
+df:has_column("score")
+df:column_index("score")
+df:rename_column("score", "points")
+df:move_column_to_front("active")
+df:move_column_to_back("name")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
 df:hstack(other)

@@ -784,6 +784,75 @@ function DataFrame:replace_column_names(old, new)
   end, "replace_column_names")
 end
 
+-- Reports whether a column name exists.
+function DataFrame:has_column(column)
+  if type(column) ~= "string" or column == "" then
+    error("has_column column must be a non-empty string", 2)
+  end
+  return self:schema()[column] ~= nil
+end
+
+-- Returns the 1-based position of a column.
+function DataFrame:column_index(column)
+  if type(column) ~= "string" or column == "" then
+    error("column_index column must be a non-empty string", 2)
+  end
+  for index, name in ipairs(self:columns()) do
+    if name == column then
+      return index
+    end
+  end
+  error("column_index column '" .. column .. "' is not a column", 2)
+end
+
+-- Renames exactly one column.
+function DataFrame:rename_column(old, new)
+  if type(old) ~= "string" or old == "" then
+    error("rename_column old name must be a non-empty string", 2)
+  end
+  if type(new) ~= "string" or new == "" then
+    error("rename_column new name must be a non-empty string", 2)
+  end
+  if old == new then
+    return self:sql_select(self:columns())
+  end
+  if self:schema()[new] ~= nil then
+    error("rename_column target '" .. new .. "' already exists", 2)
+  end
+  return self:rename({ [old] = new })
+end
+
+local function move_column(self, column, to_front, label)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local order = {}
+  for _, name in ipairs(self:columns()) do
+    if name ~= column then
+      order[#order + 1] = name
+    end
+  end
+  if #order == #self:columns() then
+    error(label .. " column '" .. column .. "' is not a column", 2)
+  end
+  if to_front then
+    table.insert(order, 1, column)
+  else
+    order[#order + 1] = column
+  end
+  return self:sql_select(order)
+end
+
+-- Moves a column to the first position.
+function DataFrame:move_column_to_front(column)
+  return move_column(self, column, true, "move_column_to_front")
+end
+
+-- Moves a column to the last position.
+function DataFrame:move_column_to_back(column)
+  return move_column(self, column, false, "move_column_to_back")
+end
+
 function DataFrame:with_columns(...)
   local expressions = { ... }
   local parts = {}
