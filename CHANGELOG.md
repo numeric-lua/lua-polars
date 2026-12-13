@@ -159,6 +159,18 @@
 - `./scripts/test.sh` passes 461 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five additional column-ordering helpers:
+  - `df:move_column_before(column, before)` and
+    `df:move_column_after(column, after)`;
+  - `df:swap_columns(left, right)`;
+  - `df:keep_columns(columns)` and `df:reorder_columns(columns)`;
+- these additions reuse the existing select path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty or unknown names, duplicate entries, incomplete
+  permutations, and closed frames;
+- `./scripts/test.sh` passes 463 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

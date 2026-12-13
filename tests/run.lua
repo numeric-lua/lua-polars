@@ -11912,6 +11912,50 @@ test("column position helpers reject invalid arguments", function()
     "closed move_column_to_front error")
 end)
 
+test("column ordering helpers move, swap, keep, and reorder", function()
+  local df = polars.read_csv(fixture)
+  local before = df:move_column_before("active", "team")
+  eq(table.concat(before:columns(), ","), "name,active,team,score")
+  before:close()
+  local after = df:move_column_after("name", "score")
+  eq(table.concat(after:columns(), ","), "team,score,name,active")
+  after:close()
+  local swapped = df:swap_columns("name", "score")
+  eq(table.concat(swapped:columns(), ","), "score,team,name,active")
+  swapped:close()
+  local kept = df:keep_columns({ "score", "name" })
+  eq(table.concat(kept:columns(), ","), "score,name")
+  kept:close()
+  local reordered = df:reorder_columns({ "active", "score", "team", "name" })
+  eq(table.concat(reordered:columns(), ","), "active,score,team,name")
+  reordered:close()
+  df:close()
+end)
+
+test("column ordering helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local calls = {
+    function() df:move_column_before("missing", "name") end,
+    function() df:move_column_after("name", "missing") end,
+    function() df:swap_columns("missing", "name") end,
+    function() df:keep_columns({ "score", "score" }) end,
+    function() df:keep_columns({}) end,
+    function() df:reorder_columns({ "name", "score" }) end,
+  }
+  for index, call in ipairs(calls) do
+    local ok = pcall(call)
+    eq(ok, false, "ordering call " .. index .. " accepted invalid input")
+  end
+  local ok, err = pcall(function() df:keep_columns({ "score", "missing" }) end)
+  eq(ok, false, "keep_columns accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "keep_columns unknown error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:swap_columns("name", "score") end)
+  eq(ok, false, "closed swap_columns accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed swap_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

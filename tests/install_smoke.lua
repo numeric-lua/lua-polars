@@ -1989,6 +1989,24 @@ do
   back:close()
 end
 do
+  local before = row_tools:move_column_before("active", "team")
+  check(before:columns()[2] == "active", "unexpected move_column_before")
+  before:close()
+  local after = row_tools:move_column_after("name", "score")
+  check(after:columns()[3] == "name", "unexpected move_column_after")
+  after:close()
+  local swapped = row_tools:swap_columns("name", "score")
+  check(swapped:columns()[1] == "score", "unexpected swap_columns")
+  swapped:close()
+  local kept = row_tools:keep_columns({ "score", "name" })
+  check(table.concat(kept:columns(), ",") == "score,name",
+    "unexpected keep_columns")
+  kept:close()
+  local reordered = row_tools:reorder_columns({ "active", "score", "team", "name" })
+  check(reordered:columns()[1] == "active", "unexpected reorder_columns")
+  reordered:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

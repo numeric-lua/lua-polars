@@ -6842,7 +6842,48 @@ Moves a column to the last position, preserving the other columns' order.
 local moved = df:move_column_to_back("name")
 ```
 
-Empty or unknown names, rename collisions, and closed frames are errors.
+### `df:move_column_before(column, before) -> DataFrame`
+
+Moves `column` immediately before `before`.
+
+```lua
+local moved = df:move_column_before("active", "team")
+```
+
+### `df:move_column_after(column, after) -> DataFrame`
+
+Moves `column` immediately after `after`.
+
+```lua
+local moved = df:move_column_after("name", "score")
+```
+
+### `df:swap_columns(left, right) -> DataFrame`
+
+Swaps two columns while preserving every other position.
+
+```lua
+local swapped = df:swap_columns("name", "score")
+```
+
+### `df:keep_columns(columns) -> DataFrame`
+
+Keeps a non-empty, duplicate-free list of existing columns in the listed order.
+
+```lua
+local kept = df:keep_columns({ "score", "name" })
+```
+
+### `df:reorder_columns(columns) -> DataFrame`
+
+Reorders every column using an exact, duplicate-free permutation.
+
+```lua
+local ordered = df:reorder_columns({ "active", "score", "team", "name" })
+```
+
+Empty or unknown names, duplicate entries, incomplete permutations, rename
+collisions, and closed frames are errors.
 
 ### `df:with_columns(...) -> DataFrame`
 

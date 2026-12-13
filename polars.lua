@@ -853,6 +853,132 @@ function DataFrame:move_column_to_back(column)
   return move_column(self, column, false, "move_column_to_back")
 end
 
+local function checked_column_order(self, columns, label, require_all)
+  if type(columns) ~= "table" or #columns == 0 then
+    error(label .. " columns must be a non-empty list", 2)
+  end
+  local schema = self:schema()
+  local seen = {}
+  local order = {}
+  for index, name in ipairs(columns) do
+    if type(name) ~= "string" or name == "" then
+      error(label .. " columns entries must be non-empty strings", 2)
+    end
+    if schema[name] == nil then
+      error(label .. " column '" .. name .. "' is not a column", 2)
+    end
+    if seen[name] then
+      error(label .. " columns must not contain duplicates", 2)
+    end
+    seen[name] = true
+    order[index] = name
+  end
+  if require_all and #order ~= #self:columns() then
+    error(label .. " columns must list every column exactly once", 2)
+  end
+  return order
+end
+
+-- Moves one column immediately before another.
+function DataFrame:move_column_before(column, before)
+  if type(column) ~= "string" or column == "" then
+    error("move_column_before column must be a non-empty string", 2)
+  end
+  if type(before) ~= "string" or before == "" then
+    error("move_column_before before must be a non-empty string", 2)
+  end
+  if column == before then
+    return self:sql_select(self:columns())
+  end
+  local order = {}
+  for _, name in ipairs(self:columns()) do
+    if name ~= column then
+      order[#order + 1] = name
+    end
+  end
+  if #order == #self:columns() then
+    error("move_column_before column '" .. column .. "' is not a column", 2)
+  end
+  local target = nil
+  for index, name in ipairs(order) do
+    if name == before then target = index; break end
+  end
+  if target == nil then
+    error("move_column_before before '" .. before .. "' is not a column", 2)
+  end
+  table.insert(order, target, column)
+  return self:sql_select(order)
+end
+
+-- Moves one column immediately after another.
+function DataFrame:move_column_after(column, after)
+  if type(column) ~= "string" or column == "" then
+    error("move_column_after column must be a non-empty string", 2)
+  end
+  if type(after) ~= "string" or after == "" then
+    error("move_column_after after must be a non-empty string", 2)
+  end
+  if column == after then
+    return self:sql_select(self:columns())
+  end
+  local order = {}
+  for _, name in ipairs(self:columns()) do
+    if name ~= column then
+      order[#order + 1] = name
+    end
+  end
+  if #order == #self:columns() then
+    error("move_column_after column '" .. column .. "' is not a column", 2)
+  end
+  local target = nil
+  for index, name in ipairs(order) do
+    if name == after then target = index; break end
+  end
+  if target == nil then
+    error("move_column_after after '" .. after .. "' is not a column", 2)
+  end
+  table.insert(order, target + 1, column)
+  return self:sql_select(order)
+end
+
+-- Swaps two columns while preserving all other positions.
+function DataFrame:swap_columns(left, right)
+  if type(left) ~= "string" or left == "" then
+    error("swap_columns left column must be a non-empty string", 2)
+  end
+  if type(right) ~= "string" or right == "" then
+    error("swap_columns right column must be a non-empty string", 2)
+  end
+  local order = {}
+  local left_index = nil
+  local right_index = nil
+  for index, name in ipairs(self:columns()) do
+    order[index] = name
+    if name == left then left_index = index end
+    if name == right then right_index = index end
+  end
+  if left_index == nil then
+    error("swap_columns left column '" .. left .. "' is not a column", 2)
+  end
+  if right_index == nil then
+    error("swap_columns right column '" .. right .. "' is not a column", 2)
+  end
+  order[left_index], order[right_index] = order[right_index], order[left_index]
+  return self:sql_select(order)
+end
+
+-- Keeps only the listed columns in the listed order.
+function DataFrame:keep_columns(columns)
+  return self:sql_select(checked_column_order(self, columns, "keep_columns",
+    false))
+end
+
+-- Reorders every column using an exact permutation.
+function DataFrame:reorder_columns(columns)
+  return self:sql_select(checked_column_order(self, columns,
+    "reorder_columns", true))
+end
+
 function DataFrame:with_columns(...)
   local expressions = { ... }
   local parts = {}
