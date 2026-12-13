@@ -136,6 +136,17 @@
 - `./scripts/test.sh` passes 457 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five column-name transform additions:
+  - `df:prefix_columns(prefix)` and `df:suffix_columns(suffix)`;
+  - `df:strip_column_prefix(prefix)` and `df:strip_column_suffix(suffix)`;
+  - `df:replace_column_names(old, new)`;
+- these additions reuse the existing rename path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty arguments, empty results, duplicate names, and
+  closed frames;
+- `./scripts/test.sh` passes 459 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -273,6 +273,8 @@ end
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
+  `prefix_columns`/`suffix_columns`/`strip_column_prefix`/
+  `strip_column_suffix`/`replace_column_names`,
   and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -1161,6 +1163,11 @@ df:group_concat("team", "name", ", ")
 df:group_concat_distinct("team", "name", ", ")
 df:group_count_blank("team", "name")
 df:value_counts("team")
+df:prefix_columns("x_")
+df:suffix_columns("_x")
+df:strip_column_prefix("x_")
+df:strip_column_suffix("_x")
+df:replace_column_names("a", "A")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
 df:hstack(other)

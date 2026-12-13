@@ -1957,6 +1957,23 @@ do
   end
 end
 do
+  local prefixed = row_tools:prefix_columns("x_")
+  check(prefixed:columns()[1] == "x_name", "unexpected prefix_columns")
+  local restored = prefixed:strip_column_prefix("x_")
+  check(restored:columns()[1] == "name", "unexpected strip_column_prefix")
+  restored:close()
+  prefixed:close()
+  local suffixed = row_tools:suffix_columns("_x")
+  check(suffixed:columns()[1] == "name_x", "unexpected suffix_columns")
+  local trimmed = suffixed:strip_column_suffix("_x")
+  check(trimmed:columns()[1] == "name", "unexpected strip_column_suffix")
+  trimmed:close()
+  suffixed:close()
+  local replaced = row_tools:replace_column_names("a", "A")
+  check(replaced:columns()[1] == "nAme", "unexpected replace_column_names")
+  replaced:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

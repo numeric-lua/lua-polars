@@ -11816,6 +11816,57 @@ test("grouped naming presence rejects invalid remaining arguments", function()
     "closed group_has_title_case error")
 end)
 
+test("column name transforms prefix, suffix, strip, and replace", function()
+  local df = polars.read_csv(fixture)
+  local prefixed = df:prefix_columns("x_")
+  eq(table.concat(prefixed:columns(), ","), "x_name,x_team,x_score,x_active")
+  local restored = prefixed:strip_column_prefix("x_")
+  eq(table.concat(restored:columns(), ","), "name,team,score,active")
+  restored:close()
+  prefixed:close()
+  local suffixed = df:suffix_columns("_x")
+  eq(table.concat(suffixed:columns(), ","),
+    "name_x,team_x,score_x,active_x")
+  local trimmed = suffixed:strip_column_suffix("_x")
+  eq(table.concat(trimmed:columns(), ","), "name,team,score,active")
+  trimmed:close()
+  suffixed:close()
+  local replaced = df:replace_column_names("a", "A")
+  eq(table.concat(replaced:columns(), ","), "nAme,teAm,score,Active")
+  replaced:close()
+  df:close()
+end)
+
+test("column name transforms reject invalid arguments and collisions", function()
+  local df = polars.read_csv(fixture)
+  local calls = {
+    { "prefix_columns", "" },
+    { "suffix_columns", "" },
+    { "strip_column_prefix", "" },
+    { "strip_column_suffix", "" },
+    { "replace_column_names", "" },
+  }
+  for _, call in ipairs(calls) do
+    local ok, err = pcall(function() df[call[1]](df, call[2]) end)
+    eq(ok, false, call[1] .. " accepted an empty value")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      call[1] .. " value error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:replace_column_names("name", "team") end)
+  eq(ok, false, "replace_column_names accepted a collision")
+  truthy(tostring(err):find("duplicate column name", 1, true),
+    "replace_column_names collision error: " .. tostring(err))
+  ok, err = pcall(function() df:strip_column_prefix("name") end)
+  eq(ok, false, "strip_column_prefix accepted an empty result")
+  truthy(tostring(err):find("empty column name", 1, true),
+    "strip_column_prefix empty error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:prefix_columns("x_") end)
+  eq(ok, false, "closed prefix_columns accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed prefix_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

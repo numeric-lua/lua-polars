@@ -693,6 +693,97 @@ function DataFrame:rename(mapping)
   return self:sql("SELECT " .. table.concat(parts, ", ") .. " FROM df")
 end
 
+local function transform_column_names(self, transform, label)
+  local mapping = {}
+  local seen = {}
+  for _, name in ipairs(self:columns()) do
+    local renamed = transform(name)
+    if type(renamed) ~= "string" or renamed == "" then
+      error(label .. " produced an empty column name", 2)
+    end
+    if seen[renamed] then
+      error(label .. " produced duplicate column name '" .. renamed .. "'", 2)
+    end
+    seen[renamed] = true
+    mapping[name] = renamed
+  end
+  return self:rename(mapping)
+end
+
+-- Prefixes every column name.
+function DataFrame:prefix_columns(prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("prefix_columns prefix must be a non-empty string", 2)
+  end
+  return transform_column_names(self, function(name)
+    return prefix .. name
+  end, "prefix_columns")
+end
+
+-- Suffixes every column name.
+function DataFrame:suffix_columns(suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("suffix_columns suffix must be a non-empty string", 2)
+  end
+  return transform_column_names(self, function(name)
+    return name .. suffix
+  end, "suffix_columns")
+end
+
+-- Removes a literal prefix from matching column names.
+function DataFrame:strip_column_prefix(prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("strip_column_prefix prefix must be a non-empty string", 2)
+  end
+  return transform_column_names(self, function(name)
+    if name:sub(1, #prefix) == prefix then
+      return name:sub(#prefix + 1)
+    end
+    return name
+  end, "strip_column_prefix")
+end
+
+-- Removes a literal suffix from matching column names.
+function DataFrame:strip_column_suffix(suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("strip_column_suffix suffix must be a non-empty string", 2)
+  end
+  return transform_column_names(self, function(name)
+    if #name > #suffix and name:sub(-#suffix) == suffix then
+      return name:sub(1, #name - #suffix)
+    end
+    return name
+  end, "strip_column_suffix")
+end
+
+local function replace_literal(text, old, new)
+  local parts = {}
+  local start = 1
+  while true do
+    local first, last = text:find(old, start, true)
+    if first == nil then
+      parts[#parts + 1] = text:sub(start)
+      break
+    end
+    parts[#parts + 1] = text:sub(start, first - 1) .. new
+    start = last + 1
+  end
+  return table.concat(parts)
+end
+
+-- Replaces literal substrings in every column name.
+function DataFrame:replace_column_names(old, new)
+  if type(old) ~= "string" or old == "" then
+    error("replace_column_names old value must be a non-empty string", 2)
+  end
+  if type(new) ~= "string" then
+    error("replace_column_names new value must be a string", 2)
+  end
+  return transform_column_names(self, function(name)
+    return replace_literal(name, old, new)
+  end, "replace_column_names")
+end
+
 function DataFrame:with_columns(...)
   local expressions = { ... }
   local parts = {}

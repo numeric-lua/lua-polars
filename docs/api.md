@@ -6758,6 +6758,49 @@ kept. Values are the new column names. Column order is preserved.
 df:rename({ score = "points" })
 ```
 
+### `df:prefix_columns(prefix) -> DataFrame`
+
+Prefixes every column name with a non-empty string.
+
+```lua
+local prefixed = df:prefix_columns("x_")
+```
+
+### `df:suffix_columns(suffix) -> DataFrame`
+
+Suffixes every column name with a non-empty string.
+
+```lua
+local suffixed = df:suffix_columns("_x")
+```
+
+### `df:strip_column_prefix(prefix) -> DataFrame`
+
+Removes a non-empty literal prefix from matching column names.
+
+```lua
+local restored = df:strip_column_prefix("x_")
+```
+
+### `df:strip_column_suffix(suffix) -> DataFrame`
+
+Removes a non-empty literal suffix from matching column names.
+
+```lua
+local restored = df:strip_column_suffix("_x")
+```
+
+### `df:replace_column_names(old, new) -> DataFrame`
+
+Replaces literal occurrences of `old` with `new` in every column name.
+
+```lua
+local replaced = df:replace_column_names("a", "A")
+```
+
+Empty arguments, empty transformed names, duplicate resulting names, and closed
+frames are errors.
+
 ### `df:with_columns(...) -> DataFrame`
 
 Appends trusted SQL expressions as new columns, keeping the existing columns
