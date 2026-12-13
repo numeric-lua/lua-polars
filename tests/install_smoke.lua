@@ -1917,6 +1917,24 @@ do
   pascal:close()
 end
 do
+  local counts = {
+    group_count_printable_ascii = "count_printable_ascii",
+    group_count_upper_snake_case = "count_upper_snake_case",
+    group_count_upper_kebab_case = "count_upper_kebab_case",
+    group_count_title_case = "count_title_case",
+    group_count_sentence_case = "count_sentence_case",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local expected = method == "group_count_printable_ascii" and
+        (row.team == "red" and 3 or 2) or 0
+      check(row[output] == expected, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

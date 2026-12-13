@@ -7823,6 +7823,46 @@ function DataFrame:group_count_pascal_case(keys, column, name)
   end, "count_pascal_case", "group_count_pascal_case", name)
 end
 
+-- Groups text rows and appends the count of printable ASCII values.
+function DataFrame:group_count_printable_ascii(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[ -~]+$') THEN 1 ELSE 0 END)"
+  end, "count_printable_ascii", "group_count_printable_ascii", name)
+end
+
+-- Groups text rows and appends the count in UPPER_SNAKE_CASE.
+function DataFrame:group_count_upper_snake_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Z][A-Z0-9_]*$') THEN 1 ELSE 0 END)"
+  end, "count_upper_snake_case", "group_count_upper_snake_case", name)
+end
+
+-- Groups text rows and appends the count in UPPER-KEBAB-CASE.
+function DataFrame:group_count_upper_kebab_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Z][A-Z0-9-]*$') THEN 1 ELSE 0 END)"
+  end, "count_upper_kebab_case", "group_count_upper_kebab_case", name)
+end
+
+-- Groups text rows and appends the count in Title Case words.
+function DataFrame:group_count_title_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Z][a-z]+( [A-Z][a-z]+)*$') THEN 1 ELSE 0 END)"
+  end, "count_title_case", "group_count_title_case", name)
+end
+
+-- Groups text rows and appends the count in Sentence case words.
+function DataFrame:group_count_sentence_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Z][a-z]*( [a-z]+)*$') THEN 1 ELSE 0 END)"
+  end, "count_sentence_case", "group_count_sentence_case", name)
+end
+
 -- Groups text rows and marks groups with exactly empty values.
 function DataFrame:group_has_empty_string(keys, column, name)
   return group_text(self, keys, column, function(source)
