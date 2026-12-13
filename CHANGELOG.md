@@ -112,6 +112,18 @@
 - `./scripts/test.sh` passes 453 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped naming-presence additions:
+  - `df:group_has_alnum(keys, column [, name])` and
+    `df:group_has_snake_case(keys, column [, name])`;
+  - `df:group_has_kebab_case(keys, column [, name])`;
+  - `df:group_has_camel_case(keys, column [, name])` and
+    `df:group_has_pascal_case(keys, column [, name])`;
+- these additions reuse the grouped SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 455 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

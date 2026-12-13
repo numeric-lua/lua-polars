@@ -11722,6 +11722,53 @@ test("grouped naming counts reject invalid remaining arguments", function()
     "closed group_count_title_case error")
 end)
 
+test("grouped naming presence marks conventions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,abc123\na,abc_1\nb,abc-1\nb,abcDef\n" ..
+    "c,PascalCase\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_has_alnum = {
+      output = "has_alnum", a = true, b = true, c = true },
+    group_has_snake_case = {
+      output = "has_snake_case", a = true, b = false, c = false },
+    group_has_kebab_case = {
+      output = "has_kebab_case", a = true, b = true, c = false },
+    group_has_camel_case = {
+      output = "has_camel_case", a = false, b = true, c = false },
+    group_has_pascal_case = {
+      output = "has_pascal_case", a = false, b = false, c = true },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    eq(grouped:schema()[wants.output], "bool", method .. " dtype")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped naming presence rejects invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_alnum", "group_has_snake_case",
+      "group_has_kebab_case", "group_has_camel_case",
+      "group_has_pascal_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_has_pascal_case("team", "name") end)
+  eq(ok, false, "closed group_has_pascal_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_has_pascal_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

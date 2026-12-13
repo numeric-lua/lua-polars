@@ -2762,6 +2762,46 @@ Groups text rows and appends the count in `Sentence case` words.
 local counts = df:group_count_sentence_case("team", "name")
 ```
 
+### `df:group_has_alnum(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with ASCII letters and digits.
+
+```lua
+local marked = df:group_has_alnum("team", "name")
+```
+
+### `df:group_has_snake_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `lower_snake_case`.
+
+```lua
+local marked = df:group_has_snake_case("team", "name")
+```
+
+### `df:group_has_kebab_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `lower-kebab-case`.
+
+```lua
+local marked = df:group_has_kebab_case("team", "name")
+```
+
+### `df:group_has_camel_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `lowerCamelCase`.
+
+```lua
+local marked = df:group_has_camel_case("team", "name")
+```
+
+### `df:group_has_pascal_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups in `PascalCase`.
+
+```lua
+local marked = df:group_has_pascal_case("team", "name")
+```
+
 ### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups with exactly empty values.

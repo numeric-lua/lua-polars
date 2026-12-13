@@ -1935,6 +1935,23 @@ do
   end
 end
 do
+  local expected = {
+    group_has_alnum = true,
+    group_has_snake_case = true,
+    group_has_kebab_case = true,
+    group_has_camel_case = true,
+    group_has_pascal_case = false,
+  }
+  for method, want in pairs(expected) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    local output = method:gsub("^group_", "")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
