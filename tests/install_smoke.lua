@@ -2007,6 +2007,20 @@ do
   reordered:close()
 end
 do
+  local prefixed = row_tools:prefix_columns("x_")
+  check(#prefixed:columns_with_prefix("x_") == 4,
+    "unexpected columns_with_prefix")
+  check(prefixed:columns_with_suffix("name")[1] == "x_name",
+    "unexpected columns_with_suffix")
+  local kept = prefixed:keep_columns_by_prefix("x_")
+  check(#kept:columns() == 4, "unexpected keep_columns_by_prefix")
+  kept:close()
+  local dropped = prefixed:drop_columns_by_suffix("name")
+  check(dropped:columns()[1] == "x_team", "unexpected drop_columns_by_suffix")
+  dropped:close()
+  prefixed:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

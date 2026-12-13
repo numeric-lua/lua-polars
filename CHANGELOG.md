@@ -171,6 +171,19 @@
 - `./scripts/test.sh` passes 463 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five column-affix helpers:
+  - `df:columns_with_prefix(prefix)` and
+    `df:columns_with_suffix(suffix)`;
+  - `df:drop_columns_by_suffix(suffix)`;
+  - `df:keep_columns_by_prefix(prefix)` and
+    `df:keep_columns_by_suffix(suffix)`;
+- these additions reuse existing selection paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty affixes, empty matches, frames left without columns,
+  and closed frames;
+- `./scripts/test.sh` passes 465 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

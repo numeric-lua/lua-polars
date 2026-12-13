@@ -1563,6 +1563,48 @@ local without_tmp = df:drop_columns_by_prefix("tmp_")
 Dropping every column, empty or non-string prefixes, and closed frames are
 errors.
 
+### `df:columns_with_prefix(prefix) -> table`
+
+Returns column names starting with the non-empty `prefix`.
+
+```lua
+local names = df:columns_with_prefix("tmp_")
+```
+
+### `df:columns_with_suffix(suffix) -> table`
+
+Returns column names ending with the non-empty `suffix`.
+
+```lua
+local names = df:columns_with_suffix("_id")
+```
+
+### `df:drop_columns_by_suffix(suffix) -> DataFrame`
+
+Drops columns whose names end with the non-empty `suffix`.
+
+```lua
+local without_id = df:drop_columns_by_suffix("_id")
+```
+
+### `df:keep_columns_by_prefix(prefix) -> DataFrame`
+
+Keeps columns whose names start with the non-empty `prefix`.
+
+```lua
+local kept = df:keep_columns_by_prefix("tmp_")
+```
+
+### `df:keep_columns_by_suffix(suffix) -> DataFrame`
+
+Keeps columns whose names end with the non-empty `suffix`.
+
+```lua
+local kept = df:keep_columns_by_suffix("_id")
+```
+
+Empty affixes, no matches, dropping every column, and closed frames are errors.
+
 ### `df:select_columns_by_prefix(prefix) -> DataFrame`
 
 Returns a new frame with columns whose names start with the non-empty `prefix`,

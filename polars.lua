@@ -6549,6 +6549,64 @@ function DataFrame:drop_columns_by_prefix(prefix)
   end, "drop_columns_by_prefix")
 end
 
+local function columns_with_prefix(self, prefix, label)
+  if type(prefix) ~= "string" or prefix == "" then
+    error(label .. " prefix must be a non-empty string", 2)
+  end
+  local matches = {}
+  for _, name in ipairs(self:columns()) do
+    if name:sub(1, #prefix) == prefix then
+      matches[#matches + 1] = name
+    end
+  end
+  return matches
+end
+
+local function columns_with_suffix(self, suffix, label)
+  if type(suffix) ~= "string" or suffix == "" then
+    error(label .. " suffix must be a non-empty string", 2)
+  end
+  local matches = {}
+  for _, name in ipairs(self:columns()) do
+    if #name >= #suffix and name:sub(-#suffix) == suffix then
+      matches[#matches + 1] = name
+    end
+  end
+  return matches
+end
+
+-- Returns column names with a given prefix.
+function DataFrame:columns_with_prefix(prefix)
+  return columns_with_prefix(self, prefix, "columns_with_prefix")
+end
+
+-- Returns column names with a given suffix.
+function DataFrame:columns_with_suffix(suffix)
+  return columns_with_suffix(self, suffix, "columns_with_suffix")
+end
+
+-- Drops columns whose names end with a suffix.
+function DataFrame:drop_columns_by_suffix(suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("drop_columns_by_suffix suffix must be a non-empty string", 2)
+  end
+  return drop_columns_where(self, function(name)
+    return #name >= #suffix and name:sub(-#suffix) == suffix
+  end, "drop_columns_by_suffix")
+end
+
+-- Keeps columns whose names start with a prefix.
+function DataFrame:keep_columns_by_prefix(prefix)
+  return self:keep_columns(columns_with_prefix(self, prefix,
+    "keep_columns_by_prefix"))
+end
+
+-- Keeps columns whose names end with a suffix.
+function DataFrame:keep_columns_by_suffix(suffix)
+  return self:keep_columns(columns_with_suffix(self, suffix,
+    "keep_columns_by_suffix"))
+end
+
 local function name_affix(affix, label)
   if type(affix) ~= "string" or affix == "" then
     error(label .. " affix must be a non-empty string", 2)

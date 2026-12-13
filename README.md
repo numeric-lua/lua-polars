@@ -277,7 +277,8 @@ end
   `strip_column_suffix`/`replace_column_names`/`has_column`/`column_index`/
   `rename_column`/`move_column_to_front`/`move_column_to_back`/
   `move_column_before`/`move_column_after`/`swap_columns`/`keep_columns`/
-  `reorder_columns`,
+  `reorder_columns`/`columns_with_prefix`/`columns_with_suffix`/
+  `drop_columns_by_suffix`/`keep_columns_by_prefix`/`keep_columns_by_suffix`,
   and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -1181,6 +1182,11 @@ df:move_column_after("name", "score")
 df:swap_columns("name", "score")
 df:keep_columns({ "score", "name" })
 df:reorder_columns({ "active", "score", "team", "name" })
+df:columns_with_prefix("x_")
+df:columns_with_suffix("_x")
+df:drop_columns_by_suffix("_x")
+df:keep_columns_by_prefix("x_")
+df:keep_columns_by_suffix("_x")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
 df:hstack(other)

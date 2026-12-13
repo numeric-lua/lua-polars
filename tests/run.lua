@@ -11956,6 +11956,49 @@ test("column ordering helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed swap_columns error")
 end)
 
+test("column affix helpers list and select matching names", function()
+  local df = polars.read_csv(fixture)
+  local named = df:rename({
+    name = "x_name",
+    team = "x_team",
+    score = "s_score",
+  })
+  eq(table.concat(named:columns_with_prefix("x_"), ","), "x_name,x_team")
+  eq(table.concat(named:columns_with_suffix("score"), ","), "s_score")
+  local keep_prefix = named:keep_columns_by_prefix("x_")
+  eq(table.concat(keep_prefix:columns(), ","), "x_name,x_team")
+  keep_prefix:close()
+  local keep_suffix = named:keep_columns_by_suffix("score")
+  eq(table.concat(keep_suffix:columns(), ","), "s_score")
+  keep_suffix:close()
+  local drop_suffix = named:drop_columns_by_suffix("score")
+  eq(table.concat(drop_suffix:columns(), ","), "x_name,x_team,active")
+  drop_suffix:close()
+  named:close()
+  df:close()
+end)
+
+test("column affix helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "columns_with_prefix", "columns_with_suffix",
+      "drop_columns_by_suffix", "keep_columns_by_prefix",
+      "keep_columns_by_suffix" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty affix")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " affix error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:keep_columns_by_prefix("zz_") end)
+  eq(ok, false, "keep_columns_by_prefix accepted no matches")
+  truthy(tostring(err):find("non-empty list", 1, true),
+    "keep_columns_by_prefix empty error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:columns_with_prefix("x_") end)
+  eq(ok, false, "closed columns_with_prefix accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed columns_with_prefix error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
