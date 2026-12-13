@@ -1896,6 +1896,27 @@ do
   end
 end
 do
+  local outputs = {
+    group_count_alnum = "count_alnum",
+    group_count_snake_case = "count_snake_case",
+    group_count_kebab_case = "count_kebab_case",
+    group_count_camel_case = "count_camel_case",
+  }
+  for method, output in pairs(outputs) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local expected = row.team == "red" and 3 or 2
+      check(row[output] == expected, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local pascal = row_tools:group_count_pascal_case("team", "name")
+  for _, row in ipairs(pascal:to_table()) do
+    check(row.count_pascal_case == 0, "unexpected group_count_pascal_case")
+  end
+  pascal:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

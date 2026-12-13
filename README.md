@@ -259,7 +259,10 @@ end
   `group_has_time_string`/`group_has_datetime_string`/
   `group_has_uppercase`/`group_has_lowercase`/`group_has_digit`/
   `group_has_alpha`/`group_count_empty_string`/`group_count_whitespace`/
-  `group_count_alpha`/`group_has_empty_string`/`group_has_whitespace`/
+  `group_count_alpha`/`group_count_alnum`/`group_count_snake_case`/
+  `group_count_kebab_case`/`group_count_camel_case`/
+  `group_count_pascal_case`/`group_has_empty_string`/
+  `group_has_whitespace`/
   `group_min_text`/`group_max_text`/
   `group_concat`/
   `group_concat_distinct`/`group_count_blank`, `value_counts`, drop, rename,
@@ -1123,6 +1126,11 @@ df:group_has_alpha("team", "name")
 df:group_count_empty_string("team", "name")
 df:group_count_whitespace("team", "name")
 df:group_count_alpha("team", "name")
+df:group_count_alnum("team", "name")
+df:group_count_snake_case("team", "name")
+df:group_count_kebab_case("team", "name")
+df:group_count_camel_case("team", "name")
+df:group_count_pascal_case("team", "name")
 df:group_has_empty_string("team", "name")
 df:group_has_whitespace("team", "name")
 df:group_min_text("team", "name")

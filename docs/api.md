@@ -2682,6 +2682,46 @@ Groups text rows and appends the count of only-letter values.
 local counts = df:group_count_alpha("team", "name")
 ```
 
+### `df:group_count_alnum(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of ASCII letters and digits.
+
+```lua
+local counts = df:group_count_alnum("team", "name")
+```
+
+### `df:group_count_snake_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count in `lower_snake_case`.
+
+```lua
+local counts = df:group_count_snake_case("team", "name")
+```
+
+### `df:group_count_kebab_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count in `lower-kebab-case`.
+
+```lua
+local counts = df:group_count_kebab_case("team", "name")
+```
+
+### `df:group_count_camel_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count in `lowerCamelCase`.
+
+```lua
+local counts = df:group_count_camel_case("team", "name")
+```
+
+### `df:group_count_pascal_case(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count in `PascalCase`.
+
+```lua
+local counts = df:group_count_pascal_case("team", "name")
+```
+
 ### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups with exactly empty values.

@@ -7783,6 +7783,46 @@ function DataFrame:group_count_alpha(keys, column, name)
   end, "count_alpha", "group_count_alpha", name)
 end
 
+-- Groups text rows and appends the count of letters and digits.
+function DataFrame:group_count_alnum(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Za-z0-9]+$') THEN 1 ELSE 0 END)"
+  end, "count_alnum", "group_count_alnum", name)
+end
+
+-- Groups text rows and appends the count in lower_snake_case.
+function DataFrame:group_count_snake_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[a-z][a-z0-9_]*$') THEN 1 ELSE 0 END)"
+  end, "count_snake_case", "group_count_snake_case", name)
+end
+
+-- Groups text rows and appends the count in lower-kebab-case.
+function DataFrame:group_count_kebab_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[a-z][a-z0-9-]*$') THEN 1 ELSE 0 END)"
+  end, "count_kebab_case", "group_count_kebab_case", name)
+end
+
+-- Groups text rows and appends the count in lowerCamelCase.
+function DataFrame:group_count_camel_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[a-z]+([A-Z][a-z0-9]*)*$') THEN 1 ELSE 0 END)"
+  end, "count_camel_case", "group_count_camel_case", name)
+end
+
+-- Groups text rows and appends the count in PascalCase.
+function DataFrame:group_count_pascal_case(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '^[A-Z][A-Za-z0-9]*$') THEN 1 ELSE 0 END)"
+  end, "count_pascal_case", "group_count_pascal_case", name)
+end
+
 -- Groups text rows and marks groups with exactly empty values.
 function DataFrame:group_has_empty_string(keys, column, name)
   return group_text(self, keys, column, function(source)

@@ -11626,6 +11626,56 @@ test("additional naming filters reject invalid arguments", function()
     "closed filter_title_case error")
 end)
 
+test("grouped naming counts classify conventions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("g,s\na,abc123\na,abc_1\nb,abc-1\nb,abcDef\n" ..
+    "c,PascalCase\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local expected = {
+    group_count_alnum = {
+      output = "count_alnum", a = 1, b = 1, c = 1 },
+    group_count_snake_case = {
+      output = "count_snake_case", a = 2, b = 0, c = 0 },
+    group_count_kebab_case = {
+      output = "count_kebab_case", a = 1, b = 1, c = 0 },
+    group_count_camel_case = {
+      output = "count_camel_case", a = 0, b = 1, c = 0 },
+    group_count_pascal_case = {
+      output = "count_pascal_case", a = 0, b = 0, c = 1 },
+  }
+  for method, wants in pairs(expected) do
+    local grouped = df[method](df, "g", "s")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[wants.output], wants[row.g], method .. " for " .. row.g)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped naming counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_alnum", "group_count_snake_case",
+      "group_count_kebab_case", "group_count_camel_case",
+      "group_count_pascal_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "team") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("collides", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:group_count_alnum("team", "name") end)
+  eq(ok, false, "closed group_count_alnum accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed group_count_alnum error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
