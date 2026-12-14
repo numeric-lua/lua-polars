@@ -1388,6 +1388,49 @@ function DataFrame:row_null_counts()
   return counts
 end
 
+local function checked_row_index(self, index, label)
+  local rows = select(1, self:shape())
+  if type(index) ~= "number" or index % 1 ~= 0 or
+      index < 1 or index > rows then
+    error(label .. " index must be between 1 and " .. rows, 2)
+  end
+  return index
+end
+
+-- Returns the null count of a 1-based row.
+function DataFrame:row_null_count(index)
+  checked_row_index(self, index, "row_null_count")
+  return self:row_null_counts()[index]
+end
+
+-- Reports whether a 1-based row contains at least one null.
+function DataFrame:row_has_null(index)
+  return self:row_null_count(index) > 0
+end
+
+-- Reports whether a 1-based row contains no nulls.
+function DataFrame:row_is_complete(index)
+  return self:row_null_count(index) == 0
+end
+
+-- Returns the first 1-based row index containing a null.
+function DataFrame:first_null_row()
+  local counts = self:row_null_counts()
+  for index = 1, #counts do
+    if counts[index] > 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns the last 1-based row index containing a null.
+function DataFrame:last_null_row()
+  local counts = self:row_null_counts()
+  for index = #counts, 1, -1 do
+    if counts[index] > 0 then return index end
+  end
+  return json.null
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

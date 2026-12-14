@@ -3773,6 +3773,48 @@ Returns per-row null counts as a 1-based list.
 local counts = df:row_null_counts()
 ```
 
+### `df:row_null_count(index) -> integer`
+
+Returns the null count of a 1-based row.
+
+```lua
+local count = df:row_null_count(1)
+```
+
+### `df:row_has_null(index) -> boolean`
+
+Reports whether a 1-based row contains at least one null.
+
+```lua
+local partial = df:row_has_null(1)
+```
+
+### `df:row_is_complete(index) -> boolean`
+
+Reports whether a 1-based row contains no nulls.
+
+```lua
+local complete = df:row_is_complete(1)
+```
+
+### `df:first_null_row() -> integer|nil`
+
+Returns the first 1-based row index containing a null, or `polars.null`.
+
+```lua
+local first = df:first_null_row()
+```
+
+### `df:last_null_row() -> integer|nil`
+
+Returns the last 1-based row index containing a null, or `polars.null`.
+
+```lua
+local last = df:last_null_row()
+```
+
+Non-integer or out-of-range 1-based row indexes and closed frames are errors.
+
 ### `df:duplicate_row_count() -> integer`
 
 Returns the row count minus the number of distinct full rows. This counts

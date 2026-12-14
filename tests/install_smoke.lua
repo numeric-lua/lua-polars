@@ -2076,6 +2076,13 @@ do
   for index = 1, 5 do
     check(counts[index] == 0, "unexpected row_null_counts")
   end
+  check(row_tools:row_null_count(1) == 0, "unexpected row_null_count")
+  check(row_tools:row_has_null(1) == false, "unexpected row_has_null")
+  check(row_tools:row_is_complete(1) == true, "unexpected row_is_complete")
+  check(row_tools:first_null_row() == polars.null,
+    "unexpected first_null_row")
+  check(row_tools:last_null_row() == polars.null,
+    "unexpected last_null_row")
 end
 do
   local contains = row_tools:contains_any("name", { "an", "io" })

@@ -230,6 +230,17 @@
 - `./scripts/test.sh` passes 473 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five row-null index additions:
+  - `df:row_null_count(index)`, `df:row_has_null(index)`, and
+    `df:row_is_complete(index)`;
+  - `df:first_null_row()` and `df:last_null_row()`;
+- these additions reuse `row_null_counts`, add no C ABI symbols, and preserve
+  every earlier default;
+- validation covers non-integer or out-of-range 1-based indexes and closed
+  frames;
+- `./scripts/test.sh` passes 475 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

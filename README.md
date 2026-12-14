@@ -319,7 +319,8 @@ end
   floating-point NaN state, `unique()`/`null_count()`/`total_null_count`/
   `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`/
   `count_rows_with_nulls`/`count_complete_rows`/`filter_rows_with_nulls`/
-  `filter_complete_rows`/`row_null_counts`, and row iteration helpers
+  `filter_complete_rows`/`row_null_counts`/`row_null_count`/`row_has_null`/
+  `row_is_complete`/`first_null_row`/`last_null_row`, and row iteration helpers
 - explicit `:close()` plus Lua GC finalization
 - a LuaRocks source rockspec and a self-contained prefix install
 
@@ -613,6 +614,11 @@ df:count_complete_rows()
 df:filter_rows_with_nulls()
 df:filter_complete_rows()
 df:row_null_counts()
+df:row_null_count(1)
+df:row_has_null(1)
+df:row_is_complete(1)
+df:first_null_row()
+df:last_null_row()
 df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()
