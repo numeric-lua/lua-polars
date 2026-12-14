@@ -3853,7 +3853,48 @@ Reports whether the frame has at least one complete row.
 local present = df:has_complete_rows()
 ```
 
-Non-integer or out-of-range 1-based row indexes and closed frames are errors.
+### `df:null_cell_at(column, index) -> boolean`
+
+Reports whether a 1-based row cell in a non-empty column is null.
+
+```lua
+local missing = df:null_cell_at("score", 1)
+```
+
+### `df:null_columns_in_row(index) -> table`
+
+Returns columns whose cell is null in a 1-based row.
+
+```lua
+local names = df:null_columns_in_row(1)
+```
+
+### `df:null_cell_indices() -> table`
+
+Returns a 1-based list of `{ row, column }` pairs for null cells.
+
+```lua
+local cells = df:null_cell_indices()
+```
+
+### `df:first_null_cell() -> table|nil`
+
+Returns the first null cell as `{ row, column }`, or `polars.null`.
+
+```lua
+local cell = df:first_null_cell()
+```
+
+### `df:last_null_cell() -> table|nil`
+
+Returns the last null cell as `{ row, column }`, or `polars.null`.
+
+```lua
+local cell = df:last_null_cell()
+```
+
+Unknown columns, non-integer or out-of-range 1-based row indexes, and closed
+frames are errors.
 
 ### `df:duplicate_row_count() -> integer`
 

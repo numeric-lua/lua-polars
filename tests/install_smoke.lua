@@ -2097,6 +2097,18 @@ do
     "unexpected has_complete_rows")
 end
 do
+  check(row_tools:null_cell_at("name", 1) == false,
+    "unexpected null_cell_at")
+  check(#row_tools:null_columns_in_row(1) == 0,
+    "unexpected null_columns_in_row")
+  check(#row_tools:null_cell_indices() == 0,
+    "unexpected null_cell_indices")
+  check(row_tools:first_null_cell() == polars.null,
+    "unexpected first_null_cell")
+  check(row_tools:last_null_cell() == polars.null,
+    "unexpected last_null_cell")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

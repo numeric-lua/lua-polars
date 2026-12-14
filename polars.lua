@@ -1474,6 +1474,60 @@ function DataFrame:has_complete_rows()
   return #self:complete_row_indices() > 0
 end
 
+-- Reports whether a 1-based row and column cell is null.
+function DataFrame:null_cell_at(column, index)
+  if type(column) ~= "string" or column == "" then
+    error("null_cell_at column must be a non-empty string", 2)
+  end
+  local schema = self:schema()
+  if schema[column] == nil then
+    error("null_cell_at column '" .. column .. "' is not a column", 2)
+  end
+  checked_row_index(self, index, "null_cell_at")
+  return self:value_at(column, index) == json.null
+end
+
+-- Returns columns whose cell is null in a 1-based row.
+function DataFrame:null_columns_in_row(index)
+  checked_row_index(self, index, "null_columns_in_row")
+  local rows = self:to_table()
+  local row = rows[index]
+  local names = {}
+  for _, name in ipairs(self:columns()) do
+    if row[name] == json.null then
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
+-- Returns 1-based row/column pairs for every null cell.
+function DataFrame:null_cell_indices()
+  local rows = self:to_table()
+  local columns = self:columns()
+  local cells = {}
+  for row_index, row in ipairs(rows) do
+    for _, name in ipairs(columns) do
+      if row[name] == json.null then
+        cells[#cells + 1] = { row = row_index, column = name }
+      end
+    end
+  end
+  return cells
+end
+
+-- Returns the first null cell as a { row, column } table.
+function DataFrame:first_null_cell()
+  local cells = self:null_cell_indices()
+  return cells[1] or json.null
+end
+
+-- Returns the last null cell as a { row, column } table.
+function DataFrame:last_null_cell()
+  local cells = self:null_cell_indices()
+  return cells[#cells] or json.null
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

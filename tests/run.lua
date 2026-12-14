@@ -12215,6 +12215,59 @@ test("row completeness helpers reject closed frames", function()
   end
 end)
 
+test("null cell helpers locate nulls by row and column", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,5,6\n7,,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:null_cell_at("b", 1), false)
+  eq(df:null_cell_at("b", 2), true)
+  eq(table.concat(df:null_columns_in_row(2), ","), "b")
+  eq(table.concat(df:null_columns_in_row(1), ","), "")
+  local cells = df:null_cell_indices()
+  eq(#cells, 2)
+  eq(cells[1].row, 2)
+  eq(cells[1].column, "b")
+  eq(cells[2].row, 4)
+  eq(cells[2].column, "b")
+  local first = df:first_null_cell()
+  eq(first.row, 2)
+  eq(first.column, "b")
+  local last = df:last_null_cell()
+  eq(last.row, 4)
+  eq(last.column, "b")
+  local clean = df:filter_complete_rows()
+  eq(clean:first_null_cell(), polars.null)
+  eq(clean:last_null_cell(), polars.null)
+  eq(#clean:null_cell_indices(), 0)
+  clean:close()
+  df:close()
+end)
+
+test("null cell helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:null_cell_at("missing", 1) end)
+  eq(ok, false, "null_cell_at accepted an unknown column")
+  truthy(tostring(err):find("is not a column", 1, true),
+    "null_cell_at column error: " .. tostring(err))
+  for _, method in ipairs({ "null_cell_at", "null_columns_in_row" }) do
+    local args = method == "null_cell_at" and { "name", 0 } or { 0 }
+    ok, err = pcall(function() df[method](df, unpack(args)) end)
+    eq(ok, false, method .. " accepted an invalid row")
+    truthy(tostring(err):find("between 1 and 5", 1, true),
+      method .. " row error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "null_cell_indices", "first_null_cell",
+      "last_null_cell" }) do
+    ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

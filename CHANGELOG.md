@@ -251,6 +251,18 @@
 - `./scripts/test.sh` passes 477 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five null-cell additions:
+  - `df:null_cell_at(column, index)` and
+    `df:null_columns_in_row(index)`;
+  - `df:null_cell_indices()`;
+  - `df:first_null_cell()` and `df:last_null_cell()`;
+- these additions reuse existing table/value access, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers unknown columns, non-integer or out-of-range 1-based row
+  indexes, and closed frames;
+- `./scripts/test.sh` passes 479 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
