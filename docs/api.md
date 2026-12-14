@@ -3973,6 +3973,47 @@ Returns the first 1-based non-null position in a column, or `polars.null`.
 local position = df:first_complete_position("score")
 ```
 
+### `df:last_complete_position(column) -> integer|nil`
+
+Returns the last 1-based non-null position in a column, or `polars.null`.
+
+```lua
+local position = df:last_complete_position("score")
+```
+
+### `df:is_column_complete(column) -> boolean`
+
+Reports whether a non-empty column has no nulls.
+
+```lua
+local complete = df:is_column_complete("score")
+```
+
+### `df:is_column_all_null(column) -> boolean`
+
+Reports whether a non-empty column contains only nulls. Empty frames return
+`false`.
+
+```lua
+local empty = df:is_column_all_null("score")
+```
+
+### `df:first_all_null_column() -> string|nil`
+
+Returns the first all-null column name, or `polars.null`.
+
+```lua
+local name = df:first_all_null_column()
+```
+
+### `df:last_all_null_column() -> string|nil`
+
+Returns the last all-null column name, or `polars.null`.
+
+```lua
+local name = df:last_all_null_column()
+```
+
 Unknown columns, non-integer or out-of-range 1-based row indexes, and closed
 frames are errors.
 

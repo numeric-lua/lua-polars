@@ -1607,6 +1607,41 @@ function DataFrame:first_complete_position(column)
   return positions[1] or json.null
 end
 
+-- Returns the last 1-based non-null position in a column.
+function DataFrame:last_complete_position(column)
+  local positions = self:complete_positions_in_column(column)
+  return positions[#positions] or json.null
+end
+
+-- Reports whether a column has no nulls.
+function DataFrame:is_column_complete(column)
+  return self:column_null_count(column) == 0
+end
+
+-- Reports whether a non-empty column contains only nulls.
+function DataFrame:is_column_all_null(column)
+  local rows = select(1, self:shape())
+  return rows > 0 and self:column_null_count(column) == rows
+end
+
+-- Returns the first all-null column name, or polars.null.
+function DataFrame:first_all_null_column()
+  for _, name in ipairs(self:columns()) do
+    if self:is_column_all_null(name) then return name end
+  end
+  return json.null
+end
+
+-- Returns the last all-null column name, or polars.null.
+function DataFrame:last_all_null_column()
+  local columns = self:columns()
+  for index = #columns, 1, -1 do
+    local name = columns[index]
+    if self:is_column_all_null(name) then return name end
+  end
+  return json.null
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column
