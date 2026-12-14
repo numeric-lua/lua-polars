@@ -2109,6 +2109,18 @@ do
     "unexpected last_null_cell")
 end
 do
+  check(row_tools:complete_cell_count() == 20,
+    "unexpected complete_cell_count")
+  check(row_tools:null_cell_fraction() == 0,
+    "unexpected null_cell_fraction")
+  check(row_tools:complete_cell_fraction() == 1,
+    "unexpected complete_cell_fraction")
+  check(#row_tools:null_positions_in_column("score") == 0,
+    "unexpected null_positions_in_column")
+  check(table.concat(row_tools:complete_positions_in_column("score"), ",") ==
+    "1,2,3,4,5", "unexpected complete_positions_in_column")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

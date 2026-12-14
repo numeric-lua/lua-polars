@@ -323,7 +323,9 @@ end
   `row_is_complete`/`first_null_row`/`last_null_row`/`first_complete_row`/
   `last_complete_row`/`null_row_indices`/`complete_row_indices`/
   `has_complete_rows`/`null_cell_at`/`null_columns_in_row`/
-  `null_cell_indices`/`first_null_cell`/`last_null_cell`, and row iteration
+  `null_cell_indices`/`first_null_cell`/`last_null_cell`/
+  `complete_cell_count`/`null_cell_fraction`/`complete_cell_fraction`/
+  `null_positions_in_column`/`complete_positions_in_column`, and row iteration
   helpers
 - explicit `:close()` plus Lua GC finalization
 - a LuaRocks source rockspec and a self-contained prefix install
@@ -633,6 +635,11 @@ df:null_columns_in_row(1)
 df:null_cell_indices()
 df:first_null_cell()
 df:last_null_cell()
+df:complete_cell_count()
+df:null_cell_fraction()
+df:complete_cell_fraction()
+df:null_positions_in_column("score")
+df:complete_positions_in_column("score")
 df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()

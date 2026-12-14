@@ -263,6 +263,17 @@
 - `./scripts/test.sh` passes 479 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five cell completeness additions:
+  - `df:complete_cell_count()`, `df:null_cell_fraction()`, and
+    `df:complete_cell_fraction()`;
+  - `df:null_positions_in_column(column)` and
+    `df:complete_positions_in_column(column)`;
+- these additions reuse existing table/value access, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty or unknown columns and closed frames;
+- `./scripts/test.sh` passes 481 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

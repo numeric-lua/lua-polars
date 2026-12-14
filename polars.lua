@@ -1528,6 +1528,57 @@ function DataFrame:last_null_cell()
   return cells[#cells] or json.null
 end
 
+-- Returns the number of non-null cells.
+function DataFrame:complete_cell_count()
+  local rows, columns = self:shape()
+  return rows * columns - self:total_null_count()
+end
+
+-- Returns the fraction of cells that are null, or 0 for an empty frame.
+function DataFrame:null_cell_fraction()
+  local rows, columns = self:shape()
+  local total = rows * columns
+  if total == 0 then return 0 end
+  return self:total_null_count() / total
+end
+
+-- Returns the fraction of cells that are non-null, or 0 for an empty frame.
+function DataFrame:complete_cell_fraction()
+  local rows, columns = self:shape()
+  local total = rows * columns
+  if total == 0 then return 0 end
+  return self:complete_cell_count() / total
+end
+
+local function column_null_positions(self, column, label, want_null)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  if self:schema()[column] == nil then
+    error(label .. " column '" .. column .. "' is not a column", 2)
+  end
+  local values = self:column_values(column)
+  local positions = {}
+  for index = 1, #values do
+    local is_null = values[index] == json.null
+    if is_null == want_null then
+      positions[#positions + 1] = index
+    end
+  end
+  return positions
+end
+
+-- Returns 1-based row positions where a column is null.
+function DataFrame:null_positions_in_column(column)
+  return column_null_positions(self, column, "null_positions_in_column", true)
+end
+
+-- Returns 1-based row positions where a column is non-null.
+function DataFrame:complete_positions_in_column(column)
+  return column_null_positions(self, column,
+    "complete_positions_in_column", false)
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

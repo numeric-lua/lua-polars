@@ -12268,6 +12268,52 @@ test("null cell helpers reject invalid arguments", function()
   end
 end)
 
+test("cell completeness helpers measure fractions and positions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,5,6\n7,,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:complete_cell_count(), 10)
+  truthy(math.abs(df:null_cell_fraction() - 2 / 12) < 1e-12,
+    "unexpected null_cell_fraction")
+  truthy(math.abs(df:complete_cell_fraction() - 10 / 12) < 1e-12,
+    "unexpected complete_cell_fraction")
+  eq(table.concat(df:null_positions_in_column("b"), ","), "2,4")
+  eq(table.concat(df:complete_positions_in_column("b"), ","), "1,3")
+  local with_nulls = df:filter_rows_with_nulls()
+  local empty = with_nulls:filter_complete_rows()
+  with_nulls:close()
+  eq(empty:complete_cell_count(), 0)
+  eq(empty:null_cell_fraction(), 0)
+  eq(empty:complete_cell_fraction(), 0)
+  empty:close()
+  df:close()
+end)
+
+test("cell completeness helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "null_positions_in_column",
+      "complete_positions_in_column" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "complete_cell_count", "null_cell_fraction",
+      "complete_cell_fraction" }) do
+    local ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

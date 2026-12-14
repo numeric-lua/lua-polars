@@ -3893,6 +3893,46 @@ Returns the last null cell as `{ row, column }`, or `polars.null`.
 local cell = df:last_null_cell()
 ```
 
+### `df:complete_cell_count() -> integer`
+
+Returns the number of non-null cells.
+
+```lua
+local cells = df:complete_cell_count()
+```
+
+### `df:null_cell_fraction() -> number`
+
+Returns the fraction of cells that are null, or `0` for an empty frame.
+
+```lua
+local ratio = df:null_cell_fraction()
+```
+
+### `df:complete_cell_fraction() -> number`
+
+Returns the fraction of cells that are non-null, or `0` for an empty frame.
+
+```lua
+local ratio = df:complete_cell_fraction()
+```
+
+### `df:null_positions_in_column(column) -> table`
+
+Returns 1-based row positions where a non-empty column is null.
+
+```lua
+local positions = df:null_positions_in_column("score")
+```
+
+### `df:complete_positions_in_column(column) -> table`
+
+Returns 1-based row positions where a non-empty column is non-null.
+
+```lua
+local positions = df:complete_positions_in_column("score")
+```
+
 Unknown columns, non-integer or out-of-range 1-based row indexes, and closed
 frames are errors.
 
