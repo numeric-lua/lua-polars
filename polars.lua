@@ -6607,6 +6607,68 @@ function DataFrame:keep_columns_by_suffix(suffix)
     "keep_columns_by_suffix"))
 end
 
+local function columns_with_substring(self, text, label)
+  if type(text) ~= "string" or text == "" then
+    error(label .. " text must be a non-empty string", 2)
+  end
+  local matches = {}
+  for _, name in ipairs(self:columns()) do
+    if name:find(text, 1, true) ~= nil then
+      matches[#matches + 1] = name
+    end
+  end
+  return matches
+end
+
+-- Returns column names containing a literal substring.
+function DataFrame:columns_with_substring(text)
+  return columns_with_substring(self, text, "columns_with_substring")
+end
+
+-- Drops columns whose names contain a literal substring.
+function DataFrame:drop_columns_by_substring(text)
+  if type(text) ~= "string" or text == "" then
+    error("drop_columns_by_substring text must be a non-empty string", 2)
+  end
+  return drop_columns_where(self, function(name)
+    return name:find(text, 1, true) ~= nil
+  end, "drop_columns_by_substring")
+end
+
+-- Keeps columns whose names contain a literal substring.
+function DataFrame:keep_columns_by_substring(text)
+  return self:keep_columns(columns_with_substring(self, text,
+    "keep_columns_by_substring"))
+end
+
+local function columns_with_regex(self, pattern, label)
+  if type(pattern) ~= "string" or pattern == "" then
+    error(label .. " pattern must be a non-empty string", 2)
+  end
+  local matches = {}
+  for _, name in ipairs(self:columns()) do
+    local ok, found = pcall(string.find, name, pattern)
+    if not ok then
+      error(label .. " pattern is invalid: " .. tostring(found), 2)
+    end
+    if found ~= nil then
+      matches[#matches + 1] = name
+    end
+  end
+  return matches
+end
+
+-- Returns column names matching a Lua pattern.
+function DataFrame:columns_with_regex(pattern)
+  return columns_with_regex(self, pattern, "columns_with_regex")
+end
+
+-- Keeps columns whose names match a Lua pattern.
+function DataFrame:keep_columns_by_regex(pattern)
+  return self:keep_columns(columns_with_regex(self, pattern,
+    "keep_columns_by_regex"))
+end
+
 local function name_affix(affix, label)
   if type(affix) ~= "string" or affix == "" then
     error(label .. " affix must be a non-empty string", 2)

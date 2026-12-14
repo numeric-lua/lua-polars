@@ -278,7 +278,9 @@ end
   `rename_column`/`move_column_to_front`/`move_column_to_back`/
   `move_column_before`/`move_column_after`/`swap_columns`/`keep_columns`/
   `reorder_columns`/`columns_with_prefix`/`columns_with_suffix`/
-  `drop_columns_by_suffix`/`keep_columns_by_prefix`/`keep_columns_by_suffix`,
+  `drop_columns_by_suffix`/`keep_columns_by_prefix`/`keep_columns_by_suffix`/
+  `columns_with_substring`/`drop_columns_by_substring`/
+  `keep_columns_by_substring`/`columns_with_regex`/`keep_columns_by_regex`,
   and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -1187,6 +1189,11 @@ df:columns_with_suffix("_x")
 df:drop_columns_by_suffix("_x")
 df:keep_columns_by_prefix("x_")
 df:keep_columns_by_suffix("_x")
+df:columns_with_substring("am")
+df:drop_columns_by_substring("am")
+df:keep_columns_by_substring("am")
+df:columns_with_regex("^s")
+df:keep_columns_by_regex("^[ns]")
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
 df:hstack(other)

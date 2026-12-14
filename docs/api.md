@@ -1605,6 +1605,49 @@ local kept = df:keep_columns_by_suffix("_id")
 
 Empty affixes, no matches, dropping every column, and closed frames are errors.
 
+### `df:columns_with_substring(text) -> table`
+
+Returns column names containing the non-empty literal `text`.
+
+```lua
+local names = df:columns_with_substring("am")
+```
+
+### `df:drop_columns_by_substring(text) -> DataFrame`
+
+Drops columns whose names contain the non-empty literal `text`.
+
+```lua
+local remaining = df:drop_columns_by_substring("am")
+```
+
+### `df:keep_columns_by_substring(text) -> DataFrame`
+
+Keeps columns whose names contain the non-empty literal `text`.
+
+```lua
+local kept = df:keep_columns_by_substring("am")
+```
+
+### `df:columns_with_regex(pattern) -> table`
+
+Returns column names matching a non-empty Lua pattern.
+
+```lua
+local names = df:columns_with_regex("^s")
+```
+
+### `df:keep_columns_by_regex(pattern) -> DataFrame`
+
+Keeps columns whose names match a non-empty Lua pattern.
+
+```lua
+local kept = df:keep_columns_by_regex("^[ns]")
+```
+
+Empty values, invalid patterns, no matches, dropping every column, and closed
+frames are errors.
+
 ### `df:select_columns_by_prefix(prefix) -> DataFrame`
 
 Returns a new frame with columns whose names start with the non-empty `prefix`,

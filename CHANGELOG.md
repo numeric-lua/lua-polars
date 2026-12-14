@@ -184,6 +184,19 @@
 - `./scripts/test.sh` passes 465 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five column substring/pattern helpers:
+  - `df:columns_with_substring(text)` and
+    `df:drop_columns_by_substring(text)`;
+  - `df:keep_columns_by_substring(text)`;
+  - `df:columns_with_regex(pattern)` and
+    `df:keep_columns_by_regex(pattern)`;
+- these additions reuse existing selection paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty values, invalid Lua patterns, empty matches, and
+  closed frames;
+- `./scripts/test.sh` passes 467 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

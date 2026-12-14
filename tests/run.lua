@@ -11999,6 +11999,47 @@ test("column affix helpers reject invalid arguments", function()
     "closed columns_with_prefix error")
 end)
 
+test("column substring and regex helpers select names", function()
+  local df = polars.read_csv(fixture)
+  eq(table.concat(df:columns_with_substring("am"), ","), "name,team")
+  eq(table.concat(df:columns_with_regex("^s"), ","), "score")
+  local kept = df:keep_columns_by_substring("am")
+  eq(table.concat(kept:columns(), ","), "name,team")
+  kept:close()
+  local dropped = df:drop_columns_by_substring("am")
+  eq(table.concat(dropped:columns(), ","), "score,active")
+  dropped:close()
+  local matched = df:keep_columns_by_regex("^[ns]")
+  eq(table.concat(matched:columns(), ","), "name,score")
+  matched:close()
+  df:close()
+end)
+
+test("column substring and regex helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "columns_with_substring",
+      "drop_columns_by_substring", "keep_columns_by_substring",
+      "columns_with_regex", "keep_columns_by_regex" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty value")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:columns_with_regex("[") end)
+  eq(ok, false, "columns_with_regex accepted an invalid pattern")
+  truthy(tostring(err):find("pattern is invalid", 1, true),
+    "columns_with_regex pattern error: " .. tostring(err))
+  ok, err = pcall(function() df:keep_columns_by_substring("zz") end)
+  eq(ok, false, "keep_columns_by_substring accepted no matches")
+  truthy(tostring(err):find("non-empty list", 1, true),
+    "keep_columns_by_substring empty error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:columns_with_substring("name") end)
+  eq(ok, false, "closed columns_with_substring accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed columns_with_substring error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -2021,6 +2021,24 @@ do
   prefixed:close()
 end
 do
+  check(table.concat(row_tools:columns_with_substring("am"), ",") ==
+    "name,team", "unexpected columns_with_substring")
+  check(table.concat(row_tools:columns_with_regex("^s"), ",") ==
+    "score", "unexpected columns_with_regex")
+  local kept = row_tools:keep_columns_by_substring("am")
+  check(table.concat(kept:columns(), ",") == "name,team",
+    "unexpected keep_columns_by_substring")
+  kept:close()
+  local dropped = row_tools:drop_columns_by_substring("am")
+  check(table.concat(dropped:columns(), ",") == "score,active",
+    "unexpected drop_columns_by_substring")
+  dropped:close()
+  local matched = row_tools:keep_columns_by_regex("^[ns]")
+  check(table.concat(matched:columns(), ",") == "name,score",
+    "unexpected keep_columns_by_regex")
+  matched:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
