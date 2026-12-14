@@ -2039,6 +2039,20 @@ do
   matched:close()
 end
 do
+  check(table.concat(row_tools:columns_with_dtype("numeric"), ",") ==
+    "score", "unexpected columns_with_dtype")
+  check(row_tools:count_columns_with_dtype("string") == 2,
+    "unexpected count_columns_with_dtype")
+  check(row_tools:has_dtype("boolean") == true, "unexpected has_dtype")
+  local selected = row_tools:select_columns_with_dtype("numeric")
+  check(table.concat(selected:columns(), ",") == "score",
+    "unexpected select_columns_with_dtype")
+  selected:close()
+  local counts = row_tools:dtype_counts()
+  check(counts.str == 2 and counts.bool == 1 and counts.i64 == 1,
+    "unexpected dtype_counts")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

@@ -280,7 +280,9 @@ end
   `reorder_columns`/`columns_with_prefix`/`columns_with_suffix`/
   `drop_columns_by_suffix`/`keep_columns_by_prefix`/`keep_columns_by_suffix`/
   `columns_with_substring`/`drop_columns_by_substring`/
-  `keep_columns_by_substring`/`columns_with_regex`/`keep_columns_by_regex`,
+  `keep_columns_by_substring`/`columns_with_regex`/`keep_columns_by_regex`/
+  `columns_with_dtype`/`count_columns_with_dtype`/`has_dtype`/
+  `select_columns_with_dtype`/`dtype_counts`,
   and with-columns that preserve column order
 - eager inner, left, full/outer, semi, anti, and cross joins on one or more
   keys, plus row-wise `concat(other)` and column-wise `hstack(other)`
@@ -1194,6 +1196,11 @@ df:drop_columns_by_substring("am")
 df:keep_columns_by_substring("am")
 df:columns_with_regex("^s")
 df:keep_columns_by_regex("^[ns]")
+df:columns_with_dtype("numeric")
+df:count_columns_with_dtype("numeric")
+df:has_dtype("boolean")
+df:select_columns_with_dtype("numeric")
+df:dtype_counts()
 df:join(other, { on = "id", how = "full" })
 df:concat(other)
 df:hstack(other)

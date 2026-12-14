@@ -1518,6 +1518,47 @@ local without_i64 = df:drop_by_dtype("i64")
 An empty or unknown dtype, a selection with no matching columns, dropping every
 column, and closed frames are errors.
 
+### `df:columns_with_dtype(kind) -> table`
+
+Returns column names matching a dtype category or exact dtype. Unknown dtype
+strings match no columns.
+
+```lua
+local numeric = df:columns_with_dtype("numeric")
+```
+
+### `df:count_columns_with_dtype(kind) -> integer`
+
+Returns how many columns match a dtype category or exact dtype.
+
+```lua
+local count = df:count_columns_with_dtype("numeric")
+```
+
+### `df:has_dtype(kind) -> boolean`
+
+Reports whether any column matches a dtype category or exact dtype.
+
+```lua
+local present = df:has_dtype("boolean")
+```
+
+### `df:select_columns_with_dtype(kind) -> DataFrame`
+
+Keeps only columns matching a non-empty dtype category or exact dtype.
+
+```lua
+local numeric = df:select_columns_with_dtype("numeric")
+```
+
+### `df:dtype_counts() -> table`
+
+Returns a table mapping each dtype to its number of columns.
+
+```lua
+local counts = df:dtype_counts()
+```
+
 ### `df:drop_constant_columns() -> DataFrame`
 
 Drops columns with at most one distinct non-null value. All-null columns also

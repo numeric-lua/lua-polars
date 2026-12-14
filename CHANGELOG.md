@@ -197,6 +197,19 @@
 - `./scripts/test.sh` passes 467 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five dtype metadata helpers:
+  - `df:columns_with_dtype(kind)` and
+    `df:count_columns_with_dtype(kind)`;
+  - `df:has_dtype(kind)`;
+  - `df:select_columns_with_dtype(kind)`;
+  - `df:dtype_counts()`;
+- these additions reuse the existing dtype selection path, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers empty dtype arguments and closed frames; unknown dtype
+  strings match no columns;
+- `./scripts/test.sh` passes 469 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

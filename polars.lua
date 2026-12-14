@@ -6331,6 +6331,53 @@ function DataFrame:drop_by_dtype(kind)
   return select_dtype(self, kind, "drop_by_dtype", true)
 end
 
+local function dtype_kind(kind, label)
+  if type(kind) ~= "string" or kind == "" then
+    error(label .. " dtype must be a non-empty string", 2)
+  end
+  return kind
+end
+
+-- Returns column names matching a dtype category or exact dtype.
+function DataFrame:columns_with_dtype(kind)
+  dtype_kind(kind, "columns_with_dtype")
+  local schema = self:schema()
+  local matches = {}
+  for _, name in ipairs(self:columns()) do
+    if dtype_matches(schema[name], kind) then
+      matches[#matches + 1] = name
+    end
+  end
+  return matches
+end
+
+-- Returns the number of columns matching a dtype category or exact dtype.
+function DataFrame:count_columns_with_dtype(kind)
+  return #self:columns_with_dtype(kind)
+end
+
+-- Reports whether any column matches a dtype category or exact dtype.
+function DataFrame:has_dtype(kind)
+  return self:count_columns_with_dtype(kind) > 0
+end
+
+-- Keeps only columns matching a dtype category or exact dtype.
+function DataFrame:select_columns_with_dtype(kind)
+  return select_dtype(self, dtype_kind(kind, "select_columns_with_dtype"),
+    "select_columns_with_dtype", false)
+end
+
+-- Returns a table mapping each dtype to its column count.
+function DataFrame:dtype_counts()
+  local counts = {}
+  local schema = self:schema()
+  for _, name in ipairs(self:columns()) do
+    local dtype = schema[name]
+    counts[dtype] = (counts[dtype] or 0) + 1
+  end
+  return counts
+end
+
 -- Distinct full rows with no argument, or distinct non-null values in a column.
 function DataFrame:n_unique(column)
   if column == nil then

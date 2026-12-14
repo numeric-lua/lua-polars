@@ -12040,6 +12040,40 @@ test("column substring and regex helpers reject invalid arguments", function()
     "closed columns_with_substring error")
 end)
 
+test("dtype metadata helpers report and select columns", function()
+  local df = polars.read_csv(fixture)
+  eq(table.concat(df:columns_with_dtype("numeric"), ","), "score")
+  eq(table.concat(df:columns_with_dtype("string"), ","), "name,team")
+  eq(df:count_columns_with_dtype("string"), 2)
+  eq(df:has_dtype("boolean"), true)
+  eq(df:has_dtype("temporal"), false)
+  local selected = df:select_columns_with_dtype("numeric")
+  eq(table.concat(selected:columns(), ","), "score")
+  selected:close()
+  local counts = df:dtype_counts()
+  eq(counts.str, 2)
+  eq(counts.bool, 1)
+  eq(counts.i64, 1)
+  df:close()
+end)
+
+test("dtype metadata helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "columns_with_dtype",
+      "count_columns_with_dtype", "has_dtype",
+      "select_columns_with_dtype" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty dtype")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  eq(#df:columns_with_dtype("missing"), 0)
+  df:close()
+  local ok, err = pcall(function() df:dtype_counts() end)
+  eq(ok, false, "closed dtype_counts accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed dtype_counts error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
