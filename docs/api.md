@@ -3813,6 +3813,46 @@ Returns the last 1-based row index containing a null, or `polars.null`.
 local last = df:last_null_row()
 ```
 
+### `df:first_complete_row() -> integer|nil`
+
+Returns the first 1-based row index containing no nulls, or `polars.null`.
+
+```lua
+local first = df:first_complete_row()
+```
+
+### `df:last_complete_row() -> integer|nil`
+
+Returns the last 1-based row index containing no nulls, or `polars.null`.
+
+```lua
+local last = df:last_complete_row()
+```
+
+### `df:null_row_indices() -> table`
+
+Returns a 1-based list of row indexes containing at least one null.
+
+```lua
+local indexes = df:null_row_indices()
+```
+
+### `df:complete_row_indices() -> table`
+
+Returns a 1-based list of row indexes containing no nulls.
+
+```lua
+local indexes = df:complete_row_indices()
+```
+
+### `df:has_complete_rows() -> boolean`
+
+Reports whether the frame has at least one complete row.
+
+```lua
+local present = df:has_complete_rows()
+```
+
 Non-integer or out-of-range 1-based row indexes and closed frames are errors.
 
 ### `df:duplicate_row_count() -> integer`

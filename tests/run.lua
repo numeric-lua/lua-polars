@@ -12183,6 +12183,38 @@ test("row null index helpers reject invalid indexes", function()
   end
 end)
 
+test("row completeness helpers list complete and null rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,5,6\n7,,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:first_complete_row(), 1)
+  eq(df:last_complete_row(), 3)
+  eq(table.concat(df:null_row_indices(), ","), "2,4")
+  eq(table.concat(df:complete_row_indices(), ","), "1,3")
+  eq(df:has_complete_rows(), true)
+  local with_nulls = df:filter_rows_with_nulls()
+  eq(with_nulls:first_complete_row(), polars.null)
+  eq(with_nulls:last_complete_row(), polars.null)
+  eq(with_nulls:has_complete_rows(), false)
+  eq(#with_nulls:complete_row_indices(), 0)
+  with_nulls:close()
+  df:close()
+end)
+
+test("row completeness helpers reject closed frames", function()
+  local df = polars.read_csv(fixture)
+  df:close()
+  for _, method in ipairs({ "first_complete_row", "last_complete_row",
+      "null_row_indices", "complete_row_indices", "has_complete_rows" }) do
+    local ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

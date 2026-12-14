@@ -1431,6 +1431,49 @@ function DataFrame:last_null_row()
   return json.null
 end
 
+-- Returns the first 1-based complete row index.
+function DataFrame:first_complete_row()
+  local counts = self:row_null_counts()
+  for index = 1, #counts do
+    if counts[index] == 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns the last 1-based complete row index.
+function DataFrame:last_complete_row()
+  local counts = self:row_null_counts()
+  for index = #counts, 1, -1 do
+    if counts[index] == 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns 1-based indexes of rows containing at least one null.
+function DataFrame:null_row_indices()
+  local counts = self:row_null_counts()
+  local indices = {}
+  for index = 1, #counts do
+    if counts[index] > 0 then indices[#indices + 1] = index end
+  end
+  return indices
+end
+
+-- Returns 1-based indexes of rows containing no nulls.
+function DataFrame:complete_row_indices()
+  local counts = self:row_null_counts()
+  local indices = {}
+  for index = 1, #counts do
+    if counts[index] == 0 then indices[#indices + 1] = index end
+  end
+  return indices
+end
+
+-- Reports whether the frame has at least one complete row.
+function DataFrame:has_complete_rows()
+  return #self:complete_row_indices() > 0
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

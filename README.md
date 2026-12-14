@@ -320,7 +320,9 @@ end
   `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`/
   `count_rows_with_nulls`/`count_complete_rows`/`filter_rows_with_nulls`/
   `filter_complete_rows`/`row_null_counts`/`row_null_count`/`row_has_null`/
-  `row_is_complete`/`first_null_row`/`last_null_row`, and row iteration helpers
+  `row_is_complete`/`first_null_row`/`last_null_row`/`first_complete_row`/
+  `last_complete_row`/`null_row_indices`/`complete_row_indices`/
+  `has_complete_rows`, and row iteration helpers
 - explicit `:close()` plus Lua GC finalization
 - a LuaRocks source rockspec and a self-contained prefix install
 
@@ -619,6 +621,11 @@ df:row_has_null(1)
 df:row_is_complete(1)
 df:first_null_row()
 df:last_null_row()
+df:first_complete_row()
+df:last_complete_row()
+df:null_row_indices()
+df:complete_row_indices()
+df:has_complete_rows()
 df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()

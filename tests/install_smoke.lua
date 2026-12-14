@@ -2085,6 +2085,18 @@ do
     "unexpected last_null_row")
 end
 do
+  check(row_tools:first_complete_row() == 1,
+    "unexpected first_complete_row")
+  check(row_tools:last_complete_row() == 5,
+    "unexpected last_complete_row")
+  check(#row_tools:null_row_indices() == 0,
+    "unexpected null_row_indices")
+  check(table.concat(row_tools:complete_row_indices(), ",") == "1,2,3,4,5",
+    "unexpected complete_row_indices")
+  check(row_tools:has_complete_rows() == true,
+    "unexpected has_complete_rows")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
