@@ -1325,6 +1325,69 @@ function DataFrame:columns_without_nulls()
   return names
 end
 
+local function any_null_condition(self)
+  local parts = {}
+  for _, name in ipairs(self:columns()) do
+    parts[#parts + 1] = quote_identifier(name) .. " IS NULL"
+  end
+  return table.concat(parts, " OR ")
+end
+
+local function null_row_scalar(self, query)
+  local frame = self:sql(query)
+  local rows = frame:to_table()
+  local value = rows[1] and rows[1].value or 0
+  frame:close()
+  return value
+end
+
+-- Counts rows containing at least one null.
+function DataFrame:count_rows_with_nulls()
+  if #self:columns() == 0 then return 0 end
+  return null_row_scalar(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    any_null_condition(self))
+end
+
+-- Counts rows containing no nulls.
+function DataFrame:count_complete_rows()
+  return select(1, self:shape()) - self:count_rows_with_nulls()
+end
+
+-- Keeps rows containing at least one null.
+function DataFrame:filter_rows_with_nulls()
+  if #self:columns() == 0 then
+    return self:sql("SELECT * FROM df WHERE false")
+  end
+  return self:sql("SELECT * FROM df WHERE " .. any_null_condition(self))
+end
+
+-- Keeps rows containing no nulls.
+function DataFrame:filter_complete_rows()
+  if #self:columns() == 0 then return self:sql("SELECT * FROM df") end
+  return self:sql("SELECT * FROM df WHERE NOT (" ..
+    any_null_condition(self) .. ")")
+end
+
+-- Returns the per-row null count table.
+function DataFrame:row_null_counts()
+  if #self:columns() == 0 then return {} end
+  local parts = {}
+  for _, name in ipairs(self:columns()) do
+    local quoted = quote_identifier(name)
+    parts[#parts + 1] = "CASE WHEN " .. quoted ..
+      " IS NULL THEN 1 ELSE 0 END"
+  end
+  local frame = self:sql("SELECT (" .. table.concat(parts, " + ") ..
+    ") AS value FROM df")
+  local rows = frame:to_table()
+  local counts = {}
+  for index, row in ipairs(rows) do
+    counts[index] = row.value
+  end
+  frame:close()
+  return counts
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

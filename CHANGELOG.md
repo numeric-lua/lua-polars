@@ -220,6 +220,16 @@
 - `./scripts/test.sh` passes 471 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five row-null additions:
+  - `df:count_rows_with_nulls()` and `df:count_complete_rows()`;
+  - `df:filter_rows_with_nulls()` and `df:filter_complete_rows()`;
+  - `df:row_null_counts()`;
+- these additions reuse the existing SQL path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers closed frames;
+- `./scripts/test.sh` passes 473 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -317,8 +317,9 @@ end
   `fill_null_mean/median/min/max/mode(columns)` for aggregate fills,
   `fill_nan(value [, columns])`/`drop_nans([columns])` for the separate
   floating-point NaN state, `unique()`/`null_count()`/`total_null_count`/
-  `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`,
-  and row iteration helpers
+  `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`/
+  `count_rows_with_nulls`/`count_complete_rows`/`filter_rows_with_nulls`/
+  `filter_complete_rows`/`row_null_counts`, and row iteration helpers
 - explicit `:close()` plus Lua GC finalization
 - a LuaRocks source rockspec and a self-contained prefix install
 
@@ -607,6 +608,11 @@ df:has_any_nulls()
 df:has_no_nulls()
 df:columns_with_nulls()
 df:columns_without_nulls()
+df:count_rows_with_nulls()
+df:count_complete_rows()
+df:filter_rows_with_nulls()
+df:filter_complete_rows()
+df:row_null_counts()
 df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()

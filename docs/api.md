@@ -3733,6 +3733,46 @@ Returns column names containing no nulls.
 local columns = df:columns_without_nulls()
 ```
 
+### `df:count_rows_with_nulls() -> integer`
+
+Counts rows containing at least one null.
+
+```lua
+local rows = df:count_rows_with_nulls()
+```
+
+### `df:count_complete_rows() -> integer`
+
+Counts rows containing no nulls.
+
+```lua
+local rows = df:count_complete_rows()
+```
+
+### `df:filter_rows_with_nulls() -> DataFrame`
+
+Keeps rows containing at least one null.
+
+```lua
+local partial = df:filter_rows_with_nulls()
+```
+
+### `df:filter_complete_rows() -> DataFrame`
+
+Keeps rows containing no nulls.
+
+```lua
+local complete = df:filter_complete_rows()
+```
+
+### `df:row_null_counts() -> table`
+
+Returns per-row null counts as a 1-based list.
+
+```lua
+local counts = df:row_null_counts()
+```
+
 ### `df:duplicate_row_count() -> integer`
 
 Returns the row count minus the number of distinct full rows. This counts

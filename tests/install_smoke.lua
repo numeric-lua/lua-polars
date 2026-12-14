@@ -2062,6 +2062,22 @@ do
     "unexpected columns_without_nulls")
 end
 do
+  check(row_tools:count_rows_with_nulls() == 0,
+    "unexpected count_rows_with_nulls")
+  check(row_tools:count_complete_rows() == 5,
+    "unexpected count_complete_rows")
+  local with_nulls = row_tools:filter_rows_with_nulls()
+  check(with_nulls:shape() == 0, "unexpected filter_rows_with_nulls")
+  with_nulls:close()
+  local complete = row_tools:filter_complete_rows()
+  check(complete:shape() == 5, "unexpected filter_complete_rows")
+  complete:close()
+  local counts = row_tools:row_null_counts()
+  for index = 1, 5 do
+    check(counts[index] == 0, "unexpected row_null_counts")
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

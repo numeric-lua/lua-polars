@@ -12107,6 +12107,41 @@ test("null summary helpers reject closed frames", function()
   end
 end)
 
+test("row null helpers count and filter rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,,4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_rows_with_nulls(), 2)
+  eq(df:count_complete_rows(), 1)
+  local with_nulls = df:filter_rows_with_nulls()
+  eq(with_nulls:shape(), 2)
+  with_nulls:close()
+  local complete = df:filter_complete_rows()
+  eq(complete:shape(), 1)
+  eq(complete:to_table()[1].b, "x")
+  complete:close()
+  local counts = df:row_null_counts()
+  eq(counts[1], 0)
+  eq(counts[2], 1)
+  eq(counts[3], 1)
+  df:close()
+end)
+
+test("row null helpers reject closed frames", function()
+  local df = polars.read_csv(fixture)
+  df:close()
+  for _, method in ipairs({ "count_rows_with_nulls",
+      "count_complete_rows", "filter_rows_with_nulls",
+      "filter_complete_rows", "row_null_counts" }) do
+    local ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
