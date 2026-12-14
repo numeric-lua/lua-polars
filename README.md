@@ -316,7 +316,9 @@ end
   `fill_null_forward/backward([columns])` for direction-aware fills,
   `fill_null_mean/median/min/max/mode(columns)` for aggregate fills,
   `fill_nan(value [, columns])`/`drop_nans([columns])` for the separate
-  floating-point NaN state, `unique()`/`null_count()`, and row iteration helpers
+  floating-point NaN state, `unique()`/`null_count()`/`total_null_count`/
+  `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`,
+  and row iteration helpers
 - explicit `:close()` plus Lua GC finalization
 - a LuaRocks source rockspec and a self-contained prefix install
 
@@ -600,6 +602,11 @@ df:has_datetime_string("name")
 df:is_constant("team")
 df:null_fraction("score")
 df:non_null_fraction("score")
+df:total_null_count()
+df:has_any_nulls()
+df:has_no_nulls()
+df:columns_with_nulls()
+df:columns_without_nulls()
 df:duplicate_row_count()
 df:estimated_size()       -- approximate bytes
 df:max_chunks()

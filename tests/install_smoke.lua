@@ -2053,6 +2053,15 @@ do
     "unexpected dtype_counts")
 end
 do
+  check(row_tools:total_null_count() == 0, "unexpected total_null_count")
+  check(row_tools:has_any_nulls() == false, "unexpected has_any_nulls")
+  check(row_tools:has_no_nulls() == true, "unexpected has_no_nulls")
+  check(#row_tools:columns_with_nulls() == 0,
+    "unexpected columns_with_nulls")
+  check(#row_tools:columns_without_nulls() == 4,
+    "unexpected columns_without_nulls")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

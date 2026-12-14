@@ -3693,6 +3693,46 @@ Returns the fraction of rows where the column is non-null. Empty frames return
 local ratio = df:non_null_fraction("note")
 ```
 
+### `df:total_null_count() -> integer`
+
+Returns the total number of null cells across all columns.
+
+```lua
+local nulls = df:total_null_count()
+```
+
+### `df:has_any_nulls() -> boolean`
+
+Reports whether any cell is null.
+
+```lua
+local missing = df:has_any_nulls()
+```
+
+### `df:has_no_nulls() -> boolean`
+
+Reports whether no cell is null.
+
+```lua
+local clean = df:has_no_nulls()
+```
+
+### `df:columns_with_nulls() -> table`
+
+Returns column names containing at least one null.
+
+```lua
+local columns = df:columns_with_nulls()
+```
+
+### `df:columns_without_nulls() -> table`
+
+Returns column names containing no nulls.
+
+```lua
+local columns = df:columns_without_nulls()
+```
+
 ### `df:duplicate_row_count() -> integer`
 
 Returns the row count minus the number of distinct full rows. This counts

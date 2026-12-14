@@ -12074,6 +12074,39 @@ test("dtype metadata helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed dtype_counts error")
 end)
 
+test("null summary helpers count and list columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,\n2,,3\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:total_null_count(), 2)
+  eq(df:has_any_nulls(), true)
+  eq(df:has_no_nulls(), false)
+  eq(table.concat(df:columns_with_nulls(), ","), "b,c")
+  eq(table.concat(df:columns_without_nulls(), ","), "a")
+  local clean = df:drop_nulls()
+  eq(clean:total_null_count(), 0)
+  eq(clean:has_any_nulls(), false)
+  eq(clean:has_no_nulls(), true)
+  eq(#clean:columns_with_nulls(), 0)
+  eq(table.concat(clean:columns_without_nulls(), ","), "a,b,c")
+  clean:close()
+  df:close()
+end)
+
+test("null summary helpers reject closed frames", function()
+  local df = polars.read_csv(fixture)
+  df:close()
+  for _, method in ipairs({ "total_null_count", "has_any_nulls",
+      "has_no_nulls", "columns_with_nulls", "columns_without_nulls" }) do
+    local ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

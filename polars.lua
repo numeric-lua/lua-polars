@@ -1282,6 +1282,49 @@ function DataFrame:null_count()
   return counts
 end
 
+-- Returns the total number of null cells across all columns.
+function DataFrame:total_null_count()
+  local total = 0
+  for _, count in pairs(self:null_count()) do
+    total = total + count
+  end
+  return total
+end
+
+-- Reports whether any cell is null.
+function DataFrame:has_any_nulls()
+  return self:total_null_count() > 0
+end
+
+-- Reports whether no cell is null.
+function DataFrame:has_no_nulls()
+  return self:total_null_count() == 0
+end
+
+-- Returns column names containing at least one null.
+function DataFrame:columns_with_nulls()
+  local counts = self:null_count()
+  local names = {}
+  for _, name in ipairs(self:columns()) do
+    if counts[name] > 0 then
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
+-- Returns column names containing no nulls.
+function DataFrame:columns_without_nulls()
+  local counts = self:null_count()
+  local names = {}
+  for _, name in ipairs(self:columns()) do
+    if counts[name] == 0 then
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column
