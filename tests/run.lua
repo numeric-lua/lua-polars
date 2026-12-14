@@ -12314,6 +12314,48 @@ test("cell completeness helpers reject invalid arguments", function()
   end
 end)
 
+test("column null helpers count and locate positions", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,5,6\n7,,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:column_null_count("b"), 2)
+  eq(df:column_complete_count("b"), 2)
+  eq(df:first_null_position("b"), 2)
+  eq(df:last_null_position("b"), 4)
+  eq(df:first_complete_position("b"), 1)
+  eq(df:column_null_count("a"), 0)
+  eq(df:column_complete_count("a"), 4)
+  eq(df:first_null_position("a"), polars.null)
+  eq(df:last_null_position("a"), polars.null)
+  eq(df:first_complete_position("a"), 1)
+  df:close()
+end)
+
+test("column null helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "column_null_count",
+      "column_complete_count", "first_null_position",
+      "last_null_position", "first_complete_position" }) do
+    local ok, err = pcall(function() df[method](df, "") end)
+    eq(ok, false, method .. " accepted an empty column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "column_null_count", "first_null_position" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -1579,6 +1579,34 @@ function DataFrame:complete_positions_in_column(column)
     "complete_positions_in_column", false)
 end
 
+-- Returns the number of null cells in a column.
+function DataFrame:column_null_count(column)
+  return #self:null_positions_in_column(column)
+end
+
+-- Returns the number of non-null cells in a column.
+function DataFrame:column_complete_count(column)
+  return #self:complete_positions_in_column(column)
+end
+
+-- Returns the first 1-based null position in a column.
+function DataFrame:first_null_position(column)
+  local positions = self:null_positions_in_column(column)
+  return positions[1] or json.null
+end
+
+-- Returns the last 1-based null position in a column.
+function DataFrame:last_null_position(column)
+  local positions = self:null_positions_in_column(column)
+  return positions[#positions] or json.null
+end
+
+-- Returns the first 1-based non-null position in a column.
+function DataFrame:first_complete_position(column)
+  local positions = self:complete_positions_in_column(column)
+  return positions[1] or json.null
+end
+
 -- Accepts a column name or a contiguous list of names and checks it against
 -- the live frame. The helpers that take an optional subset use this to report
 -- typos before Polars sees the SQL, while a nil subset keeps the all-column

@@ -274,6 +274,18 @@
 - `./scripts/test.sh` passes 481 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five column-null position additions:
+  - `df:column_null_count(column)` and
+    `df:column_complete_count(column)`;
+  - `df:first_null_position(column)` and
+    `df:last_null_position(column)`;
+  - `df:first_complete_position(column)`;
+- these additions reuse the existing position helpers, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers empty or unknown columns and closed frames;
+- `./scripts/test.sh` passes 483 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

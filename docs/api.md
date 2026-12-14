@@ -3933,6 +3933,46 @@ Returns 1-based row positions where a non-empty column is non-null.
 local positions = df:complete_positions_in_column("score")
 ```
 
+### `df:column_null_count(column) -> integer`
+
+Returns the number of null cells in a non-empty column.
+
+```lua
+local count = df:column_null_count("score")
+```
+
+### `df:column_complete_count(column) -> integer`
+
+Returns the number of non-null cells in a non-empty column.
+
+```lua
+local count = df:column_complete_count("score")
+```
+
+### `df:first_null_position(column) -> integer|nil`
+
+Returns the first 1-based null position in a column, or `polars.null`.
+
+```lua
+local position = df:first_null_position("score")
+```
+
+### `df:last_null_position(column) -> integer|nil`
+
+Returns the last 1-based null position in a column, or `polars.null`.
+
+```lua
+local position = df:last_null_position("score")
+```
+
+### `df:first_complete_position(column) -> integer|nil`
+
+Returns the first 1-based non-null position in a column, or `polars.null`.
+
+```lua
+local position = df:first_complete_position("score")
+```
+
 Unknown columns, non-integer or out-of-range 1-based row indexes, and closed
 frames are errors.
 

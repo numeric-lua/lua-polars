@@ -2121,6 +2121,18 @@ do
     "1,2,3,4,5", "unexpected complete_positions_in_column")
 end
 do
+  check(row_tools:column_null_count("score") == 0,
+    "unexpected column_null_count")
+  check(row_tools:column_complete_count("score") == 5,
+    "unexpected column_complete_count")
+  check(row_tools:first_null_position("score") == polars.null,
+    "unexpected first_null_position")
+  check(row_tools:last_null_position("score") == polars.null,
+    "unexpected last_null_position")
+  check(row_tools:first_complete_position("score") == 1,
+    "unexpected first_complete_position")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
