@@ -2159,6 +2159,16 @@ do
   for index = 1, 5 do
     check(counts[index] == 0, "unexpected row_null_counts_in")
   end
+  check(row_tools:row_null_count_in({ "score" }, 1) == 0,
+    "unexpected row_null_count_in")
+  check(row_tools:row_has_null_in({ "score" }, 1) == false,
+    "unexpected row_has_null_in")
+  check(row_tools:row_is_complete_in({ "score" }, 1) == true,
+    "unexpected row_is_complete_in")
+  check(row_tools:first_null_row_in({ "score" }) == polars.null,
+    "unexpected first_null_row_in")
+  check(row_tools:last_null_row_in({ "score" }) == polars.null,
+    "unexpected last_null_row_in")
 end
 do
   local contains = row_tools:contains_any("name", { "an", "io" })

@@ -1766,6 +1766,40 @@ function DataFrame:row_null_counts_in(columns)
   return counts
 end
 
+-- Returns the null count of a 1-based row over selected columns.
+function DataFrame:row_null_count_in(columns, index)
+  checked_row_index(self, index, "row_null_count_in")
+  return self:row_null_counts_in(columns)[index]
+end
+
+-- Reports whether a 1-based row has a null in selected columns.
+function DataFrame:row_has_null_in(columns, index)
+  return self:row_null_count_in(columns, index) > 0
+end
+
+-- Reports whether a 1-based row has no nulls in selected columns.
+function DataFrame:row_is_complete_in(columns, index)
+  return self:row_null_count_in(columns, index) == 0
+end
+
+-- Returns the first 1-based row index with a null in selected columns.
+function DataFrame:first_null_row_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  for index = 1, #counts do
+    if counts[index] > 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns the last 1-based row index with a null in selected columns.
+function DataFrame:last_null_row_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  for index = #counts, 1, -1 do
+    if counts[index] > 0 then return index end
+  end
+  return json.null
+end
+
 -- Moves the requested columns to the front in the given order.
 function DataFrame:reorder(columns)
   local selected = subset_columns(self, columns, "reorder")

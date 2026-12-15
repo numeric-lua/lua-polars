@@ -4054,8 +4054,48 @@ Returns per-row null counts over selected columns as a 1-based list.
 local counts = df:row_null_counts_in({ "score" })
 ```
 
-Empty or non-contiguous column lists, unknown columns, and closed frames are
-errors.
+### `df:row_null_count_in(columns, index) -> integer`
+
+Returns the null count of a 1-based row over selected columns.
+
+```lua
+local count = df:row_null_count_in({ "score" }, 1)
+```
+
+### `df:row_has_null_in(columns, index) -> boolean`
+
+Reports whether a 1-based row has a null in selected columns.
+
+```lua
+local partial = df:row_has_null_in({ "score" }, 1)
+```
+
+### `df:row_is_complete_in(columns, index) -> boolean`
+
+Reports whether a 1-based row has no nulls in selected columns.
+
+```lua
+local complete = df:row_is_complete_in({ "score" }, 1)
+```
+
+### `df:first_null_row_in(columns) -> integer|nil`
+
+Returns the first 1-based row index with a null in selected columns.
+
+```lua
+local first = df:first_null_row_in({ "score" })
+```
+
+### `df:last_null_row_in(columns) -> integer|nil`
+
+Returns the last 1-based row index with a null in selected columns.
+
+```lua
+local last = df:last_null_row_in({ "score" })
+```
+
+Empty or non-contiguous column lists, unknown columns, non-integer or
+out-of-range 1-based row indexes, and closed frames are errors.
 
 ### `df:duplicate_row_count() -> integer`
 

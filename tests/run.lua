@@ -12440,6 +12440,47 @@ test("selected-column null helpers reject invalid arguments", function()
     "closed filter_rows_with_nulls_in error")
 end)
 
+test("selected-column row index helpers inspect nulls", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,,6\n7,5,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:row_null_count_in({ "b" }, 2), 1)
+  eq(df:row_has_null_in({ "b" }, 2), true)
+  eq(df:row_is_complete_in({ "b" }, 1), true)
+  eq(df:first_null_row_in({ "b" }), 2)
+  eq(df:last_null_row_in({ "b" }), 3)
+  eq(df:first_null_row_in({ "a" }), polars.null)
+  eq(df:last_null_row_in({ "c" }), polars.null)
+  df:close()
+end)
+
+test("selected-column row index helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "row_null_count_in", "row_has_null_in",
+      "row_is_complete_in" }) do
+    local ok, err = pcall(function() df[method](df, { "score" }, 0) end)
+    eq(ok, false, method .. " accepted an invalid row")
+    truthy(tostring(err):find("between 1 and 5", 1, true),
+      method .. " row error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "row_null_count_in", "row_has_null_in",
+      "row_is_complete_in" }) do
+    local ok, err = pcall(function() df[method](df, { "score" }, 1) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:first_null_row_in({ "score" })
+  end)
+  eq(ok, false, "closed first_null_row_in accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed first_null_row_in error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
