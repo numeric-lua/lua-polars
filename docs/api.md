@@ -5519,6 +5519,50 @@ finite `threshold`, named `name` (default `"is_at_least"`).
 local at_least = df:is_at_least("score", 10)
 ```
 
+### `df:is_equal(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a numeric value equals the finite threshold.
+
+```lua
+local marker = df:is_equal("score", 10)
+```
+
+### `df:is_not_equal(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a numeric value differs from the threshold.
+
+```lua
+local marker = df:is_not_equal("score", 10)
+```
+
+### `df:is_not_below(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a numeric value is not below the threshold.
+
+```lua
+local marker = df:is_not_below("score", 10)
+```
+
+### `df:is_not_above(column, threshold [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a numeric value is not above the threshold.
+
+```lua
+local marker = df:is_not_above("score", 10)
+```
+
+### `df:is_not_between(column, lower, upper [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a numeric value is outside the inclusive
+range.
+
+```lua
+local marker = df:is_not_between("score", 7, 10)
+```
+
+Non-numeric columns, non-finite thresholds, inverted ranges, colliding marker
+names, and closed frames are errors.
+
 ### `df:is_approx(column, value, tolerance [, name]) -> DataFrame`
 
 Appends a Boolean marker that is true when `abs(column - value) <= tolerance`,

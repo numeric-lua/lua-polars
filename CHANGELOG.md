@@ -407,6 +407,19 @@
 - `./scripts/test.sh` passes 503 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five numeric equality/range markers:
+  - `df:is_equal(column, threshold [, name])` and
+    `df:is_not_equal(column, threshold [, name])`;
+  - `df:is_not_below(column, threshold [, name])` and
+    `df:is_not_above(column, threshold [, name])`;
+  - `df:is_not_between(column, lower, upper [, name])`;
+- these additions reuse existing numeric marker paths, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, non-finite thresholds, inverted
+  ranges, colliding marker names, and closed frames;
+- `./scripts/test.sh` passes 505 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

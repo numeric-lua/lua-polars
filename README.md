@@ -181,7 +181,8 @@ end
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank`,
   `is_positive`/`is_negative`/`is_zero`/`is_even`/`is_odd`/
   `is_not_positive`/`is_not_negative`/`is_not_zero`/`is_not_even`/
-  `is_not_odd`/`is_below`/
+  `is_not_odd`/`is_equal`/`is_not_equal`/`is_not_below`/`is_not_above`/
+  `is_not_between`/`is_below`/
   `is_at_most`/`is_above`/`is_at_least`/`is_approx`,
   `regex_match`/`not_regex_match`/`is_not_blank`/`is_empty_string`/
   `is_whitespace` markers,
@@ -884,6 +885,11 @@ df:is_not_negative("score")
 df:is_not_zero("score")
 df:is_not_even("score")
 df:is_not_odd("score")
+df:is_equal("score", 10)
+df:is_not_equal("score", 10)
+df:is_not_below("score", 10)
+df:is_not_above("score", 10)
+df:is_not_between("score", 7, 10)
 df:is_below("score", 10)
 df:is_at_most("score", 10)
 df:is_above("score", 10)

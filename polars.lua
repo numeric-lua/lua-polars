@@ -5041,6 +5041,52 @@ function DataFrame:is_at_least(column, threshold, name)
   end, "is_at_least", name)
 end
 
+-- True when a numeric column equals a finite threshold.
+function DataFrame:is_equal(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_equal")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " = " .. bound
+  end, "is_equal", name)
+end
+
+-- True when a numeric column differs from a finite threshold.
+function DataFrame:is_not_equal(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_not_equal")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " <> " .. bound
+  end, "is_not_equal", name)
+end
+
+-- True when a numeric column is not below a finite threshold.
+function DataFrame:is_not_below(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_not_below")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " >= " .. bound
+  end, "is_not_below", name)
+end
+
+-- True when a numeric column is not above a finite threshold.
+function DataFrame:is_not_above(column, threshold, name)
+  local bound = marker_threshold(threshold, "is_not_above")
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " <= " .. bound
+  end, "is_not_above", name)
+end
+
+-- True when a numeric column is outside an inclusive finite range.
+function DataFrame:is_not_between(column, lower, upper, name)
+  local low = marker_threshold(lower, "is_not_between lower")
+  local high = marker_threshold(upper, "is_not_between upper")
+  if lower > upper then
+    error("is_not_between lower must not exceed upper", 2)
+  end
+  return numeric_marker(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "(" .. quoted .. " < " .. low .. " OR " .. quoted .. " > " ..
+      high .. ")"
+  end, "is_not_between", name)
+end
+
 -- True when a numeric column is within an absolute tolerance.
 function DataFrame:is_approx(column, value, tolerance, name)
   local bound = marker_threshold(value, "is_approx value")

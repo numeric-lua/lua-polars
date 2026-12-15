@@ -2286,6 +2286,29 @@ do
   end
 end
 do
+  local cases = {
+    { method = "is_equal", args = { 10 },
+      expected = { true, false, false, false, false } },
+    { method = "is_not_equal", args = { 10 },
+      expected = { false, true, true, true, true } },
+    { method = "is_not_below", args = { 10 },
+      expected = { true, false, true, false, false } },
+    { method = "is_not_above", args = { 10 },
+      expected = { true, true, false, true, true } },
+    { method = "is_not_between", args = { 7, 10 },
+      expected = { false, false, true, true, false } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = row_tools[case.method](row_tools, "score",
+      unpack(case.args))
+    for index, want in ipairs(case.expected) do
+      check(marked:to_table()[index][case.method] == want,
+        "unexpected " .. case.method)
+    end
+    marked:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

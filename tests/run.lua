@@ -12832,6 +12832,63 @@ test("complementary numeric markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_not_zero error")
 end)
 
+test("numeric equality and range markers classify values", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_equal", args = { 3 },
+      expected = { false, false, true, false } },
+    { method = "is_not_equal", args = { 3 },
+      expected = { true, true, false, true } },
+    { method = "is_not_below", args = { 3 },
+      expected = { false, false, true, true } },
+    { method = "is_not_above", args = { 3 },
+      expected = { true, true, true, false } },
+    { method = "is_not_between", args = { 0, 3 },
+      expected = { true, false, false, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "v", unpack(case.args))
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("numeric equality and range markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_equal", "is_not_equal", "is_not_below",
+      "is_not_above", "is_not_between" }) do
+    local args = method == "is_not_between" and { 0, 10 } or { 3 }
+    local ok, err = pcall(function()
+      df[method](df, "name", unpack(args))
+    end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:is_not_between("score", 10, 0)
+  end)
+  eq(ok, false, "is_not_between accepted inverted bounds")
+  truthy(tostring(err):find("must not exceed", 1, true),
+    "is_not_between range error: " .. tostring(err))
+  ok, err = pcall(function() df:is_equal("score", 0 / 0) end)
+  eq(ok, false, "is_equal accepted NaN")
+  truthy(tostring(err):find("finite number", 1, true),
+    "is_equal threshold error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:is_not_zero("score") end)
+  eq(ok, false, "closed is_not_zero accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_not_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
