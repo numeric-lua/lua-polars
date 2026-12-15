@@ -5830,6 +5830,56 @@ function DataFrame:char_at(column, index, name)
     ", 1)", "char_at")
 end
 
+-- Appends the 1-based position of a literal searched from the right.
+function DataFrame:strpos_from_right(column, needle, name)
+  local source = string_marker_column(self, column, "strpos_from_right")
+  if type(needle) ~= "string" or needle == "" then
+    error("strpos_from_right needle must be a non-empty string", 2)
+  end
+  local quoted = quote_identifier(source)
+  local reversed = "REVERSE(" .. quoted .. ")"
+  local position = "STRPOS(" .. reversed .. ", " ..
+    sql_scalar_literal(string.reverse(needle), "strpos_from_right needle") ..
+    ")"
+  return append_expression(self, name,
+    "CASE WHEN " .. position .. " > 0 THEN LENGTH(" .. quoted .. ") - " ..
+    position .. " + 1 ELSE 0 END", "strpos_from_right")
+end
+
+-- Appends the first character of each string.
+function DataFrame:first_char(column, name)
+  local source = string_marker_column(self, column, "first_char")
+  return append_expression(self, name,
+    "LEFT(" .. quote_identifier(source) .. ", 1)", "first_char")
+end
+
+-- Appends the last character of each string.
+function DataFrame:last_char(column, name)
+  local source = string_marker_column(self, column, "last_char")
+  return append_expression(self, name,
+    "RIGHT(" .. quote_identifier(source) .. ", 1)", "last_char")
+end
+
+-- Appends a single character indexed from the end (1-based).
+function DataFrame:char_at_from_end(column, index, name)
+  local source = string_marker_column(self, column, "char_at_from_end")
+  if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or
+      index > MAX_SAFE_INTEGER then
+    error("char_at_from_end index must be a positive integer", 2)
+  end
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "SUBSTR(" .. quoted .. ", LENGTH(" .. quoted .. ") - " ..
+    tostring(index) .. " + 1, 1)", "char_at_from_end")
+end
+
+-- Appends the character length after trimming whitespace.
+function DataFrame:trimmed_length(column, name)
+  local source = string_marker_column(self, column, "trimmed_length")
+  return append_expression(self, name,
+    "LENGTH(TRIM(" .. quote_identifier(source) .. "))", "trimmed_length")
+end
+
 local function single_numeric_expression(self, column, function_name, label,
     name)
   local source = numeric_column_name(self, column, label)

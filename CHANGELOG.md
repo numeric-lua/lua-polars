@@ -333,6 +333,18 @@
 - `./scripts/test.sh` passes 491 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string position/character additions:
+  - `df:strpos_from_right(column, needle [, name])`;
+  - `df:first_char(column [, name])` and `df:last_char(column [, name])`;
+  - `df:char_at_from_end(column, index [, name])`;
+  - `df:trimmed_length(column [, name])`;
+- these additions reuse the existing string SQL path, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, empty needles, invalid character
+  indexes, and closed frames;
+- `./scripts/test.sh` passes 493 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

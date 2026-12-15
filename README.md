@@ -201,7 +201,9 @@ end
   `is_lowercase`/`has_uppercase`/`has_lowercase`/`has_digit`/
   `pad_left`/`pad_right`/`repeat_str`/
   `reverse_str`/
-  `capitalize`/`left`/`right`/`split_part`/`strpos`/`char_at`/`abs`/`round`/
+  `capitalize`/`left`/`right`/`split_part`/`strpos`/`strpos_from_right`/
+  `char_at`/`char_at_from_end`/`first_char`/`last_char`/`trimmed_length`/
+  `abs`/`round`/
   `floor`/`ceil`/`sign`/`standardize`/`min_max_scale`/`center`/`log1p`/`exp`/
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
   `sqrt_or`/`ln_or`/`log2_or`/`log_or`/`root_or`/
@@ -1031,7 +1033,12 @@ df:has_lowercase("name")
 df:has_digit("name")
 df:split_part("name", "a", 2)
 df:strpos("name", "a")
+df:strpos_from_right("name", "a")
 df:char_at("name", 2)
+df:char_at_from_end("name", 1)
+df:first_char("name")
+df:last_char("name")
+df:trimmed_length("name")
 df:year("day")
 df:month("day")
 df:day("day")

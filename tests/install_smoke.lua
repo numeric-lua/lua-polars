@@ -2183,6 +2183,26 @@ do
     "unexpected has_complete_rows_in")
 end
 do
+  local first = row_tools:first_char("name")
+  check(first:to_table()[1].first_char == "a", "unexpected first_char")
+  first:close()
+  local last = row_tools:last_char("name")
+  check(last:to_table()[1].last_char == "a", "unexpected last_char")
+  last:close()
+  local from_end = row_tools:char_at_from_end("name", 2)
+  check(from_end:to_table()[1].char_at_from_end == "n",
+    "unexpected char_at_from_end")
+  from_end:close()
+  local right = row_tools:strpos_from_right("name", "a")
+  check(right:to_table()[1].strpos_from_right == 3,
+    "unexpected strpos_from_right")
+  right:close()
+  local trimmed = row_tools:trimmed_length("name")
+  check(trimmed:to_table()[1].trimmed_length == 3,
+    "unexpected trimmed_length")
+  trimmed:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

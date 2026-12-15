@@ -6206,6 +6206,48 @@ Appends the 1-based character at `index` from a `str` column, named `name`
 local character = df:char_at("name", 2)
 ```
 
+### `df:strpos_from_right(column, needle [, name]) -> DataFrame`
+
+Appends the 1-based position of a non-empty literal searched from the right,
+or zero when absent.
+
+```lua
+local position = df:strpos_from_right("name", "a")
+```
+
+### `df:first_char(column [, name]) -> DataFrame`
+
+Appends the first character of each string.
+
+```lua
+local character = df:first_char("name")
+```
+
+### `df:last_char(column [, name]) -> DataFrame`
+
+Appends the last character of each string.
+
+```lua
+local character = df:last_char("name")
+```
+
+### `df:char_at_from_end(column, index [, name]) -> DataFrame`
+
+Appends the 1-based character counted from the end; `index` must be a positive
+integer.
+
+```lua
+local character = df:char_at_from_end("name", 1)
+```
+
+### `df:trimmed_length(column [, name]) -> DataFrame`
+
+Appends the character length after trimming whitespace.
+
+```lua
+local length = df:trimmed_length("name")
+```
+
 Non-string or unknown source columns, non-`str` dtypes, negative or fractional
 counts and indexes, empty separators or needles, empty or colliding output
 names, and closed frames are errors.

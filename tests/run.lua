@@ -12524,6 +12524,59 @@ test("selected-column completeness helpers reject invalid arguments", function()
   end
 end)
 
+test("string position and character helpers inspect boundaries", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n\"abca\"\n\"  hi  \"\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local first = df:first_char("s")
+  eq(first:to_table()[1].first_char, "a")
+  eq(first:to_table()[2].first_char, " ")
+  first:close()
+  local last = df:last_char("s")
+  eq(last:to_table()[1].last_char, "a")
+  eq(last:to_table()[2].last_char, " ")
+  last:close()
+  local from_end = df:char_at_from_end("s", 3)
+  eq(from_end:to_table()[1].char_at_from_end, "b")
+  eq(from_end:to_table()[2].char_at_from_end, "i")
+  from_end:close()
+  local right = df:strpos_from_right("s", "a")
+  eq(right:to_table()[1].strpos_from_right, 4)
+  eq(right:to_table()[2].strpos_from_right, 0)
+  right:close()
+  local trimmed = df:trimmed_length("s")
+  eq(trimmed:to_table()[1].trimmed_length, 4)
+  eq(trimmed:to_table()[2].trimmed_length, 2)
+  trimmed:close()
+  df:close()
+end)
+
+test("string position and character helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:strpos_from_right("name", "") end)
+  eq(ok, false, "strpos_from_right accepted an empty needle")
+  truthy(tostring(err):find("non-empty string", 1, true),
+    "strpos_from_right needle error: " .. tostring(err))
+  for _, method in ipairs({ "first_char", "last_char", "trimmed_length" }) do
+    ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, index in ipairs({ 0, -1, 1.5 }) do
+    ok, err = pcall(function() df:char_at_from_end("name", index) end)
+    eq(ok, false, "char_at_from_end accepted index " .. index)
+    truthy(tostring(err):find("positive integer", 1, true),
+      "char_at_from_end index error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:first_char("name") end)
+  eq(ok, false, "closed first_char accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed first_char error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
