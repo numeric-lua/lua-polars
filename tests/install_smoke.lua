@@ -2218,6 +2218,28 @@ do
   end
 end
 do
+  local millis = row_tools:from_permille("score")
+  check(millis:to_table()[1].from_permille == 0.01,
+    "unexpected from_permille")
+  millis:close()
+  local fractions = row_tools:fraction_of_total("score")
+  check(math.abs(fractions:to_table()[1].fraction_of_total - 10 / 43) < 1e-12,
+    "unexpected fraction_of_total")
+  fractions:close()
+  local percent = row_tools:percent_of_total("score")
+  check(math.abs(percent:to_table()[1].percent_of_total - 1000 / 43) < 1e-12,
+    "unexpected percent_of_total")
+  percent:close()
+  local permille = row_tools:permille_of_total("score")
+  check(math.abs(permille:to_table()[1].permille_of_total - 10000 / 43) < 1e-12,
+    "unexpected permille_of_total")
+  permille:close()
+  local points = row_tools:basis_points_of_total("score")
+  check(math.abs(points:to_table()[1].basis_points_of_total - 100000 / 43) <
+    1e-9, "unexpected basis_points_of_total")
+  points:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

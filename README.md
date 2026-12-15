@@ -208,7 +208,9 @@ end
   `sqrt`/`cbrt`/`ln`/`log10`/`log2`/`log`/`pow`/`pow_base`/`root`/`exp10`/
   `sqrt_or`/`ln_or`/`log2_or`/`log_or`/`root_or`/
   `to_percent`/`to_permille`/`to_basis_points`/`from_percent`/
-  `from_basis_points`/`negate`/`square`/`cube`/`reciprocal`/`linear`/`trunc`/
+  `from_basis_points`/`from_permille`/`fraction_of_total`/
+  `percent_of_total`/`permille_of_total`/`basis_points_of_total`/`negate`/
+  `square`/`cube`/`reciprocal`/`linear`/`trunc`/
   `trunc_to`/`fract`/
   `floor_to`/`ceil_to`/`clip_min`/`clip_max`/`clip_range`/`clip_symmetric`/
   `clip_columns`/
@@ -955,6 +957,11 @@ df:to_permille("score")
 df:to_basis_points("score")
 df:from_percent("score")
 df:from_basis_points("score")
+df:from_permille("score")
+df:fraction_of_total("score")
+df:percent_of_total("score")
+df:permille_of_total("score")
+df:basis_points_of_total("score")
 df:modulo("score", 4)
 df:add_columns("score", "bonus")
 df:subtract_columns("score", "bonus")

@@ -6800,6 +6800,50 @@ Appends values divided by `10000`, named `name` (default
 local ratio = df:from_basis_points("points")
 ```
 
+### `df:from_permille(column [, name]) -> DataFrame`
+
+Appends values divided by `1000`, named `name` (default `"from_permille"`).
+
+```lua
+local ratio = df:from_permille("permille")
+```
+
+### `df:fraction_of_total(column [, name]) -> DataFrame`
+
+Appends each value divided by the column total, named `name` (default
+`"fraction_of_total"`). A zero total produces null values.
+
+```lua
+local share = df:fraction_of_total("score")
+```
+
+### `df:percent_of_total(column [, name]) -> DataFrame`
+
+Appends each value as a percentage of the column total, named `name` (default
+`"percent_of_total"`).
+
+```lua
+local share = df:percent_of_total("score")
+```
+
+### `df:permille_of_total(column [, name]) -> DataFrame`
+
+Appends each value as permille of the column total, named `name` (default
+`"permille_of_total"`).
+
+```lua
+local share = df:permille_of_total("score")
+```
+
+### `df:basis_points_of_total(column [, name]) -> DataFrame`
+
+Appends each value as basis points of the column total, named `name` (default
+`"basis_points_of_total"`).
+
+```lua
+local share = df:basis_points_of_total("score")
+```
+
 Non-numeric columns, colliding output names, and closed frames are errors.
 
 ### `df:modulo(column, value [, name]) -> DataFrame`

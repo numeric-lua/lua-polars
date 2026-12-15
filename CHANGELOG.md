@@ -357,6 +357,19 @@
 - `./scripts/test.sh` passes 495 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five total-share additions:
+  - `df:from_permille(column [, name])`;
+  - `df:fraction_of_total(column [, name])`;
+  - `df:percent_of_total(column [, name])`;
+  - `df:permille_of_total(column [, name])`;
+  - `df:basis_points_of_total(column [, name])`;
+- these additions reuse scalar/window SQL paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, colliding output names, and closed
+  frames; zero column totals produce null shares;
+- `./scripts/test.sh` passes 497 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

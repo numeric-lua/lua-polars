@@ -6374,6 +6374,45 @@ function DataFrame:from_basis_points(column, name)
   return self:divide(column, 10000, name or "from_basis_points")
 end
 
+-- Appends permille values divided by 1000.
+function DataFrame:from_permille(column, name)
+  return self:divide(column, 1000, name or "from_permille")
+end
+
+local function total_share_expression(self, column, multiplier, label, name)
+  local source = numeric_column_name(self, column, label)
+  local quoted = quote_identifier(source)
+  local total = "SUM(" .. quoted .. ") OVER ()"
+  local ratio = quoted .. " / " .. total
+  if multiplier ~= nil then
+    ratio = "(" .. ratio .. ") * " .. tostring(multiplier)
+  end
+  return append_expression(self, name,
+    "CASE WHEN " .. total .. " = 0 THEN NULL ELSE " .. ratio .. " END",
+    label)
+end
+
+-- Appends each value as a fraction of the column total.
+function DataFrame:fraction_of_total(column, name)
+  return total_share_expression(self, column, nil, "fraction_of_total", name)
+end
+
+-- Appends each value as a percentage of the column total.
+function DataFrame:percent_of_total(column, name)
+  return total_share_expression(self, column, 100, "percent_of_total", name)
+end
+
+-- Appends each value as permille of the column total.
+function DataFrame:permille_of_total(column, name)
+  return total_share_expression(self, column, 1000, "permille_of_total", name)
+end
+
+-- Appends each value as basis points of the column total.
+function DataFrame:basis_points_of_total(column, name)
+  return total_share_expression(self, column, 10000,
+    "basis_points_of_total", name)
+end
+
 -- Appends a numeric column modulo a non-zero scalar.
 function DataFrame:modulo(column, value, name)
   return scalar_arithmetic(self, column, value, "%", "modulo", name, true)

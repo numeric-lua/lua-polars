@@ -12616,6 +12616,53 @@ test("numeric scale helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed to_percent error")
 end)
 
+test("share helpers express values relative to the column total", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "fraction_of_total", factor = 1 },
+    { method = "percent_of_total", factor = 100 },
+    { method = "permille_of_total", factor = 1000 },
+    { method = "basis_points_of_total", factor = 10000 },
+  }
+  for _, case in ipairs(cases) do
+    local shared = df[case.method](df, "score")
+    local value = shared:to_table()[1][case.method]
+    truthy(math.abs(value - 10 * case.factor / 43) < 1e-12,
+      case.method .. " value")
+    shared:close()
+  end
+  local millis = df:from_permille("score")
+  eq(millis:to_table()[1].from_permille, 0.01)
+  millis:close()
+  local zeros = df:multiply("score", 0)
+  local fractions = zeros:fraction_of_total("multiply")
+  eq(fractions:to_table()[1].fraction_of_total, polars.null)
+  fractions:close()
+  zeros:close()
+  df:close()
+end)
+
+test("share helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "from_permille", "fraction_of_total",
+      "percent_of_total", "permille_of_total",
+      "basis_points_of_total" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:fraction_of_total("score") end)
+  eq(ok, false, "closed fraction_of_total accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed fraction_of_total error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
