@@ -394,6 +394,19 @@
 - `./scripts/test.sh` passes 501 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five complementary numeric markers:
+  - `df:is_not_positive(column [, name])` and
+    `df:is_not_negative(column [, name])`;
+  - `df:is_not_zero(column [, name])`;
+  - `df:is_not_even(column [, name])` and
+    `df:is_not_odd(column [, name])`;
+- these additions reuse existing numeric marker paths, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-numeric columns, float parity inputs, colliding marker
+  names, and closed frames;
+- `./scripts/test.sh` passes 503 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

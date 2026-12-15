@@ -2269,6 +2269,23 @@ do
   end
 end
 do
+  local cases = {
+    is_not_positive = { false, false, false, false, false },
+    is_not_negative = { true, true, true, true, true },
+    is_not_zero = { true, true, true, true, true },
+    is_not_even = { false, true, false, true, true },
+    is_not_odd = { true, false, true, false, false },
+  }
+  for method, expected in pairs(cases) do
+    local marked = row_tools[method](row_tools, "score")
+    for index, want in ipairs(expected) do
+      check(marked:to_table()[index][method] == want,
+        "unexpected " .. method)
+    end
+    marked:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

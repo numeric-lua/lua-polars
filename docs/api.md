@@ -5440,8 +5440,48 @@ whose value is not divisible by two.
 local odd = df:is_odd("score")
 ```
 
-Non-numeric or unknown columns, non-integer columns for `is_even`/`is_odd`,
-empty or colliding marker names, and closed frames are errors.
+### `df:is_not_positive(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for numeric values less than or equal to zero.
+
+```lua
+local marker = df:is_not_positive("score")
+```
+
+### `df:is_not_negative(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for numeric values greater than or equal to zero.
+
+```lua
+local marker = df:is_not_negative("score")
+```
+
+### `df:is_not_zero(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for non-zero numeric values.
+
+```lua
+local marker = df:is_not_zero("score")
+```
+
+### `df:is_not_even(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for odd integer values.
+
+```lua
+local marker = df:is_not_even("score")
+```
+
+### `df:is_not_odd(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for even integer values.
+
+```lua
+local marker = df:is_not_odd("score")
+```
+
+Non-numeric or unknown columns, non-integer columns for parity markers, empty
+or colliding marker names, and closed frames are errors.
 
 ### `df:is_below(column, threshold [, name]) -> DataFrame`
 

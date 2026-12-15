@@ -12776,6 +12776,62 @@ test("complementary numeric filters reject invalid arguments", function()
     "closed filter_not_zero error")
 end)
 
+test("complementary numeric markers classify values", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_not_positive", expected = { true, true, false, false } },
+    { method = "is_not_negative",
+      expected = { false, true, true, true } },
+    { method = "is_not_zero", expected = { true, false, true, true } },
+    { method = "is_not_even", expected = { false, false, true, false } },
+    { method = "is_not_odd", expected = { true, true, false, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "v")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("complementary numeric markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_not_positive", "is_not_negative",
+      "is_not_zero", "is_not_even", "is_not_odd" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n1.5\n")
+  file:close()
+  local float = polars.read_csv(path)
+  for _, method in ipairs({ "is_not_even", "is_not_odd" }) do
+    local ok, err = pcall(function() float[method](float, "v") end)
+    eq(ok, false, method .. " accepted a float column")
+    truthy(tostring(err):find("integer dtype", 1, true),
+      method .. " integer error: " .. tostring(err))
+  end
+  float:close()
+  df:close()
+  local ok, err = pcall(function() df:is_not_zero("score") end)
+  eq(ok, false, "closed is_not_zero accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_not_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

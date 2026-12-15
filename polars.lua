@@ -5082,6 +5082,41 @@ function DataFrame:is_odd(column, name)
   end, "is_odd", name)
 end
 
+-- True when a numeric column is non-positive.
+function DataFrame:is_not_positive(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " <= 0"
+  end, "is_not_positive", name)
+end
+
+-- True when a numeric column is non-negative.
+function DataFrame:is_not_negative(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " >= 0"
+  end, "is_not_negative", name)
+end
+
+-- True when a numeric column is non-zero.
+function DataFrame:is_not_zero(column, name)
+  return numeric_marker(self, column, function(source)
+    return quote_identifier(source) .. " <> 0"
+  end, "is_not_zero", name)
+end
+
+-- True when an integer column is not even (odd).
+function DataFrame:is_not_even(column, name)
+  return integer_marker(self, column, function(source)
+    return quote_identifier(source) .. " % 2 <> 0"
+  end, "is_not_even", name)
+end
+
+-- True when an integer column is not odd (even).
+function DataFrame:is_not_odd(column, name)
+  return integer_marker(self, column, function(source)
+    return quote_identifier(source) .. " % 2 = 0"
+  end, "is_not_odd", name)
+end
+
 local function numeric_fallback(value, label)
   if type(value) ~= "number" or value ~= value or value == math.huge or
       value == -math.huge then
