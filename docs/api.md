@@ -5086,6 +5086,46 @@ Keeps rows whose integer values are odd.
 local odd = df:filter_odd("score")
 ```
 
+### `df:filter_not_positive(column) -> DataFrame`
+
+Keeps rows with numeric values less than or equal to zero.
+
+```lua
+local values = df:filter_not_positive("score")
+```
+
+### `df:filter_not_negative(column) -> DataFrame`
+
+Keeps rows with numeric values greater than or equal to zero.
+
+```lua
+local values = df:filter_not_negative("score")
+```
+
+### `df:filter_not_zero(column) -> DataFrame`
+
+Keeps rows with non-zero numeric values.
+
+```lua
+local values = df:filter_not_zero("score")
+```
+
+### `df:filter_not_even(column) -> DataFrame`
+
+Keeps rows with odd integer values.
+
+```lua
+local values = df:filter_not_even("score")
+```
+
+### `df:filter_not_odd(column) -> DataFrame`
+
+Keeps rows with even integer values.
+
+```lua
+local values = df:filter_not_odd("score")
+```
+
 Non-numeric or unknown columns, non-integer columns for parity filters, and
 closed frames are errors.
 

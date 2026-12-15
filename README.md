@@ -170,7 +170,9 @@ end
   `filter_contains_any`/`filter_not_contains_any`/
   `filter_starts_with_any`/`filter_ends_with_any`/`filter_like_any`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
-  `filter_even`/`filter_odd`/`filter_eq_column`/`filter_ne_column`/
+  `filter_even`/`filter_odd`/`filter_not_positive`/`filter_not_negative`/
+  `filter_not_zero`/`filter_not_even`/`filter_not_odd`/`filter_eq_column`/
+  `filter_ne_column`/
   `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
   `filter_greater_equal_column`/`filter_between_columns`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
@@ -838,6 +840,11 @@ df:filter_negative("score")
 df:filter_zero("score")
 df:filter_even("score")
 df:filter_odd("score")
+df:filter_not_positive("score")
+df:filter_not_negative("score")
+df:filter_not_zero("score")
+df:filter_not_even("score")
+df:filter_not_odd("score")
 df:filter_contains_any("name", { "an", "io" })
 df:filter_not_contains_any("name", { "zz" })
 df:filter_starts_with_any("name", { "a", "e" })

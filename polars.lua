@@ -4226,6 +4226,37 @@ function DataFrame:filter_odd(column)
   return filter_parity(self, column, "<> 0", "filter_odd")
 end
 
+-- Keeps rows with non-positive numeric values.
+function DataFrame:filter_not_positive(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " <= 0"
+  end, "filter_not_positive")
+end
+
+-- Keeps rows with non-negative numeric values.
+function DataFrame:filter_not_negative(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " >= 0"
+  end, "filter_not_negative")
+end
+
+-- Keeps rows with non-zero numeric values.
+function DataFrame:filter_not_zero(column)
+  return filter_numeric_condition(self, column, function(quoted)
+    return quoted .. " <> 0"
+  end, "filter_not_zero")
+end
+
+-- Keeps rows with odd integer values (not even).
+function DataFrame:filter_not_even(column)
+  return filter_parity(self, column, "<> 0", "filter_not_even")
+end
+
+-- Keeps rows with even integer values (not odd).
+function DataFrame:filter_not_odd(column)
+  return filter_parity(self, column, "= 0", "filter_not_odd")
+end
+
 local function marker_column(frame, name, label)
   name = name == nil and label or name
   if type(name) ~= "string" or name == "" then
