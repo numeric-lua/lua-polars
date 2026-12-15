@@ -6349,6 +6349,31 @@ function DataFrame:divide(column, value, name)
   return scalar_arithmetic(self, column, value, "/", "divide", name, true)
 end
 
+-- Appends values multiplied by 100 as percentages.
+function DataFrame:to_percent(column, name)
+  return self:multiply(column, 100, name or "to_percent")
+end
+
+-- Appends values multiplied by 1000 as permille.
+function DataFrame:to_permille(column, name)
+  return self:multiply(column, 1000, name or "to_permille")
+end
+
+-- Appends values multiplied by 10000 as basis points.
+function DataFrame:to_basis_points(column, name)
+  return self:multiply(column, 10000, name or "to_basis_points")
+end
+
+-- Appends percentage values divided by 100.
+function DataFrame:from_percent(column, name)
+  return self:divide(column, 100, name or "from_percent")
+end
+
+-- Appends basis-point values divided by 10000.
+function DataFrame:from_basis_points(column, name)
+  return self:divide(column, 10000, name or "from_basis_points")
+end
+
 -- Appends a numeric column modulo a non-zero scalar.
 function DataFrame:modulo(column, value, name)
   return scalar_arithmetic(self, column, value, "%", "modulo", name, true)

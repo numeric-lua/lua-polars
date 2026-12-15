@@ -12577,6 +12577,45 @@ test("string position and character helpers reject invalid arguments", function(
   truthy(tostring(err):find("closed", 1, true), "closed first_char error")
 end)
 
+test("numeric scale helpers convert percentages and basis points", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "to_percent", value = 1000 },
+    { method = "to_permille", value = 10000 },
+    { method = "to_basis_points", value = 100000 },
+    { method = "from_percent", value = 0.1 },
+    { method = "from_basis_points", value = 0.001 },
+  }
+  for _, case in ipairs(cases) do
+    local scaled = df[case.method](df, "score")
+    eq(scaled:to_table()[1][case.method], case.value, case.method)
+    scaled:close()
+  end
+  local named = df:to_percent("score", "pct")
+  eq(named:to_table()[1].pct, 1000)
+  named:close()
+  df:close()
+end)
+
+test("numeric scale helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "to_percent", "to_permille",
+      "to_basis_points", "from_percent", "from_basis_points" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:to_percent("score") end)
+  eq(ok, false, "closed to_percent accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed to_percent error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

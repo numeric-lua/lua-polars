@@ -6758,6 +6758,50 @@ Appends the source column divided by a finite, non-zero scalar, named `name`
 local halved = df:divide("score", 2)
 ```
 
+### `df:to_percent(column [, name]) -> DataFrame`
+
+Appends values multiplied by `100`, named `name` (default `"to_percent"`).
+
+```lua
+local percent = df:to_percent("ratio")
+```
+
+### `df:to_permille(column [, name]) -> DataFrame`
+
+Appends values multiplied by `1000`, named `name` (default `"to_permille"`).
+
+```lua
+local permille = df:to_permille("ratio")
+```
+
+### `df:to_basis_points(column [, name]) -> DataFrame`
+
+Appends values multiplied by `10000`, named `name` (default
+`"to_basis_points"`).
+
+```lua
+local points = df:to_basis_points("ratio")
+```
+
+### `df:from_percent(column [, name]) -> DataFrame`
+
+Appends values divided by `100`, named `name` (default `"from_percent"`).
+
+```lua
+local ratio = df:from_percent("percent")
+```
+
+### `df:from_basis_points(column [, name]) -> DataFrame`
+
+Appends values divided by `10000`, named `name` (default
+`"from_basis_points"`).
+
+```lua
+local ratio = df:from_basis_points("points")
+```
+
+Non-numeric columns, colliding output names, and closed frames are errors.
+
 ### `df:modulo(column, value [, name]) -> DataFrame`
 
 Appends the source column modulo a finite, non-zero scalar, named `name`

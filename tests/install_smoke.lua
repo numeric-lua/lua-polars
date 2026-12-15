@@ -2203,6 +2203,21 @@ do
   trimmed:close()
 end
 do
+  local cases = {
+    to_percent = 1000,
+    to_permille = 10000,
+    to_basis_points = 100000,
+    from_percent = 0.1,
+    from_basis_points = 0.001,
+  }
+  for method, value in pairs(cases) do
+    local scaled = row_tools[method](row_tools, "score")
+    check(scaled:to_table()[1][method] == value,
+      "unexpected " .. method)
+    scaled:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

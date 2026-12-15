@@ -345,6 +345,18 @@
 - `./scripts/test.sh` passes 493 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five numeric scale additions:
+  - `df:to_percent(column [, name])`, `df:to_permille(column [, name])`, and
+    `df:to_basis_points(column [, name])`;
+  - `df:from_percent(column [, name])` and
+    `df:from_basis_points(column [, name])`;
+- these additions reuse the scalar arithmetic path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-numeric columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 495 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
