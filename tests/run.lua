@@ -12397,6 +12397,49 @@ test("column completeness helpers reject invalid arguments", function()
   end
 end)
 
+test("selected-column null helpers count and filter rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,,6\n7,5,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_rows_with_nulls_in({ "b" }), 2)
+  eq(df:count_complete_rows_in({ "b" }), 2)
+  local partial = df:filter_rows_with_nulls_in({ "b" })
+  eq(partial:shape(), 2)
+  partial:close()
+  local complete = df:filter_complete_rows_in({ "b" })
+  eq(complete:shape(), 2)
+  complete:close()
+  local counts = df:row_null_counts_in({ "b", "c" })
+  eq(table.concat(counts, ","), "0,1,1,0")
+  eq(df:count_rows_with_nulls_in("b"), 2)
+  df:close()
+end)
+
+test("selected-column null helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_rows_with_nulls_in",
+      "filter_complete_rows_in", "count_rows_with_nulls_in",
+      "count_complete_rows_in", "row_null_counts_in" }) do
+    local ok, err = pcall(function() df[method](df, {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, { "score", "missing" }) end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:filter_rows_with_nulls_in({ "score" })
+  end)
+  eq(ok, false, "closed filter_rows_with_nulls_in accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_rows_with_nulls_in error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

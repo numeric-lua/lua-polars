@@ -1698,6 +1698,74 @@ local function subset_columns(frame, value, label)
   return result
 end
 
+local function subset_null_condition(selected)
+  local parts = {}
+  for _, name in ipairs(selected) do
+    parts[#parts + 1] = quote_identifier(name) .. " IS NULL"
+  end
+  return table.concat(parts, " OR ")
+end
+
+-- Keeps rows with a null in any selected column.
+function DataFrame:filter_rows_with_nulls_in(columns)
+  local selected = subset_columns(self, columns,
+    "filter_rows_with_nulls_in")
+  if selected == nil then
+    error("filter_rows_with_nulls_in columns must be a column name or a list of names", 2)
+  end
+  return self:sql("SELECT * FROM df WHERE " ..
+    subset_null_condition(selected))
+end
+
+-- Keeps rows with no nulls in selected columns.
+function DataFrame:filter_complete_rows_in(columns)
+  local selected = subset_columns(self, columns, "filter_complete_rows_in")
+  if selected == nil then
+    error("filter_complete_rows_in columns must be a column name or a list of names", 2)
+  end
+  return self:sql("SELECT * FROM df WHERE NOT (" ..
+    subset_null_condition(selected) .. ")")
+end
+
+-- Counts rows with a null in any selected column.
+function DataFrame:count_rows_with_nulls_in(columns)
+  local selected = subset_columns(self, columns,
+    "count_rows_with_nulls_in")
+  if selected == nil then
+    error("count_rows_with_nulls_in columns must be a column name or a list of names", 2)
+  end
+  return null_row_scalar(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
+    subset_null_condition(selected))
+end
+
+-- Counts rows with no nulls in selected columns.
+function DataFrame:count_complete_rows_in(columns)
+  return select(1, self:shape()) - self:count_rows_with_nulls_in(columns)
+end
+
+-- Returns per-row null counts over selected columns.
+function DataFrame:row_null_counts_in(columns)
+  local selected = subset_columns(self, columns, "row_null_counts_in")
+  if selected == nil then
+    error("row_null_counts_in columns must be a column name or a list of names", 2)
+  end
+  local parts = {}
+  for _, name in ipairs(selected) do
+    local quoted = quote_identifier(name)
+    parts[#parts + 1] = "CASE WHEN " .. quoted ..
+      " IS NULL THEN 1 ELSE 0 END"
+  end
+  local frame = self:sql("SELECT (" .. table.concat(parts, " + ") ..
+    ") AS value FROM df")
+  local rows = frame:to_table()
+  local counts = {}
+  for index, row in ipairs(rows) do
+    counts[index] = row.value
+  end
+  frame:close()
+  return counts
+end
+
 -- Moves the requested columns to the front in the given order.
 function DataFrame:reorder(columns)
   local selected = subset_columns(self, columns, "reorder")

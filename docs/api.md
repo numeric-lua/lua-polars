@@ -4014,8 +4014,48 @@ Returns the last all-null column name, or `polars.null`.
 local name = df:last_all_null_column()
 ```
 
-Unknown columns, non-integer or out-of-range 1-based row indexes, and closed
-frames are errors.
+### `df:filter_rows_with_nulls_in(columns) -> DataFrame`
+
+Keeps rows containing a null in any selected column.
+
+```lua
+local partial = df:filter_rows_with_nulls_in({ "score" })
+```
+
+### `df:filter_complete_rows_in(columns) -> DataFrame`
+
+Keeps rows containing no nulls in selected columns.
+
+```lua
+local complete = df:filter_complete_rows_in({ "score" })
+```
+
+### `df:count_rows_with_nulls_in(columns) -> integer`
+
+Counts rows containing a null in any selected column.
+
+```lua
+local count = df:count_rows_with_nulls_in({ "score" })
+```
+
+### `df:count_complete_rows_in(columns) -> integer`
+
+Counts rows containing no nulls in selected columns.
+
+```lua
+local count = df:count_complete_rows_in({ "score" })
+```
+
+### `df:row_null_counts_in(columns) -> table`
+
+Returns per-row null counts over selected columns as a 1-based list.
+
+```lua
+local counts = df:row_null_counts_in({ "score" })
+```
+
+Empty or non-contiguous column lists, unknown columns, and closed frames are
+errors.
 
 ### `df:duplicate_row_count() -> integer`
 

@@ -2145,6 +2145,22 @@ do
     "unexpected last_all_null_column")
 end
 do
+  check(row_tools:count_rows_with_nulls_in({ "score" }) == 0,
+    "unexpected count_rows_with_nulls_in")
+  check(row_tools:count_complete_rows_in({ "score" }) == 5,
+    "unexpected count_complete_rows_in")
+  local partial = row_tools:filter_rows_with_nulls_in({ "score" })
+  check(partial:shape() == 0, "unexpected filter_rows_with_nulls_in")
+  partial:close()
+  local complete = row_tools:filter_complete_rows_in({ "score" })
+  check(complete:shape() == 5, "unexpected filter_complete_rows_in")
+  complete:close()
+  local counts = row_tools:row_null_counts_in({ "score" })
+  for index = 1, 5 do
+    check(counts[index] == 0, "unexpected row_null_counts_in")
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
