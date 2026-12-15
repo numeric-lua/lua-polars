@@ -370,6 +370,18 @@
 - `./scripts/test.sh` passes 497 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five cumulative-share additions:
+  - `df:cum_fraction(column [, name])`, `df:cum_percent(column [, name])`,
+    `df:cum_permille(column [, name])`, and
+    `df:cum_basis_points(column [, name])`;
+  - `df:cum_remaining_fraction(column [, name])`;
+- these additions reuse cumulative sums and expression appends, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric columns, zero totals, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 499 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

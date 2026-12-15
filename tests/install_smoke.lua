@@ -2240,6 +2240,21 @@ do
   points:close()
 end
 do
+  local cases = {
+    cum_fraction = 10 / 43,
+    cum_percent = 1000 / 43,
+    cum_permille = 10000 / 43,
+    cum_basis_points = 100000 / 43,
+    cum_remaining_fraction = 33 / 43,
+  }
+  for method, expected in pairs(cases) do
+    local shared = row_tools[method](row_tools, "score")
+    local value = shared:to_table()[1][method]
+    check(math.abs(value - expected) < 1e-9, "unexpected " .. method)
+    shared:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

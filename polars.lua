@@ -4563,6 +4563,54 @@ function DataFrame:percent_rank(column, name)
     ") - 1) / NULLIF(COUNT(*) OVER () - 1, 0))", "percent_rank")
 end
 
+local function cumulative_share(self, column, multiplier, label, name,
+    remaining)
+  local source = numeric_column_name(self, column, label)
+  local total = self:sum(source)
+  if total == nil or total == json.null or total == 0 then
+    error(label .. " column total must be non-zero", 2)
+  end
+  local cumulative = self:cum_sum(source)
+  local quoted = quote_identifier(source)
+  local literal = sql_scalar_literal(total, label .. " total")
+  local expression
+  if remaining then
+    expression = "(1 - " .. quoted .. " / " .. literal .. ")"
+  else
+    expression = "(" .. quoted .. " * " .. tostring(multiplier) .. ") / " ..
+      literal
+  end
+  local result = append_expression(cumulative, name, expression, label)
+  cumulative:close()
+  return result
+end
+
+-- Appends the cumulative fraction of the column total.
+function DataFrame:cum_fraction(column, name)
+  return cumulative_share(self, column, 1, "cum_fraction", name, false)
+end
+
+-- Appends the cumulative percentage of the column total.
+function DataFrame:cum_percent(column, name)
+  return cumulative_share(self, column, 100, "cum_percent", name, false)
+end
+
+-- Appends the cumulative permille of the column total.
+function DataFrame:cum_permille(column, name)
+  return cumulative_share(self, column, 1000, "cum_permille", name, false)
+end
+
+-- Appends the cumulative basis points of the column total.
+function DataFrame:cum_basis_points(column, name)
+  return cumulative_share(self, column, 10000, "cum_basis_points", name, false)
+end
+
+-- Appends the remaining fraction after each cumulative row.
+function DataFrame:cum_remaining_fraction(column, name)
+  return cumulative_share(self, column, nil, "cum_remaining_fraction", name,
+    true)
+end
+
 local function group_window(self, keys, column, function_name, label, name)
   local selected = subset_columns(self, keys, label)
   if selected == nil then

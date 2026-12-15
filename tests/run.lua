@@ -12663,6 +12663,62 @@ test("share helpers reject invalid arguments", function()
     "closed fraction_of_total error")
 end)
 
+test("cumulative share helpers track running totals", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "cum_fraction", factor = 1 },
+    { method = "cum_percent", factor = 100 },
+    { method = "cum_permille", factor = 1000 },
+    { method = "cum_basis_points", factor = 10000 },
+  }
+  for _, case in ipairs(cases) do
+    local shared = df[case.method](df, "score")
+    local rows = shared:to_table()
+    truthy(math.abs(rows[1][case.method] - 10 * case.factor / 43) < 1e-9,
+      case.method .. " first row")
+    truthy(math.abs(rows[2][case.method] - 17 * case.factor / 43) < 1e-9,
+      case.method .. " second row")
+    truthy(math.abs(rows[5][case.method] - case.factor) < 1e-9,
+      case.method .. " final row")
+    shared:close()
+  end
+  local remaining = df:cum_remaining_fraction("score")
+  local rows = remaining:to_table()
+  truthy(math.abs(rows[1].cum_remaining_fraction - 33 / 43) < 1e-12,
+    "unexpected first remaining fraction")
+  eq(rows[5].cum_remaining_fraction, 0)
+  remaining:close()
+  df:close()
+end)
+
+test("cumulative share helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "cum_fraction", "cum_percent", "cum_permille",
+      "cum_basis_points", "cum_remaining_fraction" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  local zeros = df:multiply("score", 0)
+  for _, method in ipairs({ "cum_fraction", "cum_percent", "cum_permille",
+      "cum_basis_points", "cum_remaining_fraction" }) do
+    local ok, err = pcall(function() zeros[method](zeros, "multiply") end)
+    eq(ok, false, method .. " accepted a zero total")
+    truthy(tostring(err):find("non-zero", 1, true),
+      method .. " zero error: " .. tostring(err))
+  end
+  zeros:close()
+  df:close()
+  local ok, err = pcall(function() df:cum_fraction("score") end)
+  eq(ok, false, "closed cum_fraction accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed cum_fraction error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

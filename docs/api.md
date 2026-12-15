@@ -6844,7 +6844,49 @@ Appends each value as basis points of the column total, named `name` (default
 local share = df:basis_points_of_total("score")
 ```
 
-Non-numeric columns, colliding output names, and closed frames are errors.
+### `df:cum_fraction(column [, name]) -> DataFrame`
+
+Appends the running fraction of the column total, named `name` (default
+`"cum_fraction"`).
+
+```lua
+local share = df:cum_fraction("score")
+```
+
+### `df:cum_percent(column [, name]) -> DataFrame`
+
+Appends the running percentage of the column total.
+
+```lua
+local share = df:cum_percent("score")
+```
+
+### `df:cum_permille(column [, name]) -> DataFrame`
+
+Appends the running permille of the column total.
+
+```lua
+local share = df:cum_permille("score")
+```
+
+### `df:cum_basis_points(column [, name]) -> DataFrame`
+
+Appends the running basis points of the column total.
+
+```lua
+local share = df:cum_basis_points("score")
+```
+
+### `df:cum_remaining_fraction(column [, name]) -> DataFrame`
+
+Appends the remaining fraction (`1 - cumulative fraction`) after each row.
+
+```lua
+local remaining = df:cum_remaining_fraction("score")
+```
+
+Non-numeric columns, zero column totals, colliding output names, and closed
+frames are errors.
 
 ### `df:modulo(column, value [, name]) -> DataFrame`
 
