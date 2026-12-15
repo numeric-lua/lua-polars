@@ -4094,6 +4094,46 @@ Returns the last 1-based row index with a null in selected columns.
 local last = df:last_null_row_in({ "score" })
 ```
 
+### `df:first_complete_row_in(columns) -> integer|nil`
+
+Returns the first 1-based row index complete in selected columns.
+
+```lua
+local first = df:first_complete_row_in({ "score" })
+```
+
+### `df:last_complete_row_in(columns) -> integer|nil`
+
+Returns the last 1-based row index complete in selected columns.
+
+```lua
+local last = df:last_complete_row_in({ "score" })
+```
+
+### `df:null_row_indices_in(columns) -> table`
+
+Returns 1-based row indexes with a null in selected columns.
+
+```lua
+local indexes = df:null_row_indices_in({ "score" })
+```
+
+### `df:complete_row_indices_in(columns) -> table`
+
+Returns 1-based row indexes complete in selected columns.
+
+```lua
+local indexes = df:complete_row_indices_in({ "score" })
+```
+
+### `df:has_complete_rows_in(columns) -> boolean`
+
+Reports whether selected columns have at least one complete row.
+
+```lua
+local present = df:has_complete_rows_in({ "score" })
+```
+
 Empty or non-contiguous column lists, unknown columns, non-integer or
 out-of-range 1-based row indexes, and closed frames are errors.
 

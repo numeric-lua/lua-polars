@@ -2171,6 +2171,18 @@ do
     "unexpected last_null_row_in")
 end
 do
+  check(row_tools:first_complete_row_in({ "score" }) == 1,
+    "unexpected first_complete_row_in")
+  check(row_tools:last_complete_row_in({ "score" }) == 5,
+    "unexpected last_complete_row_in")
+  check(#row_tools:null_row_indices_in({ "score" }) == 0,
+    "unexpected null_row_indices_in")
+  check(table.concat(row_tools:complete_row_indices_in({ "score" }), ",") ==
+    "1,2,3,4,5", "unexpected complete_row_indices_in")
+  check(row_tools:has_complete_rows_in({ "score" }) == true,
+    "unexpected has_complete_rows_in")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

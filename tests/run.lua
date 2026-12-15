@@ -12481,6 +12481,49 @@ test("selected-column row index helpers reject invalid arguments", function()
     "closed first_null_row_in error")
 end)
 
+test("selected-column completeness helpers list complete rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c\n1,x,9\n2,,3\n4,,6\n7,5,8\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:first_complete_row_in({ "b" }), 1)
+  eq(df:last_complete_row_in({ "b" }), 4)
+  eq(table.concat(df:null_row_indices_in({ "b" }), ","), "2,3")
+  eq(table.concat(df:complete_row_indices_in({ "b" }), ","), "1,4")
+  eq(df:has_complete_rows_in({ "b" }), true)
+  local partial = df:filter_rows_with_nulls_in({ "b" })
+  eq(partial:first_complete_row_in({ "b" }), polars.null)
+  eq(partial:last_complete_row_in({ "b" }), polars.null)
+  eq(partial:has_complete_rows_in({ "b" }), false)
+  eq(#partial:complete_row_indices_in({ "b" }), 0)
+  partial:close()
+  df:close()
+end)
+
+test("selected-column completeness helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "first_complete_row_in",
+      "last_complete_row_in", "null_row_indices_in",
+      "complete_row_indices_in", "has_complete_rows_in" }) do
+    local ok, err = pcall(function() df[method](df, {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "first_complete_row_in",
+      "last_complete_row_in", "null_row_indices_in",
+      "complete_row_indices_in", "has_complete_rows_in" }) do
+    local ok, err = pcall(function()
+      df[method](df, { "score" })
+    end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

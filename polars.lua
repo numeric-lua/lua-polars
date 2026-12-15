@@ -1800,6 +1800,49 @@ function DataFrame:last_null_row_in(columns)
   return json.null
 end
 
+-- Returns the first 1-based row index complete in selected columns.
+function DataFrame:first_complete_row_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  for index = 1, #counts do
+    if counts[index] == 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns the last 1-based row index complete in selected columns.
+function DataFrame:last_complete_row_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  for index = #counts, 1, -1 do
+    if counts[index] == 0 then return index end
+  end
+  return json.null
+end
+
+-- Returns 1-based row indexes with a null in selected columns.
+function DataFrame:null_row_indices_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  local indices = {}
+  for index = 1, #counts do
+    if counts[index] > 0 then indices[#indices + 1] = index end
+  end
+  return indices
+end
+
+-- Returns 1-based row indexes complete in selected columns.
+function DataFrame:complete_row_indices_in(columns)
+  local counts = self:row_null_counts_in(columns)
+  local indices = {}
+  for index = 1, #counts do
+    if counts[index] == 0 then indices[#indices + 1] = index end
+  end
+  return indices
+end
+
+-- Reports whether selected columns have a complete row.
+function DataFrame:has_complete_rows_in(columns)
+  return #self:complete_row_indices_in(columns) > 0
+end
+
 -- Moves the requested columns to the front in the given order.
 function DataFrame:reorder(columns)
   local selected = subset_columns(self, columns, "reorder")

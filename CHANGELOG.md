@@ -321,6 +321,18 @@
 - `./scripts/test.sh` passes 489 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five selected-column completeness-index additions:
+  - `df:first_complete_row_in(columns)` and
+    `df:last_complete_row_in(columns)`;
+  - `df:null_row_indices_in(columns)` and
+    `df:complete_row_indices_in(columns)`;
+  - `df:has_complete_rows_in(columns)`;
+- these additions reuse `row_null_counts_in`, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers invalid column subsets and closed frames;
+- `./scripts/test.sh` passes 491 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
