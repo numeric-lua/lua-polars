@@ -487,6 +487,16 @@
 - `./scripts/test.sh` passes 517 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five boolean profile additions:
+  - `df:has_true(column)` and `df:has_false(column)`;
+  - `df:columns_with_true()` and `df:columns_with_false()`;
+  - `df:count_boolean_columns()`;
+- these additions reuse existing boolean counts and schema access, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-boolean columns and closed frames;
+- `./scripts/test.sh` passes 519 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

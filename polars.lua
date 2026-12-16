@@ -3859,6 +3859,49 @@ function DataFrame:count_false(column)
     quote_identifier(name) .. " = false")
 end
 
+-- Reports whether a bool column contains true.
+function DataFrame:has_true(column)
+  return self:count_true(column) > 0
+end
+
+-- Reports whether a bool column contains false.
+function DataFrame:has_false(column)
+  return self:count_false(column) > 0
+end
+
+-- Returns boolean columns containing at least one true.
+function DataFrame:columns_with_true()
+  local schema = self:schema()
+  local names = {}
+  for _, name in ipairs(self:columns()) do
+    if schema[name] == "bool" and self:count_true(name) > 0 then
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
+-- Returns boolean columns containing at least one false.
+function DataFrame:columns_with_false()
+  local schema = self:schema()
+  local names = {}
+  for _, name in ipairs(self:columns()) do
+    if schema[name] == "bool" and self:count_false(name) > 0 then
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
+-- Returns the number of boolean columns.
+function DataFrame:count_boolean_columns()
+  local total = 0
+  for _, dtype in pairs(self:schema()) do
+    if dtype == "bool" then total = total + 1 end
+  end
+  return total
+end
+
 local function count_string_condition(self, column, condition, label)
   if type(column) ~= "string" or column == "" then
     error(label .. " column must be a non-empty string", 2)

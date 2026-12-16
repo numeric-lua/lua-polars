@@ -2408,6 +2408,16 @@ do
   falsy:close()
 end
 do
+  check(row_tools:has_true("active") == true, "unexpected has_true")
+  check(row_tools:has_false("active") == true, "unexpected has_false")
+  check(table.concat(row_tools:columns_with_true(), ",") == "active",
+    "unexpected columns_with_true")
+  check(table.concat(row_tools:columns_with_false(), ",") == "active",
+    "unexpected columns_with_false")
+  check(row_tools:count_boolean_columns() == 1,
+    "unexpected count_boolean_columns")
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

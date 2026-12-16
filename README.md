@@ -136,7 +136,9 @@ end
   `std_negative`/`var_negative`/`std_abs`/`min`/`max`/`median`/
   `median_positive`/`median_negative`/`median_abs`/`median_even`/`median_odd`/
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
-  `count_true`/`count_false`/`count_blank`/`count_empty_string`/
+  `count_true`/`count_false`/`has_true`/`has_false`/`columns_with_true`/
+  `columns_with_false`/`count_boolean_columns`/`count_blank`/
+  `count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
   `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`count_contains`/
   `count_starts_with`/`count_ends_with`/`count_regex`/`count_alpha`/
@@ -743,6 +745,11 @@ df:q1("score")
 df:q3("score")
 df:count_true("active")
 df:count_false("active")
+df:has_true("active")
+df:has_false("active")
+df:columns_with_true()
+df:columns_with_false()
+df:count_boolean_columns()
 df:count_blank("name")
 df:count_empty_string("name")
 df:count_whitespace("name")

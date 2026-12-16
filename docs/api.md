@@ -4472,6 +4472,46 @@ Counts false values in a `bool` column; nulls are ignored.
 local falses = df:count_false("active")
 ```
 
+### `df:has_true(column) -> boolean`
+
+Reports whether a `bool` column contains at least one true.
+
+```lua
+local has_true = df:has_true("active")
+```
+
+### `df:has_false(column) -> boolean`
+
+Reports whether a `bool` column contains at least one false.
+
+```lua
+local has_false = df:has_false("active")
+```
+
+### `df:columns_with_true() -> table`
+
+Returns `bool` column names containing at least one true.
+
+```lua
+local names = df:columns_with_true()
+```
+
+### `df:columns_with_false() -> table`
+
+Returns `bool` column names containing at least one false.
+
+```lua
+local names = df:columns_with_false()
+```
+
+### `df:count_boolean_columns() -> integer`
+
+Returns the number of `bool` columns.
+
+```lua
+local count = df:count_boolean_columns()
+```
+
 ### `df:count_blank(column) -> integer`
 
 Counts empty or whitespace-only strings; nulls are ignored.

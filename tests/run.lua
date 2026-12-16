@@ -13173,6 +13173,39 @@ test("additional fill_null helpers reject invalid arguments", function()
     "closed fill_null_zero error")
 end)
 
+test("boolean profile helpers report true and false columns", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_true("active"), true)
+  eq(df:has_false("active"), true)
+  eq(table.concat(df:columns_with_true(), ","), "active")
+  eq(table.concat(df:columns_with_false(), ","), "active")
+  eq(df:count_boolean_columns(), 1)
+  local all_true = df:filter_true("active")
+  eq(all_true:has_false("active"), false)
+  eq(all_true:has_true("active"), true)
+  eq(#all_true:columns_with_false(), 0)
+  all_true:close()
+  df:close()
+end)
+
+test("boolean profile helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_true", "has_false" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("bool", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  for _, method in ipairs({ "columns_with_true", "columns_with_false",
+      "count_boolean_columns" }) do
+    local ok, err = pcall(function() df[method](df) end)
+    eq(ok, false, method .. " accepted a closed frame")
+    truthy(tostring(err):find("closed", 1, true),
+      method .. " closed error: " .. tostring(err))
+  end
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
