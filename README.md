@@ -166,6 +166,8 @@ end
   `filter_alpha`/`filter_digit`/`filter_ascii`/`filter_uppercase`/
   `filter_lowercase`/`filter_not_alpha`/`filter_not_digit`/
   `filter_not_ascii`/`filter_not_uppercase`/`filter_not_lowercase`/
+  `filter_not_alnum`/`filter_not_snake_case`/`filter_not_kebab_case`/
+  `filter_not_camel_case`/`filter_not_pascal_case`/
   `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
   `filter_camel_case`/`filter_pascal_case`/`filter_printable_ascii`/
   `filter_upper_snake_case`/`filter_upper_kebab_case`/`filter_title_case`/
@@ -843,6 +845,11 @@ df:filter_not_digit("name")
 df:filter_not_ascii("name")
 df:filter_not_uppercase("name")
 df:filter_not_lowercase("name")
+df:filter_not_alnum("name")
+df:filter_not_snake_case("name")
+df:filter_not_kebab_case("name")
+df:filter_not_camel_case("name")
+df:filter_not_pascal_case("name")
 df:filter_alnum("name")
 df:filter_snake_case("name")
 df:filter_kebab_case("name")

@@ -5124,6 +5124,46 @@ Keeps rows that are not lowercase.
 local marked = df:filter_not_lowercase("name")
 ```
 
+### `df:filter_not_alnum(column) -> DataFrame`
+
+Keeps rows that are not only ASCII letters and digits.
+
+```lua
+local marked = df:filter_not_alnum("name")
+```
+
+### `df:filter_not_snake_case(column) -> DataFrame`
+
+Keeps rows that are not `lower_snake_case`.
+
+```lua
+local marked = df:filter_not_snake_case("name")
+```
+
+### `df:filter_not_kebab_case(column) -> DataFrame`
+
+Keeps rows that are not `lower-kebab-case`.
+
+```lua
+local marked = df:filter_not_kebab_case("name")
+```
+
+### `df:filter_not_camel_case(column) -> DataFrame`
+
+Keeps rows that are not `lowerCamelCase`.
+
+```lua
+local marked = df:filter_not_camel_case("name")
+```
+
+### `df:filter_not_pascal_case(column) -> DataFrame`
+
+Keeps rows that are not `PascalCase`.
+
+```lua
+local marked = df:filter_not_pascal_case("name")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

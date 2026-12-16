@@ -13027,6 +13027,44 @@ test("complementary string class filters reject invalid arguments", function()
     "closed filter_not_alpha error")
 end)
 
+test("complementary naming filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nabc123\nabc_1\nabc-1\nabcDef\nPascalCase\nabc def\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_not_alnum", rows = 3 },
+    { method = "filter_not_snake_case", rows = 4 },
+    { method = "filter_not_kebab_case", rows = 4 },
+    { method = "filter_not_camel_case", rows = 5 },
+    { method = "filter_not_pascal_case", rows = 5 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("complementary naming filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_alnum", "filter_not_snake_case",
+      "filter_not_kebab_case", "filter_not_camel_case",
+      "filter_not_pascal_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_not_alnum("name") end)
+  eq(ok, false, "closed filter_not_alnum accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_not_alnum error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

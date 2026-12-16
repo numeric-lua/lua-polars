@@ -4524,6 +4524,31 @@ function DataFrame:filter_not_lowercase(column)
   end, "filter_not_lowercase")
 end
 
+-- Keeps rows that are not only ASCII letters and digits.
+function DataFrame:filter_not_alnum(column)
+  return self:filter_not_regex(column, '^[A-Za-z0-9]+$')
+end
+
+-- Keeps rows that are not lower_snake_case.
+function DataFrame:filter_not_snake_case(column)
+  return self:filter_not_regex(column, '^[a-z][a-z0-9_]*$')
+end
+
+-- Keeps rows that are not lower-kebab-case.
+function DataFrame:filter_not_kebab_case(column)
+  return self:filter_not_regex(column, '^[a-z][a-z0-9-]*$')
+end
+
+-- Keeps rows that are not lowerCamelCase.
+function DataFrame:filter_not_camel_case(column)
+  return self:filter_not_regex(column, '^[a-z]+([A-Z][a-z0-9]*)*$')
+end
+
+-- Keeps rows that are not PascalCase.
+function DataFrame:filter_not_pascal_case(column)
+  return self:filter_not_regex(column, '^[A-Z][A-Za-z0-9]*$')
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)
