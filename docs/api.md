@@ -1347,6 +1347,46 @@ Replaces nulls in the selected numeric columns with each column's maximum.
 local filled = df:fill_null_max({ "score", "bonus" })
 ```
 
+### `df:fill_null_first(columns) -> DataFrame`
+
+Replaces nulls in selected columns with each column's first non-null value.
+
+```lua
+local filled = df:fill_null_first({ "name", "score" })
+```
+
+### `df:fill_null_last(columns) -> DataFrame`
+
+Replaces nulls in selected columns with each column's last non-null value.
+
+```lua
+local filled = df:fill_null_last({ "name", "score" })
+```
+
+### `df:fill_null_zero(columns) -> DataFrame`
+
+Replaces nulls in selected numeric columns with zero.
+
+```lua
+local filled = df:fill_null_zero({ "score", "bonus" })
+```
+
+### `df:fill_null_empty_string(columns) -> DataFrame`
+
+Replaces nulls in selected string columns with `""`.
+
+```lua
+local filled = df:fill_null_empty_string({ "name" })
+```
+
+### `df:fill_null_false(columns) -> DataFrame`
+
+Replaces nulls in selected boolean columns with `false`.
+
+```lua
+local filled = df:fill_null_false({ "active" })
+```
+
 ### `df:fill_null_mode(columns) -> DataFrame`
 
 Replaces nulls in the selected numeric, string, or boolean columns with each

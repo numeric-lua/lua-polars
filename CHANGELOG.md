@@ -476,6 +476,17 @@
 - `./scripts/test.sh` passes 515 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five fill-null additions:
+  - `df:fill_null_first(columns)` and `df:fill_null_last(columns)`;
+  - `df:fill_null_zero(columns)`;
+  - `df:fill_null_empty_string(columns)` and
+    `df:fill_null_false(columns)`;
+- these additions reuse window and COALESCE projections, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers empty column lists, dtype mismatches, and closed frames;
+- `./scripts/test.sh` passes 517 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

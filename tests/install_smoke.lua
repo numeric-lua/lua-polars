@@ -2390,6 +2390,24 @@ do
   false_or_null:close()
 end
 do
+  local first = row_tools:fill_null_first("score")
+  check(first:to_table()[1].score == 10, "unexpected fill_null_first")
+  first:close()
+  local last = row_tools:fill_null_last("score")
+  check(last:to_table()[1].score == 10, "unexpected fill_null_last")
+  last:close()
+  local zero = row_tools:fill_null_zero("score")
+  check(zero:to_table()[1].score == 10, "unexpected fill_null_zero")
+  zero:close()
+  local empty = row_tools:fill_null_empty_string("name")
+  check(empty:to_table()[1].name == "ana",
+    "unexpected fill_null_empty_string")
+  empty:close()
+  local falsy = row_tools:fill_null_false("active")
+  check(falsy:to_table()[1].active == true, "unexpected fill_null_false")
+  falsy:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

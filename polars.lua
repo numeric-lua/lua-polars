@@ -3176,6 +3176,82 @@ function DataFrame:fill_null_max(columns)
   return fill_null_aggregate(self, columns, "MAX", "fill_null_max")
 end
 
+local function fill_null_window(frame, columns, function_name, label)
+  local selected = subset_columns(frame, columns, label)
+  if selected == nil then
+    error(label .. " columns must be a column name or a list of names", 2)
+  end
+  local wanted = {}
+  for _, name in ipairs(selected) do wanted[name] = true end
+  local projections = {}
+  for _, name in ipairs(frame:columns()) do
+    local quoted = quote_identifier(name)
+    if wanted[name] then
+      projections[#projections + 1] = "COALESCE(" .. quoted .. ", " ..
+        function_name .. "(" .. quoted .. ") OVER ()) AS " .. quoted
+    else
+      projections[#projections + 1] = quoted
+    end
+  end
+  return frame:sql("SELECT " .. table.concat(projections, ", ") .. " FROM df")
+end
+
+-- Replaces nulls with the column's first non-null value.
+function DataFrame:fill_null_first(columns)
+  return fill_null_window(self, columns, "FIRST", "fill_null_first")
+end
+
+-- Replaces nulls with the column's last non-null value.
+function DataFrame:fill_null_last(columns)
+  return fill_null_window(self, columns, "LAST", "fill_null_last")
+end
+
+local function fill_null_literal(frame, columns, expected, literal, label)
+  local selected = subset_columns(frame, columns, label)
+  if selected == nil then
+    error(label .. " columns must be a column name or a list of names", 2)
+  end
+  local schema = frame:schema()
+  for _, name in ipairs(selected) do
+    local dtype = schema[name]
+    local ok = expected == "numeric" and type(dtype) == "string" and
+      dtype:match("^[iuf]%d+$") ~= nil or dtype == expected
+    if not ok then
+      error(label .. " column '" .. name .. "' must have " .. expected ..
+        " dtype", 2)
+    end
+  end
+  local wanted = {}
+  for _, name in ipairs(selected) do wanted[name] = true end
+  local projections = {}
+  for _, name in ipairs(frame:columns()) do
+    local quoted = quote_identifier(name)
+    if wanted[name] then
+      projections[#projections + 1] = "COALESCE(" .. quoted .. ", " ..
+        literal .. ") AS " .. quoted
+    else
+      projections[#projections + 1] = quoted
+    end
+  end
+  return frame:sql("SELECT " .. table.concat(projections, ", ") .. " FROM df")
+end
+
+-- Replaces nulls in numeric columns with zero.
+function DataFrame:fill_null_zero(columns)
+  return fill_null_literal(self, columns, "numeric", "0", "fill_null_zero")
+end
+
+-- Replaces nulls in string columns with an empty string.
+function DataFrame:fill_null_empty_string(columns)
+  return fill_null_literal(self, columns, "str", "''",
+    "fill_null_empty_string")
+end
+
+-- Replaces nulls in bool columns with false.
+function DataFrame:fill_null_false(columns)
+  return fill_null_literal(self, columns, "bool", "false", "fill_null_false")
+end
+
 -- Replaces nulls in selected columns with each column's most frequent value.
 function DataFrame:fill_null_mode(columns)
   local selected = subset_columns(self, columns, "fill_null_mode")

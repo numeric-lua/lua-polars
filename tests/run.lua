@@ -13115,6 +13115,64 @@ test("boolean filter helpers reject invalid arguments", function()
     "closed filter_true_or_null error")
 end)
 
+test("additional fill_null helpers fill columns by type", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b,c,d\n1,x,true,10\n,,,\n3,z,false,30\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local first = df:fill_null_first({ "a", "b" })
+  local rows = first:to_table()
+  eq(rows[2].a, 1)
+  eq(rows[2].b, "x")
+  first:close()
+  local last = df:fill_null_last({ "a", "b" })
+  rows = last:to_table()
+  eq(rows[2].a, 3)
+  eq(rows[2].b, "z")
+  last:close()
+  local zero = df:fill_null_zero({ "a", "d" })
+  rows = zero:to_table()
+  eq(rows[2].a, 0)
+  eq(rows[2].d, 0)
+  zero:close()
+  local empty = df:fill_null_empty_string({ "b" })
+  eq(empty:to_table()[2].b, "")
+  empty:close()
+  local falsy = df:fill_null_false({ "c" })
+  eq(falsy:to_table()[2].c, false)
+  falsy:close()
+  df:close()
+end)
+
+test("additional fill_null helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "fill_null_first", "fill_null_last" }) do
+    local ok, err = pcall(function() df[method](df, {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("must not be empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  local incompatible = {
+    { method = "fill_null_zero", column = "name" },
+    { method = "fill_null_empty_string", column = "score" },
+    { method = "fill_null_false", column = "name" },
+  }
+  for _, case in ipairs(incompatible) do
+    local ok, err = pcall(function()
+      df[case.method](df, case.column)
+    end)
+    eq(ok, false, case.method .. " accepted an incompatible dtype")
+    truthy(tostring(err):find("dtype", 1, true),
+      case.method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:fill_null_zero("score") end)
+  eq(ok, false, "closed fill_null_zero accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed fill_null_zero error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

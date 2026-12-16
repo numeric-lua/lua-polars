@@ -336,6 +336,8 @@ end
   [, columns])` for scalar and column-scoped replacement,
   `fill_null_forward/backward([columns])` for direction-aware fills,
   `fill_null_mean/median/min/max/mode(columns)` for aggregate fills,
+  `fill_null_first/last(columns)` for endpoint fills, and
+  `fill_null_zero/empty_string/false(columns)` for typed fills,
   `fill_nan(value [, columns])`/`drop_nans([columns])` for the separate
   floating-point NaN state, `unique()`/`null_count()`/`total_null_count`/
   `has_any_nulls`/`has_no_nulls`/`columns_with_nulls`/`columns_without_nulls`/
@@ -1185,6 +1187,11 @@ df:fill_null_mean({ "note", "score" })
 df:fill_null_median({ "note", "score" })
 df:fill_null_min({ "note", "score" })
 df:fill_null_max({ "note", "score" })
+df:fill_null_first({ "note", "score" })
+df:fill_null_last({ "note", "score" })
+df:fill_null_zero({ "score" })
+df:fill_null_empty_string({ "note" })
+df:fill_null_false({ "active" })
 df:fill_null_mode({ "note", "team" })
 df:fill_nan(0, "score")
 df:drop_nans({ "score", "bonus" })
