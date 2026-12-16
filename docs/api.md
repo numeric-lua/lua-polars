@@ -4729,6 +4729,46 @@ Keeps rows where a `bool` column is false. Null values are not kept.
 local inactive = df:filter_false("active")
 ```
 
+### `df:filter_bool(column, value) -> DataFrame`
+
+Keeps rows where a `bool` column equals a boolean `value`.
+
+```lua
+local active = df:filter_bool("active", true)
+```
+
+### `df:filter_not_true(column) -> DataFrame`
+
+Keeps rows where a `bool` column is not true (false).
+
+```lua
+local inactive = df:filter_not_true("active")
+```
+
+### `df:filter_not_false(column) -> DataFrame`
+
+Keeps rows where a `bool` column is not false (true).
+
+```lua
+local active = df:filter_not_false("active")
+```
+
+### `df:filter_true_or_null(column) -> DataFrame`
+
+Keeps rows where a `bool` column is true or null.
+
+```lua
+local rows = df:filter_true_or_null("active")
+```
+
+### `df:filter_false_or_null(column) -> DataFrame`
+
+Keeps rows where a `bool` column is false or null.
+
+```lua
+local rows = df:filter_false_or_null("active")
+```
+
 ### `df:filter_null(column) -> DataFrame`
 
 Keeps rows where the column is null. Any column dtype is accepted.

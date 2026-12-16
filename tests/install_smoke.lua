@@ -2373,6 +2373,23 @@ do
   end
 end
 do
+  local truth = row_tools:filter_bool("active", true)
+  check(truth:shape() == 3, "unexpected filter_bool")
+  truth:close()
+  local not_true = row_tools:filter_not_true("active")
+  check(not_true:shape() == 2, "unexpected filter_not_true")
+  not_true:close()
+  local not_false = row_tools:filter_not_false("active")
+  check(not_false:shape() == 3, "unexpected filter_not_false")
+  not_false:close()
+  local true_or_null = row_tools:filter_true_or_null("active")
+  check(true_or_null:shape() == 3, "unexpected filter_true_or_null")
+  true_or_null:close()
+  local false_or_null = row_tools:filter_false_or_null("active")
+  check(false_or_null:shape() == 2, "unexpected filter_false_or_null")
+  false_or_null:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

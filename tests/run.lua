@@ -13065,6 +13065,56 @@ test("complementary naming filters reject invalid arguments", function()
     "closed filter_not_alnum error")
 end)
 
+test("boolean filter helpers handle values and nulls", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("b\ntrue\nfalse\n\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:shape(), 3)
+  local truth = df:filter_bool("b", true)
+  eq(truth:shape(), 1)
+  truth:close()
+  local falsity = df:filter_bool("b", false)
+  eq(falsity:shape(), 1)
+  falsity:close()
+  local not_true = df:filter_not_true("b")
+  eq(not_true:shape(), 1)
+  not_true:close()
+  local not_false = df:filter_not_false("b")
+  eq(not_false:shape(), 1)
+  not_false:close()
+  local true_or_null = df:filter_true_or_null("b")
+  eq(true_or_null:shape(), 2)
+  true_or_null:close()
+  local false_or_null = df:filter_false_or_null("b")
+  eq(false_or_null:shape(), 2)
+  false_or_null:close()
+  df:close()
+end)
+
+test("boolean filter helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:filter_bool("active", "yes") end)
+  eq(ok, false, "filter_bool accepted a non-boolean value")
+  truthy(tostring(err):find("must be a boolean", 1, true),
+    "filter_bool value error: " .. tostring(err))
+  for _, method in ipairs({ "filter_bool", "filter_not_true",
+      "filter_not_false", "filter_true_or_null",
+      "filter_false_or_null" }) do
+    local args = method == "filter_bool" and { "name", true } or { "name" }
+    ok, err = pcall(function() df[method](df, unpack(args)) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("bool", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  ok, err = pcall(function() df:filter_true_or_null("active") end)
+  eq(ok, false, "closed filter_true_or_null accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_true_or_null error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

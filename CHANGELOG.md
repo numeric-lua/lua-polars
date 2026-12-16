@@ -464,6 +464,18 @@
 - `./scripts/test.sh` passes 513 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five boolean filter additions:
+  - `df:filter_bool(column, value)`;
+  - `df:filter_not_true(column)` and `df:filter_not_false(column)`;
+  - `df:filter_true_or_null(column)` and
+    `df:filter_false_or_null(column)`;
+- these additions reuse existing boolean filter paths, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-boolean values, non-boolean columns, and closed
+  frames;
+- `./scripts/test.sh` passes 515 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -4101,6 +4101,41 @@ function DataFrame:filter_false(column)
   return filter_boolean(self, column, false, "filter_false")
 end
 
+-- Keeps rows where a bool column equals a boolean value.
+function DataFrame:filter_bool(column, value)
+  if type(value) ~= "boolean" then
+    error("filter_bool value must be a boolean", 2)
+  end
+  return filter_boolean(self, column, value, "filter_bool")
+end
+
+-- Keeps rows where a bool column is not true.
+function DataFrame:filter_not_true(column)
+  return filter_boolean(self, column, false, "filter_not_true")
+end
+
+-- Keeps rows where a bool column is not false.
+function DataFrame:filter_not_false(column)
+  return filter_boolean(self, column, true, "filter_not_false")
+end
+
+local function filter_boolean_or_null(self, column, value, label)
+  local source = boolean_column_name(self, column, label)
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    (value and " = true OR " or " = false OR ") .. quote_identifier(source) ..
+    " IS NULL")
+end
+
+-- Keeps rows where a bool column is true or null.
+function DataFrame:filter_true_or_null(column)
+  return filter_boolean_or_null(self, column, true, "filter_true_or_null")
+end
+
+-- Keeps rows where a bool column is false or null.
+function DataFrame:filter_false_or_null(column)
+  return filter_boolean_or_null(self, column, false, "filter_false_or_null")
+end
+
 -- Keeps rows where a column is null.
 function DataFrame:filter_null(column)
   if type(column) ~= "string" or column == "" then
