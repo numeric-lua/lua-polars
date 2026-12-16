@@ -175,7 +175,8 @@ end
   `filter_ne_column`/
   `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
   `filter_greater_equal_column`/`filter_between_columns`,
-  `contains`/`starts_with`/`ends_with`/`is_in`/`between` Boolean markers,
+  `contains`/`starts_with`/`ends_with`/`is_in`/`is_not_in`/`equals`/
+  `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
   `contains_any`/`not_contains_any`/`starts_with_any`/`ends_with_any`/
   `like_any`,
   `is_null`/`is_not_null`/`like`/`not_like`/`is_blank`,
@@ -865,6 +866,11 @@ df:contains("name", "a")
 df:starts_with("name", "a")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
+df:is_not_in("team", { "red" })
+df:equals("name", "ana")
+df:not_equals("name", "ana")
+df:is_true("active")
+df:is_false("active")
 df:between("score", 7, 10)
 df:contains_any("name", { "an", "io" })
 df:not_contains_any("name", { "zz" })

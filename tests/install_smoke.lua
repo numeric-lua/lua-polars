@@ -2309,6 +2309,28 @@ do
   end
 end
 do
+  local excluded = row_tools:is_not_in("name", { "ana" })
+  check(excluded:to_table()[1].is_not_in == false,
+    "unexpected is_not_in")
+  excluded:close()
+  local equal = row_tools:equals("name", "ana")
+  check(equal:to_table()[1].equals == true, "unexpected equals")
+  equal:close()
+  local different = row_tools:not_equals("name", "ana")
+  check(different:to_table()[1].not_equals == false,
+    "unexpected not_equals")
+  different:close()
+  local truths = row_tools:is_true("active")
+  local falses = row_tools:is_false("active")
+  for index = 1, 5 do
+    check(truths:to_table()[index].is_true ==
+      (not falses:to_table()[index].is_false),
+      "unexpected boolean marker")
+  end
+  truths:close()
+  falses:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

@@ -12889,6 +12889,66 @@ test("numeric equality and range markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_not_zero error")
 end)
 
+test("generic equality and boolean markers classify values", function()
+  local df = polars.read_csv(fixture)
+  local excluded = df:is_not_in("name", { "ana", "bia" })
+  eq(excluded:to_table()[1].is_not_in, false)
+  eq(excluded:to_table()[2].is_not_in, false)
+  eq(excluded:to_table()[3].is_not_in, true)
+  excluded:close()
+  local equal = df:equals("name", "ana")
+  eq(equal:to_table()[1].equals, true)
+  eq(equal:to_table()[2].equals, false)
+  equal:close()
+  local different = df:not_equals("name", "ana")
+  eq(different:to_table()[1].not_equals, false)
+  eq(different:to_table()[2].not_equals, true)
+  different:close()
+  local truths = df:is_true("active")
+  local falses = df:is_false("active")
+  local truth_rows = truths:to_table()
+  local false_rows = falses:to_table()
+  for index = 1, 5 do
+    eq(truth_rows[index].is_true, not false_rows[index].is_false,
+      "boolean marker row " .. index)
+  end
+  truths:close()
+  falses:close()
+  df:close()
+end)
+
+test("generic equality and boolean markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local ok, err = pcall(function() df:is_not_in("name", {}) end)
+  eq(ok, false, "is_not_in accepted an empty list")
+  truthy(tostring(err):find("must not be empty", 1, true),
+    "is_not_in empty error: " .. tostring(err))
+  for _, method in ipairs({ "equals", "not_equals" }) do
+    ok, err = pcall(function() df[method](df, "missing", "x") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 0 / 0) end)
+    eq(ok, false, method .. " accepted NaN")
+    truthy(tostring(err):find("finite number", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "is_true", "is_false" }) do
+    ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("bool", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  ok, err = pcall(function() df:equals("name", "ana", "name") end)
+  eq(ok, false, "equals accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "equals collision error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:is_true("active") end)
+  eq(ok, false, "closed is_true accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_true error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -4856,6 +4856,57 @@ function DataFrame:is_in(column, values, name)
     table.concat(literals, ", ") .. ")", "is_in")
 end
 
+-- True when a column is not one of a non-empty list of scalar values.
+function DataFrame:is_not_in(column, values, name)
+  if type(column) ~= "string" or column == "" then
+    error("is_not_in column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "is_not_in")[1]
+  local list = scalar_value_list(values, "is_not_in")
+  local literals = {}
+  for index, value in ipairs(list) do
+    literals[index] = sql_scalar_literal(value,
+      "is_not_in value at index " .. tostring(index))
+  end
+  return marker_frame(self, name, "NOT (" .. quote_identifier(source) ..
+    " IN (" .. table.concat(literals, ", ") .. "))", "is_not_in")
+end
+
+local function scalar_equality_marker(self, column, value, operator, label,
+    name)
+  if type(column) ~= "string" or column == "" then
+    error(label .. " column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, label)[1]
+  local literal = sql_scalar_literal(value, label .. " value")
+  return marker_frame(self, name, quote_identifier(source) .. " " .. operator ..
+    " " .. literal, label)
+end
+
+-- True when a column equals a scalar value.
+function DataFrame:equals(column, value, name)
+  return scalar_equality_marker(self, column, value, "=", "equals", name)
+end
+
+-- True when a column differs from a scalar value.
+function DataFrame:not_equals(column, value, name)
+  return scalar_equality_marker(self, column, value, "<>", "not_equals", name)
+end
+
+-- True when a bool column is true.
+function DataFrame:is_true(column, name)
+  local source = boolean_column_name(self, column, "is_true")
+  return marker_frame(self, name, quote_identifier(source) .. " = true",
+    "is_true")
+end
+
+-- True when a bool column is false.
+function DataFrame:is_false(column, name)
+  local source = boolean_column_name(self, column, "is_false")
+  return marker_frame(self, name, quote_identifier(source) .. " = false",
+    "is_false")
+end
+
 -- True when a numeric column falls within an inclusive range.
 function DataFrame:between(column, lower, upper, name)
   if type(column) ~= "string" or column == "" then

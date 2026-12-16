@@ -5276,6 +5276,48 @@ values produce false.
 local marked = df:is_in("team", { "red", "blue" })
 ```
 
+### `df:is_not_in(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the column is not one of a non-empty
+contiguous list of scalar values.
+
+```lua
+local marked = df:is_not_in("team", { "red" })
+```
+
+### `df:equals(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the column equals a scalar string, number,
+or boolean value.
+
+```lua
+local marked = df:equals("name", "ana")
+```
+
+### `df:not_equals(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the column differs from a scalar value.
+
+```lua
+local marked = df:not_equals("name", "ana")
+```
+
+### `df:is_true(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a `bool` column is true.
+
+```lua
+local marked = df:is_true("active")
+```
+
+### `df:is_false(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a `bool` column is false.
+
+```lua
+local marked = df:is_false("active")
+```
+
 ### `df:between(column, lower, upper [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"between"`) that is true when a

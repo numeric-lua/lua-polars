@@ -420,6 +420,18 @@
 - `./scripts/test.sh` passes 505 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five generic equality and boolean markers:
+  - `df:is_not_in(column, values [, name])`;
+  - `df:equals(column, value [, name])` and
+    `df:not_equals(column, value [, name])`;
+  - `df:is_true(column [, name])` and `df:is_false(column [, name])`;
+- these additions reuse the existing marker path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty value lists, unknown columns, non-finite numbers,
+  non-boolean columns, colliding marker names, and closed frames;
+- `./scripts/test.sh` passes 507 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
