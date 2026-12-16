@@ -497,6 +497,19 @@
 - `./scripts/test.sh` passes 519 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five horizontal boolean additions:
+  - `df:none_columns(columns [, name])` and
+    `df:nand_columns(columns [, name])`;
+  - `df:count_false_columns(columns [, name])`;
+  - `df:count_null_columns(columns [, name])` and
+    `df:count_non_null_columns(columns [, name])`;
+- these additions reuse horizontal boolean projections, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-boolean columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 521 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

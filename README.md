@@ -239,7 +239,9 @@ end
   `modulo_columns`/`divide_or`/`divide_columns_or`/`reciprocal_or`/
   `modulo_or`/`modulo_columns_or`, plus horizontal `sum_columns`/`mean_columns`/
   `min_columns`/`max_columns`/`count_columns`/`product_columns`/
-  `any_columns`/`all_columns`/`count_true_columns`/
+  `any_columns`/`all_columns`/`none_columns`/`nand_columns`/
+  `count_true_columns`/`count_false_columns`/`count_null_columns`/
+  `count_non_null_columns`/
   `first_non_null_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
   `greater_columns`/`greater_equal_columns` markers and
@@ -1051,7 +1053,12 @@ df:count_columns({ "score", "bonus" })
 df:product_columns({ "score", "bonus" })
 df:any_columns({ "active", "verified" })
 df:all_columns({ "active", "verified" })
+df:none_columns({ "active", "verified" })
+df:nand_columns({ "active", "verified" })
 df:count_true_columns({ "active", "verified" })
+df:count_false_columns({ "active", "verified" })
+df:count_null_columns({ "active", "verified" })
+df:count_non_null_columns({ "active", "verified" })
 df:first_non_null_columns({ "score", "bonus" })
 df:equal_columns("score", "bonus")
 df:not_equal_columns("score", "bonus")

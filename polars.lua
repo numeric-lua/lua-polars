@@ -7075,6 +7075,59 @@ function DataFrame:count_true_columns(columns, name)
     "(" .. table.concat(parts, " + ") .. ")", "count_true_columns")
 end
 
+-- Appends the row-wise Boolean NOR (no input column true).
+function DataFrame:none_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns, "none_columns")
+  return append_expression(self, name,
+    "NOT (" .. horizontal_expression(names, " OR ") .. ")", "none_columns")
+end
+
+-- Appends the row-wise Boolean NAND (not all input columns true).
+function DataFrame:nand_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns, "nand_columns")
+  return append_expression(self, name,
+    "NOT (" .. horizontal_expression(names, " AND ") .. ")", "nand_columns")
+end
+
+-- Appends the row-wise count of false bool values.
+function DataFrame:count_false_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns,
+    "count_false_columns")
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " = false THEN 1 ELSE 0 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "count_false_columns")
+end
+
+-- Appends the row-wise count of null bool values.
+function DataFrame:count_null_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns,
+    "count_null_columns")
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " IS NULL THEN 1 ELSE 0 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "count_null_columns")
+end
+
+-- Appends the row-wise count of non-null bool values.
+function DataFrame:count_non_null_columns(columns, name)
+  local names = horizontal_boolean_columns(self, columns,
+    "count_non_null_columns")
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " IS NOT NULL THEN 1 ELSE 0 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "count_non_null_columns")
+end
+
 -- Appends the first non-null value across a compatible column list.
 function DataFrame:first_non_null_columns(columns, name)
   local names = horizontal_columns(self, columns,

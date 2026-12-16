@@ -2418,6 +2418,28 @@ do
     "unexpected count_boolean_columns")
 end
 do
+  local none = row_tools:none_columns({ "active" })
+  check(none:to_table()[1].none_columns == false,
+    "unexpected none_columns")
+  none:close()
+  local nand = row_tools:nand_columns({ "active" })
+  check(nand:to_table()[1].nand_columns == false,
+    "unexpected nand_columns")
+  nand:close()
+  local false_count = row_tools:count_false_columns({ "active" })
+  check(false_count:to_table()[1].count_false_columns == 0,
+    "unexpected count_false_columns")
+  false_count:close()
+  local null_count = row_tools:count_null_columns({ "active" })
+  check(null_count:to_table()[1].count_null_columns == 0,
+    "unexpected count_null_columns")
+  null_count:close()
+  local non_null = row_tools:count_non_null_columns({ "active" })
+  check(non_null:to_table()[1].count_non_null_columns == 1,
+    "unexpected count_non_null_columns")
+  non_null:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

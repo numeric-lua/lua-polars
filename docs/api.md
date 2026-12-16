@@ -7488,6 +7488,46 @@ counted.
 local truths = df:count_true_columns({ "active", "verified" })
 ```
 
+### `df:none_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise Boolean NOR (true when no input column is true).
+
+```lua
+local none = df:none_columns({ "active", "verified" })
+```
+
+### `df:nand_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise Boolean NAND (true when not all input columns are true).
+
+```lua
+local nand = df:nand_columns({ "active", "verified" })
+```
+
+### `df:count_false_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of false values across `bool` columns.
+
+```lua
+local falses = df:count_false_columns({ "active", "verified" })
+```
+
+### `df:count_null_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of null values across `bool` columns.
+
+```lua
+local nulls = df:count_null_columns({ "active", "verified" })
+```
+
+### `df:count_non_null_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of non-null values across `bool` columns.
+
+```lua
+local present = df:count_non_null_columns({ "active", "verified" })
+```
+
 ### `df:first_non_null_columns(columns [, name]) -> DataFrame`
 
 Appends the first non-null value across a non-empty list of compatible columns,

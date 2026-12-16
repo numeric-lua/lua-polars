@@ -13206,6 +13206,61 @@ test("boolean profile helpers reject invalid arguments", function()
   end
 end)
 
+test("horizontal boolean helpers combine and count columns", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\ntrue,true\ntrue,false\nfalse,false\nfalse,true\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local none = df:none_columns({ "a", "b" })
+  local rows = none:to_table()
+  eq(rows[1].none_columns, false)
+  eq(rows[2].none_columns, false)
+  eq(rows[3].none_columns, true)
+  eq(rows[4].none_columns, false)
+  none:close()
+  local nand = df:nand_columns({ "a", "b" })
+  rows = nand:to_table()
+  eq(rows[1].nand_columns, false)
+  eq(rows[2].nand_columns, true)
+  eq(rows[3].nand_columns, true)
+  eq(rows[4].nand_columns, true)
+  nand:close()
+  local false_count = df:count_false_columns({ "a", "b" })
+  eq(false_count:to_table()[1].count_false_columns, 0)
+  eq(false_count:to_table()[2].count_false_columns, 1)
+  eq(false_count:to_table()[3].count_false_columns, 2)
+  false_count:close()
+  local null_count = df:count_null_columns({ "a", "b" })
+  eq(null_count:to_table()[1].count_null_columns, 0)
+  null_count:close()
+  local non_null = df:count_non_null_columns({ "a", "b" })
+  eq(non_null:to_table()[1].count_non_null_columns, 2)
+  non_null:close()
+  df:close()
+end)
+
+test("horizontal boolean helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "none_columns", "nand_columns",
+      "count_false_columns", "count_null_columns",
+      "count_non_null_columns" }) do
+    local ok, err = pcall(function() df[method](df, { "name" }) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("bool", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, { "active" }, "active") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:none_columns({ "active" }) end)
+  eq(ok, false, "closed none_columns accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed none_columns error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
