@@ -238,7 +238,9 @@ end
   `add_columns`/`subtract_columns`/`multiply_columns`/`divide_columns`/
   `modulo_columns`/`divide_or`/`divide_columns_or`/`reciprocal_or`/
   `modulo_or`/`modulo_columns_or`, plus horizontal `sum_columns`/`mean_columns`/
-  `min_columns`/`max_columns`/`count_columns`/`product_columns`/
+  `min_columns`/`max_columns`/`count_columns`/`null_count_columns`/
+  `any_null_columns`/`all_null_columns`/`any_non_null_columns`/
+  `all_non_null_columns`/`product_columns`/
   `any_columns`/`all_columns`/`none_columns`/`nand_columns`/
   `count_true_columns`/`count_false_columns`/`count_null_columns`/
   `count_non_null_columns`/
@@ -1050,6 +1052,11 @@ df:mean_columns({ "score", "bonus" })
 df:min_columns({ "score", "bonus" })
 df:max_columns({ "score", "bonus" })
 df:count_columns({ "score", "bonus" })
+df:null_count_columns({ "score", "bonus" })
+df:any_null_columns({ "score", "bonus" })
+df:all_null_columns({ "score", "bonus" })
+df:any_non_null_columns({ "score", "bonus" })
+df:all_non_null_columns({ "score", "bonus" })
 df:product_columns({ "score", "bonus" })
 df:any_columns({ "active", "verified" })
 df:all_columns({ "active", "verified" })

@@ -510,6 +510,19 @@
 - `./scripts/test.sh` passes 521 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five horizontal null helpers:
+  - `df:null_count_columns(columns [, name])`;
+  - `df:any_null_columns(columns [, name])` and
+    `df:all_null_columns(columns [, name])`;
+  - `df:any_non_null_columns(columns [, name])` and
+    `df:all_non_null_columns(columns [, name])`;
+- these additions reuse horizontal projections, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers empty column lists, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 523 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

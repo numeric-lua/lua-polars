@@ -7033,6 +7033,64 @@ function DataFrame:count_columns(columns, name)
     "(" .. table.concat(parts, " + ") .. ")", "count_columns")
 end
 
+-- Appends the row-wise null count of a column list.
+function DataFrame:null_count_columns(columns, name)
+  local names = horizontal_columns(self, columns, "null_count_columns", false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = "CASE WHEN " .. quote_identifier(column) ..
+      " IS NULL THEN 1 ELSE 0 END"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " + ") .. ")", "null_count_columns")
+end
+
+-- True when any selected column is null on the row.
+function DataFrame:any_null_columns(columns, name)
+  local names = horizontal_columns(self, columns, "any_null_columns", false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = quote_identifier(column) .. " IS NULL"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " OR ") .. ")", "any_null_columns")
+end
+
+-- True when all selected columns are null on the row.
+function DataFrame:all_null_columns(columns, name)
+  local names = horizontal_columns(self, columns, "all_null_columns", false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = quote_identifier(column) .. " IS NULL"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " AND ") .. ")", "all_null_columns")
+end
+
+-- True when any selected column is non-null on the row.
+function DataFrame:any_non_null_columns(columns, name)
+  local names = horizontal_columns(self, columns, "any_non_null_columns",
+    false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = quote_identifier(column) .. " IS NOT NULL"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " OR ") .. ")", "any_non_null_columns")
+end
+
+-- True when all selected columns are non-null on the row.
+function DataFrame:all_non_null_columns(columns, name)
+  local names = horizontal_columns(self, columns, "all_non_null_columns",
+    false)
+  local parts = {}
+  for _, column in ipairs(names) do
+    parts[#parts + 1] = quote_identifier(column) .. " IS NOT NULL"
+  end
+  return append_expression(self, name,
+    "(" .. table.concat(parts, " AND ") .. ")", "all_non_null_columns")
+end
+
 -- Appends the row-wise product of a numeric column list.
 function DataFrame:product_columns(columns, name)
   local names = horizontal_columns(self, columns, "product_columns", true)

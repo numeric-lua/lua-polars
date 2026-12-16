@@ -7447,9 +7447,51 @@ columns, named `name` (default `"count_columns"`). Columns may have any dtype.
 local present = df:count_columns({ "score", "bonus" })
 ```
 
+### `df:null_count_columns(columns [, name]) -> DataFrame`
+
+Appends the row-wise count of null values across selected columns of any
+dtype.
+
+```lua
+local missing = df:null_count_columns({ "score", "bonus" })
+```
+
+### `df:any_null_columns(columns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when any selected column is null on the row.
+
+```lua
+local marker = df:any_null_columns({ "score", "bonus" })
+```
+
+### `df:all_null_columns(columns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when every selected column is null on the row.
+
+```lua
+local marker = df:all_null_columns({ "score", "bonus" })
+```
+
+### `df:any_non_null_columns(columns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when any selected column is non-null on the row.
+
+```lua
+local marker = df:any_non_null_columns({ "score", "bonus" })
+```
+
+### `df:all_non_null_columns(columns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when every selected column is non-null on the
+row.
+
+```lua
+local marker = df:all_non_null_columns({ "score", "bonus" })
+```
+
 Empty, non-contiguous, duplicate, unknown, or non-numeric (except for
-`count_columns`) column lists, empty or colliding output names, and closed
-frames are errors.
+`count_columns` and horizontal null helpers) column lists, empty or colliding
+output names, and closed frames are errors.
 
 ### `df:product_columns(columns [, name]) -> DataFrame`
 

@@ -2440,6 +2440,28 @@ do
   non_null:close()
 end
 do
+  local null_count = row_tools:null_count_columns({ "name", "score" })
+  check(null_count:to_table()[1].null_count_columns == 0,
+    "unexpected horizontal null_count_columns")
+  null_count:close()
+  local any_null = row_tools:any_null_columns({ "name", "score" })
+  check(any_null:to_table()[1].any_null_columns == false,
+    "unexpected horizontal any_null_columns")
+  any_null:close()
+  local all_null = row_tools:all_null_columns({ "name", "score" })
+  check(all_null:to_table()[1].all_null_columns == false,
+    "unexpected horizontal all_null_columns")
+  all_null:close()
+  local any_present = row_tools:any_non_null_columns({ "name", "score" })
+  check(any_present:to_table()[1].any_non_null_columns == true,
+    "unexpected horizontal any_non_null_columns")
+  any_present:close()
+  local all_present = row_tools:all_non_null_columns({ "name", "score" })
+  check(all_present:to_table()[1].all_non_null_columns == true,
+    "unexpected horizontal all_non_null_columns")
+  all_present:close()
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")
