@@ -3,8 +3,8 @@
 #
 # Cargo.toml is the source of truth. The Cargo.lock entry, the Lua module,
 # every versioned source rockspec (name, version, and tag), README, API docs,
-# and release notes must all carry the same version. Historical rockspecs stay
-# in the repository; the one matching Cargo.toml is the current release.
+# and release notes must all carry the same version. The current rockspec stays
+# in the repository; older rockspecs remain on their GitHub releases.
 # `scripts/rockspec.sh` runs this before invoking LuaRocks so a version
 # mismatch fails fast instead of producing a tree that looks valid.
 #

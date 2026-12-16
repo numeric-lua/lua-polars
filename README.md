@@ -444,8 +444,9 @@ reused whenever it is newer than the Rust sources.
 
 ## Install with LuaRocks
 
-The repository keeps its versioned source rockspecs; the current release is
-`lua-polars-0.27.0-1.rockspec`. LuaRocks runs
+The repository carries the current release rockspec,
+`lua-polars-0.27.0-1.rockspec`; older rockspecs stay on their GitHub releases.
+LuaRocks runs
 `scripts/ensure-bridge.sh`, installs the Lua modules through `$(LUADIR)`, and
 places the native bridge in `$(LIBDIR)`. A release library that is newer than
 the Rust sources is reused; otherwise the bridge is built incrementally. The

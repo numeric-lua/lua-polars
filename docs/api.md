@@ -8591,9 +8591,9 @@ entry point, and the returned string must be freed with `pl_string_free`.
 
 ### LuaRocks source rock
 
-`lua-polars-0.27.0-1.rockspec` uses a `command` build. The repository keeps
-earlier versioned rockspecs, while the checks and release use the one whose
-version matches `Cargo.toml`. Its build command runs
+`lua-polars-0.27.0-1.rockspec` uses a `command` build. The repository carries
+the current rockspec, whose version matches `Cargo.toml`; older rockspecs
+stay on their GitHub releases. Its build command runs
 `scripts/ensure-bridge.sh`, which reuses a release bridge newer than the Rust
 inputs and otherwise builds incrementally. LuaRocks then calls
 `scripts/install-rock.sh` with `$(LUADIR)` and `$(LIBDIR)`, so Lua modules are
