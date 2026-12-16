@@ -4458,6 +4458,39 @@ function DataFrame:filter_sentence_case(column)
   return self:filter_regex(column, '^[A-Z][a-z]*( [a-z]+)*$')
 end
 
+-- Keeps rows with only ASCII letters.
+function DataFrame:filter_alpha(column)
+  return self:filter_regex(column, '^[A-Za-z]+$')
+end
+
+-- Keeps rows with only ASCII digits.
+function DataFrame:filter_digit(column)
+  return self:filter_regex(column, '^[0-9]+$')
+end
+
+-- Keeps rows with printable ASCII characters.
+function DataFrame:filter_ascii(column)
+  return self:filter_regex(column, '^[ -~]+$')
+end
+
+-- Keeps rows that are uppercase with a cased character.
+function DataFrame:filter_uppercase(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "(" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+      " <> LOWER(" .. quoted .. "))"
+  end, "filter_uppercase")
+end
+
+-- Keeps rows that are lowercase with a cased character.
+function DataFrame:filter_lowercase(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "(" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+      " <> UPPER(" .. quoted .. "))"
+  end, "filter_lowercase")
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)

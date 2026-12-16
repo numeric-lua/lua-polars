@@ -5044,6 +5044,46 @@ Keeps rows in `Sentence case` words.
 local marked = df:filter_sentence_case("name")
 ```
 
+### `df:filter_alpha(column) -> DataFrame`
+
+Keeps rows with only ASCII letters.
+
+```lua
+local marked = df:filter_alpha("name")
+```
+
+### `df:filter_digit(column) -> DataFrame`
+
+Keeps rows with only ASCII digits.
+
+```lua
+local marked = df:filter_digit("name")
+```
+
+### `df:filter_ascii(column) -> DataFrame`
+
+Keeps rows with printable ASCII characters.
+
+```lua
+local marked = df:filter_ascii("name")
+```
+
+### `df:filter_uppercase(column) -> DataFrame`
+
+Keeps rows that are uppercase and contain a cased character.
+
+```lua
+local marked = df:filter_uppercase("name")
+```
+
+### `df:filter_lowercase(column) -> DataFrame`
+
+Keeps rows that are lowercase and contain a cased character.
+
+```lua
+local marked = df:filter_lowercase("name")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

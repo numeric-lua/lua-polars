@@ -432,6 +432,16 @@
 - `./scripts/test.sh` passes 507 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string-class filter additions:
+  - `df:filter_alpha(column)` and `df:filter_digit(column)`;
+  - `df:filter_ascii(column)`;
+  - `df:filter_uppercase(column)` and `df:filter_lowercase(column)`;
+- these additions reuse existing filter paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns and closed frames;
+- `./scripts/test.sh` passes 509 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

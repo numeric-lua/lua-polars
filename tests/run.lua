@@ -12949,6 +12949,46 @@ test("generic equality and boolean markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_true error")
 end)
 
+test("string class filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nABC\nabc\n123\na1\nA B\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_alpha", rows = 2 },
+    { method = "filter_digit", rows = 1 },
+    { method = "filter_ascii", rows = 5 },
+    { method = "filter_uppercase", rows = 2 },
+    { method = "filter_lowercase", rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("string class filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_alpha", "filter_digit",
+      "filter_ascii", "filter_uppercase", "filter_lowercase" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_alpha("name") end)
+  eq(ok, false, "closed filter_alpha accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed filter_alpha error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

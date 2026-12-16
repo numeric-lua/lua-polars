@@ -163,7 +163,8 @@ end
   `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`/
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
   `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
-  `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
+  `filter_alpha`/`filter_digit`/`filter_ascii`/`filter_uppercase`/
+  `filter_lowercase`/`filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
   `filter_camel_case`/`filter_pascal_case`/`filter_printable_ascii`/
   `filter_upper_snake_case`/`filter_upper_kebab_case`/`filter_title_case`/
   `filter_sentence_case`/
@@ -830,6 +831,11 @@ df:filter_blank("note")
 df:filter_not_blank("name")
 df:filter_regex("name", "^a")
 df:filter_not_regex("name", "^a")
+df:filter_alpha("name")
+df:filter_digit("name")
+df:filter_ascii("name")
+df:filter_uppercase("name")
+df:filter_lowercase("name")
 df:filter_alnum("name")
 df:filter_snake_case("name")
 df:filter_kebab_case("name")
