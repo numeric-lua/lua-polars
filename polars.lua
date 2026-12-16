@@ -4491,6 +4491,39 @@ function DataFrame:filter_lowercase(column)
   end, "filter_lowercase")
 end
 
+-- Keeps rows that are not only ASCII letters.
+function DataFrame:filter_not_alpha(column)
+  return self:filter_not_regex(column, '^[A-Za-z]+$')
+end
+
+-- Keeps rows that are not only ASCII digits.
+function DataFrame:filter_not_digit(column)
+  return self:filter_not_regex(column, '^[0-9]+$')
+end
+
+-- Keeps rows containing non-printable or non-ASCII characters.
+function DataFrame:filter_not_ascii(column)
+  return self:filter_not_regex(column, '^[ -~]+$')
+end
+
+-- Keeps rows that are not uppercase.
+function DataFrame:filter_not_uppercase(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "NOT (" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+      " <> LOWER(" .. quoted .. "))"
+  end, "filter_not_uppercase")
+end
+
+-- Keeps rows that are not lowercase.
+function DataFrame:filter_not_lowercase(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "NOT (" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+      " <> UPPER(" .. quoted .. "))"
+  end, "filter_not_lowercase")
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)

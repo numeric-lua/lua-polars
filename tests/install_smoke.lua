@@ -2345,6 +2345,20 @@ do
   end
 end
 do
+  local filters = {
+    filter_not_alpha = 0,
+    filter_not_digit = 5,
+    filter_not_ascii = 0,
+    filter_not_uppercase = 5,
+    filter_not_lowercase = 0,
+  }
+  for method, rows in pairs(filters) do
+    local filtered = row_tools[method](row_tools, "name")
+    check(filtered:shape() == rows, "unexpected " .. method)
+    filtered:close()
+  end
+end
+do
   local contains = row_tools:contains_any("name", { "an", "io" })
   check(contains:to_table()[1].contains_any == true,
     "unexpected contains_any")

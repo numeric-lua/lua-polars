@@ -5084,6 +5084,46 @@ Keeps rows that are lowercase and contain a cased character.
 local marked = df:filter_lowercase("name")
 ```
 
+### `df:filter_not_alpha(column) -> DataFrame`
+
+Keeps rows that are not only ASCII letters.
+
+```lua
+local marked = df:filter_not_alpha("name")
+```
+
+### `df:filter_not_digit(column) -> DataFrame`
+
+Keeps rows that are not only ASCII digits.
+
+```lua
+local marked = df:filter_not_digit("name")
+```
+
+### `df:filter_not_ascii(column) -> DataFrame`
+
+Keeps rows containing non-printable or non-ASCII characters.
+
+```lua
+local marked = df:filter_not_ascii("name")
+```
+
+### `df:filter_not_uppercase(column) -> DataFrame`
+
+Keeps rows that are not uppercase.
+
+```lua
+local marked = df:filter_not_uppercase("name")
+```
+
+### `df:filter_not_lowercase(column) -> DataFrame`
+
+Keeps rows that are not lowercase.
+
+```lua
+local marked = df:filter_not_lowercase("name")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`
