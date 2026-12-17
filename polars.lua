@@ -4306,6 +4306,43 @@ function DataFrame:count_has_digit(column)
   end, "count_has_digit")
 end
 
+-- Counts strings not containing only ASCII letters.
+function DataFrame:count_not_alpha(column)
+  return count_string_condition(self, column, function(quoted)
+    return "NOT REGEXP_LIKE(" .. quoted .. ", '^[A-Za-z]+$')"
+  end, "count_not_alpha")
+end
+
+-- Counts strings that are not uppercase.
+function DataFrame:count_not_uppercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "NOT (" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+      " <> LOWER(" .. quoted .. "))"
+  end, "count_not_uppercase")
+end
+
+-- Counts strings that are not lowercase.
+function DataFrame:count_not_lowercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "NOT (" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+      " <> UPPER(" .. quoted .. "))"
+  end, "count_not_lowercase")
+end
+
+-- Counts strings without uppercase characters.
+function DataFrame:count_not_has_uppercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "(" .. quoted .. " = LOWER(" .. quoted .. "))"
+  end, "count_not_has_uppercase")
+end
+
+-- Counts strings without ASCII digits.
+function DataFrame:count_not_has_digit(column)
+  return count_string_condition(self, column, function(quoted)
+    return "NOT REGEXP_LIKE(" .. quoted .. ", '[0-9]')"
+  end, "count_not_has_digit")
+end
+
 local function count_regex_pattern(self, column, pattern, label)
   return count_string_condition(self, column, function(quoted)
     return "REGEXP_LIKE(" .. quoted .. ", '" .. pattern .. "')"

@@ -1341,6 +1341,18 @@ do
     "unexpected count_not_like")
 end
 do
+  check(row_tools:count_not_alpha("name") == 0,
+    "unexpected count_not_alpha")
+  check(row_tools:count_not_uppercase("name") == 5,
+    "unexpected count_not_uppercase")
+  check(row_tools:count_not_lowercase("name") == 0,
+    "unexpected count_not_lowercase")
+  check(row_tools:count_not_has_uppercase("name") == 5,
+    "unexpected count_not_has_uppercase")
+  check(row_tools:count_not_has_digit("name") == 5,
+    "unexpected count_not_has_digit")
+end
+do
   check(row_tools:count_uppercase("name") == 0,
     "unexpected count_uppercase")
   check(row_tools:count_lowercase("name") == 5,

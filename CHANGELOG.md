@@ -637,6 +637,18 @@
 - `./scripts/test.sh` passes 541 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five complementary class count additions:
+  - `df:count_not_alpha(column)`;
+  - `df:count_not_uppercase(column)` and
+    `df:count_not_lowercase(column)`;
+  - `df:count_not_has_uppercase(column)` and
+    `df:count_not_has_digit(column)`;
+- these additions reuse string condition counting, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 543 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

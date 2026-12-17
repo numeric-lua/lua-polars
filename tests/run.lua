@@ -13738,6 +13738,37 @@ test("complementary string counts reject invalid arguments", function()
     "closed count_not_like error")
 end)
 
+test("complementary class counts classify string values", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nABC\nabc\n123\na1\nA B\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_not_alpha("s"), 3)
+  eq(df:count_not_uppercase("s"), 3)
+  eq(df:count_not_lowercase("s"), 3)
+  eq(df:count_not_has_uppercase("s"), 3)
+  eq(df:count_not_has_digit("s"), 3)
+  df:close()
+end)
+
+test("complementary class counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_not_alpha", "count_not_uppercase",
+      "count_not_lowercase", "count_not_has_uppercase",
+      "count_not_has_digit" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_not_alpha("name") end)
+  eq(ok, false, "closed count_not_alpha accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_not_alpha error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

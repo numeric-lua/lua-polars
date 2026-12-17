@@ -4823,6 +4823,46 @@ Counts strings not matching the non-empty SQL `LIKE` pattern.
 local matched = df:count_not_like("name", "a%")
 ```
 
+### `df:count_not_alpha(column) -> integer`
+
+Counts strings not containing only ASCII letters.
+
+```lua
+local matched = df:count_not_alpha("name")
+```
+
+### `df:count_not_uppercase(column) -> integer`
+
+Counts strings that are not uppercase.
+
+```lua
+local matched = df:count_not_uppercase("name")
+```
+
+### `df:count_not_lowercase(column) -> integer`
+
+Counts strings that are not lowercase.
+
+```lua
+local matched = df:count_not_lowercase("name")
+```
+
+### `df:count_not_has_uppercase(column) -> integer`
+
+Counts strings without uppercase characters.
+
+```lua
+local matched = df:count_not_has_uppercase("name")
+```
+
+### `df:count_not_has_digit(column) -> integer`
+
+Counts strings without ASCII digits.
+
+```lua
+local matched = df:count_not_has_digit("name")
+```
+
 ### `df:count_regex(column, pattern) -> integer`
 
 Counts strings matching the non-empty regular expression `pattern`.
