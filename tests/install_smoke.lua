@@ -1454,6 +1454,18 @@ do
     "unexpected max_between")
 end
 do
+  check(math.abs(row_tools:std_above("score", 2) - math.sqrt(7.3)) < 1e-9,
+    "unexpected std_above")
+  check(math.abs(row_tools:std_between("score", 7, 10) -
+    math.sqrt(7 / 3)) < 1e-9, "unexpected std_between")
+  check(math.abs(row_tools:var_above("score", 2) - 7.3) < 1e-9,
+    "unexpected var_above")
+  check(math.abs(row_tools:var_between("score", 7, 10) - 7 / 3) < 1e-9,
+    "unexpected var_between")
+  check(row_tools:median_between("score", 7, 10) == 9,
+    "unexpected median_between")
+end
+do
   check(row_tools:mean_positive("score") == 8.6,
     "unexpected mean_positive")
   check(row_tools:mean_negative("score") == polars.null,

@@ -3287,6 +3287,50 @@ Returns the largest numeric value within the inclusive finite range.
 local maximum = df:max_between("score", 7, 10)
 ```
 
+### `df:std_above(column, threshold) -> number|nil`
+
+Returns the sample standard deviation of numeric values strictly above a
+finite threshold.
+
+```lua
+local deviation = df:std_above("score", 5)
+```
+
+### `df:std_between(column, lower, upper) -> number|nil`
+
+Returns the sample standard deviation of numeric values within the inclusive
+finite range.
+
+```lua
+local deviation = df:std_between("score", 7, 10)
+```
+
+### `df:var_above(column, threshold) -> number|nil`
+
+Returns the sample variance of numeric values strictly above a finite
+threshold.
+
+```lua
+local variance = df:var_above("score", 5)
+```
+
+### `df:var_between(column, lower, upper) -> number|nil`
+
+Returns the sample variance of numeric values within the inclusive finite
+range.
+
+```lua
+local variance = df:var_between("score", 7, 10)
+```
+
+### `df:median_between(column, lower, upper) -> number|nil`
+
+Returns the median of numeric values within the inclusive finite range.
+
+```lua
+local middle = df:median_between("score", 7, 10)
+```
+
 Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted
 ranges, and closed frames are errors.
 

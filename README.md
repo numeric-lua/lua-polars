@@ -133,6 +133,7 @@ end
   `sum_even`/`sum_odd`/`sum_above`/`sum_below`/`sum_between`/`count_above`/
   `count_below`/`count_between`/`mean`/`mean_positive`/`mean_negative`/
   `mean_abs`/`mean_above`/`mean_between`/`min_above`/`max_between`/
+  `std_above`/`std_between`/`var_above`/`var_between`/`median_between`/
   `mean_even`/`mean_odd`/`min_positive`/`max_positive`/`min_negative`/
   `max_negative`/`min_abs`/`std`/`var`/`std_positive`/`var_positive`/
   `std_negative`/`var_negative`/`std_abs`/`min`/`max`/`median`/
@@ -739,6 +740,11 @@ df:mean_above("score", 5)
 df:mean_between("score", 7, 10)
 df:min_above("score", 5)
 df:max_between("score", 7, 10)
+df:std_above("score", 5)
+df:std_between("score", 7, 10)
+df:var_above("score", 5)
+df:var_between("score", 7, 10)
+df:median_between("score", 7, 10)
 df:mean_even("score")
 df:mean_odd("score")
 df:min_positive("score")

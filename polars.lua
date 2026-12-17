@@ -3463,6 +3463,46 @@ function DataFrame:max_between(column, lower, upper)
   end, "max_between")
 end
 
+-- Sample standard deviation of values above a finite threshold.
+function DataFrame:std_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "std_above threshold")
+  return conditional_aggregate(self, column, "STDDEV", function(quoted)
+    return quoted .. " > " .. bound
+  end, "std_above")
+end
+
+-- Sample standard deviation of values in an inclusive finite range.
+function DataFrame:std_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "std_between")
+  return conditional_aggregate(self, column, "STDDEV", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "std_between")
+end
+
+-- Sample variance of values above a finite threshold.
+function DataFrame:var_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "var_above threshold")
+  return conditional_aggregate(self, column, "VARIANCE", function(quoted)
+    return quoted .. " > " .. bound
+  end, "var_above")
+end
+
+-- Sample variance of values in an inclusive finite range.
+function DataFrame:var_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "var_between")
+  return conditional_aggregate(self, column, "VARIANCE", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "var_between")
+end
+
+-- Median of values within an inclusive finite range.
+function DataFrame:median_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "median_between")
+  return conditional_aggregate(self, column, "MEDIAN", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "median_between")
+end
+
 local function mean_expression(self, column, expression, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..

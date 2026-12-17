@@ -598,6 +598,19 @@
 - `./scripts/test.sh` passes 535 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five range deviation/median additions:
+  - `df:std_above(column, threshold)` and
+    `df:std_between(column, lower, upper)`;
+  - `df:var_above(column, threshold)` and
+    `df:var_between(column, lower, upper)`;
+  - `df:median_between(column, lower, upper)`;
+- these additions reuse numeric validation and SQL conditional aggregates, add
+  no C ABI symbols, and preserve every earlier default;
+- validation covers non-numeric columns, non-finite thresholds, inverted
+  ranges, and closed frames;
+- `./scripts/test.sh` passes 537 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
