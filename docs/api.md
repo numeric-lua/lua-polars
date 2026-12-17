@@ -3154,7 +3154,33 @@ Returns the sum of odd integer values.
 local total = df:sum_odd("score")
 ```
 
-Non-numeric columns, non-integer parity inputs, and closed frames are errors.
+### `df:sum_above(column, threshold) -> number|nil`
+
+Returns the sum of numeric values strictly above a finite threshold;
+`polars.null` when none are present.
+
+```lua
+local total = df:sum_above("score", 5)
+```
+
+### `df:sum_below(column, threshold) -> number|nil`
+
+Returns the sum of numeric values strictly below a finite threshold.
+
+```lua
+local total = df:sum_below("score", 5)
+```
+
+### `df:sum_between(column, lower, upper) -> number|nil`
+
+Returns the sum of numeric values within the inclusive finite range.
+
+```lua
+local total = df:sum_between("score", 7, 10)
+```
+
+Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted
+ranges, and closed frames are errors.
 
 ### `df:mean(column) -> number|nil`
 
@@ -3205,7 +3231,24 @@ Returns the mean of odd integer values; `polars.null` when none are present.
 local average = df:mean_odd("score")
 ```
 
-Non-numeric columns, non-integer parity inputs, and closed frames are errors.
+### `df:mean_above(column, threshold) -> number|nil`
+
+Returns the mean of numeric values strictly above a finite threshold.
+
+```lua
+local average = df:mean_above("score", 5)
+```
+
+### `df:mean_between(column, lower, upper) -> number|nil`
+
+Returns the mean of numeric values within the inclusive finite range.
+
+```lua
+local average = df:mean_between("score", 7, 10)
+```
+
+Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted
+ranges, and closed frames are errors.
 
 ### `df:min_positive(column) -> number|nil`
 

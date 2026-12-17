@@ -1430,6 +1430,18 @@ do
   check(row_tools:sum_odd("score") == 21, "unexpected sum_odd")
 end
 do
+  check(row_tools:sum_above("score", 2) == 43,
+    "unexpected sum_above")
+  check(row_tools:sum_below("score", 2) == polars.null,
+    "unexpected sum_below")
+  check(row_tools:sum_between("score", 7, 10) == 26,
+    "unexpected sum_between")
+  check(row_tools:mean_above("score", 2) == 8.6,
+    "unexpected mean_above")
+  check(math.abs(row_tools:mean_between("score", 7, 10) - 26 / 3) < 1e-12,
+    "unexpected mean_between")
+end
+do
   check(row_tools:mean_positive("score") == 8.6,
     "unexpected mean_positive")
   check(row_tools:mean_negative("score") == polars.null,

@@ -13537,6 +13537,50 @@ test("temporal period-end markers reject invalid arguments", function()
     "closed is_month_end error")
 end)
 
+test("threshold aggregates sum and average ranges", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("v\n-2\n0\n3\n4\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:sum_above("v", 2), 7)
+  eq(df:sum_below("v", 2), -2)
+  eq(df:sum_between("v", 0, 3), 3)
+  eq(df:mean_above("v", 2), 3.5)
+  eq(df:mean_between("v", 0, 3), 1.5)
+  eq(df:sum_above("v", 100), polars.null)
+  eq(df:mean_between("v", 100, 200), polars.null)
+  df:close()
+end)
+
+test("threshold aggregates reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "sum_above", "sum_below", "mean_above" }) do
+    local ok, err = pcall(function() df[method](df, "name", 2) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", 0 / 0) end)
+    eq(ok, false, method .. " accepted NaN")
+    truthy(tostring(err):find("finite number", 1, true),
+      method .. " threshold error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "sum_between", "mean_between" }) do
+    local ok, err = pcall(function() df[method](df, "name", 0, 3) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("must be numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", 3, 0) end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not exceed", 1, true),
+      method .. " range error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:sum_above("score", 2) end)
+  eq(ok, false, "closed sum_above accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed sum_above error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

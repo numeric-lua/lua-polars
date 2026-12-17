@@ -3366,6 +3366,63 @@ function DataFrame:sum_odd(column)
   return sum_parity(self, column, "<> 0", "sum_odd")
 end
 
+local function conditional_aggregate(self, column, function_name, condition,
+    label)
+  local source = numeric_column_name(self, column, label)
+  local quoted = quote_identifier(source)
+  return query_value(self, "SELECT " .. function_name .. "(CASE WHEN " ..
+    condition(quoted) .. " THEN " .. quoted .. " END) AS value FROM df")
+end
+
+-- Scalar sum of values strictly above a finite threshold.
+function DataFrame:sum_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "sum_above threshold")
+  return conditional_aggregate(self, column, "SUM", function(quoted)
+    return quoted .. " > " .. bound
+  end, "sum_above")
+end
+
+-- Scalar sum of values strictly below a finite threshold.
+function DataFrame:sum_below(column, threshold)
+  local bound = sql_scalar_literal(threshold, "sum_below threshold")
+  return conditional_aggregate(self, column, "SUM", function(quoted)
+    return quoted .. " < " .. bound
+  end, "sum_below")
+end
+
+local function threshold_range(lower, upper, label)
+  local low = sql_scalar_literal(lower, label .. " lower")
+  local high = sql_scalar_literal(upper, label .. " upper")
+  if lower > upper then
+    error(label .. " lower must not exceed upper", 2)
+  end
+  return low, high
+end
+
+-- Scalar sum of values within an inclusive finite range.
+function DataFrame:sum_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "sum_between")
+  return conditional_aggregate(self, column, "SUM", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "sum_between")
+end
+
+-- Scalar mean of values strictly above a finite threshold.
+function DataFrame:mean_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "mean_above threshold")
+  return conditional_aggregate(self, column, "AVG", function(quoted)
+    return quoted .. " > " .. bound
+  end, "mean_above")
+end
+
+-- Scalar mean of values within an inclusive finite range.
+function DataFrame:mean_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "mean_between")
+  return conditional_aggregate(self, column, "AVG", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "mean_between")
+end
+
 local function mean_expression(self, column, expression, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..

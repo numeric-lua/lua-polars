@@ -572,6 +572,19 @@
 - `./scripts/test.sh` passes 531 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five threshold aggregate additions:
+  - `df:sum_above(column, threshold)` and
+    `df:sum_below(column, threshold)`;
+  - `df:sum_between(column, lower, upper)`;
+  - `df:mean_above(column, threshold)` and
+    `df:mean_between(column, lower, upper)`;
+- these additions reuse numeric validation and SQL conditional aggregates, add
+  no C ABI symbols, and preserve every earlier default;
+- validation covers non-numeric columns, non-finite thresholds, inverted
+  ranges, and closed frames;
+- `./scripts/test.sh` passes 533 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
