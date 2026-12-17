@@ -7440,6 +7440,46 @@ function DataFrame:is_quarter_start(column, name)
   end, "is_quarter_start", name)
 end
 
+-- True when a date or datetime is a Monday.
+function DataFrame:is_week_start(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('dow', " .. quoted .. ") = 1)"
+  end, "is_week_start", name)
+end
+
+-- True when a date or datetime is a Sunday.
+function DataFrame:is_week_end(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('dow', " .. quoted .. ") = 0)"
+  end, "is_week_end", name)
+end
+
+-- True when a date or datetime is the last day of a month.
+function DataFrame:is_month_end(column, name)
+  return temporal_flag(self, column, function(quoted)
+    local next = "(" .. quoted .. " + INTERVAL '1 day')"
+    return "(DATE_PART('day', " .. next .. ") = 1)"
+  end, "is_month_end", name)
+end
+
+-- True when a date or datetime is the last day of a year.
+function DataFrame:is_year_end(column, name)
+  return temporal_flag(self, column, function(quoted)
+    local next = "(" .. quoted .. " + INTERVAL '1 day')"
+    return "(DATE_PART('month', " .. next .. ") = 1 AND " ..
+      "DATE_PART('day', " .. next .. ") = 1)"
+  end, "is_year_end", name)
+end
+
+-- True when a date or datetime is the last day of a quarter.
+function DataFrame:is_quarter_end(column, name)
+  return temporal_flag(self, column, function(quoted)
+    local next = "(" .. quoted .. " + INTERVAL '1 day')"
+    return "(DATE_PART('day', " .. next .. ") = 1 AND " ..
+      "DATE_PART('month', " .. next .. ") IN (1, 4, 7, 10))"
+  end, "is_quarter_end", name)
+end
+
 -- Appends the Unix epoch seconds of a date or datetime column.
 function DataFrame:epoch(column, name)
   return date_part_expression(self, column, "epoch", "epoch", name, false)

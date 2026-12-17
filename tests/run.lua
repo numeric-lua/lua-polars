@@ -13478,6 +13478,65 @@ test("temporal calendar markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_weekend error")
 end)
 
+test("temporal period-end markers classify dates", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-01\n2024-01-31\n2024-03-31\n2024-06-30\n" ..
+    "2024-12-31\n")
+  file:close()
+  local df = polars.read_csv(path, { try_parse_dates = true })
+  local cases = {
+    { method = "is_week_start",
+      expected = { true, false, false, false, false } },
+    { method = "is_week_end",
+      expected = { false, false, true, true, false } },
+    { method = "is_month_end",
+      expected = { false, true, true, true, true } },
+    { method = "is_year_end",
+      expected = { false, false, false, false, true } },
+    { method = "is_quarter_end",
+      expected = { false, false, true, true, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "t")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("temporal period-end markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_week_start", "is_week_end", "is_month_end",
+      "is_year_end", "is_quarter_end" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("datetime", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-31\n")
+  file:close()
+  local temporal = polars.read_csv(path, { try_parse_dates = true })
+  for _, method in ipairs({ "is_week_start", "is_week_end", "is_month_end",
+      "is_year_end", "is_quarter_end" }) do
+    local ok, err = pcall(function() temporal[method](temporal, "t", "t") end)
+    eq(ok, false, method .. " accepted a colliding marker")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  temporal:close()
+  df:close()
+  local ok, err = pcall(function() df:is_month_end("name") end)
+  eq(ok, false, "closed is_month_end accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed is_month_end error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

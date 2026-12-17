@@ -7873,6 +7873,46 @@ Appends a Boolean marker true for the first day of a quarter.
 local marker = df:is_quarter_start("day")
 ```
 
+### `df:is_week_start(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for Mondays.
+
+```lua
+local marker = df:is_week_start("day")
+```
+
+### `df:is_week_end(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for Sundays.
+
+```lua
+local marker = df:is_week_end("day")
+```
+
+### `df:is_month_end(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for the last day of a month.
+
+```lua
+local marker = df:is_month_end("day")
+```
+
+### `df:is_year_end(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for December 31st.
+
+```lua
+local marker = df:is_year_end("day")
+```
+
+### `df:is_quarter_end(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for the last day of a quarter.
+
+```lua
+local marker = df:is_quarter_end("day")
+```
+
 ### `df:epoch_ms(column [, name]) -> DataFrame`
 
 Appends Unix epoch milliseconds of a date or datetime column.
