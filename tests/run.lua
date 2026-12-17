@@ -13707,6 +13707,37 @@ test("string presence helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_like error")
 end)
 
+test("complementary string counts report non-matches", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_not_contains("name", "zz"), 5)
+  eq(df:count_not_contains("name", "a"), 0)
+  eq(df:count_not_starts_with("name", "a"), 4)
+  eq(df:count_not_ends_with("name", "a"), 1)
+  eq(df:count_not_regex("name", "^a"), 4)
+  eq(df:count_not_like("name", "a%"), 4)
+  df:close()
+end)
+
+test("complementary string counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_not_contains", "count_not_starts_with",
+      "count_not_ends_with", "count_not_regex", "count_not_like" }) do
+    local ok, err = pcall(function() df[method](df, "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty needle")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " needle error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_not_like("name", "a%") end)
+  eq(ok, false, "closed count_not_like accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_not_like error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

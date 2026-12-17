@@ -1329,6 +1329,18 @@ do
     "unexpected has_like")
 end
 do
+  check(row_tools:count_not_contains("name", "zz") == 5,
+    "unexpected count_not_contains")
+  check(row_tools:count_not_starts_with("name", "a") == 4,
+    "unexpected count_not_starts_with")
+  check(row_tools:count_not_ends_with("name", "a") == 1,
+    "unexpected count_not_ends_with")
+  check(row_tools:count_not_regex("name", "^a") == 4,
+    "unexpected count_not_regex")
+  check(row_tools:count_not_like("name", "a%") == 4,
+    "unexpected count_not_like")
+end
+do
   check(row_tools:count_uppercase("name") == 0,
     "unexpected count_uppercase")
   check(row_tools:count_lowercase("name") == 5,

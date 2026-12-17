@@ -145,7 +145,9 @@ end
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
   `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`count_contains`/
   `count_starts_with`/`count_ends_with`/`count_regex`/`has_contains`/
-  `has_starts_with`/`has_ends_with`/`has_regex_match`/`has_like`/`count_alpha`/
+  `has_starts_with`/`has_ends_with`/`has_regex_match`/`has_like`/
+  `count_not_contains`/`count_not_starts_with`/`count_not_ends_with`/
+  `count_not_regex`/`count_not_like`/`count_alpha`/
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
   `count_has_lowercase`/`count_has_digit`/`count_integer_string`/
   `count_decimal_string`/`count_hex_string`/`count_uuid`/`count_email`/
@@ -796,6 +798,11 @@ df:has_starts_with("name", "a")
 df:has_ends_with("name", "a")
 df:has_regex_match("name", "ba")
 df:has_like("name", "a%")
+df:count_not_contains("name", "zz")
+df:count_not_starts_with("name", "a")
+df:count_not_ends_with("name", "a")
+df:count_not_regex("name", "^a")
+df:count_not_like("name", "a%")
 df:count_ends_with("name", "a")
 df:count_regex("name", "^a")
 df:count_alpha("name")

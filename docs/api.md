@@ -4783,6 +4783,46 @@ Reports whether any string matches the non-empty SQL `LIKE` pattern.
 local present = df:has_like("name", "d%")
 ```
 
+### `df:count_not_contains(column, needle) -> integer`
+
+Counts strings not containing the non-empty literal `needle`.
+
+```lua
+local matched = df:count_not_contains("name", "zz")
+```
+
+### `df:count_not_starts_with(column, prefix) -> integer`
+
+Counts strings not starting with the non-empty literal `prefix`.
+
+```lua
+local matched = df:count_not_starts_with("name", "a")
+```
+
+### `df:count_not_ends_with(column, suffix) -> integer`
+
+Counts strings not ending with the non-empty literal `suffix`.
+
+```lua
+local matched = df:count_not_ends_with("name", "a")
+```
+
+### `df:count_not_regex(column, pattern) -> integer`
+
+Counts strings not matching the non-empty regular expression.
+
+```lua
+local matched = df:count_not_regex("name", "^a")
+```
+
+### `df:count_not_like(column, pattern) -> integer`
+
+Counts strings not matching the non-empty SQL `LIKE` pattern.
+
+```lua
+local matched = df:count_not_like("name", "a%")
+```
+
 ### `df:count_regex(column, pattern) -> integer`
 
 Counts strings matching the non-empty regular expression `pattern`.

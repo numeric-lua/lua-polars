@@ -4196,6 +4196,61 @@ function DataFrame:has_like(column, pattern)
   end, "has_like") > 0
 end
 
+-- Counts strings not containing a non-empty literal.
+function DataFrame:count_not_contains(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("count_not_contains needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle, "count_not_contains needle")
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") = 0"
+  end, "count_not_contains")
+end
+
+-- Counts strings not starting with a non-empty literal.
+function DataFrame:count_not_starts_with(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("count_not_starts_with prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix, "count_not_starts_with prefix")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_starts_with")
+end
+
+-- Counts strings not ending with a non-empty literal.
+function DataFrame:count_not_ends_with(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("count_not_ends_with suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix, "count_not_ends_with suffix")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_ends_with")
+end
+
+-- Counts strings not matching a non-empty regular expression.
+function DataFrame:count_not_regex(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_not_regex pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "count_not_regex pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_regex")
+end
+
+-- Counts strings not matching a non-empty SQL LIKE pattern.
+function DataFrame:count_not_like(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_not_like pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "count_not_like pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT (" .. quoted .. " LIKE " .. literal .. ")"
+  end, "count_not_like")
+end
+
 -- Counts strings matching a non-empty regular expression.
 function DataFrame:count_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

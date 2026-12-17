@@ -624,6 +624,19 @@
 - `./scripts/test.sh` passes 539 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five complementary string count additions:
+  - `df:count_not_contains(column, needle)`;
+  - `df:count_not_starts_with(column, prefix)` and
+    `df:count_not_ends_with(column, suffix)`;
+  - `df:count_not_regex(column, pattern)` and
+    `df:count_not_like(column, pattern)`;
+- these additions reuse string condition counting, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string or unknown columns, empty needles/patterns, and
+  closed frames;
+- `./scripts/test.sh` passes 541 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
