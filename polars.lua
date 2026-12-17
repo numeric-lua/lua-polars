@@ -7398,6 +7398,48 @@ function DataFrame:epoch_ns(column, name)
   return epoch_scaled(self, column, 1000000000, "epoch_ns", name)
 end
 
+local function temporal_flag(self, column, condition, label, name)
+  local source = temporal_column_name(self, column, label, false)
+  return marker_frame(self, name, condition(quote_identifier(source)), label)
+end
+
+-- True when a date or datetime falls on a weekend.
+function DataFrame:is_weekend(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('dow', " .. quoted .. ") IN (0, 6))"
+  end, "is_weekend", name)
+end
+
+-- True when a date or datetime falls on a weekday.
+function DataFrame:is_weekday(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('dow', " .. quoted .. ") BETWEEN 1 AND 5)"
+  end, "is_weekday", name)
+end
+
+-- True when a date or datetime is the first day of a month.
+function DataFrame:is_month_start(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('day', " .. quoted .. ") = 1)"
+  end, "is_month_start", name)
+end
+
+-- True when a date or datetime is the first day of a year.
+function DataFrame:is_year_start(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('month', " .. quoted .. ") = 1 AND " ..
+      "DATE_PART('day', " .. quoted .. ") = 1)"
+  end, "is_year_start", name)
+end
+
+-- True when a date or datetime is the first day of a quarter.
+function DataFrame:is_quarter_start(column, name)
+  return temporal_flag(self, column, function(quoted)
+    return "(DATE_PART('day', " .. quoted .. ") = 1 AND " ..
+      "DATE_PART('month', " .. quoted .. ") IN (1, 4, 7, 10))"
+  end, "is_quarter_start", name)
+end
+
 -- Appends the Unix epoch seconds of a date or datetime column.
 function DataFrame:epoch(column, name)
   return date_part_expression(self, column, "epoch", "epoch", name, false)

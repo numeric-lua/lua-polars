@@ -251,8 +251,9 @@ end
   `year`/`month`/`day`/`hour`/`minute`/`second`/`millisecond`/
   `microsecond`/`nanosecond`/`epoch` and `quarter`/`week`/`weekday`/
   `day_of_year`/`weekday_name`/`month_name`/`weekday_short_name`/
-  `month_short_name` date/time parts, and `epoch`/`epoch_ms`/`epoch_us`/
-  `epoch_ns`,
+  `month_short_name` date/time parts, `is_weekend`/`is_weekday`/
+  `is_month_start`/`is_year_start`/`is_quarter_start` calendar markers, and
+  `epoch`/`epoch_ms`/`epoch_us`/`epoch_ns`,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
   `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
   `format_compact`/`parse_date`/`parse_datetime`/`parse_iso_datetime`/
@@ -1157,6 +1158,11 @@ df:weekday_name("day")
 df:month_name("day")
 df:weekday_short_name("day")
 df:month_short_name("day")
+df:is_weekend("day")
+df:is_weekday("day")
+df:is_month_start("day")
+df:is_year_start("day")
+df:is_quarter_start("day")
 df:epoch("stamp")
 df:epoch_ms("stamp")
 df:epoch_us("stamp")

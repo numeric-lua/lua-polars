@@ -7833,6 +7833,46 @@ Appends the abbreviated month name (`Jan`..`Dec`).
 local names = df:month_short_name("day")
 ```
 
+### `df:is_weekend(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for Saturday or Sunday.
+
+```lua
+local marker = df:is_weekend("day")
+```
+
+### `df:is_weekday(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for Monday through Friday.
+
+```lua
+local marker = df:is_weekday("day")
+```
+
+### `df:is_month_start(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for the first day of a month.
+
+```lua
+local marker = df:is_month_start("day")
+```
+
+### `df:is_year_start(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for January 1st.
+
+```lua
+local marker = df:is_year_start("day")
+```
+
+### `df:is_quarter_start(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true for the first day of a quarter.
+
+```lua
+local marker = df:is_quarter_start("day")
+```
+
 ### `df:epoch_ms(column [, name]) -> DataFrame`
 
 Appends Unix epoch milliseconds of a date or datetime column.

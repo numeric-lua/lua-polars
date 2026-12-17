@@ -547,6 +547,18 @@
 - `./scripts/test.sh` passes 527 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five temporal calendar markers:
+  - `df:is_weekend(column [, name])` and `df:is_weekday(column [, name])`;
+  - `df:is_month_start(column [, name])`;
+  - `df:is_year_start(column [, name])`;
+  - `df:is_quarter_start(column [, name])`;
+- these additions reuse temporal DATE_PART validation, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-temporal columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 529 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
