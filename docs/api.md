@@ -3179,6 +3179,30 @@ Returns the sum of numeric values within the inclusive finite range.
 local total = df:sum_between("score", 7, 10)
 ```
 
+### `df:count_above(column, threshold) -> integer`
+
+Returns the count of numeric values strictly above a finite threshold.
+
+```lua
+local count = df:count_above("score", 5)
+```
+
+### `df:count_below(column, threshold) -> integer`
+
+Returns the count of numeric values strictly below a finite threshold.
+
+```lua
+local count = df:count_below("score", 5)
+```
+
+### `df:count_between(column, lower, upper) -> integer`
+
+Returns the count of numeric values within the inclusive finite range.
+
+```lua
+local count = df:count_between("score", 7, 10)
+```
+
 Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted
 ranges, and closed frames are errors.
 
@@ -3245,6 +3269,22 @@ Returns the mean of numeric values within the inclusive finite range.
 
 ```lua
 local average = df:mean_between("score", 7, 10)
+```
+
+### `df:min_above(column, threshold) -> number|nil`
+
+Returns the smallest numeric value strictly above a finite threshold.
+
+```lua
+local minimum = df:min_above("score", 5)
+```
+
+### `df:max_between(column, lower, upper) -> number|nil`
+
+Returns the largest numeric value within the inclusive finite range.
+
+```lua
+local maximum = df:max_between("score", 7, 10)
 ```
 
 Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted

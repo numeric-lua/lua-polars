@@ -585,6 +585,19 @@
 - `./scripts/test.sh` passes 533 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five range count/min/max additions:
+  - `df:count_above(column, threshold)` and
+    `df:count_below(column, threshold)`;
+  - `df:count_between(column, lower, upper)`;
+  - `df:min_above(column, threshold)` and
+    `df:max_between(column, lower, upper)`;
+- these additions reuse numeric validation and SQL conditional aggregates, add
+  no C ABI symbols, and preserve every earlier default;
+- validation covers non-numeric columns, non-finite thresholds, inverted
+  ranges, and closed frames;
+- `./scripts/test.sh` passes 535 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

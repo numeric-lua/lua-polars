@@ -130,8 +130,9 @@ end
 - SQL queries against the DataFrame registered as `df`
 - helpers for select, filter, sort (including null placement), sortedness
   checks, scalar `count`/`sum`/`sum_positive`/`sum_negative`/`sum_abs`/
-  `sum_even`/`sum_odd`/`sum_above`/`sum_below`/`sum_between`/`mean`/
-  `mean_positive`/`mean_negative`/`mean_abs`/`mean_above`/`mean_between`/
+  `sum_even`/`sum_odd`/`sum_above`/`sum_below`/`sum_between`/`count_above`/
+  `count_below`/`count_between`/`mean`/`mean_positive`/`mean_negative`/
+  `mean_abs`/`mean_above`/`mean_between`/`min_above`/`max_between`/
   `mean_even`/`mean_odd`/`min_positive`/`max_positive`/`min_negative`/
   `max_negative`/`min_abs`/`std`/`var`/`std_positive`/`var_positive`/
   `std_negative`/`var_negative`/`std_abs`/`min`/`max`/`median`/
@@ -727,12 +728,17 @@ df:sum_odd("score")
 df:sum_above("score", 5)
 df:sum_below("score", 5)
 df:sum_between("score", 7, 10)
+df:count_above("score", 5)
+df:count_below("score", 5)
+df:count_between("score", 7, 10)
 df:mean("score")
 df:mean_positive("score")
 df:mean_negative("score")
 df:mean_abs("score")
 df:mean_above("score", 5)
 df:mean_between("score", 7, 10)
+df:min_above("score", 5)
+df:max_between("score", 7, 10)
 df:mean_even("score")
 df:mean_odd("score")
 df:min_positive("score")

@@ -1442,6 +1442,18 @@ do
     "unexpected mean_between")
 end
 do
+  check(row_tools:count_above("score", 2) == 5,
+    "unexpected count_above")
+  check(row_tools:count_below("score", 2) == 0,
+    "unexpected count_below")
+  check(row_tools:count_between("score", 7, 10) == 3,
+    "unexpected count_between")
+  check(row_tools:min_above("score", 2) == 5,
+    "unexpected min_above")
+  check(row_tools:max_between("score", 7, 10) == 10,
+    "unexpected max_between")
+end
+do
   check(row_tools:mean_positive("score") == 8.6,
     "unexpected mean_positive")
   check(row_tools:mean_negative("score") == polars.null,

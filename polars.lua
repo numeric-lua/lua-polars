@@ -3423,6 +3423,46 @@ function DataFrame:mean_between(column, lower, upper)
   end, "mean_between")
 end
 
+-- Scalar count of values strictly above a finite threshold.
+function DataFrame:count_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "count_above threshold")
+  return conditional_aggregate(self, column, "COUNT", function(quoted)
+    return quoted .. " > " .. bound
+  end, "count_above")
+end
+
+-- Scalar count of values strictly below a finite threshold.
+function DataFrame:count_below(column, threshold)
+  local bound = sql_scalar_literal(threshold, "count_below threshold")
+  return conditional_aggregate(self, column, "COUNT", function(quoted)
+    return quoted .. " < " .. bound
+  end, "count_below")
+end
+
+-- Scalar count of values within an inclusive finite range.
+function DataFrame:count_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "count_between")
+  return conditional_aggregate(self, column, "COUNT", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "count_between")
+end
+
+-- Scalar minimum of values strictly above a finite threshold.
+function DataFrame:min_above(column, threshold)
+  local bound = sql_scalar_literal(threshold, "min_above threshold")
+  return conditional_aggregate(self, column, "MIN", function(quoted)
+    return quoted .. " > " .. bound
+  end, "min_above")
+end
+
+-- Scalar maximum of values within an inclusive finite range.
+function DataFrame:max_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "max_between")
+  return conditional_aggregate(self, column, "MAX", function(quoted)
+    return quoted .. " BETWEEN " .. low .. " AND " .. high
+  end, "max_between")
+end
+
 local function mean_expression(self, column, expression, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT " .. expression(quote_identifier(source)) ..
