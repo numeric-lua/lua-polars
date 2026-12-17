@@ -611,6 +611,19 @@
 - `./scripts/test.sh` passes 537 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string presence additions:
+  - `df:has_contains(column, needle)`;
+  - `df:has_starts_with(column, prefix)` and
+    `df:has_ends_with(column, suffix)`;
+  - `df:has_regex_match(column, pattern)` and
+    `df:has_like(column, pattern)`;
+- these additions reuse existing string counts and conditions, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string or unknown columns, empty needles/patterns, and
+  closed frames;
+- `./scripts/test.sh` passes 539 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -1315,6 +1315,20 @@ do
   check(row_tools:count_alpha("name") == 5, "unexpected count_alpha")
 end
 do
+  check(row_tools:has_contains("name", "a") == true,
+    "unexpected has_contains")
+  check(row_tools:has_contains("name", "zz") == false,
+    "unexpected has_contains absent")
+  check(row_tools:has_starts_with("name", "a") == true,
+    "unexpected has_starts_with")
+  check(row_tools:has_ends_with("name", "a") == true,
+    "unexpected has_ends_with")
+  check(row_tools:has_regex_match("name", "^c") == true,
+    "unexpected has_regex_match")
+  check(row_tools:has_like("name", "d%") == true,
+    "unexpected has_like")
+end
+do
   check(row_tools:count_uppercase("name") == 0,
     "unexpected count_uppercase")
   check(row_tools:count_lowercase("name") == 5,

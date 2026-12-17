@@ -13673,6 +13673,40 @@ test("range deviation and median reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed std_above error")
 end)
 
+test("string presence helpers report matching rows", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_contains("name", "a"), true)
+  eq(df:has_contains("name", "zz"), false)
+  eq(df:has_starts_with("name", "a"), true)
+  eq(df:has_starts_with("name", "zz"), false)
+  eq(df:has_ends_with("name", "a"), true)
+  eq(df:has_ends_with("name", "zz"), false)
+  eq(df:has_regex_match("name", "^c"), true)
+  eq(df:has_regex_match("name", "^zz"), false)
+  eq(df:has_like("name", "d%"), true)
+  eq(df:has_like("name", "zz%"), false)
+  df:close()
+end)
+
+test("string presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_contains", "has_starts_with",
+      "has_ends_with", "has_regex_match", "has_like" }) do
+    local ok, err = pcall(function() df[method](df, "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty needle")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " needle error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_like("name", "a%") end)
+  eq(ok, false, "closed has_like accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_like error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

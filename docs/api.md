@@ -4743,6 +4743,46 @@ Counts strings ending with the non-empty literal `suffix`.
 local matched = df:count_ends_with("name", "a")
 ```
 
+### `df:has_contains(column, needle) -> boolean`
+
+Reports whether any string contains the non-empty literal `needle`.
+
+```lua
+local present = df:has_contains("name", "a")
+```
+
+### `df:has_starts_with(column, prefix) -> boolean`
+
+Reports whether any string starts with the non-empty literal `prefix`.
+
+```lua
+local present = df:has_starts_with("name", "a")
+```
+
+### `df:has_ends_with(column, suffix) -> boolean`
+
+Reports whether any string ends with the non-empty literal `suffix`.
+
+```lua
+local present = df:has_ends_with("name", "a")
+```
+
+### `df:has_regex_match(column, pattern) -> boolean`
+
+Reports whether any string matches the non-empty regular expression.
+
+```lua
+local present = df:has_regex_match("name", "^c")
+```
+
+### `df:has_like(column, pattern) -> boolean`
+
+Reports whether any string matches the non-empty SQL `LIKE` pattern.
+
+```lua
+local present = df:has_like("name", "d%")
+```
+
 ### `df:count_regex(column, pattern) -> integer`
 
 Counts strings matching the non-empty regular expression `pattern`.

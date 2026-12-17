@@ -4165,6 +4165,37 @@ function DataFrame:count_ends_with(column, suffix)
   end, "count_ends_with")
 end
 
+-- Reports whether any string contains a non-empty literal.
+function DataFrame:has_contains(column, needle)
+  return self:count_contains(column, needle) > 0
+end
+
+-- Reports whether any string starts with a non-empty literal.
+function DataFrame:has_starts_with(column, prefix)
+  return self:count_starts_with(column, prefix) > 0
+end
+
+-- Reports whether any string ends with a non-empty literal.
+function DataFrame:has_ends_with(column, suffix)
+  return self:count_ends_with(column, suffix) > 0
+end
+
+-- Reports whether any string matches a non-empty regular expression.
+function DataFrame:has_regex_match(column, pattern)
+  return self:count_regex(column, pattern) > 0
+end
+
+-- Reports whether any string matches a non-empty SQL LIKE pattern.
+function DataFrame:has_like(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("has_like pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "has_like pattern")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " LIKE " .. literal
+  end, "has_like") > 0
+end
+
 -- Counts strings matching a non-empty regular expression.
 function DataFrame:count_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then
