@@ -7359,6 +7359,45 @@ function DataFrame:month_name(column, name)
     "STRFTIME(" .. quote_identifier(source) .. ", '%B')", "month_name")
 end
 
+-- Appends the abbreviated weekday name.
+function DataFrame:weekday_short_name(column, name)
+  local source = temporal_column_name(self, column, "weekday_short_name",
+    false)
+  return append_expression(self, name or "weekday_short_name",
+    "STRFTIME(" .. quote_identifier(source) .. ", '%a')",
+    "weekday_short_name")
+end
+
+-- Appends the abbreviated month name.
+function DataFrame:month_short_name(column, name)
+  local source = temporal_column_name(self, column, "month_short_name", false)
+  return append_expression(self, name or "month_short_name",
+    "STRFTIME(" .. quote_identifier(source) .. ", '%b')",
+    "month_short_name")
+end
+
+local function epoch_scaled(self, column, multiplier, label, name)
+  local source = temporal_column_name(self, column, label, false)
+  return append_expression(self, name,
+    "(DATE_PART('epoch', " .. quote_identifier(source) .. ") * " ..
+    tostring(multiplier) .. ")", label)
+end
+
+-- Appends Unix epoch milliseconds.
+function DataFrame:epoch_ms(column, name)
+  return epoch_scaled(self, column, 1000, "epoch_ms", name)
+end
+
+-- Appends Unix epoch microseconds.
+function DataFrame:epoch_us(column, name)
+  return epoch_scaled(self, column, 1000000, "epoch_us", name)
+end
+
+-- Appends Unix epoch nanoseconds.
+function DataFrame:epoch_ns(column, name)
+  return epoch_scaled(self, column, 1000000000, "epoch_ns", name)
+end
+
 -- Appends the Unix epoch seconds of a date or datetime column.
 function DataFrame:epoch(column, name)
   return date_part_expression(self, column, "epoch", "epoch", name, false)

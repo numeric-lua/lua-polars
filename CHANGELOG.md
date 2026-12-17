@@ -535,6 +535,18 @@
 - `./scripts/test.sh` passes 525 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five temporal-name/epoch additions:
+  - `df:weekday_short_name(column [, name])` and
+    `df:month_short_name(column [, name])`;
+  - `df:epoch_ms(column [, name])`, `df:epoch_us(column [, name])`, and
+    `df:epoch_ns(column [, name])`;
+- these additions reuse temporal STRFTIME/DATE_PART paths, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-temporal columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 527 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -250,7 +250,9 @@ end
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`millisecond`/
   `microsecond`/`nanosecond`/`epoch` and `quarter`/`week`/`weekday`/
-  `day_of_year`/`weekday_name`/`month_name` date/time parts,
+  `day_of_year`/`weekday_name`/`month_name`/`weekday_short_name`/
+  `month_short_name` date/time parts, and `epoch`/`epoch_ms`/`epoch_us`/
+  `epoch_ns`,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
   `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
   `format_compact`/`parse_date`/`parse_datetime`/`parse_iso_datetime`/
@@ -1153,7 +1155,12 @@ df:weekday("day")
 df:day_of_year("day")
 df:weekday_name("day")
 df:month_name("day")
+df:weekday_short_name("day")
+df:month_short_name("day")
 df:epoch("stamp")
+df:epoch_ms("stamp")
+df:epoch_us("stamp")
+df:epoch_ns("stamp")
 df:to_date("stamp")
 df:to_datetime("day")
 df:strftime("stamp", "%Y-%m-%d %H:%M")

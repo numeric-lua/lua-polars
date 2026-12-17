@@ -7817,6 +7817,46 @@ datetime column.
 local names = df:month_name("day")
 ```
 
+### `df:weekday_short_name(column [, name]) -> DataFrame`
+
+Appends the abbreviated weekday name (`Mon`..`Sun`).
+
+```lua
+local names = df:weekday_short_name("day")
+```
+
+### `df:month_short_name(column [, name]) -> DataFrame`
+
+Appends the abbreviated month name (`Jan`..`Dec`).
+
+```lua
+local names = df:month_short_name("day")
+```
+
+### `df:epoch_ms(column [, name]) -> DataFrame`
+
+Appends Unix epoch milliseconds of a date or datetime column.
+
+```lua
+local values = df:epoch_ms("stamp")
+```
+
+### `df:epoch_us(column [, name]) -> DataFrame`
+
+Appends Unix epoch microseconds of a date or datetime column.
+
+```lua
+local values = df:epoch_us("stamp")
+```
+
+### `df:epoch_ns(column [, name]) -> DataFrame`
+
+Appends Unix epoch nanoseconds of a date or datetime column.
+
+```lua
+local values = df:epoch_ns("stamp")
+```
+
 Non-temporal or unknown source columns, second/subsecond extraction from
 date-only columns, empty or colliding output names, and closed frames are
 errors.

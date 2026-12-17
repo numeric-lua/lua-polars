@@ -13376,6 +13376,55 @@ test("temporal component helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed month_name error")
 end)
 
+test("temporal short names and scaled epochs", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-02 03:04:05\n")
+  file:close()
+  local df = polars.read_csv(path, { try_parse_dates = true })
+  local expected = {
+    weekday_short_name = "Tue",
+    month_short_name = "Jan",
+    epoch_ms = 1704164645000,
+    epoch_us = 1704164645000000,
+    epoch_ns = 1704164645000000000,
+  }
+  for method, want in pairs(expected) do
+    local extracted = df[method](df, "t")
+    eq(extracted:to_table()[1][method], want, method)
+    extracted:close()
+  end
+  df:close()
+end)
+
+test("temporal short names and scaled epochs reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "weekday_short_name", "month_short_name",
+      "epoch_ms", "epoch_us", "epoch_ns" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("datetime", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-02 03:04:05\n")
+  file:close()
+  local temporal = polars.read_csv(path, { try_parse_dates = true })
+  for _, method in ipairs({ "weekday_short_name", "month_short_name",
+      "epoch_ms", "epoch_us", "epoch_ns" }) do
+    local ok, err = pcall(function() temporal[method](temporal, "t", "t") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  temporal:close()
+  df:close()
+  local ok, err = pcall(function() df:epoch_ms("name") end)
+  eq(ok, false, "closed epoch_ms accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed epoch_ms error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
