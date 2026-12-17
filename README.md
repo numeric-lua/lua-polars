@@ -248,8 +248,9 @@ end
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
   `greater_columns`/`greater_equal_columns` markers and
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
-  `year`/`month`/`day`/`hour`/`minute`/`second`/`epoch` and
-  `quarter`/`week`/`weekday`/`day_of_year` date/time parts,
+  `year`/`month`/`day`/`hour`/`minute`/`second`/`millisecond`/
+  `microsecond`/`nanosecond`/`epoch` and `quarter`/`week`/`weekday`/
+  `day_of_year`/`weekday_name`/`month_name` date/time parts,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
   `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
   `format_compact`/`parse_date`/`parse_datetime`/`parse_iso_datetime`/
@@ -1143,10 +1144,15 @@ df:day("day")
 df:hour("stamp")
 df:minute("stamp")
 df:second("stamp")
+df:millisecond("stamp")
+df:microsecond("stamp")
+df:nanosecond("stamp")
 df:quarter("day")
 df:week("day")
 df:weekday("day")
 df:day_of_year("day")
+df:weekday_name("day")
+df:month_name("day")
 df:epoch("stamp")
 df:to_date("stamp")
 df:to_datetime("day")

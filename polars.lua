@@ -7327,6 +7327,38 @@ function DataFrame:second(column, name)
   return date_part_expression(self, column, "second", "second", name, true)
 end
 
+-- Appends the millisecond component of a datetime column.
+function DataFrame:millisecond(column, name)
+  return date_part_expression(self, column, "millisecond", "millisecond", name,
+    true)
+end
+
+-- Appends the microsecond component of a datetime column.
+function DataFrame:microsecond(column, name)
+  return date_part_expression(self, column, "microsecond", "microsecond", name,
+    true)
+end
+
+-- Appends the nanosecond component of a datetime column.
+function DataFrame:nanosecond(column, name)
+  return date_part_expression(self, column, "nanosecond", "nanosecond", name,
+    true)
+end
+
+-- Appends the locale-independent weekday name.
+function DataFrame:weekday_name(column, name)
+  local source = temporal_column_name(self, column, "weekday_name", false)
+  return append_expression(self, name or "weekday_name",
+    "STRFTIME(" .. quote_identifier(source) .. ", '%A')", "weekday_name")
+end
+
+-- Appends the locale-independent month name.
+function DataFrame:month_name(column, name)
+  local source = temporal_column_name(self, column, "month_name", false)
+  return append_expression(self, name or "month_name",
+    "STRFTIME(" .. quote_identifier(source) .. ", '%B')", "month_name")
+end
+
 -- Appends the Unix epoch seconds of a date or datetime column.
 function DataFrame:epoch(column, name)
   return date_part_expression(self, column, "epoch", "epoch", name, false)

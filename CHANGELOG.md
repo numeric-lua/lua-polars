@@ -523,6 +523,18 @@
 - `./scripts/test.sh` passes 523 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five temporal component additions:
+  - `df:millisecond(column [, name])`, `df:microsecond(column [, name])`, and
+    `df:nanosecond(column [, name])`;
+  - `df:weekday_name(column [, name])` and
+    `df:month_name(column [, name])`;
+- these additions reuse temporal DATE_PART/STRFTIME paths, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-temporal columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 525 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

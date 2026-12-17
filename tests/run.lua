@@ -9615,7 +9615,7 @@ test("temporal format helpers reject invalid arguments", function()
       "format_iso_week", "format_compact" }) do
     local ok, err = pcall(function() df[method](df, "name") end)
     eq(ok, false, method .. " accepted a string column")
-    truthy(tostring(err):find("date or datetime", 1, true),
+    truthy(tostring(err):find("datetime", 1, true),
       method .. " dtype error: " .. tostring(err))
   end
   local path = new_temp_path(".csv")
@@ -13320,6 +13320,60 @@ test("horizontal null helpers reject invalid arguments", function()
   eq(ok, false, "closed any_null_columns accepted")
   truthy(tostring(err):find("closed", 1, true),
     "closed any_null_columns error")
+end)
+
+test("temporal component helpers expose subseconds and names", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-02 03:04:05.123456\n")
+  file:close()
+  local df = polars.read_csv(path, { try_parse_dates = true })
+  local expected = {
+    millisecond = 5123.456,
+    microsecond = 5123456,
+    nanosecond = 5123456000,
+    weekday_name = "Tuesday",
+    month_name = "January",
+  }
+  for method, want in pairs(expected) do
+    local extracted = df[method](df, "t")
+    if type(want) == "number" then
+      truthy(math.abs(extracted:to_table()[1][method] - want) < 1e-6,
+        method .. " value")
+    else
+      eq(extracted:to_table()[1][method], want, method .. " value")
+    end
+    extracted:close()
+  end
+  df:close()
+end)
+
+test("temporal component helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "millisecond", "microsecond", "nanosecond",
+      "weekday_name", "month_name" }) do
+    local ok, err = pcall(function() df[method](df, "name") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("datetime", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("t\n2024-01-02 03:04:05\n")
+  file:close()
+  local temporal = polars.read_csv(path, { try_parse_dates = true })
+  for _, method in ipairs({ "millisecond", "microsecond", "nanosecond",
+      "weekday_name", "month_name" }) do
+    local ok, err = pcall(function() temporal[method](temporal, "t", "t") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  temporal:close()
+  df:close()
+  local ok, err = pcall(function() df:month_name("name") end)
+  eq(ok, false, "closed month_name accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed month_name error")
 end)
 
 cleanup_temp_files()

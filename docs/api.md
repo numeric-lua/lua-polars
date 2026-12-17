@@ -7774,8 +7774,52 @@ Appends the second (`0`–`59`) of a `datetime` column named `name` (default
 local seconds = df:second("stamp")
 ```
 
-Non-temporal or unknown source columns, second extraction from date-only
-columns, empty or colliding output names, and closed frames are errors.
+### `df:millisecond(column [, name]) -> DataFrame`
+
+Appends the millisecond component of a `datetime` column (including fractional
+seconds).
+
+```lua
+local values = df:millisecond("stamp")
+```
+
+### `df:microsecond(column [, name]) -> DataFrame`
+
+Appends the microsecond component of a `datetime` column.
+
+```lua
+local values = df:microsecond("stamp")
+```
+
+### `df:nanosecond(column [, name]) -> DataFrame`
+
+Appends the nanosecond component of a `datetime` column.
+
+```lua
+local values = df:nanosecond("stamp")
+```
+
+### `df:weekday_name(column [, name]) -> DataFrame`
+
+Appends the locale-independent weekday name (`Monday`..`Sunday`) of a date or
+datetime column.
+
+```lua
+local names = df:weekday_name("day")
+```
+
+### `df:month_name(column [, name]) -> DataFrame`
+
+Appends the locale-independent month name (`January`..`December`) of a date or
+datetime column.
+
+```lua
+local names = df:month_name("day")
+```
+
+Non-temporal or unknown source columns, second/subsecond extraction from
+date-only columns, empty or colliding output names, and closed frames are
+errors.
 
 ### `df:epoch(column [, name]) -> DataFrame`
 
