@@ -6549,6 +6549,46 @@ the value contains only ASCII digits.
 local digits = df:is_digit("name")
 ```
 
+### `df:is_not_alpha(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not only ASCII letters.
+
+```lua
+local marker = df:is_not_alpha("name")
+```
+
+### `df:is_not_digit(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not only ASCII digits.
+
+```lua
+local marker = df:is_not_digit("name")
+```
+
+### `df:is_not_alnum(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not only ASCII letters/digits.
+
+```lua
+local marker = df:is_not_alnum("name")
+```
+
+### `df:is_not_uppercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not uppercase.
+
+```lua
+local marker = df:is_not_uppercase("name")
+```
+
+### `df:is_not_lowercase(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not lowercase.
+
+```lua
+local marker = df:is_not_lowercase("name")
+```
+
 Non-string or unknown columns, empty affixes or needles, colliding marker
 names, and closed frames are errors.
 

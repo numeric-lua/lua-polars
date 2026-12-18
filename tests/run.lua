@@ -13769,6 +13769,48 @@ test("complementary class counts reject invalid arguments", function()
     "closed count_not_alpha error")
 end)
 
+test("complementary class markers classify string values", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nABC\nabc\n123\na1\nA B\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_not_alpha", expected = { false, false, true, true, true } },
+    { method = "is_not_digit", expected = { true, true, false, true, true } },
+    { method = "is_not_alnum", expected = { false, false, false, false, true } },
+    { method = "is_not_uppercase",
+      expected = { false, true, true, true, false } },
+    { method = "is_not_lowercase",
+      expected = { true, false, true, false, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("complementary class markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_not_alpha", "is_not_digit", "is_not_alnum",
+      "is_not_uppercase", "is_not_lowercase" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_not_alnum("name") end)
+  eq(ok, false, "closed is_not_alnum accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed is_not_alnum error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

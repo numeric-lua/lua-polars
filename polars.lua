@@ -6360,6 +6360,48 @@ function DataFrame:is_lowercase(column, name)
     " <> UPPER(" .. quoted .. "))", "is_lowercase")
 end
 
+-- True when a string column is not only ASCII letters.
+function DataFrame:is_not_alpha(column, name)
+  local source = string_marker_column(self, column, "is_not_alpha")
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '^[A-Za-z]+$')",
+    "is_not_alpha")
+end
+
+-- True when a string column is not only ASCII digits.
+function DataFrame:is_not_digit(column, name)
+  local source = string_marker_column(self, column, "is_not_digit")
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '^[0-9]+$')",
+    "is_not_digit")
+end
+
+-- True when a string column is not only ASCII letters and digits.
+function DataFrame:is_not_alnum(column, name)
+  local source = string_marker_column(self, column, "is_not_alnum")
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '^[A-Za-z0-9]+$')",
+    "is_not_alnum")
+end
+
+-- True when a string column is not uppercase.
+function DataFrame:is_not_uppercase(column, name)
+  local source = string_marker_column(self, column, "is_not_uppercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "NOT (" .. quoted .. " = UPPER(" .. quoted .. ") AND " .. quoted ..
+    " <> LOWER(" .. quoted .. "))", "is_not_uppercase")
+end
+
+-- True when a string column is not lowercase.
+function DataFrame:is_not_lowercase(column, name)
+  local source = string_marker_column(self, column, "is_not_lowercase")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    "NOT (" .. quoted .. " = LOWER(" .. quoted .. ") AND " .. quoted ..
+    " <> UPPER(" .. quoted .. "))", "is_not_lowercase")
+end
+
 -- True when a string column has only ASCII letters and digits.
 function DataFrame:is_alnum(column, name)
   return regex_marker(self, column, '^[A-Za-z0-9]+$', "is_alnum", name)

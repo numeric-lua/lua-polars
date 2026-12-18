@@ -649,6 +649,18 @@
 - `./scripts/test.sh` passes 543 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five complementary class marker additions:
+  - `df:is_not_alpha(column [, name])`;
+  - `df:is_not_digit(column [, name])` and
+    `df:is_not_alnum(column [, name])`;
+  - `df:is_not_uppercase(column [, name])` and
+    `df:is_not_lowercase(column [, name])`;
+- these additions reuse string marker validation, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 545 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -215,7 +215,9 @@ end
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
-  `is_alpha`/`is_digit`/`is_alnum`/`is_printable_ascii`/`is_snake_case`/
+  `is_alpha`/`is_digit`/`is_alnum`/`is_not_alpha`/`is_not_digit`/
+  `is_not_alnum`/`is_not_uppercase`/`is_not_lowercase`/
+  `is_printable_ascii`/`is_snake_case`/
   `is_kebab_case`/`is_camel_case`/`is_pascal_case`/`is_upper_snake_case`/
   `is_upper_kebab_case`/`is_title_case`/`is_sentence_case`/
   `is_integer_string`/`is_decimal_string`/
@@ -1157,6 +1159,11 @@ df:after_last("name", "-")
 df:split_count("name", "-")
 df:count_substring("name", "a")
 df:is_alpha("name")
+df:is_not_alpha("name")
+df:is_not_digit("name")
+df:is_not_alnum("name")
+df:is_not_uppercase("name")
+df:is_not_lowercase("name")
 df:is_digit("name")
 df:is_integer_string("name")
 df:is_decimal_string("name")
