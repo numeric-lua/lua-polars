@@ -1397,6 +1397,20 @@ do
   end
 end
 do
+  local filters = {
+    filter_not_ipv4 = 5,
+    filter_not_url = 5,
+    filter_not_date_string = 5,
+    filter_not_time_string = 5,
+    filter_not_datetime_string = 5,
+  }
+  for method, rows in pairs(filters) do
+    local filtered = row_tools[method](row_tools, "name")
+    check(filtered:shape() == rows, "unexpected " .. method)
+    filtered:close()
+  end
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,
