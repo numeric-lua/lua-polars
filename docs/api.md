@@ -5611,6 +5611,46 @@ Keeps rows with a date-and-time shape.
 local values = df:filter_datetime_string("value")
 ```
 
+### `df:filter_not_integer_string(column) -> DataFrame`
+
+Keeps rows that are not optionally signed integer strings.
+
+```lua
+local values = df:filter_not_integer_string("value")
+```
+
+### `df:filter_not_decimal_string(column) -> DataFrame`
+
+Keeps rows that are not optionally signed decimal strings.
+
+```lua
+local values = df:filter_not_decimal_string("value")
+```
+
+### `df:filter_not_hex_string(column) -> DataFrame`
+
+Keeps rows that are not only hexadecimal digits.
+
+```lua
+local values = df:filter_not_hex_string("value")
+```
+
+### `df:filter_not_uuid(column) -> DataFrame`
+
+Keeps rows without a canonical UUID shape.
+
+```lua
+local values = df:filter_not_uuid("value")
+```
+
+### `df:filter_not_email(column) -> DataFrame`
+
+Keeps rows without a simple email shape.
+
+```lua
+local values = df:filter_not_email("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

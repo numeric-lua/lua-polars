@@ -14102,6 +14102,45 @@ test("URL/network/time filters reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed filter_ipv4 error")
 end)
 
+test("negative string format filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n123\n1.5\nff\n123e4567-e89b-12d3-a456-426614174000\n" ..
+    "ana@x.com\nxyz\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_not_integer_string", rows = 5 },
+    { method = "filter_not_decimal_string", rows = 4 },
+    { method = "filter_not_hex_string", rows = 4 },
+    { method = "filter_not_uuid", rows = 5 },
+    { method = "filter_not_email", rows = 5 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("negative string format filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_integer_string",
+      "filter_not_decimal_string", "filter_not_hex_string",
+      "filter_not_uuid", "filter_not_email" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_not_email("name") end)
+  eq(ok, false, "closed filter_not_email accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_not_email error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

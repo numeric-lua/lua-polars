@@ -181,6 +181,8 @@ end
   `filter_integer_string`/`filter_decimal_string`/`filter_hex_string`/
   `filter_uuid`/`filter_email`/`filter_ipv4`/`filter_url`/
   `filter_date_string`/`filter_time_string`/`filter_datetime_string`/
+  `filter_not_integer_string`/`filter_not_decimal_string`/
+  `filter_not_hex_string`/`filter_not_uuid`/`filter_not_email`/
   `filter_bool`/
   `filter_not_true`/`filter_not_false`/`filter_true_or_null`/
   `filter_false_or_null`/
@@ -930,6 +932,11 @@ df:filter_url("name")
 df:filter_date_string("name")
 df:filter_time_string("name")
 df:filter_datetime_string("name")
+df:filter_not_integer_string("name")
+df:filter_not_decimal_string("name")
+df:filter_not_hex_string("name")
+df:filter_not_uuid("name")
+df:filter_not_email("name")
 df:filter_bool("active", true)
 df:filter_not_true("active")
 df:filter_not_false("active")

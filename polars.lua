@@ -5018,6 +5018,34 @@ function DataFrame:filter_datetime_string(column)
     '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$')
 end
 
+-- Keeps rows that are not optionally signed integer strings.
+function DataFrame:filter_not_integer_string(column)
+  return self:filter_not_regex(column, '^[+-]?[0-9]+$')
+end
+
+-- Keeps rows that are not optionally signed decimal strings.
+function DataFrame:filter_not_decimal_string(column)
+  return self:filter_not_regex(column,
+    '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$')
+end
+
+-- Keeps rows that are not hexadecimal strings.
+function DataFrame:filter_not_hex_string(column)
+  return self:filter_not_regex(column, '^[0-9A-Fa-f]+$')
+end
+
+-- Keeps rows without canonical UUID shape.
+function DataFrame:filter_not_uuid(column)
+  return self:filter_not_regex(column,
+    '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-' ..
+    '[0-9A-Fa-f]{12}$')
+end
+
+-- Keeps rows without simple email shape.
+function DataFrame:filter_not_email(column)
+  return self:filter_not_regex(column, '^[^@ ]+@[^@ ]+[.][^@ ]+$')
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)
