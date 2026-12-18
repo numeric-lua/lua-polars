@@ -220,6 +220,8 @@ end
   `is_not_integer_string`/`is_not_decimal_string`/`is_not_hex_string`/
   `is_not_uuid`/`is_not_email`/`is_not_ipv4`/`is_not_url`/
   `is_not_date_string`/`is_not_time_string`/`is_not_datetime_string`/
+  `is_not_printable_ascii`/`is_not_upper_snake_case`/
+  `is_not_upper_kebab_case`/`is_not_title_case`/`is_not_sentence_case`/
   `is_printable_ascii`/`is_snake_case`/
   `is_kebab_case`/`is_camel_case`/`is_pascal_case`/`is_upper_snake_case`/
   `is_upper_kebab_case`/`is_title_case`/`is_sentence_case`/
@@ -1177,6 +1179,11 @@ df:is_not_url("name")
 df:is_not_date_string("name")
 df:is_not_time_string("name")
 df:is_not_datetime_string("name")
+df:is_not_printable_ascii("name")
+df:is_not_upper_snake_case("name")
+df:is_not_upper_kebab_case("name")
+df:is_not_title_case("name")
+df:is_not_sentence_case("name")
 df:is_digit("name")
 df:is_integer_string("name")
 df:is_decimal_string("name")

@@ -13902,6 +13902,53 @@ test("negative URL/network/time markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_not_url error")
 end)
 
+test("negative naming markers classify string shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nabc_1\nabc-1\nTitle Case\nSentence case\n" ..
+    "UPPER_SNAKE\nbad\tvalue\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_not_printable_ascii",
+      expected = { false, false, false, false, false, true } },
+    { method = "is_not_upper_snake_case",
+      expected = { true, true, true, true, false, true } },
+    { method = "is_not_upper_kebab_case",
+      expected = { true, true, true, true, true, true } },
+    { method = "is_not_title_case",
+      expected = { true, true, false, true, true, true } },
+    { method = "is_not_sentence_case",
+      expected = { true, true, true, false, true, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("negative naming markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_not_printable_ascii",
+      "is_not_upper_snake_case", "is_not_upper_kebab_case",
+      "is_not_title_case", "is_not_sentence_case" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_not_title_case("name") end)
+  eq(ok, false, "closed is_not_title_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed is_not_title_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

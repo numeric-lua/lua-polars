@@ -684,6 +684,18 @@
 - `./scripts/test.sh` passes 549 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative naming/ASCII markers:
+  - `df:is_not_printable_ascii(column [, name])`;
+  - `df:is_not_upper_snake_case(column [, name])` and
+    `df:is_not_upper_kebab_case(column [, name])`;
+  - `df:is_not_title_case(column [, name])` and
+    `df:is_not_sentence_case(column [, name])`;
+- these additions reuse string marker validation, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 551 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

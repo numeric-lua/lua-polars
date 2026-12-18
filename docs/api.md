@@ -6881,6 +6881,47 @@ Appends a Boolean marker true for `Sentence case` words.
 local marker = df:is_sentence_case("value")
 ```
 
+### `df:is_not_printable_ascii(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value has non-printable or non-ASCII
+characters.
+
+```lua
+local marker = df:is_not_printable_ascii("value")
+```
+
+### `df:is_not_upper_snake_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not `UPPER_SNAKE_CASE`.
+
+```lua
+local marker = df:is_not_upper_snake_case("value")
+```
+
+### `df:is_not_upper_kebab_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not `UPPER-KEBAB-CASE`.
+
+```lua
+local marker = df:is_not_upper_kebab_case("value")
+```
+
+### `df:is_not_title_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not `Title Case` words.
+
+```lua
+local marker = df:is_not_title_case("value")
+```
+
+### `df:is_not_sentence_case(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not `Sentence case` words.
+
+```lua
+local marker = df:is_not_sentence_case("value")
+```
+
 ### `df:has_uppercase(column [, name]) -> DataFrame`
 
 Appends a Boolean marker that is true when lowercasing the value changes it,

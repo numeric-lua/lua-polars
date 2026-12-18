@@ -6530,6 +6530,36 @@ function DataFrame:is_sentence_case(column, name)
     "is_sentence_case", name)
 end
 
+-- True when a string column has non-printable or non-ASCII characters.
+function DataFrame:is_not_printable_ascii(column, name)
+  return not_regex_marker(self, column, '^[ -~]+$',
+    "is_not_printable_ascii", name)
+end
+
+-- True when a string column is not UPPER_SNAKE_CASE.
+function DataFrame:is_not_upper_snake_case(column, name)
+  return not_regex_marker(self, column, '^[A-Z][A-Z0-9_]*$',
+    "is_not_upper_snake_case", name)
+end
+
+-- True when a string column is not UPPER-KEBAB-CASE.
+function DataFrame:is_not_upper_kebab_case(column, name)
+  return not_regex_marker(self, column, '^[A-Z][A-Z0-9-]*$',
+    "is_not_upper_kebab_case", name)
+end
+
+-- True when a string column is not Title Case words.
+function DataFrame:is_not_title_case(column, name)
+  return not_regex_marker(self, column, '^[A-Z][a-z]+( [A-Z][a-z]+)*$',
+    "is_not_title_case", name)
+end
+
+-- True when a string column is not Sentence case words.
+function DataFrame:is_not_sentence_case(column, name)
+  return not_regex_marker(self, column, '^[A-Z][a-z]*( [a-z]+)*$',
+    "is_not_sentence_case", name)
+end
+
 -- True when a string column contains at least one uppercase character.
 function DataFrame:has_uppercase(column, name)
   local source = string_marker_column(self, column, "has_uppercase")
