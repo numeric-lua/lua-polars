@@ -707,6 +707,17 @@
 - `./scripts/test.sh` passes 557 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five URL/network/time format filters:
+  - `df:filter_ipv4(column)` and `df:filter_url(column)`;
+  - `df:filter_date_string(column)`;
+  - `df:filter_time_string(column)`;
+  - `df:filter_datetime_string(column)`;
+- these additions reuse string regex filters, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 559 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

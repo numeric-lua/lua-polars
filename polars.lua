@@ -4990,6 +4990,34 @@ function DataFrame:filter_email(column)
   return self:filter_regex(column, '^[^@ ]+@[^@ ]+[.][^@ ]+$')
 end
 
+-- Keeps rows with dotted-quad IPv4 shape.
+function DataFrame:filter_ipv4(column)
+  return self:filter_regex(column,
+    '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}' ..
+    '(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$')
+end
+
+-- Keeps rows with scheme-based URL shape.
+function DataFrame:filter_url(column)
+  return self:filter_regex(column, '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$')
+end
+
+-- Keeps rows with YYYY-MM-DD shape.
+function DataFrame:filter_date_string(column)
+  return self:filter_regex(column, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+end
+
+-- Keeps rows with HH:MM or HH:MM:SS shape.
+function DataFrame:filter_time_string(column)
+  return self:filter_regex(column, '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$')
+end
+
+-- Keeps rows with date-and-time shape.
+function DataFrame:filter_datetime_string(column)
+  return self:filter_regex(column,
+    '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$')
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)

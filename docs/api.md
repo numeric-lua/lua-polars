@@ -5571,6 +5571,46 @@ Keeps rows with a simple email shape.
 local values = df:filter_email("value")
 ```
 
+### `df:filter_ipv4(column) -> DataFrame`
+
+Keeps rows with a dotted-quad IPv4 shape.
+
+```lua
+local values = df:filter_ipv4("value")
+```
+
+### `df:filter_url(column) -> DataFrame`
+
+Keeps rows with a scheme-based URL shape.
+
+```lua
+local values = df:filter_url("value")
+```
+
+### `df:filter_date_string(column) -> DataFrame`
+
+Keeps rows with a `YYYY-MM-DD` shape.
+
+```lua
+local values = df:filter_date_string("value")
+```
+
+### `df:filter_time_string(column) -> DataFrame`
+
+Keeps rows with an `HH:MM` or `HH:MM:SS` shape.
+
+```lua
+local values = df:filter_time_string("value")
+```
+
+### `df:filter_datetime_string(column) -> DataFrame`
+
+Keeps rows with a date-and-time shape.
+
+```lua
+local values = df:filter_datetime_string("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

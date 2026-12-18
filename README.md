@@ -179,7 +179,9 @@ end
   `filter_not_alnum`/`filter_not_snake_case`/`filter_not_kebab_case`/
   `filter_not_camel_case`/`filter_not_pascal_case`/
   `filter_integer_string`/`filter_decimal_string`/`filter_hex_string`/
-  `filter_uuid`/`filter_email`/`filter_bool`/
+  `filter_uuid`/`filter_email`/`filter_ipv4`/`filter_url`/
+  `filter_date_string`/`filter_time_string`/`filter_datetime_string`/
+  `filter_bool`/
   `filter_not_true`/`filter_not_false`/`filter_true_or_null`/
   `filter_false_or_null`/
   `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
@@ -923,6 +925,11 @@ df:filter_decimal_string("name")
 df:filter_hex_string("name")
 df:filter_uuid("name")
 df:filter_email("name")
+df:filter_ipv4("name")
+df:filter_url("name")
+df:filter_date_string("name")
+df:filter_time_string("name")
+df:filter_datetime_string("name")
 df:filter_bool("active", true)
 df:filter_not_true("active")
 df:filter_not_false("active")
