@@ -1329,6 +1329,19 @@ do
     "unexpected has_like")
 end
 do
+  local cases = {
+    has_integer_string = false,
+    has_decimal_string = false,
+    has_hex_string = false,
+    has_uuid = false,
+    has_email = false,
+  }
+  for method, want in pairs(cases) do
+    check(row_tools[method](row_tools, "name") == want,
+      "unexpected " .. method)
+  end
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,

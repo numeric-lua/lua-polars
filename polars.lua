@@ -4380,6 +4380,31 @@ function DataFrame:count_email(column)
     '^[^@ ]+@[^@ ]+[.][^@ ]+$', "count_email")
 end
 
+-- Reports whether any string is an optionally signed integer.
+function DataFrame:has_integer_string(column)
+  return self:count_integer_string(column) > 0
+end
+
+-- Reports whether any string is an optionally signed decimal.
+function DataFrame:has_decimal_string(column)
+  return self:count_decimal_string(column) > 0
+end
+
+-- Reports whether any string contains only hexadecimal digits.
+function DataFrame:has_hex_string(column)
+  return self:count_hex_string(column) > 0
+end
+
+-- Reports whether any string has a canonical UUID shape.
+function DataFrame:has_uuid(column)
+  return self:count_uuid(column) > 0
+end
+
+-- Reports whether any string has a simple email shape.
+function DataFrame:has_email(column)
+  return self:count_email(column) > 0
+end
+
 -- Counts dotted-quad IPv4-shaped strings.
 function DataFrame:count_ipv4(column)
   return count_regex_pattern(self, column,

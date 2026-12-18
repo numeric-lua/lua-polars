@@ -13949,6 +13949,47 @@ test("negative naming markers reject invalid arguments", function()
     "closed is_not_title_case error")
 end)
 
+test("string format presence helpers report matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n123\n1.5\nff\n123e4567-e89b-12d3-a456-426614174000\n" ..
+    "ana@x.com\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_integer_string("s"), true)
+  eq(df:has_decimal_string("s"), true)
+  eq(df:has_hex_string("s"), true)
+  eq(df:has_uuid("s"), true)
+  eq(df:has_email("s"), true)
+  local path2 = new_temp_path(".csv")
+  file = assert(io.open(path2, "w"))
+  file:write("s\nxyz\n")
+  file:close()
+  local plain = polars.read_csv(path2)
+  eq(plain:has_integer_string("s"), false)
+  eq(plain:has_decimal_string("s"), false)
+  eq(plain:has_hex_string("s"), false)
+  eq(plain:has_uuid("s"), false)
+  eq(plain:has_email("s"), false)
+  plain:close()
+  df:close()
+end)
+
+test("string format presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_integer_string", "has_decimal_string",
+      "has_hex_string", "has_uuid", "has_email" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_email("name") end)
+  eq(ok, false, "closed has_email accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_email error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

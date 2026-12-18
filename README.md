@@ -149,7 +149,8 @@ end
   `count_not_contains`/`count_not_starts_with`/`count_not_ends_with`/
   `count_not_regex`/`count_not_like`/`count_not_alpha`/
   `count_not_uppercase`/`count_not_lowercase`/`count_not_has_uppercase`/
-  `count_not_has_digit`/`count_alpha`/
+  `count_not_has_digit`/`has_integer_string`/`has_decimal_string`/
+  `has_hex_string`/`has_uuid`/`has_email`/`count_alpha`/
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
   `count_has_lowercase`/`count_has_digit`/`count_integer_string`/
   `count_decimal_string`/`count_hex_string`/`count_uuid`/`count_email`/
@@ -817,6 +818,11 @@ df:count_not_uppercase("name")
 df:count_not_lowercase("name")
 df:count_not_has_uppercase("name")
 df:count_not_has_digit("name")
+df:has_integer_string("name")
+df:has_decimal_string("name")
+df:has_hex_string("name")
+df:has_uuid("name")
+df:has_email("name")
 df:count_ends_with("name", "a")
 df:count_regex("name", "^a")
 df:count_alpha("name")
