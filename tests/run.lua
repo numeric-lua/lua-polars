@@ -13856,6 +13856,52 @@ test("negative format markers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed is_not_uuid error")
 end)
 
+test("negative URL/network/time markers classify shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n127.0.0.1\nhttps://x.y\n2024-01-02\n12:30\n" ..
+    "2024-01-02 12:30\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_not_ipv4",
+      expected = { false, true, true, true, true, true } },
+    { method = "is_not_url",
+      expected = { true, false, true, true, true, true } },
+    { method = "is_not_date_string",
+      expected = { true, true, false, true, true, true } },
+    { method = "is_not_time_string",
+      expected = { true, true, true, false, true, true } },
+    { method = "is_not_datetime_string",
+      expected = { true, true, true, true, false, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("negative URL/network/time markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_not_ipv4", "is_not_url",
+      "is_not_date_string", "is_not_time_string",
+      "is_not_datetime_string" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_not_url("name") end)
+  eq(ok, false, "closed is_not_url accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_not_url error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

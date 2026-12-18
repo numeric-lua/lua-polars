@@ -673,6 +673,17 @@
 - `./scripts/test.sh` passes 547 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative URL/network/time markers:
+  - `df:is_not_ipv4(column [, name])` and `df:is_not_url(column [, name])`;
+  - `df:is_not_date_string(column [, name])`;
+  - `df:is_not_time_string(column [, name])`;
+  - `df:is_not_datetime_string(column [, name])`;
+- these additions reuse string marker validation, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 549 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

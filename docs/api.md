@@ -6733,6 +6733,51 @@ validity are not checked.
 local stamps = df:is_datetime_string("value")
 ```
 
+### `df:is_not_ipv4(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a dotted-quad IPv4
+shape.
+
+```lua
+local marker = df:is_not_ipv4("value")
+```
+
+### `df:is_not_url(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a scheme-based URL
+shape.
+
+```lua
+local marker = df:is_not_url("value")
+```
+
+### `df:is_not_date_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a `YYYY-MM-DD`
+shape.
+
+```lua
+local marker = df:is_not_date_string("value")
+```
+
+### `df:is_not_time_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have an `HH:MM` or
+`HH:MM:SS` shape.
+
+```lua
+local marker = df:is_not_time_string("value")
+```
+
+### `df:is_not_datetime_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a date-and-time
+shape.
+
+```lua
+local marker = df:is_not_datetime_string("value")
+```
+
 Non-string or unknown columns, colliding marker names, and closed frames are
 errors.
 

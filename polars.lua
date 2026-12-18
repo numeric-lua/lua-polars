@@ -6380,6 +6380,38 @@ function DataFrame:is_datetime_string(column, name)
     "is_datetime_string", name)
 end
 
+-- True when a string column does not have a dotted-quad IPv4 shape.
+function DataFrame:is_not_ipv4(column, name)
+  return not_regex_marker(self, column,
+    '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])[.]){3}' ..
+    '(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', "is_not_ipv4", name)
+end
+
+-- True when a string column does not have a scheme-based URL shape.
+function DataFrame:is_not_url(column, name)
+  return not_regex_marker(self, column, '^[A-Za-z][A-Za-z0-9+.-]*://[^ ]+$',
+    "is_not_url", name)
+end
+
+-- True when a string column does not have a YYYY-MM-DD shape.
+function DataFrame:is_not_date_string(column, name)
+  return not_regex_marker(self, column, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+    "is_not_date_string", name)
+end
+
+-- True when a string column does not have an HH:MM or HH:MM:SS shape.
+function DataFrame:is_not_time_string(column, name)
+  return not_regex_marker(self, column, '^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$',
+    "is_not_time_string", name)
+end
+
+-- True when a string column does not have a date and time shape.
+function DataFrame:is_not_datetime_string(column, name)
+  return not_regex_marker(self, column,
+    '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$',
+    "is_not_datetime_string", name)
+end
+
 -- True when a string column is uppercase and contains a cased character.
 function DataFrame:is_uppercase(column, name)
   local source = string_marker_column(self, column, "is_uppercase")
