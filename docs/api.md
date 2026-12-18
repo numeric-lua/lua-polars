@@ -4959,46 +4959,6 @@ Counts simple `local@domain.tld` shaped strings.
 local emails = df:count_email("value")
 ```
 
-### `df:has_integer_string(column) -> boolean`
-
-Reports whether any string is an optionally signed integer.
-
-```lua
-local present = df:has_integer_string("value")
-```
-
-### `df:has_decimal_string(column) -> boolean`
-
-Reports whether any string is an optionally signed decimal.
-
-```lua
-local present = df:has_decimal_string("value")
-```
-
-### `df:has_hex_string(column) -> boolean`
-
-Reports whether any string contains only hexadecimal digits.
-
-```lua
-local present = df:has_hex_string("value")
-```
-
-### `df:has_uuid(column) -> boolean`
-
-Reports whether any string has a canonical UUID shape.
-
-```lua
-local present = df:has_uuid("value")
-```
-
-### `df:has_email(column) -> boolean`
-
-Reports whether any string has a simple email shape.
-
-```lua
-local present = df:has_email("value")
-```
-
 ### `df:count_ipv4(column) -> integer`
 
 Counts dotted-quad IPv4-shaped strings with octets in `0..255`.
@@ -5569,6 +5529,46 @@ Keeps rows that are not `PascalCase`.
 
 ```lua
 local marked = df:filter_not_pascal_case("name")
+```
+
+### `df:filter_integer_string(column) -> DataFrame`
+
+Keeps rows that are optionally signed integer strings.
+
+```lua
+local values = df:filter_integer_string("value")
+```
+
+### `df:filter_decimal_string(column) -> DataFrame`
+
+Keeps rows that are optionally signed decimal strings.
+
+```lua
+local values = df:filter_decimal_string("value")
+```
+
+### `df:filter_hex_string(column) -> DataFrame`
+
+Keeps rows containing only hexadecimal digits.
+
+```lua
+local values = df:filter_hex_string("value")
+```
+
+### `df:filter_uuid(column) -> DataFrame`
+
+Keeps rows with a canonical UUID shape.
+
+```lua
+local values = df:filter_uuid("value")
+```
+
+### `df:filter_email(column) -> DataFrame`
+
+Keeps rows with a simple email shape.
+
+```lua
+local values = df:filter_email("value")
 ```
 
 Non-string or unknown columns and closed frames are errors.

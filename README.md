@@ -149,8 +149,7 @@ end
   `count_not_contains`/`count_not_starts_with`/`count_not_ends_with`/
   `count_not_regex`/`count_not_like`/`count_not_alpha`/
   `count_not_uppercase`/`count_not_lowercase`/`count_not_has_uppercase`/
-  `count_not_has_digit`/`has_integer_string`/`has_decimal_string`/
-  `has_hex_string`/`has_uuid`/`has_email`/`count_alpha`/
+  `count_not_has_digit`/`count_alpha`/
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
   `count_has_lowercase`/`count_has_digit`/`count_integer_string`/
   `count_decimal_string`/`count_hex_string`/`count_uuid`/`count_email`/
@@ -178,7 +177,9 @@ end
   `filter_lowercase`/`filter_not_alpha`/`filter_not_digit`/
   `filter_not_ascii`/`filter_not_uppercase`/`filter_not_lowercase`/
   `filter_not_alnum`/`filter_not_snake_case`/`filter_not_kebab_case`/
-  `filter_not_camel_case`/`filter_not_pascal_case`/`filter_bool`/
+  `filter_not_camel_case`/`filter_not_pascal_case`/
+  `filter_integer_string`/`filter_decimal_string`/`filter_hex_string`/
+  `filter_uuid`/`filter_email`/`filter_bool`/
   `filter_not_true`/`filter_not_false`/`filter_true_or_null`/
   `filter_false_or_null`/
   `filter_alnum`/`filter_snake_case`/`filter_kebab_case`/
@@ -818,11 +819,6 @@ df:count_not_uppercase("name")
 df:count_not_lowercase("name")
 df:count_not_has_uppercase("name")
 df:count_not_has_digit("name")
-df:has_integer_string("name")
-df:has_decimal_string("name")
-df:has_hex_string("name")
-df:has_uuid("name")
-df:has_email("name")
 df:count_ends_with("name", "a")
 df:count_regex("name", "^a")
 df:count_alpha("name")
@@ -922,6 +918,11 @@ df:filter_not_snake_case("name")
 df:filter_not_kebab_case("name")
 df:filter_not_camel_case("name")
 df:filter_not_pascal_case("name")
+df:filter_integer_string("name")
+df:filter_decimal_string("name")
+df:filter_hex_string("name")
+df:filter_uuid("name")
+df:filter_email("name")
 df:filter_bool("active", true)
 df:filter_not_true("active")
 df:filter_not_false("active")

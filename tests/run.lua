@@ -13990,6 +13990,85 @@ test("string format presence helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_email error")
 end)
 
+test("URL/network/time presence helpers report matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n127.0.0.1\nhttps://x.y\n2024-01-02\n12:30\n" ..
+    "2024-01-02 12:30\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:has_ipv4("s"), true)
+  eq(df:has_url("s"), true)
+  eq(df:has_date_string("s"), true)
+  eq(df:has_time_string("s"), true)
+  eq(df:has_datetime_string("s"), true)
+  local path2 = new_temp_path(".csv")
+  file = assert(io.open(path2, "w"))
+  file:write("s\nxyz\n")
+  file:close()
+  local plain = polars.read_csv(path2)
+  eq(plain:has_ipv4("s"), false)
+  eq(plain:has_url("s"), false)
+  eq(plain:has_date_string("s"), false)
+  eq(plain:has_time_string("s"), false)
+  eq(plain:has_datetime_string("s"), false)
+  plain:close()
+  df:close()
+end)
+
+test("URL/network/time presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_ipv4", "has_url", "has_date_string",
+      "has_time_string", "has_datetime_string" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_url("name") end)
+  eq(ok, false, "closed has_url accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_url error")
+end)
+
+test("string format filters keep matching rows", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n123\n1.5\nff\n123e4567-e89b-12d3-a456-426614174000\n" ..
+    "ana@x.com\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_integer_string", rows = 1 },
+    { method = "filter_decimal_string", rows = 2 },
+    { method = "filter_hex_string", rows = 3 },
+    { method = "filter_uuid", rows = 1 },
+    { method = "filter_email", rows = 1 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("string format filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_integer_string",
+      "filter_decimal_string", "filter_hex_string", "filter_uuid",
+      "filter_email" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_email("name") end)
+  eq(ok, false, "closed filter_email accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed filter_email error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

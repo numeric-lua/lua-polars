@@ -696,15 +696,15 @@
 - `./scripts/test.sh` passes 551 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
-- five string format presence additions:
-  - `df:has_integer_string(column)` and
-    `df:has_decimal_string(column)`;
-  - `df:has_hex_string(column)`;
-  - `df:has_uuid(column)` and `df:has_email(column)`;
-- these additions reuse existing string format counts, add no C ABI symbols,
-  and preserve every earlier default;
+- five string format filter additions:
+  - `df:filter_integer_string(column)` and
+    `df:filter_decimal_string(column)`;
+  - `df:filter_hex_string(column)`;
+  - `df:filter_uuid(column)` and `df:filter_email(column)`;
+- these additions reuse string regex filters, add no C ABI symbols, and
+  preserve every earlier default;
 - validation covers non-string columns and closed frames;
-- `./scripts/test.sh` passes 553 tests; `./scripts/smoke.sh` and
+- `./scripts/test.sh` passes 557 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
 

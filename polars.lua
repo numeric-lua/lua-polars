@@ -4380,31 +4380,6 @@ function DataFrame:count_email(column)
     '^[^@ ]+@[^@ ]+[.][^@ ]+$', "count_email")
 end
 
--- Reports whether any string is an optionally signed integer.
-function DataFrame:has_integer_string(column)
-  return self:count_integer_string(column) > 0
-end
-
--- Reports whether any string is an optionally signed decimal.
-function DataFrame:has_decimal_string(column)
-  return self:count_decimal_string(column) > 0
-end
-
--- Reports whether any string contains only hexadecimal digits.
-function DataFrame:has_hex_string(column)
-  return self:count_hex_string(column) > 0
-end
-
--- Reports whether any string has a canonical UUID shape.
-function DataFrame:has_uuid(column)
-  return self:count_uuid(column) > 0
-end
-
--- Reports whether any string has a simple email shape.
-function DataFrame:has_email(column)
-  return self:count_email(column) > 0
-end
-
 -- Counts dotted-quad IPv4-shaped strings.
 function DataFrame:count_ipv4(column)
   return count_regex_pattern(self, column,
@@ -4986,6 +4961,33 @@ end
 -- Keeps rows that are not PascalCase.
 function DataFrame:filter_not_pascal_case(column)
   return self:filter_not_regex(column, '^[A-Z][A-Za-z0-9]*$')
+end
+
+-- Keeps rows that are optionally signed integer strings.
+function DataFrame:filter_integer_string(column)
+  return self:filter_regex(column, '^[+-]?[0-9]+$')
+end
+
+-- Keeps rows that are optionally signed decimal strings.
+function DataFrame:filter_decimal_string(column)
+  return self:filter_regex(column, '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$')
+end
+
+-- Keeps rows that are hexadecimal strings.
+function DataFrame:filter_hex_string(column)
+  return self:filter_regex(column, '^[0-9A-Fa-f]+$')
+end
+
+-- Keeps rows with canonical UUID shape.
+function DataFrame:filter_uuid(column)
+  return self:filter_regex(column,
+    '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-' ..
+    '[0-9A-Fa-f]{12}$')
+end
+
+-- Keeps rows with simple email shape.
+function DataFrame:filter_email(column)
+  return self:filter_regex(column, '^[^@ ]+@[^@ ]+[.][^@ ]+$')
 end
 
 local function filter_column_comparison(self, left, right, operator, label)
