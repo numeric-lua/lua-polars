@@ -217,6 +217,8 @@ end
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`is_alnum`/`is_not_alpha`/`is_not_digit`/
   `is_not_alnum`/`is_not_uppercase`/`is_not_lowercase`/
+  `is_not_integer_string`/`is_not_decimal_string`/`is_not_hex_string`/
+  `is_not_uuid`/`is_not_email`/
   `is_printable_ascii`/`is_snake_case`/
   `is_kebab_case`/`is_camel_case`/`is_pascal_case`/`is_upper_snake_case`/
   `is_upper_kebab_case`/`is_title_case`/`is_sentence_case`/
@@ -1164,6 +1166,11 @@ df:is_not_digit("name")
 df:is_not_alnum("name")
 df:is_not_uppercase("name")
 df:is_not_lowercase("name")
+df:is_not_integer_string("name")
+df:is_not_decimal_string("name")
+df:is_not_hex_string("name")
+df:is_not_uuid("name")
+df:is_not_email("name")
 df:is_digit("name")
 df:is_integer_string("name")
 df:is_decimal_string("name")

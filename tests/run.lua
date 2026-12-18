@@ -13811,6 +13811,51 @@ test("complementary class markers reject invalid arguments", function()
     "closed is_not_alnum error")
 end)
 
+test("negative format markers classify string shapes", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\n123\n1.5\nff\nana@x.com\nabc\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "is_not_integer_string",
+      expected = { false, true, true, true, true } },
+    { method = "is_not_decimal_string",
+      expected = { false, false, true, true, true } },
+    { method = "is_not_hex_string",
+      expected = { false, true, false, true, false } },
+    { method = "is_not_uuid",
+      expected = { true, true, true, true, true } },
+    { method = "is_not_email",
+      expected = { true, true, true, false, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "s")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("negative format markers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_not_integer_string",
+      "is_not_decimal_string", "is_not_hex_string", "is_not_uuid",
+      "is_not_email" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:is_not_uuid("name") end)
+  eq(ok, false, "closed is_not_uuid accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed is_not_uuid error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

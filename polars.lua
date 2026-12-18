@@ -6281,6 +6281,13 @@ local function regex_marker(self, column, pattern, label, name)
     label)
 end
 
+local function not_regex_marker(self, column, pattern, label, name)
+  local source = string_marker_column(self, column, label)
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '" .. pattern ..
+    "')", label)
+end
+
 -- True when a string column is an optionally signed integer.
 function DataFrame:is_integer_string(column, name)
   return regex_marker(self, column, '^[+-]?[0-9]+$', "is_integer_string", name)
@@ -6308,6 +6315,37 @@ end
 function DataFrame:is_email(column, name)
   return regex_marker(self, column,
     '^[^@ ]+@[^@ ]+[.][^@ ]+$', "is_email", name)
+end
+
+-- True when a string column is not an optionally signed integer.
+function DataFrame:is_not_integer_string(column, name)
+  return not_regex_marker(self, column, '^[+-]?[0-9]+$',
+    "is_not_integer_string", name)
+end
+
+-- True when a string column is not an optionally signed decimal.
+function DataFrame:is_not_decimal_string(column, name)
+  return not_regex_marker(self, column,
+    '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$', "is_not_decimal_string", name)
+end
+
+-- True when a string column is not only hexadecimal digits.
+function DataFrame:is_not_hex_string(column, name)
+  return not_regex_marker(self, column, '^[0-9A-Fa-f]+$',
+    "is_not_hex_string", name)
+end
+
+-- True when a string column does not have a canonical UUID shape.
+function DataFrame:is_not_uuid(column, name)
+  return not_regex_marker(self, column,
+    '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-' ..
+    '[0-9A-Fa-f]{12}$', "is_not_uuid", name)
+end
+
+-- True when a string column does not have a simple email shape.
+function DataFrame:is_not_email(column, name)
+  return not_regex_marker(self, column, '^[^@ ]+@[^@ ]+[.][^@ ]+$',
+    "is_not_email", name)
 end
 
 -- True when a string column has a dotted-quad IPv4 shape.

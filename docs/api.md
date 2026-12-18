@@ -6639,6 +6639,50 @@ validation.
 local emails = df:is_email("value")
 ```
 
+### `df:is_not_integer_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not an optionally signed
+integer string.
+
+```lua
+local marker = df:is_not_integer_string("value")
+```
+
+### `df:is_not_decimal_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not an optionally signed
+decimal string.
+
+```lua
+local marker = df:is_not_decimal_string("value")
+```
+
+### `df:is_not_hex_string(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value is not only hexadecimal digits.
+
+```lua
+local marker = df:is_not_hex_string("value")
+```
+
+### `df:is_not_uuid(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a canonical UUID
+shape.
+
+```lua
+local marker = df:is_not_uuid("value")
+```
+
+### `df:is_not_email(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the value does not have a simple email
+shape.
+
+```lua
+local marker = df:is_not_email("value")
+```
+
 Non-string or unknown columns, colliding marker names, and closed frames are
 errors.
 

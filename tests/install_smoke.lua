@@ -1367,6 +1367,20 @@ do
   end
 end
 do
+  local cases = {
+    is_not_integer_string = true,
+    is_not_decimal_string = true,
+    is_not_hex_string = true,
+    is_not_uuid = true,
+    is_not_email = true,
+  }
+  for method, want in pairs(cases) do
+    local marked = row_tools[method](row_tools, "name")
+    check(marked:to_table()[1][method] == want, "unexpected " .. method)
+    marked:close()
+  end
+end
+do
   check(row_tools:count_uppercase("name") == 0,
     "unexpected count_uppercase")
   check(row_tools:count_lowercase("name") == 5,

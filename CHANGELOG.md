@@ -661,6 +661,18 @@
 - `./scripts/test.sh` passes 545 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative format markers:
+  - `df:is_not_integer_string(column [, name])`;
+  - `df:is_not_decimal_string(column [, name])`;
+  - `df:is_not_hex_string(column [, name])`;
+  - `df:is_not_uuid(column [, name])`;
+  - `df:is_not_email(column [, name])`;
+- these additions reuse string marker validation, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 547 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
