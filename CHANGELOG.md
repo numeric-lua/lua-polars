@@ -740,6 +740,18 @@
 - `./scripts/test.sh` passes 563 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative naming/ASCII filters:
+  - `df:filter_not_printable_ascii(column)`;
+  - `df:filter_not_upper_snake_case(column)` and
+    `df:filter_not_upper_kebab_case(column)`;
+  - `df:filter_not_title_case(column)` and
+    `df:filter_not_sentence_case(column)`;
+- these additions reuse string negative regex filters, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 565 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

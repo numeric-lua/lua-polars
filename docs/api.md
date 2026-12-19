@@ -5691,6 +5691,46 @@ Keeps rows without a date-and-time shape.
 local values = df:filter_not_datetime_string("value")
 ```
 
+### `df:filter_not_printable_ascii(column) -> DataFrame`
+
+Keeps rows containing non-printable or non-ASCII characters.
+
+```lua
+local values = df:filter_not_printable_ascii("value")
+```
+
+### `df:filter_not_upper_snake_case(column) -> DataFrame`
+
+Keeps rows that are not `UPPER_SNAKE_CASE`.
+
+```lua
+local values = df:filter_not_upper_snake_case("value")
+```
+
+### `df:filter_not_upper_kebab_case(column) -> DataFrame`
+
+Keeps rows that are not `UPPER-KEBAB-CASE`.
+
+```lua
+local values = df:filter_not_upper_kebab_case("value")
+```
+
+### `df:filter_not_title_case(column) -> DataFrame`
+
+Keeps rows that are not `Title Case` words.
+
+```lua
+local values = df:filter_not_title_case("value")
+```
+
+### `df:filter_not_sentence_case(column) -> DataFrame`
+
+Keeps rows that are not `Sentence case` words.
+
+```lua
+local values = df:filter_not_sentence_case("value")
+```
+
 Non-string or unknown columns and closed frames are errors.
 
 ### `df:filter_positive(column) -> DataFrame`

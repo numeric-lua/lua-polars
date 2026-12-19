@@ -5074,6 +5074,31 @@ function DataFrame:filter_not_datetime_string(column)
     '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?$')
 end
 
+-- Keeps rows that are not UPPER_SNAKE_CASE.
+function DataFrame:filter_not_upper_snake_case(column)
+  return self:filter_not_regex(column, '^[A-Z][A-Z0-9_]*$')
+end
+
+-- Keeps rows that are not UPPER-KEBAB-CASE.
+function DataFrame:filter_not_upper_kebab_case(column)
+  return self:filter_not_regex(column, '^[A-Z][A-Z0-9-]*$')
+end
+
+-- Keeps rows that are not Title Case words.
+function DataFrame:filter_not_title_case(column)
+  return self:filter_not_regex(column, '^[A-Z][a-z]+( [A-Z][a-z]+)*$')
+end
+
+-- Keeps rows that are not Sentence case words.
+function DataFrame:filter_not_sentence_case(column)
+  return self:filter_not_regex(column, '^[A-Z][a-z]*( [a-z]+)*$')
+end
+
+-- Keeps rows containing non-printable or non-ASCII characters.
+function DataFrame:filter_not_printable_ascii(column)
+  return self:filter_not_regex(column, '^[ -~]+$')
+end
+
 local function filter_column_comparison(self, left, right, operator, label)
   if type(left) ~= "string" or left == "" then
     error(label .. " left column must be a non-empty string", 2)
