@@ -5474,6 +5474,55 @@ function DataFrame:filter_ends_with_any(column, values)
   end, "filter_ends_with_any", false)
 end
 
+-- Keeps rows starting with none of the listed prefixes.
+function DataFrame:filter_not_starts_with_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_not_starts_with_any", true)
+end
+
+-- Keeps rows ending with none of the listed suffixes.
+function DataFrame:filter_not_ends_with_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_not_ends_with_any", true)
+end
+
+-- Keeps rows matching none of the listed SQL LIKE patterns.
+function DataFrame:filter_not_like_any(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return quoted .. " LIKE " .. literal
+  end, "filter_not_like_any", true)
+end
+
+local function filter_all_contains(self, column, values, negate, label)
+  local source = string_marker_column(self, column, label)
+  local list = nonempty_string_list(values, label)
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    local literal = sql_scalar_literal(value, label .. " value")
+    parts[index] = "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+  end
+  local condition = "(" .. table.concat(parts, " AND ") .. ")"
+  if negate then
+    condition = "NOT " .. condition
+  end
+  return self:sql("SELECT * FROM df WHERE " .. condition)
+end
+
+-- Keeps rows containing every listed literal.
+function DataFrame:filter_contains_all(column, values)
+  return filter_all_contains(self, column, values, false,
+    "filter_contains_all")
+end
+
+-- Keeps rows that do not contain every listed literal.
+function DataFrame:filter_not_contains_all(column, values)
+  return filter_all_contains(self, column, values, true,
+    "filter_not_contains_all")
+end
+
 -- Keeps rows matching any listed SQL LIKE pattern.
 function DataFrame:filter_like_any(column, values)
   return filter_any_string(self, column, values, function(quoted, literal)

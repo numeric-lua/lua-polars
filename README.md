@@ -195,7 +195,10 @@ end
   `filter_upper_snake_case`/`filter_upper_kebab_case`/`filter_title_case`/
   `filter_sentence_case`/
   `filter_contains_any`/`filter_not_contains_any`/
-  `filter_starts_with_any`/`filter_ends_with_any`/`filter_like_any`/
+  `filter_contains_all`/`filter_not_contains_all`/
+  `filter_starts_with_any`/`filter_not_starts_with_any`/
+  `filter_ends_with_any`/`filter_not_ends_with_any`/
+  `filter_like_any`/`filter_not_like_any`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
   `filter_even`/`filter_odd`/`filter_not_positive`/`filter_not_negative`/
   `filter_not_zero`/`filter_not_even`/`filter_not_odd`/`filter_eq_column`/
@@ -978,9 +981,14 @@ df:filter_not_even("score")
 df:filter_not_odd("score")
 df:filter_contains_any("name", { "an", "io" })
 df:filter_not_contains_any("name", { "zz" })
+df:filter_contains_all("name", { "a", "i" })
+df:filter_not_contains_all("name", { "a", "i" })
 df:filter_starts_with_any("name", { "a", "e" })
+df:filter_not_starts_with_any("name", { "a", "b" })
 df:filter_ends_with_any("name", { "a", "o" })
+df:filter_not_ends_with_any("name", { "a" })
 df:filter_like_any("name", { "a%", "c%" })
+df:filter_not_like_any("name", { "a%", "b%" })
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
 df:filter_less_column("score", "bonus")

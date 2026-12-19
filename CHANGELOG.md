@@ -752,6 +752,18 @@
 - `./scripts/test.sh` passes 565 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string all/none filter additions:
+  - `df:filter_not_starts_with_any(column, values)`;
+  - `df:filter_not_ends_with_any(column, values)`;
+  - `df:filter_not_like_any(column, values)`;
+  - `df:filter_contains_all(column, values)` and
+    `df:filter_not_contains_all(column, values)`;
+- these additions reuse non-empty string-list validation, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty value lists, and closed frames;
+- `./scripts/test.sh` passes 567 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

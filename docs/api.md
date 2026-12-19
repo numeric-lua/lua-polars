@@ -5304,12 +5304,36 @@ Keeps rows containing none of the listed literals.
 local marked = df:filter_not_contains_any("name", { "zz" })
 ```
 
+### `df:filter_contains_all(column, values) -> DataFrame`
+
+Keeps rows containing every listed literal.
+
+```lua
+local marked = df:filter_contains_all("name", { "a", "i" })
+```
+
+### `df:filter_not_contains_all(column, values) -> DataFrame`
+
+Keeps rows that do not contain every listed literal.
+
+```lua
+local marked = df:filter_not_contains_all("name", { "a", "i" })
+```
+
 ### `df:filter_starts_with_any(column, values) -> DataFrame`
 
 Keeps rows starting with any listed prefix.
 
 ```lua
 local marked = df:filter_starts_with_any("name", { "a", "e" })
+```
+
+### `df:filter_not_starts_with_any(column, values) -> DataFrame`
+
+Keeps rows starting with none of the listed prefixes.
+
+```lua
+local marked = df:filter_not_starts_with_any("name", { "a", "b" })
 ```
 
 ### `df:filter_ends_with_any(column, values) -> DataFrame`
@@ -5320,12 +5344,28 @@ Keeps rows ending with any listed suffix.
 local marked = df:filter_ends_with_any("name", { "a", "o" })
 ```
 
+### `df:filter_not_ends_with_any(column, values) -> DataFrame`
+
+Keeps rows ending with none of the listed suffixes.
+
+```lua
+local marked = df:filter_not_ends_with_any("name", { "a" })
+```
+
 ### `df:filter_like_any(column, patterns) -> DataFrame`
 
 Keeps rows matching any listed SQL `LIKE` pattern.
 
 ```lua
 local marked = df:filter_like_any("name", { "a%", "c%" })
+```
+
+### `df:filter_not_like_any(column, patterns) -> DataFrame`
+
+Keeps rows matching none of the listed SQL `LIKE` patterns.
+
+```lua
+local marked = df:filter_not_like_any("name", { "a%", "b%" })
 ```
 
 Non-string or unknown columns, empty/non-contiguous lists, empty or non-string

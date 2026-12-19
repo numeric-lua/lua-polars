@@ -14214,6 +14214,49 @@ test("negative naming and ASCII filters reject invalid arguments", function()
     "closed filter_not_title_case error")
 end)
 
+test("string any/all filters keep matching rows", function()
+  local df = polars.read_csv(fixture)
+  local not_start = df:filter_not_starts_with_any("name", { "a", "b" })
+  eq(not_start:shape(), 3)
+  not_start:close()
+  local not_end = df:filter_not_ends_with_any("name", { "a" })
+  eq(not_end:shape(), 1)
+  not_end:close()
+  local not_like = df:filter_not_like_any("name", { "a%", "b%" })
+  eq(not_like:shape(), 3)
+  not_like:close()
+  local all = df:filter_contains_all("name", { "a", "i" })
+  eq(all:shape(), 2)
+  all:close()
+  local not_all = df:filter_not_contains_all("name", { "a", "i" })
+  eq(not_all:shape(), 3)
+  not_all:close()
+  df:close()
+end)
+
+test("string any/all filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_starts_with_any",
+      "filter_not_ends_with_any", "filter_not_like_any",
+      "filter_contains_all", "filter_not_contains_all" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "a" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty list", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:filter_contains_all("name", { "a" })
+  end)
+  eq(ok, false, "closed filter_contains_all accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_contains_all error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

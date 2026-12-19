@@ -1425,6 +1425,24 @@ do
   end
 end
 do
+  local not_start = row_tools:filter_not_starts_with_any("name",
+    { "a", "b" })
+  check(not_start:shape() == 3, "unexpected filter_not_starts_with_any")
+  not_start:close()
+  local not_end = row_tools:filter_not_ends_with_any("name", { "a" })
+  check(not_end:shape() == 1, "unexpected filter_not_ends_with_any")
+  not_end:close()
+  local not_like = row_tools:filter_not_like_any("name", { "a%", "b%" })
+  check(not_like:shape() == 3, "unexpected filter_not_like_any")
+  not_like:close()
+  local all = row_tools:filter_contains_all("name", { "a", "i" })
+  check(all:shape() == 2, "unexpected filter_contains_all")
+  all:close()
+  local not_all = row_tools:filter_not_contains_all("name", { "a", "i" })
+  check(not_all:shape() == 3, "unexpected filter_not_contains_all")
+  not_all:close()
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,
