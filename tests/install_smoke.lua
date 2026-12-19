@@ -1460,6 +1460,18 @@ do
   ends:close()
 end
 do
+  check(row_tools:count_eq_ignore_case("name", "ANA") == 1,
+    "unexpected count_eq_ignore_case")
+  check(row_tools:count_ne_ignore_case("name", "ANA") == 4,
+    "unexpected count_ne_ignore_case")
+  check(row_tools:count_contains_ignore_case("name", "A") == 5,
+    "unexpected count_contains_ignore_case")
+  check(row_tools:count_starts_with_ignore_case("name", "A") == 1,
+    "unexpected count_starts_with_ignore_case")
+  check(row_tools:count_ends_with_ignore_case("name", "A") == 4,
+    "unexpected count_ends_with_ignore_case")
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,

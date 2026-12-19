@@ -147,7 +147,10 @@ end
   `count_starts_with`/`count_ends_with`/`count_regex`/`has_contains`/
   `has_starts_with`/`has_ends_with`/`has_regex_match`/`has_like`/
   `count_not_contains`/`count_not_starts_with`/`count_not_ends_with`/
-  `count_not_regex`/`count_not_like`/`count_not_alpha`/
+  `count_not_regex`/`count_not_like`/`count_eq_ignore_case`/
+  `count_ne_ignore_case`/`count_contains_ignore_case`/
+  `count_starts_with_ignore_case`/`count_ends_with_ignore_case`/
+  `count_not_alpha`/
   `count_not_uppercase`/`count_not_lowercase`/`count_not_has_uppercase`/
   `count_not_has_digit`/`count_alpha`/
   `count_uppercase`/`count_lowercase`/`count_has_uppercase`/
@@ -828,6 +831,11 @@ df:count_not_starts_with("name", "a")
 df:count_not_ends_with("name", "a")
 df:count_not_regex("name", "^a")
 df:count_not_like("name", "a%")
+df:count_eq_ignore_case("name", "ANA")
+df:count_ne_ignore_case("name", "ANA")
+df:count_contains_ignore_case("name", "A")
+df:count_starts_with_ignore_case("name", "A")
+df:count_ends_with_ignore_case("name", "A")
 df:count_not_alpha("name")
 df:count_not_uppercase("name")
 df:count_not_lowercase("name")

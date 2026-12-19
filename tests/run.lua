@@ -14306,6 +14306,45 @@ test("case-insensitive string filters reject invalid arguments", function()
     "closed filter_eq_ignore_case error")
 end)
 
+test("case-insensitive string counts classify values", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_eq_ignore_case("name", "ANA"), 1)
+  eq(df:count_ne_ignore_case("name", "ANA"), 4)
+  eq(df:count_contains_ignore_case("name", "A"), 5)
+  eq(df:count_starts_with_ignore_case("name", "A"), 1)
+  eq(df:count_ends_with_ignore_case("name", "A"), 4)
+  eq(df:count_eq_ignore_case("name", "ZZZ"), 0)
+  df:close()
+end)
+
+test("case-insensitive string counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_eq_ignore_case",
+      "count_ne_ignore_case", "count_contains_ignore_case",
+      "count_starts_with_ignore_case", "count_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "count_contains_ignore_case",
+      "count_starts_with_ignore_case", "count_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:count_eq_ignore_case("name", 1) end)
+  eq(ok, false, "count_eq_ignore_case accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "count_eq_ignore_case value error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:count_eq_ignore_case("name", "ana") end)
+  eq(ok, false, "closed count_eq_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_eq_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

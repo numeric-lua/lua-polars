@@ -777,6 +777,19 @@
 - `./scripts/test.sh` passes 569 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five case-insensitive string counts:
+  - `df:count_eq_ignore_case(column, value)` and
+    `df:count_ne_ignore_case(column, value)`;
+  - `df:count_contains_ignore_case(column, needle)`;
+  - `df:count_starts_with_ignore_case(column, prefix)` and
+    `df:count_ends_with_ignore_case(column, suffix)`;
+- these additions reuse string condition counting and SQL case folding, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty literals, non-string values, and
+  closed frames;
+- `./scripts/test.sh` passes 571 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
