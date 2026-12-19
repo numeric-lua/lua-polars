@@ -14467,6 +14467,40 @@ test("case-insensitive string presence helpers reject invalid arguments", functi
     "closed has_eq_ignore_case error")
 end)
 
+test("case-insensitive negative string counts reported", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_not_contains_ignore_case("name", "A"), 0)
+  eq(df:count_not_starts_with_ignore_case("name", "A"), 4)
+  eq(df:count_not_ends_with_ignore_case("name", "A"), 1)
+  eq(df:count_like_ignore_case("name", "A%"), 1)
+  eq(df:count_not_like_ignore_case("name", "A%"), 4)
+  df:close()
+end)
+
+test("case-insensitive negative string counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_not_contains_ignore_case",
+      "count_not_starts_with_ignore_case",
+      "count_not_ends_with_ignore_case", "count_like_ignore_case",
+      "count_not_like_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:count_like_ignore_case("name", "A%")
+  end)
+  eq(ok, false, "closed count_like_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_like_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

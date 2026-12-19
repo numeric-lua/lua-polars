@@ -4335,6 +4335,69 @@ function DataFrame:has_ends_with_ignore_case(column, suffix)
   return self:count_ends_with_ignore_case(column, suffix) > 0
 end
 
+-- Counts strings not containing a literal, ignoring ASCII case.
+function DataFrame:count_not_contains_ignore_case(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("count_not_contains_ignore_case needle must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(needle,
+    "count_not_contains_ignore_case needle")
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) = 0"
+  end, "count_not_contains_ignore_case")
+end
+
+-- Counts strings not starting with a literal, ignoring ASCII case.
+function DataFrame:count_not_starts_with_ignore_case(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("count_not_starts_with_ignore_case prefix must be a non-empty " ..
+      "string", 2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "count_not_starts_with_ignore_case prefix")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+      "))"
+  end, "count_not_starts_with_ignore_case")
+end
+
+-- Counts strings not ending with a literal, ignoring ASCII case.
+function DataFrame:count_not_ends_with_ignore_case(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("count_not_ends_with_ignore_case suffix must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(suffix,
+    "count_not_ends_with_ignore_case suffix")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_not_ends_with_ignore_case")
+end
+
+-- Counts strings matching a non-empty SQL LIKE pattern, ignoring case.
+function DataFrame:count_like_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_like_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "count_like_ignore_case pattern")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " ILIKE " .. literal
+  end, "count_like_ignore_case")
+end
+
+-- Counts strings not matching a non-empty SQL LIKE pattern, ignoring case.
+function DataFrame:count_not_like_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_not_like_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern,
+    "count_not_like_ignore_case pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT (" .. quoted .. " ILIKE " .. literal .. ")"
+  end, "count_not_like_ignore_case")
+end
+
 -- Counts strings matching a non-empty regular expression.
 function DataFrame:count_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

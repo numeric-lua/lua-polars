@@ -4904,6 +4904,48 @@ Reports whether any string ends with a non-empty literal, ignoring ASCII case.
 local present = df:has_ends_with_ignore_case("name", "A")
 ```
 
+### `df:count_not_contains_ignore_case(column, needle) -> integer`
+
+Counts strings not containing a non-empty literal, ignoring ASCII case.
+
+```lua
+local matched = df:count_not_contains_ignore_case("name", "A")
+```
+
+### `df:count_not_starts_with_ignore_case(column, prefix) -> integer`
+
+Counts strings not starting with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matched = df:count_not_starts_with_ignore_case("name", "A")
+```
+
+### `df:count_not_ends_with_ignore_case(column, suffix) -> integer`
+
+Counts strings not ending with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matched = df:count_not_ends_with_ignore_case("name", "A")
+```
+
+### `df:count_like_ignore_case(column, pattern) -> integer`
+
+Counts strings matching a non-empty SQL `LIKE` pattern, ignoring ASCII case via
+`ILIKE`.
+
+```lua
+local matched = df:count_like_ignore_case("name", "A%")
+```
+
+### `df:count_not_like_ignore_case(column, pattern) -> integer`
+
+Counts strings not matching a non-empty SQL `LIKE` pattern, ignoring ASCII case
+via `ILIKE`.
+
+```lua
+local matched = df:count_not_like_ignore_case("name", "A%")
+```
+
 ### `df:count_not_alpha(column) -> integer`
 
 Counts strings not containing only ASCII letters.

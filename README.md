@@ -152,6 +152,10 @@ end
   `count_starts_with_ignore_case`/`count_ends_with_ignore_case`/
   `has_eq_ignore_case`/`has_ne_ignore_case`/`has_contains_ignore_case`/
   `has_starts_with_ignore_case`/`has_ends_with_ignore_case`/
+  `count_not_contains_ignore_case`/
+  `count_not_starts_with_ignore_case`/
+  `count_not_ends_with_ignore_case`/`count_like_ignore_case`/
+  `count_not_like_ignore_case`/
   `count_not_alpha`/
   `count_not_uppercase`/`count_not_lowercase`/`count_not_has_uppercase`/
   `count_not_has_digit`/`count_alpha`/
@@ -851,6 +855,11 @@ df:has_ne_ignore_case("name", "ANA")
 df:has_contains_ignore_case("name", "A")
 df:has_starts_with_ignore_case("name", "A")
 df:has_ends_with_ignore_case("name", "A")
+df:count_not_contains_ignore_case("name", "A")
+df:count_not_starts_with_ignore_case("name", "A")
+df:count_not_ends_with_ignore_case("name", "A")
+df:count_like_ignore_case("name", "A%")
+df:count_not_like_ignore_case("name", "A%")
 df:count_not_alpha("name")
 df:count_not_uppercase("name")
 df:count_not_lowercase("name")
