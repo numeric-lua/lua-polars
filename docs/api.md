@@ -5448,6 +5448,47 @@ Keeps rows matching none of the listed SQL `LIKE` patterns.
 local marked = df:filter_not_like_any("name", { "a%", "b%" })
 ```
 
+### `df:filter_contains_any_ignore_case(column, values) -> DataFrame`
+
+Keeps rows containing any listed literal, ignoring ASCII case.
+
+```lua
+local marked = df:filter_contains_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:filter_not_contains_any_ignore_case(column, values) -> DataFrame`
+
+Keeps rows containing none of the listed literals, ignoring ASCII case.
+
+```lua
+local marked = df:filter_not_contains_any_ignore_case("name", { "A" })
+```
+
+### `df:filter_starts_with_any_ignore_case(column, values) -> DataFrame`
+
+Keeps rows starting with any listed prefix, ignoring ASCII case.
+
+```lua
+local marked = df:filter_starts_with_any_ignore_case("name", { "A", "B" })
+```
+
+### `df:filter_ends_with_any_ignore_case(column, values) -> DataFrame`
+
+Keeps rows ending with any listed suffix, ignoring ASCII case.
+
+```lua
+local marked = df:filter_ends_with_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:filter_like_any_ignore_case(column, patterns) -> DataFrame`
+
+Keeps rows matching any listed SQL `LIKE` pattern, ignoring ASCII case via
+`ILIKE`.
+
+```lua
+local marked = df:filter_like_any_ignore_case("name", { "C%", "D%" })
+```
+
 Non-string or unknown columns, empty/non-contiguous lists, empty or non-string
 entries, and closed frames are errors.
 

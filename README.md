@@ -205,6 +205,10 @@ end
   `filter_starts_with_any`/`filter_not_starts_with_any`/
   `filter_ends_with_any`/`filter_not_ends_with_any`/
   `filter_like_any`/`filter_not_like_any`/
+  `filter_contains_any_ignore_case`/
+  `filter_not_contains_any_ignore_case`/
+  `filter_starts_with_any_ignore_case`/
+  `filter_ends_with_any_ignore_case`/`filter_like_any_ignore_case`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
   `filter_even`/`filter_odd`/`filter_not_positive`/`filter_not_negative`/
   `filter_not_zero`/`filter_not_even`/`filter_not_odd`/`filter_eq_column`/
@@ -1005,6 +1009,11 @@ df:filter_ends_with_any("name", { "a", "o" })
 df:filter_not_ends_with_any("name", { "a" })
 df:filter_like_any("name", { "a%", "c%" })
 df:filter_not_like_any("name", { "a%", "b%" })
+df:filter_contains_any_ignore_case("name", { "A", "O" })
+df:filter_not_contains_any_ignore_case("name", { "A" })
+df:filter_starts_with_any_ignore_case("name", { "A", "B" })
+df:filter_ends_with_any_ignore_case("name", { "A", "O" })
+df:filter_like_any_ignore_case("name", { "C%", "D%" })
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
 df:filter_less_column("score", "bonus")

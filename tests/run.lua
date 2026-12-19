@@ -14345,6 +14345,49 @@ test("case-insensitive string counts reject invalid arguments", function()
     "closed count_eq_ignore_case error")
 end)
 
+test("case-insensitive any filters keep matching rows", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "filter_contains_any_ignore_case", values = { "A", "O" },
+      rows = 5 },
+    { method = "filter_not_contains_any_ignore_case", values = { "A" },
+      rows = 0 },
+    { method = "filter_starts_with_any_ignore_case", values = { "A", "B" },
+      rows = 2 },
+    { method = "filter_ends_with_any_ignore_case", values = { "A", "O" },
+      rows = 5 },
+    { method = "filter_like_any_ignore_case", values = { "C%", "D%" },
+      rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "name", case.values)
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("case-insensitive any filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_contains_any_ignore_case",
+      "filter_not_contains_any_ignore_case",
+      "filter_starts_with_any_ignore_case",
+      "filter_ends_with_any_ignore_case",
+      "filter_like_any_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "A" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:filter_contains_any_ignore_case("name", { "A" })
+  end)
+  eq(ok, false, "closed filter_contains_any_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_contains_any_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

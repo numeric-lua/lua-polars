@@ -5618,6 +5618,41 @@ function DataFrame:filter_not_like_any(column, values)
   end, "filter_not_like_any", true)
 end
 
+-- Keeps rows containing any listed literal, ignoring ASCII case.
+function DataFrame:filter_contains_any_ignore_case(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+  end, "filter_contains_any_ignore_case", false)
+end
+
+-- Keeps rows containing none of the listed literals, ignoring ASCII case.
+function DataFrame:filter_not_contains_any_ignore_case(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+  end, "filter_not_contains_any_ignore_case", true)
+end
+
+-- Keeps rows starting with any listed prefix, ignoring ASCII case.
+function DataFrame:filter_starts_with_any_ignore_case(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "filter_starts_with_any_ignore_case", false)
+end
+
+-- Keeps rows ending with any listed suffix, ignoring ASCII case.
+function DataFrame:filter_ends_with_any_ignore_case(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "filter_ends_with_any_ignore_case", false)
+end
+
+-- Keeps rows matching any listed SQL LIKE pattern, ignoring ASCII case.
+function DataFrame:filter_like_any_ignore_case(column, values)
+  return filter_any_string(self, column, values, function(quoted, literal)
+    return quoted .. " ILIKE " .. literal
+  end, "filter_like_any_ignore_case", false)
+end
+
 local function filter_all_contains(self, column, values, negate, label)
   local source = string_marker_column(self, column, label)
   local list = nonempty_string_list(values, label)
