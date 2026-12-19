@@ -4310,6 +4310,31 @@ function DataFrame:count_ends_with_ignore_case(column, suffix)
   end, "count_ends_with_ignore_case")
 end
 
+-- Reports whether any string equals a literal, ignoring ASCII case.
+function DataFrame:has_eq_ignore_case(column, value)
+  return self:count_eq_ignore_case(column, value) > 0
+end
+
+-- Reports whether any string differs from a literal, ignoring ASCII case.
+function DataFrame:has_ne_ignore_case(column, value)
+  return self:count_ne_ignore_case(column, value) > 0
+end
+
+-- Reports whether any string contains a literal, ignoring ASCII case.
+function DataFrame:has_contains_ignore_case(column, needle)
+  return self:count_contains_ignore_case(column, needle) > 0
+end
+
+-- Reports whether any string starts with a literal, ignoring ASCII case.
+function DataFrame:has_starts_with_ignore_case(column, prefix)
+  return self:count_starts_with_ignore_case(column, prefix) > 0
+end
+
+-- Reports whether any string ends with a literal, ignoring ASCII case.
+function DataFrame:has_ends_with_ignore_case(column, suffix)
+  return self:count_ends_with_ignore_case(column, suffix) > 0
+end
+
 -- Counts strings matching a non-empty regular expression.
 function DataFrame:count_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

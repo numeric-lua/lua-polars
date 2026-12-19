@@ -14431,6 +14431,42 @@ test("case-insensitive all and none filters reject invalid arguments", function(
     "closed filter_contains_all_ignore_case error")
 end)
 
+test("case-insensitive string presence helpers report matches", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_eq_ignore_case("name", "ANA"), true)
+  eq(df:has_eq_ignore_case("name", "ZZZ"), false)
+  eq(df:has_ne_ignore_case("name", "ANA"), true)
+  eq(df:has_ne_ignore_case("name", "ana"), true)
+  eq(df:has_contains_ignore_case("name", "A"), true)
+  eq(df:has_contains_ignore_case("name", "ZZ"), false)
+  eq(df:has_starts_with_ignore_case("name", "A"), true)
+  eq(df:has_starts_with_ignore_case("name", "ZZ"), false)
+  eq(df:has_ends_with_ignore_case("name", "A"), true)
+  eq(df:has_ends_with_ignore_case("name", "ZZ"), false)
+  df:close()
+end)
+
+test("case-insensitive string presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_eq_ignore_case", "has_ne_ignore_case",
+      "has_contains_ignore_case", "has_starts_with_ignore_case",
+      "has_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:has_eq_ignore_case("name", 1) end)
+  eq(ok, false, "has_eq_ignore_case accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "has_eq_ignore_case value error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:has_eq_ignore_case("name", "ana") end)
+  eq(ok, false, "closed has_eq_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed has_eq_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

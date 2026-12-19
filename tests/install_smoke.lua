@@ -1472,6 +1472,22 @@ do
     "unexpected count_ends_with_ignore_case")
 end
 do
+  local cases = {
+    has_eq_ignore_case = true,
+    has_ne_ignore_case = true,
+    has_contains_ignore_case = true,
+    has_starts_with_ignore_case = true,
+    has_ends_with_ignore_case = true,
+  }
+  for method, want in pairs(cases) do
+    local value = method == "has_starts_with_ignore_case" and "A" or
+      method == "has_ends_with_ignore_case" and "A" or
+      method == "has_contains_ignore_case" and "A" or "ANA"
+    check(row_tools[method](row_tools, "name", value) == want,
+      "unexpected " .. method)
+  end
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")
