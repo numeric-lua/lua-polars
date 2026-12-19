@@ -4398,6 +4398,31 @@ function DataFrame:count_not_like_ignore_case(column, pattern)
   end, "count_not_like_ignore_case")
 end
 
+-- Reports whether any string contains no occurrence of a literal, ignoring case.
+function DataFrame:has_not_contains_ignore_case(column, needle)
+  return self:count_not_contains_ignore_case(column, needle) > 0
+end
+
+-- Reports whether any string does not start with a literal, ignoring case.
+function DataFrame:has_not_starts_with_ignore_case(column, prefix)
+  return self:count_not_starts_with_ignore_case(column, prefix) > 0
+end
+
+-- Reports whether any string does not end with a literal, ignoring case.
+function DataFrame:has_not_ends_with_ignore_case(column, suffix)
+  return self:count_not_ends_with_ignore_case(column, suffix) > 0
+end
+
+-- Reports whether any string matches a non-empty SQL LIKE pattern, ignoring case.
+function DataFrame:has_like_ignore_case(column, pattern)
+  return self:count_like_ignore_case(column, pattern) > 0
+end
+
+-- Reports whether any string fails a SQL LIKE pattern, ignoring case.
+function DataFrame:has_not_like_ignore_case(column, pattern)
+  return self:count_not_like_ignore_case(column, pattern) > 0
+end
+
 -- Counts strings matching a non-empty regular expression.
 function DataFrame:count_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

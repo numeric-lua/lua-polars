@@ -1500,6 +1500,18 @@ do
     "unexpected count_not_like_ignore_case")
 end
 do
+  check(row_tools:has_not_contains_ignore_case("name", "A") == false,
+    "unexpected has_not_contains_ignore_case")
+  check(row_tools:has_not_starts_with_ignore_case("name", "A") == true,
+    "unexpected has_not_starts_with_ignore_case")
+  check(row_tools:has_not_ends_with_ignore_case("name", "A") == true,
+    "unexpected has_not_ends_with_ignore_case")
+  check(row_tools:has_like_ignore_case("name", "A%") == true,
+    "unexpected has_like_ignore_case")
+  check(row_tools:has_not_like_ignore_case("name", "A%") == true,
+    "unexpected has_not_like_ignore_case")
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

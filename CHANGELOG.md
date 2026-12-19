@@ -838,6 +838,18 @@
 - `./scripts/test.sh` passes 579 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five case-insensitive negative string presence helpers:
+  - `df:has_not_contains_ignore_case(column, needle)`;
+  - `df:has_not_starts_with_ignore_case(column, prefix)` and
+    `df:has_not_ends_with_ignore_case(column, suffix)`;
+  - `df:has_like_ignore_case(column, pattern)` and
+    `df:has_not_like_ignore_case(column, pattern)`;
+- these additions reuse case-insensitive string counts, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, empty literals, and closed frames;
+- `./scripts/test.sh` passes 581 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 
