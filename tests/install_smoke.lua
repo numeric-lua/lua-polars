@@ -1496,6 +1496,26 @@ do
   like:close()
 end
 do
+  local cases = {
+    { method = "filter_not_starts_with_any_ignore_case",
+      values = { "A", "B" }, rows = 3 },
+    { method = "filter_not_ends_with_any_ignore_case",
+      values = { "A" }, rows = 1 },
+    { method = "filter_not_like_any_ignore_case",
+      values = { "C%", "D%" }, rows = 3 },
+    { method = "filter_contains_all_ignore_case",
+      values = { "A", "I" }, rows = 2 },
+    { method = "filter_not_contains_all_ignore_case",
+      values = { "A", "I" }, rows = 3 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = row_tools[case.method](row_tools, "name",
+      case.values)
+    check(filtered:shape() == case.rows, "unexpected " .. case.method)
+    filtered:close()
+  end
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,
