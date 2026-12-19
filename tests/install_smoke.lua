@@ -1512,6 +1512,24 @@ do
     "unexpected has_not_like_ignore_case")
 end
 do
+  local cases = {
+    { method = "count_contains_any_ignore_case",
+      values = { "A", "O" }, rows = 5 },
+    { method = "count_not_contains_any_ignore_case",
+      values = { "A" }, rows = 0 },
+    { method = "count_starts_with_any_ignore_case",
+      values = { "A", "B" }, rows = 2 },
+    { method = "count_ends_with_any_ignore_case",
+      values = { "A", "O" }, rows = 5 },
+    { method = "count_like_any_ignore_case",
+      values = { "C%", "D%" }, rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    check(row_tools[case.method](row_tools, "name", case.values) ==
+      case.rows, "unexpected " .. case.method)
+  end
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

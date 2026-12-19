@@ -5787,6 +5787,62 @@ function DataFrame:filter_not_like_any_ignore_case(column, values)
   end, "filter_not_like_any_ignore_case", true)
 end
 
+-- Counts strings containing any listed literal, ignoring ASCII case.
+function DataFrame:count_contains_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+    end, "count_contains_any_ignore_case", false)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts strings containing none of the listed literals, ignoring ASCII case.
+function DataFrame:count_not_contains_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+    end, "count_not_contains_any_ignore_case", true)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts strings starting with any listed prefix, ignoring ASCII case.
+function DataFrame:count_starts_with_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+        "))"
+    end, "count_starts_with_any_ignore_case", false)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts strings ending with any listed suffix, ignoring ASCII case.
+function DataFrame:count_ends_with_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+    end, "count_ends_with_any_ignore_case", false)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts strings matching any listed SQL LIKE pattern, ignoring case.
+function DataFrame:count_like_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return quoted .. " ILIKE " .. literal
+    end, "count_like_any_ignore_case", false)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
 local function filter_all_contains_ignore_case(self, column, values, negate,
     label)
   local source = string_marker_column(self, column, label)

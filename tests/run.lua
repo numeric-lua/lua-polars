@@ -14540,6 +14540,46 @@ test("case-insensitive negative string presence helpers reject arguments", funct
     "closed has_like_ignore_case error")
 end)
 
+test("case-insensitive any counts report matching rows", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "count_contains_any_ignore_case", values = { "A", "O" },
+      rows = 5 },
+    { method = "count_not_contains_any_ignore_case", values = { "A" },
+      rows = 0 },
+    { method = "count_starts_with_any_ignore_case",
+      values = { "A", "B" }, rows = 2 },
+    { method = "count_ends_with_any_ignore_case", values = { "A", "O" },
+      rows = 5 },
+    { method = "count_like_any_ignore_case", values = { "C%", "D%" },
+      rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    eq(df[case.method](df, "name", case.values), case.rows, case.method)
+  end
+  df:close()
+end)
+
+test("case-insensitive any counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_contains_any_ignore_case",
+      "count_not_contains_any_ignore_case",
+      "count_starts_with_any_ignore_case",
+      "count_ends_with_any_ignore_case", "count_like_any_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "A" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:count_like_any_ignore_case("name", { "A%" })
+  end)
+  eq(ok, false, "closed count_like_any_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_like_any_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
