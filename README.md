@@ -172,7 +172,10 @@ end
   `filter_less_equal`/`filter_greater`/`filter_greater_equal`/
   `filter_contains`/`filter_starts_with`/`filter_ends_with`/`filter_like`/
   `filter_not_contains`/`filter_not_starts_with`/`filter_not_ends_with`/
-  `filter_not_like`/`filter_blank`/`filter_not_blank`/`filter_regex`/
+  `filter_not_like`/`filter_eq_ignore_case`/`filter_ne_ignore_case`/
+  `filter_contains_ignore_case`/`filter_starts_with_ignore_case`/
+  `filter_ends_with_ignore_case`/`filter_blank`/`filter_not_blank`/
+  `filter_regex`/
   `filter_alpha`/`filter_digit`/`filter_ascii`/`filter_uppercase`/
   `filter_lowercase`/`filter_not_alpha`/`filter_not_digit`/
   `filter_not_ascii`/`filter_not_uppercase`/`filter_not_lowercase`/
@@ -910,6 +913,11 @@ df:filter_not_contains("name", "n")
 df:filter_not_starts_with("name", "a")
 df:filter_not_ends_with("name", "o")
 df:filter_not_like("name", "a%")
+df:filter_eq_ignore_case("name", "ANA")
+df:filter_ne_ignore_case("name", "ANA")
+df:filter_contains_ignore_case("name", "A")
+df:filter_starts_with_ignore_case("name", "A")
+df:filter_ends_with_ignore_case("name", "A")
 df:filter_blank("note")
 df:filter_not_blank("name")
 df:filter_regex("name", "^a")

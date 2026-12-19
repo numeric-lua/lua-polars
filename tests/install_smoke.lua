@@ -1443,6 +1443,23 @@ do
   not_all:close()
 end
 do
+  local equal = row_tools:filter_eq_ignore_case("name", "ANA")
+  check(equal:shape() == 1, "unexpected filter_eq_ignore_case")
+  equal:close()
+  local different = row_tools:filter_ne_ignore_case("name", "ANA")
+  check(different:shape() == 4, "unexpected filter_ne_ignore_case")
+  different:close()
+  local contains = row_tools:filter_contains_ignore_case("name", "A")
+  check(contains:shape() == 5, "unexpected filter_contains_ignore_case")
+  contains:close()
+  local starts = row_tools:filter_starts_with_ignore_case("name", "A")
+  check(starts:shape() == 1, "unexpected filter_starts_with_ignore_case")
+  starts:close()
+  local ends = row_tools:filter_ends_with_ignore_case("name", "A")
+  check(ends:shape() == 4, "unexpected filter_ends_with_ignore_case")
+  ends:close()
+end
+do
   check(row_tools:count_not_contains("name", "zz") == 5,
     "unexpected count_not_contains")
   check(row_tools:count_not_starts_with("name", "a") == 4,

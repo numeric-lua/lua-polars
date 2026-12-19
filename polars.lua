@@ -4786,6 +4786,70 @@ function DataFrame:filter_not_like(column, pattern)
   end, "filter_not_like")
 end
 
+-- Keeps rows equal to a literal, ignoring ASCII case.
+function DataFrame:filter_eq_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("filter_eq_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_eq_ignore_case value")
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "UPPER(" .. quoted .. ") = UPPER(" .. literal .. ")"
+  end, "filter_eq_ignore_case")
+end
+
+-- Keeps rows different from a literal, ignoring ASCII case.
+function DataFrame:filter_ne_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("filter_ne_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_ne_ignore_case value")
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return "UPPER(" .. quoted .. ") <> UPPER(" .. literal .. ")"
+  end, "filter_ne_ignore_case")
+end
+
+-- Keeps rows containing a literal, ignoring ASCII case.
+function DataFrame:filter_contains_ignore_case(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("filter_contains_ignore_case needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle,
+    "filter_contains_ignore_case needle")
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+      literal .. ")) > 0"
+  end, "filter_contains_ignore_case")
+end
+
+-- Keeps rows starting with a literal, ignoring ASCII case.
+function DataFrame:filter_starts_with_ignore_case(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("filter_starts_with_ignore_case prefix must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "filter_starts_with_ignore_case prefix")
+  return filter_string_condition(self, column, function(source)
+    return "STARTS_WITH(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+      literal .. "))"
+  end, "filter_starts_with_ignore_case")
+end
+
+-- Keeps rows ending with a literal, ignoring ASCII case.
+function DataFrame:filter_ends_with_ignore_case(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("filter_ends_with_ignore_case suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix,
+    "filter_ends_with_ignore_case suffix")
+  return filter_string_condition(self, column, function(source)
+    return "ENDS_WITH(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+      literal .. "))"
+  end, "filter_ends_with_ignore_case")
+end
+
 -- Keeps rows whose str column is empty or whitespace-only.
 function DataFrame:filter_blank(column)
   return filter_string_condition(self, column, function(source)

@@ -14257,6 +14257,55 @@ test("string any/all filters reject invalid arguments", function()
     "closed filter_contains_all error")
 end)
 
+test("case-insensitive string filters keep matching rows", function()
+  local df = polars.read_csv(fixture)
+  local equal = df:filter_eq_ignore_case("name", "ANA")
+  eq(equal:shape(), 1)
+  eq(equal:to_table()[1].name, "ana")
+  equal:close()
+  local different = df:filter_ne_ignore_case("name", "ANA")
+  eq(different:shape(), 4)
+  different:close()
+  local contains = df:filter_contains_ignore_case("name", "A")
+  eq(contains:shape(), 5)
+  contains:close()
+  local starts = df:filter_starts_with_ignore_case("name", "A")
+  eq(starts:shape(), 1)
+  starts:close()
+  local ends = df:filter_ends_with_ignore_case("name", "A")
+  eq(ends:shape(), 4)
+  ends:close()
+  df:close()
+end)
+
+test("case-insensitive string filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_eq_ignore_case",
+      "filter_ne_ignore_case", "filter_contains_ignore_case",
+      "filter_starts_with_ignore_case", "filter_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "filter_contains_ignore_case",
+      "filter_starts_with_ignore_case", "filter_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " empty error: " .. tostring(err))
+  end
+  local ok, err = pcall(function() df:filter_eq_ignore_case("name", 1) end)
+  eq(ok, false, "filter_eq_ignore_case accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "filter_eq_ignore_case value error: " .. tostring(err))
+  df:close()
+  ok, err = pcall(function() df:filter_eq_ignore_case("name", "ana") end)
+  eq(ok, false, "closed filter_eq_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_eq_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -5249,6 +5249,46 @@ Keeps rows where a `str` column does not match the SQL `LIKE` `pattern`.
 local matching = df:filter_not_like("name", "a%")
 ```
 
+### `df:filter_eq_ignore_case(column, value) -> DataFrame`
+
+Keeps rows equal to a string literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_eq_ignore_case("name", "ANA")
+```
+
+### `df:filter_ne_ignore_case(column, value) -> DataFrame`
+
+Keeps rows different from a string literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_ne_ignore_case("name", "ANA")
+```
+
+### `df:filter_contains_ignore_case(column, needle) -> DataFrame`
+
+Keeps rows containing a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_contains_ignore_case("name", "A")
+```
+
+### `df:filter_starts_with_ignore_case(column, prefix) -> DataFrame`
+
+Keeps rows starting with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_starts_with_ignore_case("name", "A")
+```
+
+### `df:filter_ends_with_ignore_case(column, suffix) -> DataFrame`
+
+Keeps rows ending with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_ends_with_ignore_case("name", "A")
+```
+
 ### `df:filter_blank(column) -> DataFrame`
 
 Keeps rows where a `str` column is empty or whitespace-only. Null values are
