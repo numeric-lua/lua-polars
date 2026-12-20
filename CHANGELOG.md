@@ -962,6 +962,19 @@
 - `./scripts/test.sh` passes 599 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five bracket/symbol removal helpers:
+  - `df:remove_square_brackets(column [, name])` and
+    `df:remove_curly_braces(column [, name])`;
+  - `df:remove_equals_signs(column [, name])`;
+  - `df:remove_at_signs(column [, name])`;
+  - `df:remove_hash_signs(column [, name])`;
+- these additions reuse string replacement paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 601 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

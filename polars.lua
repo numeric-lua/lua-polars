@@ -6892,6 +6892,45 @@ function DataFrame:remove_question_marks(column, name)
   return remove_character(self, column, "?", "remove_question_marks", name)
 end
 
+-- Removes opening and closing square brackets from a string column.
+function DataFrame:remove_square_brackets(column, name)
+  local source = string_marker_column(self, column, "remove_square_brackets")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "[", "]" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_square_brackets character") ..
+      ", '')"
+  end
+  return append_expression(self, name, expression, "remove_square_brackets")
+end
+
+-- Removes opening and closing curly braces from a string column.
+function DataFrame:remove_curly_braces(column, name)
+  local source = string_marker_column(self, column, "remove_curly_braces")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "{", "}" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_curly_braces character") ..
+      ", '')"
+  end
+  return append_expression(self, name, expression, "remove_curly_braces")
+end
+
+-- Removes equals signs from a string column.
+function DataFrame:remove_equals_signs(column, name)
+  return remove_character(self, column, "=", "remove_equals_signs", name)
+end
+
+-- Removes at signs from a string column.
+function DataFrame:remove_at_signs(column, name)
+  return remove_character(self, column, "@", "remove_at_signs", name)
+end
+
+-- Removes hash signs from a string column.
+function DataFrame:remove_hash_signs(column, name)
+  return remove_character(self, column, "#", "remove_hash_signs", name)
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

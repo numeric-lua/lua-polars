@@ -265,6 +265,8 @@ end
   `remove_commas`/`remove_colons`/`remove_semicolons`/`remove_quotes`/
   `remove_parentheses`/`remove_pipes`/`remove_asterisks`/
   `remove_plus_signs`/`remove_exclamation_marks`/`remove_question_marks`/
+  `remove_square_brackets`/`remove_curly_braces`/`remove_equals_signs`/
+  `remove_at_signs`/`remove_hash_signs`/
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
@@ -1320,6 +1322,11 @@ df:remove_asterisks("name")
 df:remove_plus_signs("name")
 df:remove_exclamation_marks("name")
 df:remove_question_marks("name")
+df:remove_square_brackets("name")
+df:remove_curly_braces("name")
+df:remove_equals_signs("name")
+df:remove_at_signs("name")
+df:remove_hash_signs("name")
 df:before("name", "-")
 df:after("name", "-")
 df:before_last("name", "-")

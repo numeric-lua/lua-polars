@@ -7316,6 +7316,46 @@ Removes question marks from a string column.
 local compact = df:remove_question_marks("name")
 ```
 
+### `df:remove_square_brackets(column [, name]) -> DataFrame`
+
+Removes opening and closing square brackets from a string column.
+
+```lua
+local compact = df:remove_square_brackets("name")
+```
+
+### `df:remove_curly_braces(column [, name]) -> DataFrame`
+
+Removes opening and closing curly braces from a string column.
+
+```lua
+local compact = df:remove_curly_braces("name")
+```
+
+### `df:remove_equals_signs(column [, name]) -> DataFrame`
+
+Removes equals signs from a string column.
+
+```lua
+local compact = df:remove_equals_signs("name")
+```
+
+### `df:remove_at_signs(column [, name]) -> DataFrame`
+
+Removes at signs from a string column.
+
+```lua
+local compact = df:remove_at_signs("name")
+```
+
+### `df:remove_hash_signs(column [, name]) -> DataFrame`
+
+Removes hash signs from a string column.
+
+```lua
+local compact = df:remove_hash_signs("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 
