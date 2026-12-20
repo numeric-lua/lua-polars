@@ -5739,6 +5739,46 @@ Keeps rows that do not contain every listed literal, ignoring ASCII case.
 local marked = df:filter_not_contains_all_ignore_case("name", { "A", "I" })
 ```
 
+### `df:has_contains_any(column, values) -> boolean`
+
+Reports whether any row contains any listed literal.
+
+```lua
+local present = df:has_contains_any("name", { "an", "io" })
+```
+
+### `df:has_not_contains_any(column, values) -> boolean`
+
+Reports whether any row contains none of the listed literals.
+
+```lua
+local present = df:has_not_contains_any("name", { "zz" })
+```
+
+### `df:has_starts_with_any(column, values) -> boolean`
+
+Reports whether any row starts with any listed prefix.
+
+```lua
+local present = df:has_starts_with_any("name", { "a", "e" })
+```
+
+### `df:has_ends_with_any(column, values) -> boolean`
+
+Reports whether any row ends with any listed suffix.
+
+```lua
+local present = df:has_ends_with_any("name", { "a", "o" })
+```
+
+### `df:has_like_any(column, patterns) -> boolean`
+
+Reports whether any row matches any listed SQL `LIKE` pattern.
+
+```lua
+local present = df:has_like_any("name", { "a%", "c%" })
+```
+
 Non-string or unknown columns, empty/non-contiguous lists, empty or non-string
 entries, and closed frames are errors.
 

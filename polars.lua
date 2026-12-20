@@ -5949,6 +5949,61 @@ function DataFrame:filter_like_any(column, values)
   end, "filter_like_any", false)
 end
 
+-- Reports whether any row contains any listed literal.
+function DataFrame:has_contains_any(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+    end, "has_contains_any", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row contains none of the listed literals.
+function DataFrame:has_not_contains_any(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
+    end, "has_not_contains_any", true)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row starts with any listed prefix.
+function DataFrame:has_starts_with_any(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+    end, "has_starts_with_any", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row ends with any listed suffix.
+function DataFrame:has_ends_with_any(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+    end, "has_ends_with_any", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row matches any listed SQL LIKE pattern.
+function DataFrame:has_like_any(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return quoted .. " LIKE " .. literal
+    end, "has_like_any", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- True when a column equals one of a non-empty list of scalar values.
 function DataFrame:is_in(column, values, name)
   if type(column) ~= "string" or column == "" then

@@ -1542,6 +1542,18 @@ do
     "unexpected has_contains_all")
 end
 do
+  check(row_tools:has_contains_any("name", { "an", "io" }) == true,
+    "unexpected has_contains_any")
+  check(row_tools:has_not_contains_any("name", { "zz" }) == true,
+    "unexpected has_not_contains_any")
+  check(row_tools:has_starts_with_any("name", { "a", "e" }) == true,
+    "unexpected has_starts_with_any")
+  check(row_tools:has_ends_with_any("name", { "a", "o" }) == true,
+    "unexpected has_ends_with_any")
+  check(row_tools:has_like_any("name", { "a%", "c%" }) == true,
+    "unexpected has_like_any")
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

@@ -874,6 +874,18 @@
 - `./scripts/test.sh` passes 585 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string any-list presence helpers:
+  - `df:has_contains_any(column, values)` and
+    `df:has_not_contains_any(column, values)`;
+  - `df:has_starts_with_any(column, values)`;
+  - `df:has_ends_with_any(column, values)`;
+  - `df:has_like_any(column, values)`;
+- these additions reuse any-list filter SQL paths and row presence, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty lists, and closed frames;
+- `./scripts/test.sh` passes 587 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

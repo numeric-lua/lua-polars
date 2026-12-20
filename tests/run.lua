@@ -14610,6 +14610,38 @@ test("string all counts reject invalid arguments", function()
     "closed count_contains_all error")
 end)
 
+test("string any-list presence helpers report matching rows", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_contains_any("name", { "an", "io" }), true)
+  eq(df:has_contains_any("name", { "zz" }), false)
+  eq(df:has_not_contains_any("name", { "zz" }), true)
+  eq(df:has_not_contains_any("name", { "a" }), false)
+  eq(df:has_starts_with_any("name", { "a", "e" }), true)
+  eq(df:has_starts_with_any("name", { "zz" }), false)
+  eq(df:has_ends_with_any("name", { "a", "o" }), true)
+  eq(df:has_ends_with_any("name", { "zz" }), false)
+  eq(df:has_like_any("name", { "a%", "c%" }), true)
+  eq(df:has_like_any("name", { "zz%" }), false)
+  df:close()
+end)
+
+test("string any-list presence helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_contains_any", "has_not_contains_any",
+      "has_starts_with_any", "has_ends_with_any", "has_like_any" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "a" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:has_like_any("name", { "a%" })
+  end)
+  eq(ok, false, "closed has_like_any accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_like_any error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

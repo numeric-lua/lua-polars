@@ -164,7 +164,8 @@ end
   `count_ends_with_any_ignore_case`/`count_like_any_ignore_case`/
   `count_contains_all`/`count_not_contains_all`/
   `count_contains_all_ignore_case`/`count_not_contains_all_ignore_case`/
-  `has_contains_all`/
+  `has_contains_all`/`has_contains_any`/`has_not_contains_any`/
+  `has_starts_with_any`/`has_ends_with_any`/`has_like_any`/
   `count_not_alpha`/
   `count_not_uppercase`/`count_not_lowercase`/`count_not_has_uppercase`/
   `count_not_has_digit`/`count_alpha`/
@@ -884,6 +885,11 @@ df:count_not_contains_all("name", { "a", "i" })
 df:count_contains_all_ignore_case("name", { "A", "I" })
 df:count_not_contains_all_ignore_case("name", { "A", "I" })
 df:has_contains_all("name", { "a", "i" })
+df:has_contains_any("name", { "an", "io" })
+df:has_not_contains_any("name", { "zz" })
+df:has_starts_with_any("name", { "a", "e" })
+df:has_ends_with_any("name", { "a", "o" })
+df:has_like_any("name", { "a%", "c%" })
 df:count_not_alpha("name")
 df:count_not_uppercase("name")
 df:count_not_lowercase("name")
