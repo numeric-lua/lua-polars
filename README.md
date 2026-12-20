@@ -272,6 +272,8 @@ end
   `is_not_date_string`/`is_not_time_string`/`is_not_datetime_string`/
   `is_not_printable_ascii`/`is_not_upper_snake_case`/
   `is_not_upper_kebab_case`/`is_not_title_case`/`is_not_sentence_case`/
+  `is_equal_ignore_case`/`is_not_equal_ignore_case`/`is_less_ignore_case`/
+  `is_less_equal_ignore_case`/`is_greater_ignore_case`/
   `is_printable_ascii`/`is_snake_case`/
   `is_kebab_case`/`is_camel_case`/`is_pascal_case`/`is_upper_snake_case`/
   `is_upper_kebab_case`/`is_title_case`/`is_sentence_case`/
@@ -1332,6 +1334,11 @@ df:is_not_upper_snake_case("name")
 df:is_not_upper_kebab_case("name")
 df:is_not_title_case("name")
 df:is_not_sentence_case("name")
+df:is_equal_ignore_case("name", "ANA")
+df:is_not_equal_ignore_case("name", "ANA")
+df:is_less_ignore_case("name", "ANA")
+df:is_less_equal_ignore_case("name", "ANA")
+df:is_greater_ignore_case("name", "ANA")
 df:is_digit("name")
 df:is_integer_string("name")
 df:is_decimal_string("name")

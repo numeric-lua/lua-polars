@@ -7242,6 +7242,63 @@ function DataFrame:is_not_lowercase(column, name)
     " <> UPPER(" .. quoted .. "))", "is_not_lowercase")
 end
 
+-- True when a string equals a literal, ignoring ASCII case.
+function DataFrame:is_equal_ignore_case(column, value, name)
+  if type(value) ~= "string" then
+    error("is_equal_ignore_case value must be a string", 2)
+  end
+  local source = string_marker_column(self, column, "is_equal_ignore_case")
+  local literal = sql_scalar_literal(value, "is_equal_ignore_case value")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") = LOWER(" .. literal .. ")", "is_equal_ignore_case")
+end
+
+-- True when a string differs from a literal, ignoring ASCII case.
+function DataFrame:is_not_equal_ignore_case(column, value, name)
+  if type(value) ~= "string" then
+    error("is_not_equal_ignore_case value must be a string", 2)
+  end
+  local source = string_marker_column(self, column,
+    "is_not_equal_ignore_case")
+  local literal = sql_scalar_literal(value, "is_not_equal_ignore_case value")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") <> LOWER(" .. literal .. ")", "is_not_equal_ignore_case")
+end
+
+-- True when a string is lexicographically less than a literal, ignoring case.
+function DataFrame:is_less_ignore_case(column, value, name)
+  if type(value) ~= "string" then
+    error("is_less_ignore_case value must be a string", 2)
+  end
+  local source = string_marker_column(self, column, "is_less_ignore_case")
+  local literal = sql_scalar_literal(value, "is_less_ignore_case value")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") < LOWER(" .. literal .. ")", "is_less_ignore_case")
+end
+
+-- True when a string is lexicographically at most a literal, ignoring case.
+function DataFrame:is_less_equal_ignore_case(column, value, name)
+  if type(value) ~= "string" then
+    error("is_less_equal_ignore_case value must be a string", 2)
+  end
+  local source = string_marker_column(self, column,
+    "is_less_equal_ignore_case")
+  local literal = sql_scalar_literal(value, "is_less_equal_ignore_case value")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") <= LOWER(" .. literal .. ")", "is_less_equal_ignore_case")
+end
+
+-- True when a string is lexicographically greater than a literal, ignoring case.
+function DataFrame:is_greater_ignore_case(column, value, name)
+  if type(value) ~= "string" then
+    error("is_greater_ignore_case value must be a string", 2)
+  end
+  local source = string_marker_column(self, column, "is_greater_ignore_case")
+  local literal = sql_scalar_literal(value, "is_greater_ignore_case value")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") > LOWER(" .. literal .. ")", "is_greater_ignore_case")
+end
+
 -- True when a string column has only ASCII letters and digits.
 function DataFrame:is_alnum(column, name)
   return regex_marker(self, column, '^[A-Za-z0-9]+$', "is_alnum", name)

@@ -7655,6 +7655,51 @@ Appends a Boolean marker true when the value is not `Sentence case` words.
 local marker = df:is_not_sentence_case("value")
 ```
 
+### `df:is_equal_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string equals a literal, ignoring ASCII
+case.
+
+```lua
+local marker = df:is_equal_ignore_case("name", "ANA")
+```
+
+### `df:is_not_equal_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string differs from a literal, ignoring
+ASCII case.
+
+```lua
+local marker = df:is_not_equal_ignore_case("name", "ANA")
+```
+
+### `df:is_less_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string is lexicographically less than a
+literal, ignoring ASCII case.
+
+```lua
+local marker = df:is_less_ignore_case("name", "ANA")
+```
+
+### `df:is_less_equal_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string is lexicographically at most a
+literal, ignoring ASCII case.
+
+```lua
+local marker = df:is_less_equal_ignore_case("name", "ANA")
+```
+
+### `df:is_greater_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string is lexicographically greater than a
+literal, ignoring ASCII case.
+
+```lua
+local marker = df:is_greater_ignore_case("name", "ANA")
+```
+
 ### `df:has_uppercase(column [, name]) -> DataFrame`
 
 Appends a Boolean marker that is true when lowercasing the value changes it,

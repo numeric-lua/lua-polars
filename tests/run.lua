@@ -14769,6 +14769,54 @@ test("case-insensitive column comparison markers reject arguments", function()
   df:close()
 end)
 
+test("case-insensitive scalar comparison markers", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "is_equal_ignore_case",
+      expected = { true, false, false, false, false } },
+    { method = "is_not_equal_ignore_case",
+      expected = { false, true, true, true, true } },
+    { method = "is_less_ignore_case",
+      expected = { false, false, false, false, false } },
+    { method = "is_less_equal_ignore_case",
+      expected = { true, false, false, false, false } },
+    { method = "is_greater_ignore_case",
+      expected = { false, true, true, true, true } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "name", "ANA")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("case-insensitive scalar comparison markers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_equal_ignore_case",
+      "is_not_equal_ignore_case", "is_less_ignore_case",
+      "is_less_equal_ignore_case", "is_greater_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "ANA") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 1) end)
+    eq(ok, false, method .. " accepted a number")
+    truthy(tostring(err):find("must be a string", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:is_equal_ignore_case("name", "ANA", "name")
+  end)
+  eq(ok, false, "is_equal_ignore_case accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "is_equal_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
