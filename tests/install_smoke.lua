@@ -1617,6 +1617,26 @@ do
   end
 end
 do
+  local included = row_tools:filter_in_ignore_case("name", { "ANA", "BIA" })
+  check(included:shape() == 2, "unexpected filter_in_ignore_case")
+  included:close()
+  local excluded = row_tools:filter_not_in_ignore_case("name",
+    { "ANA", "BIA" })
+  check(excluded:shape() == 3, "unexpected filter_not_in_ignore_case")
+  excluded:close()
+  local in_marker = row_tools:is_in_ignore_case("name", { "ANA", "BIA" })
+  check(in_marker:to_table()[1].is_in_ignore_case == true,
+    "unexpected is_in_ignore_case")
+  in_marker:close()
+  local not_in_marker = row_tools:is_not_in_ignore_case("name",
+    { "ANA", "BIA" })
+  check(not_in_marker:to_table()[1].is_not_in_ignore_case == false,
+    "unexpected is_not_in_ignore_case")
+  not_in_marker:close()
+  check(row_tools:count_in_ignore_case("name", { "ANA", "BIA" }) == 2,
+    "unexpected count_in_ignore_case")
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

@@ -6147,6 +6147,67 @@ function DataFrame:is_not_in(column, values, name)
     " IN (" .. table.concat(literals, ", ") .. "))", "is_not_in")
 end
 
+-- Keeps rows whose string equals any listed value, ignoring ASCII case.
+function DataFrame:filter_in_ignore_case(column, values)
+  local source = string_marker_column(self, column, "filter_in_ignore_case")
+  local list = nonempty_string_list(values, "filter_in_ignore_case")
+  local lower = {}
+  for index, value in ipairs(list) do
+    lower[index] = sql_scalar_literal(value:lower(),
+      "filter_in_ignore_case value")
+  end
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(source) .. ") IN (" .. table.concat(lower, ", ") .. ")")
+end
+
+-- Keeps rows whose string is none of the listed values, ignoring ASCII case.
+function DataFrame:filter_not_in_ignore_case(column, values)
+  local source = string_marker_column(self, column,
+    "filter_not_in_ignore_case")
+  local list = nonempty_string_list(values, "filter_not_in_ignore_case")
+  local lower = {}
+  for index, value in ipairs(list) do
+    lower[index] = sql_scalar_literal(value:lower(),
+      "filter_not_in_ignore_case value")
+  end
+  return self:sql("SELECT * FROM df WHERE NOT (LOWER(" ..
+    quote_identifier(source) .. ") IN (" .. table.concat(lower, ", ") .. "))")
+end
+
+-- True when a string equals any listed value, ignoring ASCII case.
+function DataFrame:is_in_ignore_case(column, values, name)
+  local source = string_marker_column(self, column, "is_in_ignore_case")
+  local list = nonempty_string_list(values, "is_in_ignore_case")
+  local lower = {}
+  for index, value in ipairs(list) do
+    lower[index] = sql_scalar_literal(value:lower(),
+      "is_in_ignore_case value")
+  end
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(source) ..
+    ") IN (" .. table.concat(lower, ", ") .. ")", "is_in_ignore_case")
+end
+
+-- True when a string is none of the listed values, ignoring ASCII case.
+function DataFrame:is_not_in_ignore_case(column, values, name)
+  local source = string_marker_column(self, column, "is_not_in_ignore_case")
+  local list = nonempty_string_list(values, "is_not_in_ignore_case")
+  local lower = {}
+  for index, value in ipairs(list) do
+    lower[index] = sql_scalar_literal(value:lower(),
+      "is_not_in_ignore_case value")
+  end
+  return marker_frame(self, name, "NOT (LOWER(" .. quote_identifier(source) ..
+    ") IN (" .. table.concat(lower, ", ") .. "))", "is_not_in_ignore_case")
+end
+
+-- Counts rows whose string equals any listed value, ignoring ASCII case.
+function DataFrame:count_in_ignore_case(column, values)
+  local filtered = self:filter_in_ignore_case(column, values)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
 local function scalar_equality_marker(self, column, value, operator, label,
     name)
   if type(column) ~= "string" or column == "" then

@@ -14817,6 +14817,51 @@ test("case-insensitive scalar comparison markers reject arguments", function()
   df:close()
 end)
 
+test("case-insensitive membership helpers", function()
+  local df = polars.read_csv(fixture)
+  local included = df:filter_in_ignore_case("name", { "ANA", "BIA" })
+  eq(included:shape(), 2)
+  included:close()
+  local excluded = df:filter_not_in_ignore_case("name", { "ANA", "BIA" })
+  eq(excluded:shape(), 3)
+  excluded:close()
+  local in_marker = df:is_in_ignore_case("name", { "ANA", "BIA" })
+  eq(in_marker:to_table()[1].is_in_ignore_case, true)
+  eq(in_marker:to_table()[3].is_in_ignore_case, false)
+  in_marker:close()
+  local not_in_marker = df:is_not_in_ignore_case("name", { "ANA", "BIA" })
+  eq(not_in_marker:to_table()[1].is_not_in_ignore_case, false)
+  eq(not_in_marker:to_table()[3].is_not_in_ignore_case, true)
+  not_in_marker:close()
+  eq(df:count_in_ignore_case("name", { "ANA", "BIA" }), 2)
+  df:close()
+end)
+
+test("case-insensitive membership helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_in_ignore_case",
+      "filter_not_in_ignore_case", "is_in_ignore_case",
+      "is_not_in_ignore_case", "count_in_ignore_case" }) do
+    local ok, err = pcall(function()
+      df[method](df, "score", { "A" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", { 1 }) end)
+    eq(ok, false, method .. " accepted a non-string value")
+    truthy(tostring(err):find("strings", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:is_in_ignore_case("name", { "ANA" }, "name")
+  end)
+  eq(ok, false, "is_in_ignore_case accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "is_in_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

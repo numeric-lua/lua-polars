@@ -188,7 +188,8 @@ end
   `min_max`/`range`/`midrange`/`iqr`/`five_number_summary` and
   `column_summary`/`numeric_summary`/`string_summary`/`temporal_summary`/
   `describe`,
-  `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`,
+  `any`/`all`, scalar `replace`, `filter_in`/`filter_not_in`/
+  `filter_in_ignore_case`/`filter_not_in_ignore_case`,
   `filter_true`/`filter_false`/`filter_null`/`filter_not_null`/
   `filter_between`/`filter_eq`/`filter_ne`/`filter_less`/
   `filter_less_equal`/`filter_greater`/`filter_greater_equal`/
@@ -242,7 +243,8 @@ end
   `filter_less_column_ignore_case`/
   `filter_less_equal_column_ignore_case`/
   `filter_greater_column_ignore_case`,
-  `contains`/`starts_with`/`ends_with`/`is_in`/`is_not_in`/`equals`/
+  `contains`/`starts_with`/`ends_with`/`is_in`/`is_not_in`/
+  `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
   `contains_any`/`not_contains_any`/`starts_with_any`/`ends_with_any`/
   `like_any`,
@@ -972,6 +974,8 @@ df:any("active")
 df:all("active")
 df:replace("red", "RED", "team")
 df:filter_in("team", { "red", "blue" })
+df:filter_in_ignore_case("name", { "ANA", "BIA" })
+df:filter_not_in_ignore_case("name", { "ANA", "BIA" })
 df:filter_not_in("team", { "red" })
 df:filter_true("active")
 df:filter_false("active")
@@ -1103,6 +1107,9 @@ df:starts_with("name", "a")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
+df:is_in_ignore_case("name", { "ANA", "BIA" })
+df:is_not_in_ignore_case("name", { "ANA", "BIA" })
+df:count_in_ignore_case("name", { "ANA", "BIA" })
 df:equals("name", "ana")
 df:not_equals("name", "ana")
 df:is_true("active")

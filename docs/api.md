@@ -6505,6 +6505,48 @@ contiguous list of scalar values.
 local marked = df:is_not_in("team", { "red" })
 ```
 
+### `df:filter_in_ignore_case(column, values) -> DataFrame`
+
+Keeps rows whose string equals any listed value, ignoring ASCII case.
+
+```lua
+local marked = df:filter_in_ignore_case("name", { "ANA", "BIA" })
+```
+
+### `df:filter_not_in_ignore_case(column, values) -> DataFrame`
+
+Keeps rows whose string is none of the listed values, ignoring ASCII case.
+
+```lua
+local marked = df:filter_not_in_ignore_case("name", { "ANA", "BIA" })
+```
+
+### `df:is_in_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string equals any listed value,
+ignoring ASCII case.
+
+```lua
+local marked = df:is_in_ignore_case("name", { "ANA", "BIA" })
+```
+
+### `df:is_not_in_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string is none of the listed values,
+ignoring ASCII case.
+
+```lua
+local marked = df:is_not_in_ignore_case("name", { "ANA", "BIA" })
+```
+
+### `df:count_in_ignore_case(column, values) -> integer`
+
+Counts rows whose string equals any listed value, ignoring ASCII case.
+
+```lua
+local count = df:count_in_ignore_case("name", { "ANA", "BIA" })
+```
+
 ### `df:equals(column, value [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the column equals a scalar string, number,
