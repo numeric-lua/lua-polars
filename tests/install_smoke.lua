@@ -1581,6 +1581,24 @@ do
   different:close()
 end
 do
+  local cases = {
+    { method = "equal_columns_ignore_case", rows = 0 },
+    { method = "not_equal_columns_ignore_case", rows = 5 },
+    { method = "less_columns_ignore_case", rows = 3 },
+    { method = "less_equal_columns_ignore_case", rows = 3 },
+    { method = "greater_columns_ignore_case", rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    local marked = row_tools[case.method](row_tools, "name", "team")
+    local count = 0
+    for _, row in ipairs(marked:to_table()) do
+      if row[case.method] then count = count + 1 end
+    end
+    check(count == case.rows, "unexpected " .. case.method)
+    marked:close()
+  end
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

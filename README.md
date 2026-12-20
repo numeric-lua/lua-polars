@@ -311,7 +311,10 @@ end
   `count_non_null_columns`/
   `first_non_null_columns` derived columns and
   `equal_columns`/`not_equal_columns`/`less_columns`/`less_equal_columns`/
-  `greater_columns`/`greater_equal_columns` markers and
+  `greater_columns`/`greater_equal_columns`/
+  `equal_columns_ignore_case`/`not_equal_columns_ignore_case`/
+  `less_columns_ignore_case`/`less_equal_columns_ignore_case`/
+  `greater_columns_ignore_case` markers and
   `and_columns`/`or_columns`/`xor_columns`/`not_column` Boolean markers,
   `year`/`month`/`day`/`hour`/`minute`/`second`/`millisecond`/
   `microsecond`/`nanosecond`/`epoch` and `quarter`/`week`/`weekday`/
@@ -1264,6 +1267,11 @@ df:less_columns("score", "bonus")
 df:less_equal_columns("score", "bonus")
 df:greater_columns("score", "bonus")
 df:greater_equal_columns("score", "bonus")
+df:equal_columns_ignore_case("name", "team")
+df:not_equal_columns_ignore_case("name", "team")
+df:less_columns_ignore_case("name", "team")
+df:less_equal_columns_ignore_case("name", "team")
+df:greater_columns_ignore_case("name", "team")
 df:and_columns("active", "active")
 df:or_columns("active", "active")
 df:xor_columns("active", "active")

@@ -910,6 +910,19 @@
 - `./scripts/test.sh` passes 591 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five case-insensitive string column comparison markers:
+  - `df:equal_columns_ignore_case(left, right [, name])` and
+    `df:not_equal_columns_ignore_case(left, right [, name])`;
+  - `df:less_columns_ignore_case(left, right [, name])` and
+    `df:less_equal_columns_ignore_case(left, right [, name])`;
+  - `df:greater_columns_ignore_case(left, right [, name])`;
+- these additions reuse string column validation and SQL case folding, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 593 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -8791,6 +8791,46 @@ Appends a Boolean marker named `name` (default `"greater_equal_columns"`) for
 local greater_or_equal = df:greater_equal_columns("score", "bonus")
 ```
 
+### `df:equal_columns_ignore_case(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker for case-insensitive equality of two string columns.
+
+```lua
+local same = df:equal_columns_ignore_case("name", "team")
+```
+
+### `df:not_equal_columns_ignore_case(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker for case-insensitive inequality of two string columns.
+
+```lua
+local different = df:not_equal_columns_ignore_case("name", "team")
+```
+
+### `df:less_columns_ignore_case(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker for `left < right` as strings, ignoring ASCII case.
+
+```lua
+local smaller = df:less_columns_ignore_case("name", "team")
+```
+
+### `df:less_equal_columns_ignore_case(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker for `left <= right` as strings, ignoring ASCII case.
+
+```lua
+local smaller_or_equal = df:less_equal_columns_ignore_case("name", "team")
+```
+
+### `df:greater_columns_ignore_case(left, right [, name]) -> DataFrame`
+
+Appends a Boolean marker for `left > right` as strings, ignoring ASCII case.
+
+```lua
+local greater = df:greater_columns_ignore_case("name", "team")
+```
+
 ### `df:and_columns(left, right [, name]) -> DataFrame`
 
 Appends the row-wise Boolean AND of two `bool` columns, named `name` (default

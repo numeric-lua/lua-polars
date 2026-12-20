@@ -8412,6 +8412,61 @@ function DataFrame:greater_equal_columns(left, right, name)
     name)
 end
 
+-- Appends a Boolean marker for case-insensitive string column equality.
+function DataFrame:equal_columns_ignore_case(left, right, name)
+  local left_name = string_marker_column(self, left,
+    "equal_columns_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "equal_columns_ignore_case")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(left_name) ..
+    ") = LOWER(" .. quote_identifier(right_name) .. ")",
+    "equal_columns_ignore_case")
+end
+
+-- Appends a Boolean marker for case-insensitive string column inequality.
+function DataFrame:not_equal_columns_ignore_case(left, right, name)
+  local left_name = string_marker_column(self, left,
+    "not_equal_columns_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "not_equal_columns_ignore_case")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(left_name) ..
+    ") <> LOWER(" .. quote_identifier(right_name) .. ")",
+    "not_equal_columns_ignore_case")
+end
+
+-- Appends a Boolean marker for left < right ignoring ASCII case.
+function DataFrame:less_columns_ignore_case(left, right, name)
+  local left_name = string_marker_column(self, left,
+    "less_columns_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "less_columns_ignore_case")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(left_name) ..
+    ") < LOWER(" .. quote_identifier(right_name) .. ")",
+    "less_columns_ignore_case")
+end
+
+-- Appends a Boolean marker for left <= right ignoring ASCII case.
+function DataFrame:less_equal_columns_ignore_case(left, right, name)
+  local left_name = string_marker_column(self, left,
+    "less_equal_columns_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "less_equal_columns_ignore_case")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(left_name) ..
+    ") <= LOWER(" .. quote_identifier(right_name) .. ")",
+    "less_equal_columns_ignore_case")
+end
+
+-- Appends a Boolean marker for left > right ignoring ASCII case.
+function DataFrame:greater_columns_ignore_case(left, right, name)
+  local left_name = string_marker_column(self, left,
+    "greater_columns_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "greater_columns_ignore_case")
+  return marker_frame(self, name, "LOWER(" .. quote_identifier(left_name) ..
+    ") > LOWER(" .. quote_identifier(right_name) .. ")",
+    "greater_columns_ignore_case")
+end
+
 local function boolean_binary(self, left, right, operator, label, name)
   local left_name = boolean_column_name(self, left, label)
   local right_name = boolean_column_name(self, right, label)

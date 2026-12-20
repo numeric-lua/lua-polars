@@ -14719,6 +14719,56 @@ test("case-insensitive column comparison filters reject invalid arguments", func
     "closed filter_eq_column_ignore_case error")
 end)
 
+test("case-insensitive column comparison markers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\nAna,ana\nBia,ana\nana,Bia\nZed,zed\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "equal_columns_ignore_case",
+      expected = { true, false, false, true } },
+    { method = "not_equal_columns_ignore_case",
+      expected = { false, true, true, false } },
+    { method = "less_columns_ignore_case",
+      expected = { false, false, true, false } },
+    { method = "less_equal_columns_ignore_case",
+      expected = { true, false, true, true } },
+    { method = "greater_columns_ignore_case",
+      expected = { false, true, false, false } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "a", "b")
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("case-insensitive column comparison markers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "equal_columns_ignore_case",
+      "not_equal_columns_ignore_case",
+      "less_columns_ignore_case",
+      "less_equal_columns_ignore_case",
+      "greater_columns_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "name") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:equal_columns_ignore_case("name", "team", "name")
+  end)
+  eq(ok, false, "equal_columns_ignore_case accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "equal_columns_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
