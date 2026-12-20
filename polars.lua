@@ -6004,6 +6004,62 @@ function DataFrame:has_like_any(column, values)
   return present
 end
 
+-- Reports whether any row contains any listed literal, ignoring ASCII case.
+function DataFrame:has_contains_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+    end, "has_contains_any_ignore_case", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row contains none of the listed literals, ignoring case.
+function DataFrame:has_not_contains_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+    end, "has_not_contains_any_ignore_case", true)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row starts with any listed prefix, ignoring case.
+function DataFrame:has_starts_with_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+        "))"
+    end, "has_starts_with_any_ignore_case", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row ends with any listed suffix, ignoring case.
+function DataFrame:has_ends_with_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+    end, "has_ends_with_any_ignore_case", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Reports whether any row matches any listed SQL LIKE pattern, ignoring case.
+function DataFrame:has_like_any_ignore_case(column, values)
+  local filtered = filter_any_string(self, column, values,
+    function(quoted, literal)
+      return quoted .. " ILIKE " .. literal
+    end, "has_like_any_ignore_case", false)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- True when a column equals one of a non-empty list of scalar values.
 function DataFrame:is_in(column, values, name)
   if type(column) ~= "string" or column == "" then

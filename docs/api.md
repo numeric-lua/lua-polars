@@ -5779,6 +5779,48 @@ Reports whether any row matches any listed SQL `LIKE` pattern.
 local present = df:has_like_any("name", { "a%", "c%" })
 ```
 
+### `df:has_contains_any_ignore_case(column, values) -> boolean`
+
+Reports whether any row contains any listed literal, ignoring ASCII case.
+
+```lua
+local present = df:has_contains_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:has_not_contains_any_ignore_case(column, values) -> boolean`
+
+Reports whether any row contains none of the listed literals, ignoring ASCII
+case.
+
+```lua
+local present = df:has_not_contains_any_ignore_case("name", { "A" })
+```
+
+### `df:has_starts_with_any_ignore_case(column, values) -> boolean`
+
+Reports whether any row starts with any listed prefix, ignoring ASCII case.
+
+```lua
+local present = df:has_starts_with_any_ignore_case("name", { "A", "B" })
+```
+
+### `df:has_ends_with_any_ignore_case(column, values) -> boolean`
+
+Reports whether any row ends with any listed suffix, ignoring ASCII case.
+
+```lua
+local present = df:has_ends_with_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:has_like_any_ignore_case(column, patterns) -> boolean`
+
+Reports whether any row matches any listed SQL `LIKE` pattern, ignoring ASCII
+case via `ILIKE`.
+
+```lua
+local present = df:has_like_any_ignore_case("name", { "C%", "D%" })
+```
+
 Non-string or unknown columns, empty/non-contiguous lists, empty or non-string
 entries, and closed frames are errors.
 

@@ -14642,6 +14642,41 @@ test("string any-list presence helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed has_like_any error")
 end)
 
+test("case-insensitive any-list presence helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_contains_any_ignore_case("name", { "A", "O" }), true)
+  eq(df:has_contains_any_ignore_case("name", { "ZZ" }), false)
+  eq(df:has_not_contains_any_ignore_case("name", { "A" }), false)
+  eq(df:has_not_contains_any_ignore_case("name", { "ZZ" }), true)
+  eq(df:has_starts_with_any_ignore_case("name", { "A", "B" }), true)
+  eq(df:has_starts_with_any_ignore_case("name", { "ZZ" }), false)
+  eq(df:has_ends_with_any_ignore_case("name", { "A", "O" }), true)
+  eq(df:has_ends_with_any_ignore_case("name", { "ZZ" }), false)
+  eq(df:has_like_any_ignore_case("name", { "C%", "D%" }), true)
+  eq(df:has_like_any_ignore_case("name", { "ZZ%" }), false)
+  df:close()
+end)
+
+test("case-insensitive any-list presence reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_contains_any_ignore_case",
+      "has_not_contains_any_ignore_case",
+      "has_starts_with_any_ignore_case",
+      "has_ends_with_any_ignore_case", "has_like_any_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "A" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:has_like_any_ignore_case("name", { "A%" })
+  end)
+  eq(ok, false, "closed has_like_any_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed has_like_any_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
