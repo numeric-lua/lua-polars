@@ -6362,6 +6362,46 @@ Keeps rows where `left >= right`.
 local higher_or_equal = df:filter_greater_equal_column("score", "bonus")
 ```
 
+### `df:filter_eq_column_ignore_case(left, right) -> DataFrame`
+
+Keeps rows where two string columns are equal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_eq_column_ignore_case("name", "team")
+```
+
+### `df:filter_ne_column_ignore_case(left, right) -> DataFrame`
+
+Keeps rows where two string columns differ, ignoring ASCII case.
+
+```lua
+local matching = df:filter_ne_column_ignore_case("name", "team")
+```
+
+### `df:filter_less_column_ignore_case(left, right) -> DataFrame`
+
+Keeps rows where `left < right` as strings, ignoring ASCII case.
+
+```lua
+local matching = df:filter_less_column_ignore_case("name", "team")
+```
+
+### `df:filter_less_equal_column_ignore_case(left, right) -> DataFrame`
+
+Keeps rows where `left <= right` as strings, ignoring ASCII case.
+
+```lua
+local matching = df:filter_less_equal_column_ignore_case("name", "team")
+```
+
+### `df:filter_greater_column_ignore_case(left, right) -> DataFrame`
+
+Keeps rows where `left > right` as strings, ignoring ASCII case.
+
+```lua
+local matching = df:filter_greater_column_ignore_case("name", "team")
+```
+
 ### `df:filter_between_columns(column, lower, upper) -> DataFrame`
 
 Keeps rows where a numeric column is within the inclusive range between two

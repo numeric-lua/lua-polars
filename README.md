@@ -237,7 +237,11 @@ end
   `filter_not_zero`/`filter_not_even`/`filter_not_odd`/`filter_eq_column`/
   `filter_ne_column`/
   `filter_less_column`/`filter_less_equal_column`/`filter_greater_column`/
-  `filter_greater_equal_column`/`filter_between_columns`,
+  `filter_greater_equal_column`/`filter_between_columns`/
+  `filter_eq_column_ignore_case`/`filter_ne_column_ignore_case`/
+  `filter_less_column_ignore_case`/
+  `filter_less_equal_column_ignore_case`/
+  `filter_greater_column_ignore_case`,
   `contains`/`starts_with`/`ends_with`/`is_in`/`is_not_in`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
   `contains_any`/`not_contains_any`/`starts_with_any`/`ends_with_any`/
@@ -1084,6 +1088,11 @@ df:filter_less_equal_column("score", "bonus")
 df:filter_greater_column("score", "bonus")
 df:filter_greater_equal_column("score", "bonus")
 df:filter_between_columns("score", "score", "bonus")
+df:filter_eq_column_ignore_case("name", "team")
+df:filter_ne_column_ignore_case("name", "team")
+df:filter_less_column_ignore_case("name", "team")
+df:filter_less_equal_column_ignore_case("name", "team")
+df:filter_greater_column_ignore_case("name", "team")
 df:contains("name", "a")
 df:starts_with("name", "a")
 df:ends_with("name", "a")

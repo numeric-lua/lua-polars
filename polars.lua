@@ -5382,6 +5382,61 @@ function DataFrame:filter_greater_equal_column(left, right)
     "filter_greater_equal_column")
 end
 
+-- Keeps rows where two string columns are equal, ignoring ASCII case.
+function DataFrame:filter_eq_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_eq_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_eq_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") = LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
+-- Keeps rows where two string columns differ, ignoring ASCII case.
+function DataFrame:filter_ne_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_ne_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_ne_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") <> LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
+-- Keeps rows where left < right, ignoring ASCII case.
+function DataFrame:filter_less_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_less_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_less_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") < LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
+-- Keeps rows where left <= right, ignoring ASCII case.
+function DataFrame:filter_less_equal_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_less_equal_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_less_equal_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") <= LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
+-- Keeps rows where left > right, ignoring ASCII case.
+function DataFrame:filter_greater_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_greater_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_greater_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") > LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
 -- Keeps rows where a numeric column is between two numeric columns.
 function DataFrame:filter_between_columns(column, lower, upper)
   local source = numeric_column_name(self, column, "filter_between_columns")

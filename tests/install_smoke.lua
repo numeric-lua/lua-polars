@@ -1572,6 +1572,15 @@ do
   end
 end
 do
+  local equal = row_tools:filter_eq_column_ignore_case("name", "team")
+  check(equal:shape() == 0, "unexpected filter_eq_column_ignore_case")
+  equal:close()
+  local different = row_tools:filter_ne_column_ignore_case("name", "team")
+  check(different:shape() == 5,
+    "unexpected filter_ne_column_ignore_case")
+  different:close()
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

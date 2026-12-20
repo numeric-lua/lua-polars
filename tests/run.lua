@@ -14677,6 +14677,48 @@ test("case-insensitive any-list presence reject invalid arguments", function()
     "closed has_like_any_ignore_case error")
 end)
 
+test("case-insensitive column comparison filters", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("a,b\nAna,ana\nBia,ana\nana,Bia\nZed,zed\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_eq_column_ignore_case", rows = 2 },
+    { method = "filter_ne_column_ignore_case", rows = 2 },
+    { method = "filter_less_column_ignore_case", rows = 1 },
+    { method = "filter_less_equal_column_ignore_case", rows = 3 },
+    { method = "filter_greater_column_ignore_case", rows = 1 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "a", "b")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("case-insensitive column comparison filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_eq_column_ignore_case",
+      "filter_ne_column_ignore_case",
+      "filter_less_column_ignore_case",
+      "filter_less_equal_column_ignore_case",
+      "filter_greater_column_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "name") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:filter_eq_column_ignore_case("name", "team")
+  end)
+  eq(ok, false, "closed filter_eq_column_ignore_case accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_eq_column_ignore_case error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
