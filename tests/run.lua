@@ -14862,6 +14862,47 @@ test("case-insensitive membership helpers reject arguments", function()
   df:close()
 end)
 
+test("extra punctuation removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\na|b\nc*d\ne+f\ng!h\ni?j\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_pipes", row = 1, expected = "ab" },
+    { method = "remove_asterisks", row = 2, expected = "cd" },
+    { method = "remove_plus_signs", row = 3, expected = "ef" },
+    { method = "remove_exclamation_marks", row = 4, expected = "gh" },
+    { method = "remove_question_marks", row = 5, expected = "ij" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[case.row][case.method], case.expected,
+      case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("extra punctuation removal helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_pipes", "remove_asterisks",
+      "remove_plus_signs", "remove_exclamation_marks",
+      "remove_question_marks" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_pipes("name", "name")
+  end)
+  eq(ok, false, "remove_pipes accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_pipes collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

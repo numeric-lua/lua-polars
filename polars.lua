@@ -6867,6 +6867,31 @@ function DataFrame:remove_parentheses(column, name)
   return append_expression(self, name, expression, "remove_parentheses")
 end
 
+-- Removes pipe characters from a string column.
+function DataFrame:remove_pipes(column, name)
+  return remove_character(self, column, "|", "remove_pipes", name)
+end
+
+-- Removes asterisks from a string column.
+function DataFrame:remove_asterisks(column, name)
+  return remove_character(self, column, "*", "remove_asterisks", name)
+end
+
+-- Removes plus signs from a string column.
+function DataFrame:remove_plus_signs(column, name)
+  return remove_character(self, column, "+", "remove_plus_signs", name)
+end
+
+-- Removes exclamation marks from a string column.
+function DataFrame:remove_exclamation_marks(column, name)
+  return remove_character(self, column, "!", "remove_exclamation_marks", name)
+end
+
+-- Removes question marks from a string column.
+function DataFrame:remove_question_marks(column, name)
+  return remove_character(self, column, "?", "remove_question_marks", name)
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

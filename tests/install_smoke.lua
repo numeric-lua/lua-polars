@@ -1869,6 +1869,16 @@ do
   end
 end
 do
+  for _, method in ipairs({ "remove_pipes", "remove_asterisks",
+      "remove_plus_signs", "remove_exclamation_marks",
+      "remove_question_marks" }) do
+    local cleared = row_tools[method](row_tools, "name")
+    check(cleared:to_table()[1][method] == "ana",
+      "unexpected " .. method)
+    cleared:close()
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")

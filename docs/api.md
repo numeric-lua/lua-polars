@@ -7276,6 +7276,46 @@ Removes opening and closing parentheses, named `name` (default
 local compact = df:remove_parentheses("name")
 ```
 
+### `df:remove_pipes(column [, name]) -> DataFrame`
+
+Removes pipe characters from a string column.
+
+```lua
+local compact = df:remove_pipes("name")
+```
+
+### `df:remove_asterisks(column [, name]) -> DataFrame`
+
+Removes asterisks from a string column.
+
+```lua
+local compact = df:remove_asterisks("name")
+```
+
+### `df:remove_plus_signs(column [, name]) -> DataFrame`
+
+Removes plus signs from a string column.
+
+```lua
+local compact = df:remove_plus_signs("name")
+```
+
+### `df:remove_exclamation_marks(column [, name]) -> DataFrame`
+
+Removes exclamation marks from a string column.
+
+```lua
+local compact = df:remove_exclamation_marks("name")
+```
+
+### `df:remove_question_marks(column [, name]) -> DataFrame`
+
+Removes question marks from a string column.
+
+```lua
+local compact = df:remove_question_marks("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 
