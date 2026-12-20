@@ -5032,6 +5032,46 @@ Counts strings matching any listed SQL `LIKE` pattern, ignoring ASCII case via
 local matched = df:count_like_any_ignore_case("name", { "C%", "D%" })
 ```
 
+### `df:count_contains_all(column, values) -> integer`
+
+Counts strings containing every listed literal.
+
+```lua
+local matched = df:count_contains_all("name", { "a", "i" })
+```
+
+### `df:count_not_contains_all(column, values) -> integer`
+
+Counts strings that do not contain every listed literal.
+
+```lua
+local matched = df:count_not_contains_all("name", { "a", "i" })
+```
+
+### `df:count_contains_all_ignore_case(column, values) -> integer`
+
+Counts strings containing every listed literal, ignoring ASCII case.
+
+```lua
+local matched = df:count_contains_all_ignore_case("name", { "A", "I" })
+```
+
+### `df:count_not_contains_all_ignore_case(column, values) -> integer`
+
+Counts strings that do not contain every listed literal, ignoring ASCII case.
+
+```lua
+local matched = df:count_not_contains_all_ignore_case("name", { "A", "I" })
+```
+
+### `df:has_contains_all(column, values) -> boolean`
+
+Reports whether any string contains every listed literal.
+
+```lua
+local present = df:has_contains_all("name", { "a", "i" })
+```
+
 ### `df:count_not_alpha(column) -> integer`
 
 Counts strings not containing only ASCII letters.

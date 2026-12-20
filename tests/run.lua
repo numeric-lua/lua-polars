@@ -14580,6 +14580,36 @@ test("case-insensitive any counts reject invalid arguments", function()
     "closed count_like_any_ignore_case error")
 end)
 
+test("string all counts report matching rows", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_contains_all("name", { "a", "i" }), 2)
+  eq(df:count_not_contains_all("name", { "a", "i" }), 3)
+  eq(df:count_contains_all_ignore_case("name", { "A", "I" }), 2)
+  eq(df:count_not_contains_all_ignore_case("name", { "A", "I" }), 3)
+  eq(df:has_contains_all("name", { "a", "i" }), true)
+  eq(df:has_contains_all("name", { "z", "i" }), false)
+  df:close()
+end)
+
+test("string all counts reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_contains_all",
+      "count_not_contains_all", "count_contains_all_ignore_case",
+      "count_not_contains_all_ignore_case", "has_contains_all" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "a" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function()
+    df:count_contains_all("name", { "a" })
+  end)
+  eq(ok, false, "closed count_contains_all accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_contains_all error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

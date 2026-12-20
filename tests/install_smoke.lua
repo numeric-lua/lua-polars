@@ -1530,6 +1530,18 @@ do
   end
 end
 do
+  check(row_tools:count_contains_all("name", { "a", "i" }) == 2,
+    "unexpected count_contains_all")
+  check(row_tools:count_not_contains_all("name", { "a", "i" }) == 3,
+    "unexpected count_not_contains_all")
+  check(row_tools:count_contains_all_ignore_case("name",
+    { "A", "I" }) == 2, "unexpected count_contains_all_ignore_case")
+  check(row_tools:count_not_contains_all_ignore_case("name",
+    { "A", "I" }) == 3, "unexpected count_not_contains_all_ignore_case")
+  check(row_tools:has_contains_all("name", { "a", "i" }) == true,
+    "unexpected has_contains_all")
+end
+do
   local contains = row_tools:filter_contains_any_ignore_case("name",
     { "A", "O" })
   check(contains:shape() == 5, "unexpected filter_contains_any_ignore_case")

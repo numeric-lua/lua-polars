@@ -862,6 +862,18 @@
 - `./scripts/test.sh` passes 583 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string all-list count/presence helpers:
+  - `df:count_contains_all(column, values)` and
+    `df:count_not_contains_all(column, values)`;
+  - `df:count_contains_all_ignore_case(column, values)` and
+    `df:count_not_contains_all_ignore_case(column, values)`;
+  - `df:has_contains_all(column, values)`;
+- these additions reuse all-list filter SQL paths and row shapes, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty lists, and closed frames;
+- `./scripts/test.sh` passes 585 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

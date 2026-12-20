@@ -5901,6 +5901,47 @@ function DataFrame:filter_not_contains_all(column, values)
     "filter_not_contains_all")
 end
 
+-- Counts rows containing every listed literal.
+function DataFrame:count_contains_all(column, values)
+  local filtered = filter_all_contains(self, column, values, false,
+    "count_contains_all")
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts rows that do not contain every listed literal.
+function DataFrame:count_not_contains_all(column, values)
+  local filtered = filter_all_contains(self, column, values, true,
+    "count_not_contains_all")
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts rows containing every listed literal, ignoring ASCII case.
+function DataFrame:count_contains_all_ignore_case(column, values)
+  local filtered = filter_all_contains_ignore_case(self, column, values,
+    false, "count_contains_all_ignore_case")
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Counts rows that do not contain every listed literal, ignoring case.
+function DataFrame:count_not_contains_all_ignore_case(column, values)
+  local filtered = filter_all_contains_ignore_case(self, column, values,
+    true, "count_not_contains_all_ignore_case")
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row contains every listed literal.
+function DataFrame:has_contains_all(column, values)
+  return self:count_contains_all(column, values) > 0
+end
+
 -- Keeps rows matching any listed SQL LIKE pattern.
 function DataFrame:filter_like_any(column, values)
   return filter_any_string(self, column, values, function(quoted, literal)
