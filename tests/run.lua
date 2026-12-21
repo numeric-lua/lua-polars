@@ -14985,6 +14985,47 @@ test("more symbol removal helpers reject invalid arguments", function()
   df:close()
 end)
 
+test("digit and quote removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\na1b9\nc0d1\ne'f\n`g`\n<h>\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_digits", row = 1, expected = "ab" },
+    { method = "remove_binary_digits", row = 2, expected = "cd" },
+    { method = "remove_apostrophes", row = 3, expected = "ef" },
+    { method = "remove_backticks", row = 4, expected = "g" },
+    { method = "remove_angle_brackets", row = 5, expected = "h" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[case.row][case.method], case.expected,
+      case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("digit and quote removal helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_digits", "remove_binary_digits",
+      "remove_apostrophes", "remove_backticks",
+      "remove_angle_brackets" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_digits("name", "name")
+  end)
+  eq(ok, false, "remove_digits accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_digits collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

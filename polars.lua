@@ -6956,6 +6956,49 @@ function DataFrame:remove_ampersands(column, name)
   return remove_character(self, column, "&", "remove_ampersands", name)
 end
 
+-- Removes ASCII digits from a string column.
+function DataFrame:remove_digits(column, name)
+  local source = string_marker_column(self, column, "remove_digits")
+  local expression = quote_identifier(source)
+  for digit = 0, 9 do
+    expression = "REPLACE(" .. expression .. ", '" .. tostring(digit) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_digits")
+end
+
+-- Removes binary digits (0 and 1) from a string column.
+function DataFrame:remove_binary_digits(column, name)
+  local source = string_marker_column(self, column, "remove_binary_digits")
+  local expression = quote_identifier(source)
+  for _, digit in ipairs({ "0", "1" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. digit .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_binary_digits")
+end
+
+-- Removes apostrophes from a string column.
+function DataFrame:remove_apostrophes(column, name)
+  return remove_character(self, column, "'", "remove_apostrophes", name)
+end
+
+-- Removes backticks from a string column.
+function DataFrame:remove_backticks(column, name)
+  return remove_character(self, column, "`", "remove_backticks", name)
+end
+
+-- Removes opening and closing angle brackets from a string column.
+function DataFrame:remove_angle_brackets(column, name)
+  local source = string_marker_column(self, column, "remove_angle_brackets")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "<", ">" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_angle_brackets character") ..
+      ", '')"
+  end
+  return append_expression(self, name, expression, "remove_angle_brackets")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

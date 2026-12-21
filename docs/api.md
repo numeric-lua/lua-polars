@@ -7396,6 +7396,46 @@ Removes ampersands from a string column.
 local compact = df:remove_ampersands("name")
 ```
 
+### `df:remove_digits(column [, name]) -> DataFrame`
+
+Removes ASCII digits (`0`–`9`) from a string column.
+
+```lua
+local compact = df:remove_digits("name")
+```
+
+### `df:remove_binary_digits(column [, name]) -> DataFrame`
+
+Removes binary digits (`0` and `1`) from a string column.
+
+```lua
+local compact = df:remove_binary_digits("name")
+```
+
+### `df:remove_apostrophes(column [, name]) -> DataFrame`
+
+Removes apostrophes from a string column.
+
+```lua
+local compact = df:remove_apostrophes("name")
+```
+
+### `df:remove_backticks(column [, name]) -> DataFrame`
+
+Removes backticks from a string column.
+
+```lua
+local compact = df:remove_backticks("name")
+```
+
+### `df:remove_angle_brackets(column [, name]) -> DataFrame`
+
+Removes opening and closing angle brackets from a string column.
+
+```lua
+local compact = df:remove_angle_brackets("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 
