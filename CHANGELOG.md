@@ -975,6 +975,19 @@
 - `./scripts/test.sh` passes 601 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five symbol removal helpers:
+  - `df:remove_percent_signs(column [, name])`;
+  - `df:remove_dollar_signs(column [, name])`;
+  - `df:remove_caret_signs(column [, name])`;
+  - `df:remove_tildes(column [, name])`;
+  - `df:remove_ampersands(column [, name])`;
+- these additions reuse the `remove_character` path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 603 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

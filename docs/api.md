@@ -7356,6 +7356,46 @@ Removes hash signs from a string column.
 local compact = df:remove_hash_signs("name")
 ```
 
+### `df:remove_percent_signs(column [, name]) -> DataFrame`
+
+Removes percent signs from a string column.
+
+```lua
+local compact = df:remove_percent_signs("name")
+```
+
+### `df:remove_dollar_signs(column [, name]) -> DataFrame`
+
+Removes dollar signs from a string column.
+
+```lua
+local compact = df:remove_dollar_signs("name")
+```
+
+### `df:remove_caret_signs(column [, name]) -> DataFrame`
+
+Removes caret signs from a string column.
+
+```lua
+local compact = df:remove_caret_signs("name")
+```
+
+### `df:remove_tildes(column [, name]) -> DataFrame`
+
+Removes tildes from a string column.
+
+```lua
+local compact = df:remove_tildes("name")
+```
+
+### `df:remove_ampersands(column [, name]) -> DataFrame`
+
+Removes ampersands from a string column.
+
+```lua
+local compact = df:remove_ampersands("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 

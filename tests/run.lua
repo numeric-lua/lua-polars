@@ -14944,6 +14944,47 @@ test("bracket and symbol removal helpers reject invalid arguments", function()
   df:close()
 end)
 
+test("more symbol removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\na%b\nc$d\ne^f\ng~h\ni&j\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_percent_signs", row = 1, expected = "ab" },
+    { method = "remove_dollar_signs", row = 2, expected = "cd" },
+    { method = "remove_caret_signs", row = 3, expected = "ef" },
+    { method = "remove_tildes", row = 4, expected = "gh" },
+    { method = "remove_ampersands", row = 5, expected = "ij" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[case.row][case.method], case.expected,
+      case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("more symbol removal helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_percent_signs",
+      "remove_dollar_signs", "remove_caret_signs", "remove_tildes",
+      "remove_ampersands" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_tildes("name", "name")
+  end)
+  eq(ok, false, "remove_tildes accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_tildes collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

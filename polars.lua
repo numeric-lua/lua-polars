@@ -6931,6 +6931,31 @@ function DataFrame:remove_hash_signs(column, name)
   return remove_character(self, column, "#", "remove_hash_signs", name)
 end
 
+-- Removes percent signs from a string column.
+function DataFrame:remove_percent_signs(column, name)
+  return remove_character(self, column, "%", "remove_percent_signs", name)
+end
+
+-- Removes dollar signs from a string column.
+function DataFrame:remove_dollar_signs(column, name)
+  return remove_character(self, column, "$", "remove_dollar_signs", name)
+end
+
+-- Removes caret signs from a string column.
+function DataFrame:remove_caret_signs(column, name)
+  return remove_character(self, column, "^", "remove_caret_signs", name)
+end
+
+-- Removes tildes from a string column.
+function DataFrame:remove_tildes(column, name)
+  return remove_character(self, column, "~", "remove_tildes", name)
+end
+
+-- Removes ampersands from a string column.
+function DataFrame:remove_ampersands(column, name)
+  return remove_character(self, column, "&", "remove_ampersands", name)
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")
