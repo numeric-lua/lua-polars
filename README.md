@@ -271,7 +271,9 @@ end
   `remove_ampersands`/`remove_digits`/`remove_binary_digits`/
   `remove_apostrophes`/`remove_backticks`/`remove_angle_brackets`/
   `remove_lowercase_letters`/`remove_uppercase_letters`/`remove_vowels`/
-  `remove_even_digits`/`remove_odd_digits`/
+  `remove_even_digits`/`remove_odd_digits`/`remove_lowercase_vowels`/
+  `remove_uppercase_vowels`/`remove_hex_letters`/
+  `remove_lowercase_hex_letters`/`remove_uppercase_hex_letters`/
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
@@ -1347,6 +1349,11 @@ df:remove_uppercase_letters("name")
 df:remove_vowels("name")
 df:remove_even_digits("name")
 df:remove_odd_digits("name")
+df:remove_lowercase_vowels("name")
+df:remove_uppercase_vowels("name")
+df:remove_hex_letters("name")
+df:remove_lowercase_hex_letters("name")
+df:remove_uppercase_hex_letters("name")
 df:before("name", "-")
 df:after("name", "-")
 df:before_last("name", "-")

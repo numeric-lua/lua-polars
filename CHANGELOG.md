@@ -1014,6 +1014,19 @@
 - `./scripts/test.sh` passes 607 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five vowel/hex-letter removal helpers:
+  - `df:remove_lowercase_vowels(column [, name])` and
+    `df:remove_uppercase_vowels(column [, name])`;
+  - `df:remove_hex_letters(column [, name])`;
+  - `df:remove_lowercase_hex_letters(column [, name])` and
+    `df:remove_uppercase_hex_letters(column [, name])`;
+- these additions reuse string replacement paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 609 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

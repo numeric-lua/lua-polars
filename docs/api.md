@@ -7476,6 +7476,46 @@ Removes odd ASCII digits (`1`, `3`, `5`, `7`, `9`).
 local compact = df:remove_odd_digits("name")
 ```
 
+### `df:remove_lowercase_vowels(column [, name]) -> DataFrame`
+
+Removes lowercase ASCII vowels (`a`, `e`, `i`, `o`, `u`).
+
+```lua
+local compact = df:remove_lowercase_vowels("name")
+```
+
+### `df:remove_uppercase_vowels(column [, name]) -> DataFrame`
+
+Removes uppercase ASCII vowels (`A`, `E`, `I`, `O`, `U`).
+
+```lua
+local compact = df:remove_uppercase_vowels("name")
+```
+
+### `df:remove_hex_letters(column [, name]) -> DataFrame`
+
+Removes ASCII hexadecimal letters (`a`–`f`, `A`–`F`).
+
+```lua
+local compact = df:remove_hex_letters("name")
+```
+
+### `df:remove_lowercase_hex_letters(column [, name]) -> DataFrame`
+
+Removes lowercase ASCII hexadecimal letters (`a`–`f`).
+
+```lua
+local compact = df:remove_lowercase_hex_letters("name")
+```
+
+### `df:remove_uppercase_hex_letters(column [, name]) -> DataFrame`
+
+Removes uppercase ASCII hexadecimal letters (`A`–`F`).
+
+```lua
+local compact = df:remove_uppercase_hex_letters("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 

@@ -7054,6 +7054,63 @@ function DataFrame:remove_odd_digits(column, name)
   return append_expression(self, name, expression, "remove_odd_digits")
 end
 
+-- Removes lowercase ASCII vowels from a string column.
+function DataFrame:remove_lowercase_vowels(column, name)
+  local source = string_marker_column(self, column,
+    "remove_lowercase_vowels")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "a", "e", "i", "o", "u" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_lowercase_vowels")
+end
+
+-- Removes uppercase ASCII vowels from a string column.
+function DataFrame:remove_uppercase_vowels(column, name)
+  local source = string_marker_column(self, column,
+    "remove_uppercase_vowels")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "A", "E", "I", "O", "U" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_uppercase_vowels")
+end
+
+-- Removes ASCII hexadecimal letters from a string column.
+function DataFrame:remove_hex_letters(column, name)
+  local source = string_marker_column(self, column, "remove_hex_letters")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "a", "b", "c", "d", "e", "f", "A", "B", "C",
+      "D", "E", "F" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_hex_letters")
+end
+
+-- Removes lowercase ASCII hexadecimal letters from a string column.
+function DataFrame:remove_lowercase_hex_letters(column, name)
+  local source = string_marker_column(self, column,
+    "remove_lowercase_hex_letters")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "a", "b", "c", "d", "e", "f" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_lowercase_hex_letters")
+end
+
+-- Removes uppercase ASCII hexadecimal letters from a string column.
+function DataFrame:remove_uppercase_hex_letters(column, name)
+  local source = string_marker_column(self, column,
+    "remove_uppercase_hex_letters")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "A", "B", "C", "D", "E", "F" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_uppercase_hex_letters")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")
