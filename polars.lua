@@ -7171,6 +7171,67 @@ function DataFrame:remove_uppercase_consonants(column, name)
     "remove_uppercase_consonants")
 end
 
+-- Removes ASCII hexadecimal digits (0-9, a-f, A-F) from a string column.
+function DataFrame:remove_hex_digits(column, name)
+  local source = string_marker_column(self, column, "remove_hex_digits")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "0", "1", "2", "3", "4", "5", "6", "7", "8",
+      "9", "a", "b", "c", "d", "e", "f", "A", "B", "C", "D", "E", "F" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_hex_digits")
+end
+
+-- Removes lowercase ASCII hexadecimal digits (0-9, a-f) from a string column.
+function DataFrame:remove_lowercase_hex_digits(column, name)
+  local source = string_marker_column(self, column,
+    "remove_lowercase_hex_digits")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "0", "1", "2", "3", "4", "5", "6", "7", "8",
+      "9", "a", "b", "c", "d", "e", "f" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_lowercase_hex_digits")
+end
+
+-- Removes uppercase ASCII hexadecimal digits (0-9, A-F) from a string column.
+function DataFrame:remove_uppercase_hex_digits(column, name)
+  local source = string_marker_column(self, column,
+    "remove_uppercase_hex_digits")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "0", "1", "2", "3", "4", "5", "6", "7", "8",
+      "9", "A", "B", "C", "D", "E", "F" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_uppercase_hex_digits")
+end
+
+-- Removes round, square, and curly brackets from a string column.
+function DataFrame:remove_brackets(column, name)
+  local source = string_marker_column(self, column, "remove_brackets")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "(", ")", "[", "]", "{", "}" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_brackets character") .. ", '')"
+  end
+  return append_expression(self, name, expression, "remove_brackets")
+end
+
+-- Removes ASCII punctuation characters from a string column.
+function DataFrame:remove_punctuation(column, name)
+  local source = string_marker_column(self, column, "remove_punctuation")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "!", '"', "#", "$", "%", "&", "'", "(", ")",
+      "*", "+", ",", "-", ".", "/", ":", ";", "<", "=", ">", "?", "@", "[",
+      "\\", "]", "^", "_", "`", "{", "|", "}", "~" }) do
+    expression = "REPLACE(" .. expression .. ", " ..
+      sql_scalar_literal(character, "remove_punctuation character") .. ", '')"
+  end
+  return append_expression(self, name, expression, "remove_punctuation")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")

@@ -1040,6 +1040,19 @@
 - `./scripts/test.sh` passes 611 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five hex/bracket/punctuation removal helpers:
+  - `df:remove_hex_digits(column [, name])`,
+    `df:remove_lowercase_hex_digits(column [, name])`, and
+    `df:remove_uppercase_hex_digits(column [, name])`;
+  - `df:remove_brackets(column [, name])`;
+  - `df:remove_punctuation(column [, name])`;
+- these additions reuse string replacement paths, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 613 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

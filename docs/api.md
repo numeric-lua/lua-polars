@@ -7556,6 +7556,46 @@ Removes uppercase ASCII consonants.
 local compact = df:remove_uppercase_consonants("name")
 ```
 
+### `df:remove_hex_digits(column [, name]) -> DataFrame`
+
+Removes ASCII hexadecimal digits (`0`–`9`, `a`–`f`, `A`–`F`).
+
+```lua
+local compact = df:remove_hex_digits("name")
+```
+
+### `df:remove_lowercase_hex_digits(column [, name]) -> DataFrame`
+
+Removes lowercase ASCII hexadecimal digits (`0`–`9`, `a`–`f`).
+
+```lua
+local compact = df:remove_lowercase_hex_digits("name")
+```
+
+### `df:remove_uppercase_hex_digits(column [, name]) -> DataFrame`
+
+Removes uppercase ASCII hexadecimal digits (`0`–`9`, `A`–`F`).
+
+```lua
+local compact = df:remove_uppercase_hex_digits("name")
+```
+
+### `df:remove_brackets(column [, name]) -> DataFrame`
+
+Removes round, square, and curly brackets.
+
+```lua
+local compact = df:remove_brackets("name")
+```
+
+### `df:remove_punctuation(column [, name]) -> DataFrame`
+
+Removes ASCII punctuation characters.
+
+```lua
+local compact = df:remove_punctuation("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 

@@ -15147,6 +15147,47 @@ test("octal and consonant removal reject invalid arguments", function()
   df:close()
 end)
 
+test("hex digit, bracket, and punctuation removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\nAbC12\n(ab)[cd]{ef}\n"a,b!c?"\n')
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_hex_digits", row = 1, expected = "" },
+    { method = "remove_lowercase_hex_digits", row = 1, expected = "AC" },
+    { method = "remove_uppercase_hex_digits", row = 1, expected = "b" },
+    { method = "remove_brackets", row = 2, expected = "abcdef" },
+    { method = "remove_punctuation", row = 3, expected = "abc" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[case.row][case.method], case.expected,
+      case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("hex digit, bracket, and punctuation removal reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_hex_digits",
+      "remove_lowercase_hex_digits", "remove_uppercase_hex_digits",
+      "remove_brackets", "remove_punctuation" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_punctuation("name", "name")
+  end)
+  eq(ok, false, "remove_punctuation accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_punctuation collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

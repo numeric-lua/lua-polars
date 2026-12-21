@@ -1954,6 +1954,21 @@ do
   end
 end
 do
+  local cases = {
+    { method = "remove_hex_digits", expected = "n" },
+    { method = "remove_lowercase_hex_digits", expected = "n" },
+    { method = "remove_uppercase_hex_digits", expected = "ana" },
+    { method = "remove_brackets", expected = "ana" },
+    { method = "remove_punctuation", expected = "ana" },
+  }
+  for _, case in ipairs(cases) do
+    local cleared = row_tools[case.method](row_tools, "name")
+    check(cleared:to_table()[1][case.method] == case.expected,
+      "unexpected " .. case.method)
+    cleared:close()
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")
