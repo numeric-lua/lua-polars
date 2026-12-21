@@ -15026,6 +15026,46 @@ test("digit and quote removal helpers reject invalid arguments", function()
   df:close()
 end)
 
+test("letter, vowel, and parity-digit removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nAbC123\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_lowercase_letters", expected = "AC123" },
+    { method = "remove_uppercase_letters", expected = "b123" },
+    { method = "remove_vowels", expected = "bC123" },
+    { method = "remove_even_digits", expected = "AbC13" },
+    { method = "remove_odd_digits", expected = "AbC2" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[1][case.method], case.expected, case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("letter, vowel, and parity-digit removal reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_lowercase_letters",
+      "remove_uppercase_letters", "remove_vowels",
+      "remove_even_digits", "remove_odd_digits" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_vowels("name", "name")
+  end)
+  eq(ok, false, "remove_vowels accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_vowels collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

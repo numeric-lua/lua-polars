@@ -7436,6 +7436,46 @@ Removes opening and closing angle brackets from a string column.
 local compact = df:remove_angle_brackets("name")
 ```
 
+### `df:remove_lowercase_letters(column [, name]) -> DataFrame`
+
+Removes lowercase ASCII letters (`a`–`z`).
+
+```lua
+local compact = df:remove_lowercase_letters("name")
+```
+
+### `df:remove_uppercase_letters(column [, name]) -> DataFrame`
+
+Removes uppercase ASCII letters (`A`–`Z`).
+
+```lua
+local compact = df:remove_uppercase_letters("name")
+```
+
+### `df:remove_vowels(column [, name]) -> DataFrame`
+
+Removes ASCII vowels (`a`, `e`, `i`, `o`, `u`, and uppercase forms).
+
+```lua
+local compact = df:remove_vowels("name")
+```
+
+### `df:remove_even_digits(column [, name]) -> DataFrame`
+
+Removes even ASCII digits (`0`, `2`, `4`, `6`, `8`).
+
+```lua
+local compact = df:remove_even_digits("name")
+```
+
+### `df:remove_odd_digits(column [, name]) -> DataFrame`
+
+Removes odd ASCII digits (`1`, `3`, `5`, `7`, `9`).
+
+```lua
+local compact = df:remove_odd_digits("name")
+```
+
 Non-string or unknown columns, colliding output names, and closed frames are
 errors.
 

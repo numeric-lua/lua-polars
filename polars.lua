@@ -6999,6 +6999,61 @@ function DataFrame:remove_angle_brackets(column, name)
   return append_expression(self, name, expression, "remove_angle_brackets")
 end
 
+-- Removes lowercase ASCII letters from a string column.
+function DataFrame:remove_lowercase_letters(column, name)
+  local source = string_marker_column(self, column,
+    "remove_lowercase_letters")
+  local expression = quote_identifier(source)
+  for code = 97, 122 do
+    expression = "REPLACE(" .. expression .. ", '" .. string.char(code) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_lowercase_letters")
+end
+
+-- Removes uppercase ASCII letters from a string column.
+function DataFrame:remove_uppercase_letters(column, name)
+  local source = string_marker_column(self, column,
+    "remove_uppercase_letters")
+  local expression = quote_identifier(source)
+  for code = 65, 90 do
+    expression = "REPLACE(" .. expression .. ", '" .. string.char(code) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_uppercase_letters")
+end
+
+-- Removes ASCII vowels from a string column.
+function DataFrame:remove_vowels(column, name)
+  local source = string_marker_column(self, column, "remove_vowels")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "a", "e", "i", "o", "u", "A", "E", "I", "O",
+      "U" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_vowels")
+end
+
+-- Removes even ASCII digits from a string column.
+function DataFrame:remove_even_digits(column, name)
+  local source = string_marker_column(self, column, "remove_even_digits")
+  local expression = quote_identifier(source)
+  for _, digit in ipairs({ "0", "2", "4", "6", "8" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. digit .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_even_digits")
+end
+
+-- Removes odd ASCII digits from a string column.
+function DataFrame:remove_odd_digits(column, name)
+  local source = string_marker_column(self, column, "remove_odd_digits")
+  local expression = quote_identifier(source)
+  for _, digit in ipairs({ "1", "3", "5", "7", "9" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. digit .. "', '')"
+  end
+  return append_expression(self, name, expression, "remove_odd_digits")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")
