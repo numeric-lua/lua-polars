@@ -15188,6 +15188,48 @@ test("hex digit, bracket, and punctuation removal reject arguments", function()
   df:close()
 end)
 
+test("contains whitespace and punctuation helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\n"a b"\n"a\tb"\n"a\nb"\n"a\rb"\n"a,b!"\n')
+  file:close()
+  local df = polars.read_csv(path)
+  for _, method in ipairs({ "contains_space", "contains_tab",
+      "contains_newline", "contains_carriage_return",
+      "contains_punctuation" }) do
+    eq(df[method](df, "s"), true, method)
+  end
+  df:close()
+  local path2 = new_temp_path(".csv")
+  file = assert(io.open(path2, "w"))
+  file:write("s\nabc\n")
+  file:close()
+  local plain = polars.read_csv(path2)
+  for _, method in ipairs({ "contains_space", "contains_tab",
+      "contains_newline", "contains_carriage_return",
+      "contains_punctuation" }) do
+    eq(plain[method](plain, "s"), false, method)
+  end
+  plain:close()
+end)
+
+test("contains whitespace and punctuation reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "contains_space", "contains_tab",
+      "contains_newline", "contains_carriage_return",
+      "contains_punctuation" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:contains_space("name") end)
+  eq(ok, false, "closed contains_space accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed contains_space error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

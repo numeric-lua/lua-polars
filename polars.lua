@@ -4072,6 +4072,44 @@ function DataFrame:count_whitespace(column)
   end, "count_whitespace")
 end
 
+-- Reports whether any string contains an ASCII space.
+function DataFrame:contains_space(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", ' ') > 0"
+  end, "contains_space") > 0
+end
+
+-- Reports whether any string contains a tab character.
+function DataFrame:contains_tab(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\t",
+      "contains_tab character") .. ") > 0"
+  end, "contains_tab") > 0
+end
+
+-- Reports whether any string contains a newline character.
+function DataFrame:contains_newline(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\n",
+      "contains_newline character") .. ") > 0"
+  end, "contains_newline") > 0
+end
+
+-- Reports whether any string contains a carriage-return character.
+function DataFrame:contains_carriage_return(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\r",
+      "contains_carriage_return character") .. ") > 0"
+  end, "contains_carriage_return") > 0
+end
+
+-- Reports whether any string contains ASCII punctuation.
+function DataFrame:contains_punctuation(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[[:punct:]]')"
+  end, "contains_punctuation") > 0
+end
+
 local function count_numeric_condition(self, column, condition, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..

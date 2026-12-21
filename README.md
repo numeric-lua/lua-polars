@@ -141,6 +141,8 @@ end
   `quantile`/`percentile`/`q1`/`q3`/`n_unique`/`first`/`last`/`product`/
   `count_true`/`count_false`/`has_true`/`has_false`/`columns_with_true`/
   `columns_with_false`/`count_boolean_columns`/`count_blank`/
+  `contains_space`/`contains_tab`/`contains_newline`/
+  `contains_carriage_return`/`contains_punctuation`/
   `count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
   `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`count_contains`/
@@ -721,6 +723,11 @@ df:has_nulls("score")
 df:has_blank("name")
 df:has_empty_string("name")
 df:has_whitespace("name")
+df:contains_space("name")
+df:contains_tab("name")
+df:contains_newline("name")
+df:contains_carriage_return("name")
+df:contains_punctuation("name")
 df:has_duplicates()
 df:has_constant_columns()
 df:has_positive("score")

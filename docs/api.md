@@ -4663,6 +4663,46 @@ Counts non-empty strings containing only whitespace; nulls are ignored.
 local spaces = df:count_whitespace("note")
 ```
 
+### `df:contains_space(column) -> boolean`
+
+Reports whether any string contains an ASCII space.
+
+```lua
+local present = df:contains_space("note")
+```
+
+### `df:contains_tab(column) -> boolean`
+
+Reports whether any string contains a tab character.
+
+```lua
+local present = df:contains_tab("note")
+```
+
+### `df:contains_newline(column) -> boolean`
+
+Reports whether any string contains a newline character.
+
+```lua
+local present = df:contains_newline("note")
+```
+
+### `df:contains_carriage_return(column) -> boolean`
+
+Reports whether any string contains a carriage-return character.
+
+```lua
+local present = df:contains_carriage_return("note")
+```
+
+### `df:contains_punctuation(column) -> boolean`
+
+Reports whether any string contains ASCII punctuation.
+
+```lua
+local present = df:contains_punctuation("note")
+```
+
 ### `df:count_positive(column) -> integer`
 
 Counts numeric values greater than zero; nulls are ignored.
