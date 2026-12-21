@@ -4110,6 +4110,41 @@ function DataFrame:contains_punctuation(column)
   end, "contains_punctuation") > 0
 end
 
+-- Reports whether any string contains an ASCII digit.
+function DataFrame:contains_digit(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[0-9]')"
+  end, "contains_digit") > 0
+end
+
+-- Reports whether any string contains an ASCII letter.
+function DataFrame:contains_letter(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[A-Za-z]')"
+  end, "contains_letter") > 0
+end
+
+-- Reports whether any string contains an uppercase ASCII letter.
+function DataFrame:contains_uppercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[A-Z]')"
+  end, "contains_uppercase") > 0
+end
+
+-- Reports whether any string contains a lowercase ASCII letter.
+function DataFrame:contains_lowercase(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[a-z]')"
+  end, "contains_lowercase") > 0
+end
+
+-- Reports whether any string contains an ASCII letter or digit.
+function DataFrame:contains_alphanumeric(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[A-Za-z0-9]')"
+  end, "contains_alphanumeric") > 0
+end
+
 local function count_numeric_condition(self, column, condition, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..

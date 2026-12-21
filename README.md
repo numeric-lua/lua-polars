@@ -142,7 +142,9 @@ end
   `count_true`/`count_false`/`has_true`/`has_false`/`columns_with_true`/
   `columns_with_false`/`count_boolean_columns`/`count_blank`/
   `contains_space`/`contains_tab`/`contains_newline`/
-  `contains_carriage_return`/`contains_punctuation`/
+  `contains_carriage_return`/`contains_punctuation`/`contains_digit`/
+  `contains_letter`/`contains_uppercase`/`contains_lowercase`/
+  `contains_alphanumeric`/
   `count_empty_string`/
   `count_whitespace`/`count_positive`/`count_negative`/`count_non_negative`/
   `count_zero`/`count_not_blank`/`count_even`/`count_odd`/`count_contains`/
@@ -728,6 +730,11 @@ df:contains_tab("name")
 df:contains_newline("name")
 df:contains_carriage_return("name")
 df:contains_punctuation("name")
+df:contains_digit("name")
+df:contains_letter("name")
+df:contains_uppercase("name")
+df:contains_lowercase("name")
+df:contains_alphanumeric("name")
 df:has_duplicates()
 df:has_constant_columns()
 df:has_positive("score")

@@ -4703,6 +4703,46 @@ Reports whether any string contains ASCII punctuation.
 local present = df:contains_punctuation("note")
 ```
 
+### `df:contains_digit(column) -> boolean`
+
+Reports whether any string contains an ASCII digit.
+
+```lua
+local present = df:contains_digit("note")
+```
+
+### `df:contains_letter(column) -> boolean`
+
+Reports whether any string contains an ASCII letter.
+
+```lua
+local present = df:contains_letter("note")
+```
+
+### `df:contains_uppercase(column) -> boolean`
+
+Reports whether any string contains an uppercase ASCII letter.
+
+```lua
+local present = df:contains_uppercase("note")
+```
+
+### `df:contains_lowercase(column) -> boolean`
+
+Reports whether any string contains a lowercase ASCII letter.
+
+```lua
+local present = df:contains_lowercase("note")
+```
+
+### `df:contains_alphanumeric(column) -> boolean`
+
+Reports whether any string contains an ASCII letter or digit.
+
+```lua
+local present = df:contains_alphanumeric("note")
+```
+
 ### `df:count_positive(column) -> integer`
 
 Counts numeric values greater than zero; nulls are ignored.

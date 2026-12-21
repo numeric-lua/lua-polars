@@ -1982,6 +1982,19 @@ do
   end
 end
 do
+  local cases = {
+    contains_digit = false,
+    contains_letter = true,
+    contains_uppercase = false,
+    contains_lowercase = true,
+    contains_alphanumeric = true,
+  }
+  for method, want in pairs(cases) do
+    check(row_tools[method](row_tools, "name") == want,
+      "unexpected " .. method)
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")

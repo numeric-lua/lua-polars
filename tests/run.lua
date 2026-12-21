@@ -15230,6 +15230,48 @@ test("contains whitespace and punctuation reject invalid arguments", function()
     "closed contains_space error")
 end)
 
+test("contains character class helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nAb9\n")
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:contains_digit("s"), true)
+  eq(df:contains_letter("s"), true)
+  eq(df:contains_uppercase("s"), true)
+  eq(df:contains_lowercase("s"), true)
+  eq(df:contains_alphanumeric("s"), true)
+  df:close()
+  local path2 = new_temp_path(".csv")
+  file = assert(io.open(path2, "w"))
+  file:write("s\n!123\n")
+  file:close()
+  local digits = polars.read_csv(path2)
+  eq(digits:contains_digit("s"), true)
+  eq(digits:contains_letter("s"), false)
+  eq(digits:contains_uppercase("s"), false)
+  eq(digits:contains_lowercase("s"), false)
+  eq(digits:contains_alphanumeric("s"), true)
+  digits:close()
+end)
+
+test("contains character class helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "contains_digit", "contains_letter",
+      "contains_uppercase", "contains_lowercase",
+      "contains_alphanumeric" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:contains_digit("name") end)
+  eq(ok, false, "closed contains_digit accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed contains_digit error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
