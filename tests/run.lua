@@ -15106,6 +15106,47 @@ test("vowel and hex-letter removal reject invalid arguments", function()
   df:close()
 end)
 
+test("octal and consonant removal helpers", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nAbC1239\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "remove_octal_digits", expected = "AbC9" },
+    { method = "remove_nonzero_digits", expected = "AbC" },
+    { method = "remove_nonbinary_digits", expected = "AbC1" },
+    { method = "remove_lowercase_consonants", expected = "AC1239" },
+    { method = "remove_uppercase_consonants", expected = "Ab1239" },
+  }
+  for _, case in ipairs(cases) do
+    local cleaned = df[case.method](df, "s")
+    eq(cleaned:to_table()[1][case.method], case.expected, case.method)
+    cleaned:close()
+  end
+  df:close()
+end)
+
+test("octal and consonant removal reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "remove_octal_digits",
+      "remove_nonzero_digits", "remove_nonbinary_digits",
+      "remove_lowercase_consonants",
+      "remove_uppercase_consonants" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:remove_octal_digits("name", "name")
+  end)
+  eq(ok, false, "remove_octal_digits accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "remove_octal_digits collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

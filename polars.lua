@@ -7111,6 +7111,66 @@ function DataFrame:remove_uppercase_hex_letters(column, name)
     "remove_uppercase_hex_letters")
 end
 
+-- Removes octal ASCII digits from a string column.
+function DataFrame:remove_octal_digits(column, name)
+  local source = string_marker_column(self, column, "remove_octal_digits")
+  local expression = quote_identifier(source)
+  for digit = 0, 7 do
+    expression = "REPLACE(" .. expression .. ", '" .. tostring(digit) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_octal_digits")
+end
+
+-- Removes non-zero ASCII digits from a string column.
+function DataFrame:remove_nonzero_digits(column, name)
+  local source = string_marker_column(self, column, "remove_nonzero_digits")
+  local expression = quote_identifier(source)
+  for digit = 1, 9 do
+    expression = "REPLACE(" .. expression .. ", '" .. tostring(digit) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_nonzero_digits")
+end
+
+-- Removes digits other than 0 and 1 from a string column.
+function DataFrame:remove_nonbinary_digits(column, name)
+  local source = string_marker_column(self, column,
+    "remove_nonbinary_digits")
+  local expression = quote_identifier(source)
+  for digit = 2, 9 do
+    expression = "REPLACE(" .. expression .. ", '" .. tostring(digit) ..
+      "', '')"
+  end
+  return append_expression(self, name, expression, "remove_nonbinary_digits")
+end
+
+-- Removes lowercase ASCII consonants from a string column.
+function DataFrame:remove_lowercase_consonants(column, name)
+  local source = string_marker_column(self, column,
+    "remove_lowercase_consonants")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "b", "c", "d", "f", "g", "h", "j", "k", "l",
+      "m", "n", "p", "q", "r", "s", "t", "v", "w", "x", "y", "z" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_lowercase_consonants")
+end
+
+-- Removes uppercase ASCII consonants from a string column.
+function DataFrame:remove_uppercase_consonants(column, name)
+  local source = string_marker_column(self, column,
+    "remove_uppercase_consonants")
+  local expression = quote_identifier(source)
+  for _, character in ipairs({ "B", "C", "D", "F", "G", "H", "J", "K", "L",
+      "M", "N", "P", "Q", "R", "S", "T", "V", "W", "X", "Y", "Z" }) do
+    expression = "REPLACE(" .. expression .. ", '" .. character .. "', '')"
+  end
+  return append_expression(self, name, expression,
+    "remove_uppercase_consonants")
+end
+
 -- Appends a string column with literal substring replacements.
 function DataFrame:replace_str(column, old, new, name)
   local source = string_marker_column(self, column, "replace_str")
