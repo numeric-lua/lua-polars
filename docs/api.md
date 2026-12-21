@@ -4743,6 +4743,46 @@ Reports whether any string contains an ASCII letter or digit.
 local present = df:contains_alphanumeric("note")
 ```
 
+### `df:count_has_letter(column) -> integer`
+
+Counts strings containing an ASCII letter.
+
+```lua
+local count = df:count_has_letter("note")
+```
+
+### `df:count_has_alphanumeric(column) -> integer`
+
+Counts strings containing an ASCII letter or digit.
+
+```lua
+local count = df:count_has_alphanumeric("note")
+```
+
+### `df:count_has_space(column) -> integer`
+
+Counts strings containing an ASCII space.
+
+```lua
+local count = df:count_has_space("note")
+```
+
+### `df:count_has_tab(column) -> integer`
+
+Counts strings containing a tab character.
+
+```lua
+local count = df:count_has_tab("note")
+```
+
+### `df:count_has_punctuation(column) -> integer`
+
+Counts strings containing ASCII punctuation.
+
+```lua
+local count = df:count_has_punctuation("note")
+```
+
 ### `df:count_positive(column) -> integer`
 
 Counts numeric values greater than zero; nulls are ignored.

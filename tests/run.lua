@@ -15272,6 +15272,42 @@ test("contains character class helpers reject invalid arguments", function()
     "closed contains_digit error")
 end)
 
+test("character-class and punctuation counts", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_has_letter("name"), 5)
+  eq(df:count_has_alphanumeric("name"), 5)
+  eq(df:count_has_space("name"), 0)
+  eq(df:count_has_tab("name"), 0)
+  eq(df:count_has_punctuation("name"), 0)
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\n"a b"\n"a\tb"\n"a,b!"\n')
+  file:close()
+  local mixed = polars.read_csv(path)
+  eq(mixed:count_has_letter("s"), 3)
+  eq(mixed:count_has_alphanumeric("s"), 3)
+  eq(mixed:count_has_space("s"), 1)
+  eq(mixed:count_has_tab("s"), 1)
+  eq(mixed:count_has_punctuation("s"), 1)
+  mixed:close()
+end)
+
+test("character-class and punctuation counts reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_has_letter", "count_has_alphanumeric",
+      "count_has_space", "count_has_tab", "count_has_punctuation" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_has_space("name") end)
+  eq(ok, false, "closed count_has_space accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_has_space error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

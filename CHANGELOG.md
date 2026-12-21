@@ -1074,6 +1074,18 @@
 - `./scripts/test.sh` passes 617 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five character-class/punctuation count helpers:
+  - `df:count_has_letter(column)` and
+    `df:count_has_alphanumeric(column)`;
+  - `df:count_has_space(column)`;
+  - `df:count_has_tab(column)`;
+  - `df:count_has_punctuation(column)`;
+- these additions reuse string condition counting, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 619 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

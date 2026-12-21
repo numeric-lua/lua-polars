@@ -4145,6 +4145,42 @@ function DataFrame:contains_alphanumeric(column)
   end, "contains_alphanumeric") > 0
 end
 
+-- Counts strings containing an ASCII letter.
+function DataFrame:count_has_letter(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[A-Za-z]')"
+  end, "count_has_letter")
+end
+
+-- Counts strings containing an ASCII letter or digit.
+function DataFrame:count_has_alphanumeric(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[A-Za-z0-9]')"
+  end, "count_has_alphanumeric")
+end
+
+-- Counts strings containing an ASCII space.
+function DataFrame:count_has_space(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", ' ') > 0"
+  end, "count_has_space")
+end
+
+-- Counts strings containing a tab character.
+function DataFrame:count_has_tab(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\t",
+      "count_has_tab character") .. ") > 0"
+  end, "count_has_tab")
+end
+
+-- Counts strings containing ASCII punctuation.
+function DataFrame:count_has_punctuation(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[[:punct:]]')"
+  end, "count_has_punctuation")
+end
+
 local function count_numeric_condition(self, column, condition, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..
