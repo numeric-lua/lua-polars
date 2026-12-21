@@ -1086,6 +1086,18 @@
 - `./scripts/test.sh` passes 619 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five whitespace/control/printable count helpers:
+  - `df:count_has_newline(column)` and
+    `df:count_has_carriage_return(column)`;
+  - `df:count_has_whitespace(column)`;
+  - `df:count_has_control(column)`;
+  - `df:count_printable_ascii(column)`;
+- these additions reuse string condition counting, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 621 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

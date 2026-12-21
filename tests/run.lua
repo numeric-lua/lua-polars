@@ -15308,6 +15308,37 @@ test("character-class and punctuation counts reject arguments", function()
     "closed count_has_space error")
 end)
 
+test("whitespace, control, and printable ASCII counts", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\n"a\nb"\n"a\rb"\n"a b"\n"a,b"\n"a\tb"\nabc\n')
+  file:close()
+  local df = polars.read_csv(path)
+  eq(df:count_has_newline("s"), 1)
+  eq(df:count_has_carriage_return("s"), 1)
+  eq(df:count_has_whitespace("s"), 4)
+  eq(df:count_has_control("s"), 3)
+  eq(df:count_printable_ascii("s"), 3)
+  df:close()
+end)
+
+test("whitespace, control, and printable ASCII reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_has_newline",
+      "count_has_carriage_return", "count_has_whitespace",
+      "count_has_control", "count_printable_ascii" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:count_has_control("name") end)
+  eq(ok, false, "closed count_has_control accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed count_has_control error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

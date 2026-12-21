@@ -4181,6 +4181,43 @@ function DataFrame:count_has_punctuation(column)
   end, "count_has_punctuation")
 end
 
+-- Counts strings containing a newline character.
+function DataFrame:count_has_newline(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\n",
+      "count_has_newline character") .. ") > 0"
+  end, "count_has_newline")
+end
+
+-- Counts strings containing a carriage-return character.
+function DataFrame:count_has_carriage_return(column)
+  return count_string_condition(self, column, function(quoted)
+    return "STRPOS(" .. quoted .. ", " .. sql_scalar_literal("\r",
+      "count_has_carriage_return character") .. ") > 0"
+  end, "count_has_carriage_return")
+end
+
+-- Counts strings containing any ASCII whitespace character.
+function DataFrame:count_has_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[[:space:]]')"
+  end, "count_has_whitespace")
+end
+
+-- Counts strings containing any ASCII control character.
+function DataFrame:count_has_control(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '[[:cntrl:]]')"
+  end, "count_has_control")
+end
+
+-- Counts strings composed only of printable ASCII characters.
+function DataFrame:count_printable_ascii(column)
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(" .. quoted .. ", '^[ -~]+$')"
+  end, "count_printable_ascii")
+end
+
 local function count_numeric_condition(self, column, condition, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..

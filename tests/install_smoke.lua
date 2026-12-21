@@ -2008,6 +2008,19 @@ do
   end
 end
 do
+  local cases = {
+    count_has_newline = 0,
+    count_has_carriage_return = 0,
+    count_has_whitespace = 0,
+    count_has_control = 0,
+    count_printable_ascii = 5,
+  }
+  for method, want in pairs(cases) do
+    check(row_tools[method](row_tools, "name") == want,
+      "unexpected " .. method)
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")

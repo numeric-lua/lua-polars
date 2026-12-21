@@ -4783,6 +4783,46 @@ Counts strings containing ASCII punctuation.
 local count = df:count_has_punctuation("note")
 ```
 
+### `df:count_has_newline(column) -> integer`
+
+Counts strings containing a newline character.
+
+```lua
+local count = df:count_has_newline("note")
+```
+
+### `df:count_has_carriage_return(column) -> integer`
+
+Counts strings containing a carriage-return character.
+
+```lua
+local count = df:count_has_carriage_return("note")
+```
+
+### `df:count_has_whitespace(column) -> integer`
+
+Counts strings containing any ASCII whitespace character.
+
+```lua
+local count = df:count_has_whitespace("note")
+```
+
+### `df:count_has_control(column) -> integer`
+
+Counts strings containing any ASCII control character.
+
+```lua
+local count = df:count_has_control("note")
+```
+
+### `df:count_printable_ascii(column) -> integer`
+
+Counts strings composed only of printable ASCII characters.
+
+```lua
+local count = df:count_printable_ascii("note")
+```
+
 ### `df:count_positive(column) -> integer`
 
 Counts numeric values greater than zero; nulls are ignored.
