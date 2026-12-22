@@ -5207,6 +5207,43 @@ function DataFrame:filter_not_blank(column)
   end, "filter_not_blank")
 end
 
+-- Keeps rows whose string contains an ASCII space.
+function DataFrame:filter_has_space(column)
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", ' ') > 0"
+  end, "filter_has_space")
+end
+
+-- Keeps rows whose string contains a tab character.
+function DataFrame:filter_has_tab(column)
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal("\t", "filter_has_tab character") .. ") > 0"
+  end, "filter_has_tab")
+end
+
+-- Keeps rows whose string contains a newline character.
+function DataFrame:filter_has_newline(column)
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " ..
+      sql_scalar_literal("\n", "filter_has_newline character") .. ") > 0"
+  end, "filter_has_newline")
+end
+
+-- Keeps rows whose string contains an ASCII control character.
+function DataFrame:filter_has_control(column)
+  return filter_string_condition(self, column, function(source)
+    return "REGEXP_LIKE(" .. quote_identifier(source) .. ", '[[:cntrl:]]')"
+  end, "filter_has_control")
+end
+
+-- Keeps rows whose string contains ASCII punctuation.
+function DataFrame:filter_has_punctuation(column)
+  return filter_string_condition(self, column, function(source)
+    return "REGEXP_LIKE(" .. quote_identifier(source) .. ", '[[:punct:]]')"
+  end, "filter_has_punctuation")
+end
+
 -- Keeps rows whose str column matches a regular expression.
 function DataFrame:filter_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

@@ -241,6 +241,8 @@ end
   `filter_not_starts_with_any_ignore_case`/
   `filter_not_ends_with_any_ignore_case`/
   `filter_not_like_any_ignore_case`/`filter_contains_all_ignore_case`/
+  `filter_has_space`/`filter_has_tab`/`filter_has_newline`/
+  `filter_has_control`/`filter_has_punctuation`/
   `filter_not_contains_all_ignore_case`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
   `filter_even`/`filter_odd`/`filter_not_positive`/`filter_not_negative`/
@@ -1138,6 +1140,11 @@ df:filter_not_ends_with_any_ignore_case("name", { "A" })
 df:filter_not_like_any_ignore_case("name", { "C%", "D%" })
 df:filter_contains_all_ignore_case("name", { "A", "I" })
 df:filter_not_contains_all_ignore_case("name", { "A", "I" })
+df:filter_has_space("name")
+df:filter_has_tab("name")
+df:filter_has_newline("name")
+df:filter_has_control("name")
+df:filter_has_punctuation("name")
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
 df:filter_less_column("score", "bonus")

@@ -5759,6 +5759,46 @@ values are not matched.
 local non_blank = df:filter_not_blank("name")
 ```
 
+### `df:filter_has_space(column) -> DataFrame`
+
+Keeps rows whose string contains an ASCII space.
+
+```lua
+local marked = df:filter_has_space("note")
+```
+
+### `df:filter_has_tab(column) -> DataFrame`
+
+Keeps rows whose string contains a tab character.
+
+```lua
+local marked = df:filter_has_tab("note")
+```
+
+### `df:filter_has_newline(column) -> DataFrame`
+
+Keeps rows whose string contains a newline character.
+
+```lua
+local marked = df:filter_has_newline("note")
+```
+
+### `df:filter_has_control(column) -> DataFrame`
+
+Keeps rows whose string contains an ASCII control character.
+
+```lua
+local marked = df:filter_has_control("note")
+```
+
+### `df:filter_has_punctuation(column) -> DataFrame`
+
+Keeps rows whose string contains ASCII punctuation.
+
+```lua
+local marked = df:filter_has_punctuation("note")
+```
+
 ### `df:filter_regex(column, pattern) -> DataFrame`
 
 Keeps rows where a `str` column matches the non-empty regular expression
