@@ -1181,6 +1181,17 @@
 - `./scripts/test.sh` passes 635 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five narrow cast alias helpers:
+  - `df:to_i8(column [, name])` and `df:to_i16(column [, name])`;
+  - `df:to_f32(column [, name])`;
+  - `df:to_u32(column [, name])` and `df:to_u64(column [, name])`;
+- these additions reuse the existing cast-copy path, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers unknown columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 637 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

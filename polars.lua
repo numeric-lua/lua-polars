@@ -9693,6 +9693,31 @@ function DataFrame:to_bool(column, name)
   return cast_copy(self, column, "BOOLEAN", "to_bool", name)
 end
 
+-- Appends an 8-bit integer cast of a column.
+function DataFrame:to_i8(column, name)
+  return cast_copy(self, column, "TINYINT", "to_i8", name)
+end
+
+-- Appends a 16-bit integer cast of a column.
+function DataFrame:to_i16(column, name)
+  return cast_copy(self, column, "SMALLINT", "to_i16", name)
+end
+
+-- Appends a 32-bit float cast of a column.
+function DataFrame:to_f32(column, name)
+  return cast_copy(self, column, "REAL", "to_f32", name)
+end
+
+-- Appends an unsigned 32-bit integer cast of a column.
+function DataFrame:to_u32(column, name)
+  return cast_copy(self, column, "UINTEGER", "to_u32", name)
+end
+
+-- Appends an unsigned 64-bit integer cast of a column.
+function DataFrame:to_u64(column, name)
+  return cast_copy(self, column, "UBIGINT", "to_u64", name)
+end
+
 -- Appends a datetime parsed from a string column with strptime.
 function DataFrame:strptime(column, format, name)
   local source = string_marker_column(self, column, "strptime")
