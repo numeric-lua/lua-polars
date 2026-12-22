@@ -2076,6 +2076,20 @@ do
   end
 end
 do
+  local filters = {
+    filter_not_contains_digit = 5,
+    filter_not_contains_letter = 0,
+    filter_not_contains_uppercase = 5,
+    filter_not_contains_lowercase = 0,
+    filter_not_contains_alphanumeric = 0,
+  }
+  for method, rows in pairs(filters) do
+    local filtered = row_tools[method](row_tools, "name")
+    check(filtered:shape() == rows, "unexpected " .. method)
+    filtered:close()
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")

@@ -1144,6 +1144,18 @@
 - `./scripts/test.sh` passes 629 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative character-class filters:
+  - `df:filter_not_contains_digit(column)` and
+    `df:filter_not_contains_letter(column)`;
+  - `df:filter_not_contains_uppercase(column)` and
+    `df:filter_not_contains_lowercase(column)`;
+  - `df:filter_not_contains_alphanumeric(column)`;
+- these additions reuse string condition filters, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 631 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

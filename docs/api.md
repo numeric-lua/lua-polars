@@ -5879,6 +5879,46 @@ Keeps rows whose string contains an ASCII letter or digit.
 local marked = df:filter_contains_alphanumeric("note")
 ```
 
+### `df:filter_not_contains_digit(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII digit.
+
+```lua
+local marked = df:filter_not_contains_digit("note")
+```
+
+### `df:filter_not_contains_letter(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII letter.
+
+```lua
+local marked = df:filter_not_contains_letter("note")
+```
+
+### `df:filter_not_contains_uppercase(column) -> DataFrame`
+
+Keeps rows whose string contains no uppercase ASCII letter.
+
+```lua
+local marked = df:filter_not_contains_uppercase("note")
+```
+
+### `df:filter_not_contains_lowercase(column) -> DataFrame`
+
+Keeps rows whose string contains no lowercase ASCII letter.
+
+```lua
+local marked = df:filter_not_contains_lowercase("note")
+```
+
+### `df:filter_not_contains_alphanumeric(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII letter or digit.
+
+```lua
+local marked = df:filter_not_contains_alphanumeric("note")
+```
+
 ### `df:filter_regex(column, pattern) -> DataFrame`
 
 Keeps rows where a `str` column matches the non-empty regular expression

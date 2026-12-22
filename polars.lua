@@ -5319,6 +5319,42 @@ function DataFrame:filter_contains_alphanumeric(column)
   end, "filter_contains_alphanumeric")
 end
 
+-- Keeps rows whose string contains no ASCII digit.
+function DataFrame:filter_not_contains_digit(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '[0-9]')"
+  end, "filter_not_contains_digit")
+end
+
+-- Keeps rows whose string contains no ASCII letter.
+function DataFrame:filter_not_contains_letter(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '[A-Za-z]')"
+  end, "filter_not_contains_letter")
+end
+
+-- Keeps rows whose string contains no uppercase ASCII letter.
+function DataFrame:filter_not_contains_uppercase(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '[A-Z]')"
+  end, "filter_not_contains_uppercase")
+end
+
+-- Keeps rows whose string contains no lowercase ASCII letter.
+function DataFrame:filter_not_contains_lowercase(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) .. ", '[a-z]')"
+  end, "filter_not_contains_lowercase")
+end
+
+-- Keeps rows whose string contains no ASCII letter or digit.
+function DataFrame:filter_not_contains_alphanumeric(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Za-z0-9]')"
+  end, "filter_not_contains_alphanumeric")
+end
+
 -- Keeps rows whose str column matches a regular expression.
 function DataFrame:filter_regex(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then

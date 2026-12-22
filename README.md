@@ -247,7 +247,9 @@ end
   `filter_not_has_control`/`filter_not_has_punctuation`/
   `filter_contains_digit`/`filter_contains_letter`/
   `filter_contains_uppercase`/`filter_contains_lowercase`/
-  `filter_contains_alphanumeric`/
+  `filter_contains_alphanumeric`/`filter_not_contains_digit`/
+  `filter_not_contains_letter`/`filter_not_contains_uppercase`/
+  `filter_not_contains_lowercase`/`filter_not_contains_alphanumeric`/
   `filter_not_contains_all_ignore_case`/
   `filter_not_regex`/`filter_positive`/`filter_negative`/`filter_zero`/
   `filter_even`/`filter_odd`/`filter_not_positive`/`filter_not_negative`/
@@ -1160,6 +1162,11 @@ df:filter_contains_letter("name")
 df:filter_contains_uppercase("name")
 df:filter_contains_lowercase("name")
 df:filter_contains_alphanumeric("name")
+df:filter_not_contains_digit("name")
+df:filter_not_contains_letter("name")
+df:filter_not_contains_uppercase("name")
+df:filter_not_contains_lowercase("name")
+df:filter_not_contains_alphanumeric("name")
 df:filter_eq_column("score", "bonus")
 df:filter_ne_column("score", "bonus")
 df:filter_less_column("score", "bonus")
