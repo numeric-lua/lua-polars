@@ -1192,6 +1192,18 @@
 - `./scripts/test.sh` passes 637 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped character-class presence helpers:
+  - `df:group_has_letter(keys, column [, name])` and
+    `df:group_has_alphanumeric(keys, column [, name])`;
+  - `df:group_has_punctuation(keys, column [, name])`;
+  - `df:group_has_control(keys, column [, name])`;
+  - `df:group_has_space(keys, column [, name])`;
+- these additions reuse `group_text`/`REGEXP_LIKE`, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and colliding output names;
+- `./scripts/test.sh` passes 639 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

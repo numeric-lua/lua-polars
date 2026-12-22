@@ -15644,6 +15644,47 @@ test("narrow cast alias helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed to_i8 error")
 end)
 
+test("grouped character-class presence helpers", function()
+  local df = polars.read_csv(fixture)
+  local expected = {
+    group_has_letter = true,
+    group_has_alphanumeric = true,
+    group_has_punctuation = false,
+    group_has_control = false,
+    group_has_space = false,
+  }
+  for method, want in pairs(expected) do
+    local output = method:gsub("^group_", "")
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped character-class presence helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_letter",
+      "group_has_alphanumeric", "group_has_punctuation",
+      "group_has_control", "group_has_space" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score")
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_letter("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_letter accepted a colliding output")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_letter collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

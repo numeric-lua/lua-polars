@@ -2976,6 +2976,46 @@ Groups text rows and marks groups with printable ASCII values.
 local marked = df:group_has_printable_ascii("team", "name")
 ```
 
+### `df:group_has_letter(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing an ASCII letter.
+
+```lua
+local marked = df:group_has_letter("team", "name")
+```
+
+### `df:group_has_alphanumeric(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing an ASCII letter or digit.
+
+```lua
+local marked = df:group_has_alphanumeric("team", "name")
+```
+
+### `df:group_has_punctuation(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing ASCII punctuation.
+
+```lua
+local marked = df:group_has_punctuation("team", "name")
+```
+
+### `df:group_has_control(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing an ASCII control character.
+
+```lua
+local marked = df:group_has_control("team", "name")
+```
+
+### `df:group_has_space(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing an ASCII space.
+
+```lua
+local marked = df:group_has_space("team", "name")
+```
+
 ### `df:group_has_upper_snake_case(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups in `UPPER_SNAKE_CASE`.

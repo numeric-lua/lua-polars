@@ -405,7 +405,9 @@ end
   `group_count_upper_snake_case`/`group_count_upper_kebab_case`/
   `group_count_title_case`/`group_count_sentence_case`/`group_has_alnum`/
   `group_has_snake_case`/`group_has_kebab_case`/`group_has_camel_case`/
-  `group_has_pascal_case`/`group_has_printable_ascii`/
+  `group_has_pascal_case`/`group_has_printable_ascii`/`group_has_letter`/
+  `group_has_alphanumeric`/`group_has_punctuation`/`group_has_control`/
+  `group_has_space`/
   `group_has_upper_snake_case`/`group_has_upper_kebab_case`/
   `group_has_title_case`/`group_has_sentence_case`/
   `group_has_empty_string`/
@@ -1731,6 +1733,11 @@ df:group_has_kebab_case("team", "name")
 df:group_has_camel_case("team", "name")
 df:group_has_pascal_case("team", "name")
 df:group_has_printable_ascii("team", "name")
+df:group_has_letter("team", "name")
+df:group_has_alphanumeric("team", "name")
+df:group_has_punctuation("team", "name")
+df:group_has_control("team", "name")
+df:group_has_space("team", "name")
 df:group_has_upper_snake_case("team", "name")
 df:group_has_upper_kebab_case("team", "name")
 df:group_has_title_case("team", "name")

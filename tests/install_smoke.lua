@@ -2660,6 +2660,23 @@ do
   end
 end
 do
+  local expected = {
+    group_has_letter = true,
+    group_has_alphanumeric = true,
+    group_has_punctuation = false,
+    group_has_control = false,
+    group_has_space = false,
+  }
+  for method, want in pairs(expected) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    local output = method:gsub("^group_", "")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local prefixed = row_tools:prefix_columns("x_")
   check(prefixed:columns()[1] == "x_name", "unexpected prefix_columns")
   local restored = prefixed:strip_column_prefix("x_")

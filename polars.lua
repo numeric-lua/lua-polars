@@ -11512,6 +11512,46 @@ function DataFrame:group_has_not_blank(keys, column, name)
   end, "has_not_blank", "group_has_not_blank", name)
 end
 
+-- Groups text rows and marks groups with an ASCII letter.
+function DataFrame:group_has_letter(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Za-z]') THEN 1 ELSE 0 END) = 1"
+  end, "has_letter", "group_has_letter", name)
+end
+
+-- Groups text rows and marks groups with an ASCII letter or digit.
+function DataFrame:group_has_alphanumeric(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Za-z0-9]') THEN 1 ELSE 0 END) = 1"
+  end, "has_alphanumeric", "group_has_alphanumeric", name)
+end
+
+-- Groups text rows and marks groups with ASCII punctuation.
+function DataFrame:group_has_punctuation(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:punct:]]') THEN 1 ELSE 0 END) = 1"
+  end, "has_punctuation", "group_has_punctuation", name)
+end
+
+-- Groups text rows and marks groups with an ASCII control character.
+function DataFrame:group_has_control(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:cntrl:]]') THEN 1 ELSE 0 END) = 1"
+  end, "has_control", "group_has_control", name)
+end
+
+-- Groups text rows and marks groups with an ASCII space.
+function DataFrame:group_has_space(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) ..
+      ", ' ') > 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_space", "group_has_space", name)
+end
+
 local function group_has_literal(self, keys, column, value, build, default,
     label, name)
   if type(value) ~= "string" or value == "" then
