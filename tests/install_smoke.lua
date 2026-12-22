@@ -2021,6 +2021,19 @@ do
   end
 end
 do
+  local cases = {
+    has_letter = true,
+    has_alphanumeric = true,
+    has_punctuation = false,
+    has_control = false,
+    has_printable_ascii = true,
+  }
+  for method, want in pairs(cases) do
+    check(row_tools[method](row_tools, "name") == want,
+      "unexpected " .. method)
+  end
+end
+do
   check(row_tools:sum_positive("score") == 43, "unexpected sum_positive")
   check(row_tools:sum_negative("score") == 0, "unexpected sum_negative")
   check(row_tools:sum_abs("score") == 43, "unexpected sum_abs")

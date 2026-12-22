@@ -4218,6 +4218,31 @@ function DataFrame:count_printable_ascii(column)
   end, "count_printable_ascii")
 end
 
+-- Reports whether any string contains an ASCII letter.
+function DataFrame:has_letter(column)
+  return self:count_has_letter(column) > 0
+end
+
+-- Reports whether any string contains an ASCII letter or digit.
+function DataFrame:has_alphanumeric(column)
+  return self:count_has_alphanumeric(column) > 0
+end
+
+-- Reports whether any string contains ASCII punctuation.
+function DataFrame:has_punctuation(column)
+  return self:count_has_punctuation(column) > 0
+end
+
+-- Reports whether any string contains an ASCII control character.
+function DataFrame:has_control(column)
+  return self:count_has_control(column) > 0
+end
+
+-- Reports whether any string is composed only of printable ASCII.
+function DataFrame:has_printable_ascii(column)
+  return self:count_printable_ascii(column) > 0
+end
+
 local function count_numeric_condition(self, column, condition, label)
   local source = numeric_column_name(self, column, label)
   return query_value(self, "SELECT COUNT(*) AS value FROM df WHERE " ..

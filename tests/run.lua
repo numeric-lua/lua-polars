@@ -15339,6 +15339,38 @@ test("whitespace, control, and printable ASCII reject arguments", function()
     "closed count_has_control error")
 end)
 
+test("scalar character-class presence helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_letter("name"), true)
+  eq(df:has_alphanumeric("name"), true)
+  eq(df:has_punctuation("name"), false)
+  eq(df:has_control("name"), false)
+  eq(df:has_printable_ascii("name"), true)
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\n"a,b!"\n"a\tb"\n')
+  file:close()
+  local mixed = polars.read_csv(path)
+  eq(mixed:has_punctuation("s"), true)
+  eq(mixed:has_control("s"), true)
+  mixed:close()
+end)
+
+test("scalar character-class presence helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_letter", "has_alphanumeric",
+      "has_punctuation", "has_control", "has_printable_ascii" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:has_letter("name") end)
+  eq(ok, false, "closed has_letter accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed has_letter error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

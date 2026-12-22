@@ -1098,6 +1098,17 @@
 - `./scripts/test.sh` passes 621 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five scalar character-class presence helpers:
+  - `df:has_letter(column)` and `df:has_alphanumeric(column)`;
+  - `df:has_punctuation(column)`;
+  - `df:has_control(column)`;
+  - `df:has_printable_ascii(column)`;
+- these additions reuse character-class counts, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and closed frames;
+- `./scripts/test.sh` passes 623 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

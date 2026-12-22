@@ -4823,6 +4823,46 @@ Counts strings composed only of printable ASCII characters.
 local count = df:count_printable_ascii("note")
 ```
 
+### `df:has_letter(column) -> boolean`
+
+Reports whether any string contains an ASCII letter.
+
+```lua
+local present = df:has_letter("note")
+```
+
+### `df:has_alphanumeric(column) -> boolean`
+
+Reports whether any string contains an ASCII letter or digit.
+
+```lua
+local present = df:has_alphanumeric("note")
+```
+
+### `df:has_punctuation(column) -> boolean`
+
+Reports whether any string contains ASCII punctuation.
+
+```lua
+local present = df:has_punctuation("note")
+```
+
+### `df:has_control(column) -> boolean`
+
+Reports whether any string contains an ASCII control character.
+
+```lua
+local present = df:has_control("note")
+```
+
+### `df:has_printable_ascii(column) -> boolean`
+
+Reports whether any string is composed only of printable ASCII.
+
+```lua
+local present = df:has_printable_ascii("note")
+```
+
 ### `df:count_positive(column) -> integer`
 
 Counts numeric values greater than zero; nulls are ignored.
