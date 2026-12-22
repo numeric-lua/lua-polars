@@ -3488,6 +3488,27 @@ local datetime_col = dated:to_datetime("day", "stamp2")
 check(datetime_col:to_table()[1].stamp2 == "2024-01-02 00:00:00",
   "unexpected to_datetime value")
 datetime_col:close()
+do
+  local source = polars.read_csv(fixture)
+  local as_int = source:to_int("score")
+  check(as_int:to_table()[1].to_int == 10, "unexpected to_int value")
+  as_int:close()
+  local as_float = source:to_float("score")
+  check(as_float:to_table()[1].to_float == 10, "unexpected to_float value")
+  as_float:close()
+  local as_bool = source:to_boolean("score")
+  check(as_bool:to_table()[1].to_boolean == true,
+    "unexpected to_boolean value")
+  as_bool:close()
+  local as_string = source:to_string("score")
+  check(as_string:to_table()[1].to_string == "10",
+    "unexpected to_string value")
+  as_string:close()
+  local as_uint = source:to_uint("score")
+  check(as_uint:to_table()[1].to_uint == 10, "unexpected to_uint value")
+  as_uint:close()
+  source:close()
+end
 local formatted = dated:strftime("stamp", "%Y-%m-%d %H:%M")
 check(formatted:to_table()[1].strftime == "2024-01-02 03:04",
   "unexpected strftime value")

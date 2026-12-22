@@ -9925,6 +9925,49 @@ Appends the `datetime` form of a `date` or `datetime` column, named `name`
 local datetimes = df:to_datetime("day")
 ```
 
+### `df:to_int(column [, name]) -> DataFrame`
+
+Appends a signed 64-bit integer cast of a column, named `name` (default
+`"to_int"`).
+
+```lua
+local integers = df:to_int("score")
+```
+
+### `df:to_float(column [, name]) -> DataFrame`
+
+Appends a 64-bit floating-point cast of a column, named `name` (default
+`"to_float"`).
+
+```lua
+local numbers = df:to_float("score")
+```
+
+### `df:to_boolean(column [, name]) -> DataFrame`
+
+Appends a Boolean cast of a column, named `name` (default `"to_boolean"`).
+
+```lua
+local flags = df:to_boolean("score")
+```
+
+### `df:to_string(column [, name]) -> DataFrame`
+
+Appends a string cast of a column, named `name` (default `"to_string"`).
+
+```lua
+local texts = df:to_string("score")
+```
+
+### `df:to_uint(column [, name]) -> DataFrame`
+
+Appends an unsigned 64-bit integer cast of a column, named `name` (default
+`"to_uint"`).
+
+```lua
+local unsigned = df:to_uint("score")
+```
+
 ### `df:strftime(column, format [, name]) -> DataFrame`
 
 Appends a formatted string for a `date` or `datetime` column, named `name`

@@ -9528,6 +9528,41 @@ function DataFrame:to_datetime(column, name)
     "CAST(" .. quote_identifier(source) .. " AS DATETIME)", "to_datetime")
 end
 
+-- Appends a signed 64-bit integer cast of a column.
+function DataFrame:to_int(column, name)
+  local source = subset_columns(self, column, "to_int")[1]
+  return append_expression(self, name or "to_int",
+    "CAST(" .. quote_identifier(source) .. " AS BIGINT)", "to_int")
+end
+
+-- Appends a 64-bit floating-point cast of a column.
+function DataFrame:to_float(column, name)
+  local source = subset_columns(self, column, "to_float")[1]
+  return append_expression(self, name or "to_float",
+    "CAST(" .. quote_identifier(source) .. " AS DOUBLE)", "to_float")
+end
+
+-- Appends a Boolean cast of a column.
+function DataFrame:to_boolean(column, name)
+  local source = subset_columns(self, column, "to_boolean")[1]
+  return append_expression(self, name or "to_boolean",
+    "CAST(" .. quote_identifier(source) .. " AS BOOLEAN)", "to_boolean")
+end
+
+-- Appends a string cast of a column.
+function DataFrame:to_string(column, name)
+  local source = subset_columns(self, column, "to_string")[1]
+  return append_expression(self, name or "to_string",
+    "CAST(" .. quote_identifier(source) .. " AS VARCHAR)", "to_string")
+end
+
+-- Appends an unsigned 64-bit integer cast of a column.
+function DataFrame:to_uint(column, name)
+  local source = subset_columns(self, column, "to_uint")[1]
+  return append_expression(self, name or "to_uint",
+    "CAST(" .. quote_identifier(source) .. " AS UBIGINT)", "to_uint")
+end
+
 -- Appends a strftime-formatted string for a date or datetime column.
 function DataFrame:strftime(column, format, name)
   local source = temporal_column_name(self, column, "strftime", false)
