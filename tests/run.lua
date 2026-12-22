@@ -15447,6 +15447,44 @@ test("negative whitespace, control, and punctuation reject arguments", function(
     "closed filter_not_has_space error")
 end)
 
+test("contains character-class filters", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\nAb9\nxyz\n!@#\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_contains_digit", rows = 1 },
+    { method = "filter_contains_letter", rows = 2 },
+    { method = "filter_contains_uppercase", rows = 1 },
+    { method = "filter_contains_lowercase", rows = 2 },
+    { method = "filter_contains_alphanumeric", rows = 2 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("contains character-class filters reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_contains_digit",
+      "filter_contains_letter", "filter_contains_uppercase",
+      "filter_contains_lowercase", "filter_contains_alphanumeric" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_contains_digit("name") end)
+  eq(ok, false, "closed filter_contains_digit accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_contains_digit error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
