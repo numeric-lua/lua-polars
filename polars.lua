@@ -9563,6 +9563,41 @@ function DataFrame:to_uint(column, name)
     "CAST(" .. quote_identifier(source) .. " AS UBIGINT)", "to_uint")
 end
 
+-- Appends a signed 8-bit integer cast of a column.
+function DataFrame:to_int8(column, name)
+  local source = subset_columns(self, column, "to_int8")[1]
+  return append_expression(self, name or "to_int8",
+    "CAST(" .. quote_identifier(source) .. " AS TINYINT)", "to_int8")
+end
+
+-- Appends a signed 16-bit integer cast of a column.
+function DataFrame:to_int16(column, name)
+  local source = subset_columns(self, column, "to_int16")[1]
+  return append_expression(self, name or "to_int16",
+    "CAST(" .. quote_identifier(source) .. " AS SMALLINT)", "to_int16")
+end
+
+-- Appends a signed 32-bit integer cast of a column.
+function DataFrame:to_int32(column, name)
+  local source = subset_columns(self, column, "to_int32")[1]
+  return append_expression(self, name or "to_int32",
+    "CAST(" .. quote_identifier(source) .. " AS INTEGER)", "to_int32")
+end
+
+-- Appends a 32-bit floating-point cast of a column.
+function DataFrame:to_float32(column, name)
+  local source = subset_columns(self, column, "to_float32")[1]
+  return append_expression(self, name or "to_float32",
+    "CAST(" .. quote_identifier(source) .. " AS REAL)", "to_float32")
+end
+
+-- Appends an unsigned 32-bit integer cast of a column.
+function DataFrame:to_uint32(column, name)
+  local source = subset_columns(self, column, "to_uint32")[1]
+  return append_expression(self, name or "to_uint32",
+    "CAST(" .. quote_identifier(source) .. " AS UINTEGER)", "to_uint32")
+end
+
 -- Appends a strftime-formatted string for a date or datetime column.
 function DataFrame:strftime(column, format, name)
   local source = temporal_column_name(self, column, "strftime", false)

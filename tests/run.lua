@@ -15570,6 +15570,43 @@ test("typed cast helpers reject invalid arguments", function()
   truthy(tostring(err):find("closed", 1, true), "closed to_int error")
 end)
 
+test("narrow numeric cast helpers", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "to_int8", dtype = "i8" },
+    { method = "to_int16", dtype = "i16" },
+    { method = "to_int32", dtype = "i32" },
+    { method = "to_float32", dtype = "f32" },
+    { method = "to_uint32", dtype = "u32" },
+  }
+  for _, case in ipairs(cases) do
+    local casted = df[case.method](df, "score")
+    eq(casted:to_table()[1][case.method], 10, case.method)
+    eq(casted:schema()[case.method], case.dtype, case.method)
+    casted:close()
+  end
+  df:close()
+end)
+
+test("narrow numeric cast helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "to_int8", "to_int16", "to_int32",
+      "to_float32", "to_uint32" }) do
+    local ok, err = pcall(function() df[method](df, "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " unknown error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", "score") end)
+    eq(ok, false, method .. " accepted a colliding output")
+    truthy(tostring(err):find("already exists", 1, true),
+      method .. " collision error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:to_int8("score") end)
+  eq(ok, false, "closed to_int8 accepted")
+  truthy(tostring(err):find("closed", 1, true), "closed to_int8 error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -361,7 +361,8 @@ end
   markers, and
   `epoch`/`epoch_ms`/`epoch_us`/`epoch_ns`,
   `to_date`/`to_datetime`/`strftime`/`strptime` conversions,
-  `to_int`/`to_float`/`to_boolean`/`to_string`/`to_uint` typed casts,
+  `to_int`/`to_float`/`to_boolean`/`to_string`/`to_uint`/`to_int8`/
+  `to_int16`/`to_int32`/`to_float32`/`to_uint32` typed casts,
   `format_date`/`format_time`/`format_datetime`/`format_iso_week`/
   `format_compact`/`parse_date`/`parse_datetime`/`parse_iso_datetime`/
   `parse_compact_date`/`parse_us_date`,
@@ -1526,6 +1527,11 @@ df:to_float("score")
 df:to_boolean("score")
 df:to_string("score")
 df:to_uint("score")
+df:to_int8("score")
+df:to_int16("score")
+df:to_int32("score")
+df:to_float32("score")
+df:to_uint32("score")
 df:strftime("stamp", "%Y-%m-%d %H:%M")
 df:strptime("date_text", "%Y-%m-%d")
 df:format_date("day")

@@ -9968,6 +9968,46 @@ Appends an unsigned 64-bit integer cast of a column, named `name` (default
 local unsigned = df:to_uint("score")
 ```
 
+### `df:to_int8(column [, name]) -> DataFrame`
+
+Appends a signed 8-bit integer cast of a column.
+
+```lua
+local values = df:to_int8("score")
+```
+
+### `df:to_int16(column [, name]) -> DataFrame`
+
+Appends a signed 16-bit integer cast of a column.
+
+```lua
+local values = df:to_int16("score")
+```
+
+### `df:to_int32(column [, name]) -> DataFrame`
+
+Appends a signed 32-bit integer cast of a column.
+
+```lua
+local values = df:to_int32("score")
+```
+
+### `df:to_float32(column [, name]) -> DataFrame`
+
+Appends a 32-bit floating-point cast of a column.
+
+```lua
+local values = df:to_float32("score")
+```
+
+### `df:to_uint32(column [, name]) -> DataFrame`
+
+Appends an unsigned 32-bit integer cast of a column.
+
+```lua
+local values = df:to_uint32("score")
+```
+
 ### `df:strftime(column, format [, name]) -> DataFrame`
 
 Appends a formatted string for a `date` or `datetime` column, named `name`

@@ -1169,6 +1169,18 @@
 - `./scripts/test.sh` passes 633 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five narrow numeric cast helpers:
+  - `df:to_int8(column [, name])` and `df:to_int16(column [, name])`;
+  - `df:to_int32(column [, name])`;
+  - `df:to_float32(column [, name])`;
+  - `df:to_uint32(column [, name])`;
+- these additions reuse expression append and SQL CAST, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers unknown columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 635 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

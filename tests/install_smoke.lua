@@ -3509,6 +3509,23 @@ do
   as_uint:close()
   source:close()
 end
+do
+  local source = polars.read_csv(fixture)
+  local cases = {
+    { method = "to_int8", dtype = "i8" },
+    { method = "to_int16", dtype = "i16" },
+    { method = "to_int32", dtype = "i32" },
+    { method = "to_float32", dtype = "f32" },
+    { method = "to_uint32", dtype = "u32" },
+  }
+  for _, case in ipairs(cases) do
+    local casted = source[case.method](source, "score")
+    check(casted:schema()[case.method] == case.dtype,
+      "unexpected " .. case.method .. " dtype")
+    casted:close()
+  end
+  source:close()
+end
 local formatted = dated:strftime("stamp", "%Y-%m-%d %H:%M")
 check(formatted:to_table()[1].strftime == "2024-01-02 03:04",
   "unexpected strftime value")
