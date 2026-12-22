@@ -5799,6 +5799,46 @@ Keeps rows whose string contains ASCII punctuation.
 local marked = df:filter_has_punctuation("note")
 ```
 
+### `df:filter_not_has_space(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII space.
+
+```lua
+local marked = df:filter_not_has_space("note")
+```
+
+### `df:filter_not_has_tab(column) -> DataFrame`
+
+Keeps rows whose string contains no tab character.
+
+```lua
+local marked = df:filter_not_has_tab("note")
+```
+
+### `df:filter_not_has_newline(column) -> DataFrame`
+
+Keeps rows whose string contains no newline character.
+
+```lua
+local marked = df:filter_not_has_newline("note")
+```
+
+### `df:filter_not_has_control(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII control character.
+
+```lua
+local marked = df:filter_not_has_control("note")
+```
+
+### `df:filter_not_has_punctuation(column) -> DataFrame`
+
+Keeps rows whose string contains no ASCII punctuation.
+
+```lua
+local marked = df:filter_not_has_punctuation("note")
+```
+
 ### `df:filter_regex(column, pattern) -> DataFrame`
 
 Keeps rows where a `str` column matches the non-empty regular expression

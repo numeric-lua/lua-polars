@@ -15409,6 +15409,44 @@ test("whitespace, control, and punctuation filters reject arguments", function()
     "closed filter_has_space error")
 end)
 
+test("negative whitespace, control, and punctuation filters", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write('s\n"a b"\n"a\tb"\n"a\nb"\n"a,b"\nabc\n')
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "filter_not_has_space", rows = 4 },
+    { method = "filter_not_has_tab", rows = 4 },
+    { method = "filter_not_has_newline", rows = 4 },
+    { method = "filter_not_has_control", rows = 3 },
+    { method = "filter_not_has_punctuation", rows = 4 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "s")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  df:close()
+end)
+
+test("negative whitespace, control, and punctuation reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_has_space", "filter_not_has_tab",
+      "filter_not_has_newline", "filter_not_has_control",
+      "filter_not_has_punctuation" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+  local ok, err = pcall(function() df:filter_not_has_space("name") end)
+  eq(ok, false, "closed filter_not_has_space accepted")
+  truthy(tostring(err):find("closed", 1, true),
+    "closed filter_not_has_space error")
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
