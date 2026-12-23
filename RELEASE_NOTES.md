@@ -1,3 +1,124 @@
+# lua-polars 0.28.0
+
+0.28.0 collects the Unreleased work since 0.27.0: a large additive batch of
+column and naming helpers, null and completeness profiling, temporal and
+threshold aggregates, string filters/counts/markers, case-insensitive string
+helpers, string cleanup and padding, character-class helpers, casts, and
+positional split/affix utilities. Every helper reuses existing SQL and
+expression paths, adds no C ABI symbol, and keeps earlier signatures and
+defaults.
+
+## Column and naming helpers
+
+- Column-name transforms: `prefix_columns`, `suffix_columns`,
+  `strip_column_prefix`, `strip_column_suffix`, `replace_column_names`.
+- Column position helpers: `has_column`, `column_index`, `rename_column`,
+  `move_column_to_front`, `move_column_to_back`, `move_column_before`,
+  `move_column_after`, `swap_columns`, `keep_columns`, `reorder_columns`.
+- Column selection by affix, substring, and regex: `columns_with_prefix`,
+  `columns_with_suffix`, `drop_columns_by_suffix`,
+  `keep_columns_by_prefix`, `keep_columns_by_suffix`,
+  `columns_with_substring`, `drop_columns_by_substring`,
+  `keep_columns_by_substring`, `columns_with_regex`, `keep_columns_by_regex`.
+- String naming markers: `is_alnum`, `is_printable_ascii`, `is_snake_case`,
+  `is_kebab_case`, `is_camel_case`, `is_pascal_case`,
+  `is_upper_snake_case`, `is_upper_kebab_case`, `is_title_case`,
+  `is_sentence_case`.
+- Matching naming filters (`filter_*`), grouped naming counts
+  (`group_count_*`) and presence markers (`group_has_*`).
+
+## Nulls and completeness
+
+- Null summaries and row-null helpers, row-null index helpers, row
+  completeness indices, null-cell helpers, and cell completeness helpers.
+- Column-null position helpers, column-completeness helpers, and
+  selected-column row-null, row-index, and completeness-index variants.
+- `fill_null_first`, `fill_null_last`, `fill_null_zero`,
+  `fill_null_empty_string`.
+- Boolean profiles and horizontal helpers (`has_true`, `has_false`,
+  `columns_with_true`, `columns_with_false`, `count_boolean_columns`,
+  `none_columns`, `count_false_columns`, `count_null_columns`,
+  `null_count_columns`, `any_null_columns`, `any_non_null_columns`).
+
+## Numeric helpers
+
+- Scale helpers: `to_percent`, `to_permille`, `from_percent`,
+  `from_permille`.
+- Total shares: `fraction_of_total`, `percent_of_total`,
+  `permille_of_total`, `basis_points_of_total`.
+- Cumulative shares: `cum_fraction`, `cum_percent`,
+  `cum_remaining_fraction`.
+- Complementary numeric filters and markers (`filter_not_positive`,
+  `filter_not_zero`, `filter_not_even`, `filter_not_odd`,
+  `is_not_positive`, `is_not_zero`, `is_not_even`, `is_not_odd`,
+  `is_equal`, `is_not_below`, `is_not_between`).
+- Equality and boolean markers: `is_not_in`, `equals`, `is_true`,
+  `is_false`, plus `filter_bool`, `filter_not_true`, `filter_not_false`,
+  `filter_true_or_null`.
+- Threshold aggregates: `sum_above`, `sum_below`, `sum_between`,
+  `mean_above`, `mean_between`, `count_above`, `count_below`,
+  `count_between`, `min_above`, `max_between`, `std_above`,
+  `std_between`, `var_above`, `var_between`, `median_between`.
+- Typed casts (`to_int`, `to_float`, `to_boolean`, `to_string`, `to_uint`),
+  narrow casts (`to_int8`, `to_int16`, `to_int32`, `to_float32`,
+  `to_uint32`), and aliases (`to_i8`, `to_i16`, `to_f32`, `to_u32`,
+  `to_u64`).
+
+## Temporal helpers
+
+- Components and names: `millisecond`, `microsecond`, `nanosecond`,
+  `weekday_name`, `month_name`, `weekday_short_name`,
+  `month_short_name`.
+- Epoch seconds and sub-second helpers: `epoch_ms`, `epoch_us`,
+  `epoch_ns`.
+- Calendar markers: `is_weekend`, `is_weekday`, `is_month_start`,
+  `is_year_start`, `is_quarter_start`, `is_week_start`, `is_week_end`,
+  `is_month_end`, `is_year_end`, `is_quarter_end`.
+- Grouped network, temporal, datetime, and case presence helpers
+  (`group_has_email`, `group_has_ipv4`, `group_has_url`,
+  `group_has_date_string`, `group_has_time_string`,
+  `group_has_datetime_string`, `group_has_uppercase`,
+  `group_has_lowercase`, `group_has_digit`, `group_has_alpha`).
+
+## String helpers
+
+- Position and character helpers: `strpos_from_right`, `first_char`,
+  `last_char`, `char_at_from_end`, `trimmed_length`.
+- Presence helpers (`has_contains`, `has_starts_with`, `has_ends_with`,
+  `has_regex_match`, `has_like`) and complementary counts and markers.
+- String-class, naming, format, and negative format filters; all/none and
+  any-list filters; case-insensitive filters, counts, markers, list
+  helpers, and column comparisons.
+- Character-class presence and count helpers, scalar character-class
+  markers, whitespace/control/punctuation filters and their negatives.
+- Removal helpers for punctuation, brackets, symbols, digits, quotes,
+  letters, vowels, parity characters, hex letters, octal, and consonants.
+- Positional split helpers: `split_first`, `split_second`, `split_third`,
+  `split_last`, `split_penultimate`.
+- Affix utilities: `strip_prefix_ignore_case`,
+  `strip_suffix_ignore_case`, `ensure_prefix`, `ensure_suffix`,
+  `strip_affixes`, `ensure_prefix_ignore_case`,
+  `ensure_suffix_ignore_case`, `ensure_affixes`,
+  `ensure_affixes_ignore_case`, `strip_affixes_ignore_case`.
+- Case-insensitive markers: `contains_ignore_case`,
+  `not_contains_ignore_case`, `starts_with_ignore_case`,
+  `not_starts_with_ignore_case`, `ends_with_ignore_case`,
+  `not_ends_with_ignore_case`, `equals_ignore_case`,
+  `not_equals_ignore_case`, `contains_any_ignore_case`,
+  `starts_with_any_ignore_case`, `ends_with_any_ignore_case`,
+  `not_contains_any_ignore_case`, `not_starts_with_any_ignore_case`,
+  `not_ends_with_any_ignore_case`, `like_any_ignore_case`.
+- Padding helpers: `pad_left_zeros`, `pad_right_zeros`,
+  `pad_left_spaces`, `pad_right_spaces`, `pad_center`.
+- Grouped character-class, tab/newline, and blank/alpha presence and count
+  helpers.
+
+## Verification
+
+- `./scripts/test.sh` passes 657 tests.
+- `./scripts/smoke.sh` and `./scripts/rockspec.sh` validate the installed
+  layouts.
+
 # lua-polars 0.27.0
 
 0.27.0 collects the Unreleased work since 0.26.0: an additive batch of
