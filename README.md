@@ -301,7 +301,10 @@ end
   `split_count`/`split_first`/`split_second`/`split_third`/`split_last`/
   `split_penultimate`/`strip_prefix`/`strip_suffix`/
   `strip_prefix_ignore_case`/`strip_suffix_ignore_case`/`ensure_prefix`/
-  `ensure_suffix`/`strip_affixes`/`count_substring`/
+  `ensure_suffix`/`strip_affixes`/`ensure_prefix_ignore_case`/
+  `ensure_suffix_ignore_case`/`ensure_affixes`/
+  `ensure_affixes_ignore_case`/`strip_affixes_ignore_case`/
+  `count_substring`/
   `is_alpha`/`is_digit`/`is_alnum`/`is_not_alpha`/`is_not_digit`/
   `is_not_alnum`/`is_not_uppercase`/`is_not_lowercase`/
   `is_not_integer_string`/`is_not_decimal_string`/`is_not_hex_string`/
@@ -1387,6 +1390,11 @@ df:strip_suffix_ignore_case("name", "A")
 df:ensure_prefix("name", "pre-")
 df:ensure_suffix("name", "-end")
 df:strip_affixes("name", "a", "a")
+df:ensure_prefix_ignore_case("name", "A-")
+df:ensure_suffix_ignore_case("name", "-A")
+df:ensure_affixes("name", "pre-", "-end")
+df:ensure_affixes_ignore_case("name", "PRE-", "-END")
+df:strip_affixes_ignore_case("name", "A", "A")
 df:strip_suffix("name", "a")
 df:prepend_str("name", "<")
 df:append_str("name", ">")

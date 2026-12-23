@@ -7839,6 +7839,102 @@ function DataFrame:strip_affixes(column, prefix, suffix, name)
   return append_expression(self, name, second, "strip_affixes")
 end
 
+-- Prepends a literal when the string does not start with it, ignoring case.
+function DataFrame:ensure_prefix_ignore_case(column, prefix, name)
+  local source = string_marker_column(self, column,
+    "ensure_prefix_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("ensure_prefix_ignore_case prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "ensure_prefix_ignore_case prefix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+    ")) THEN " .. quoted .. " ELSE CONCAT(" .. literal .. ", " .. quoted ..
+    ") END", "ensure_prefix_ignore_case")
+end
+
+-- Appends a literal when the string does not end with it, ignoring case.
+function DataFrame:ensure_suffix_ignore_case(column, suffix, name)
+  local source = string_marker_column(self, column,
+    "ensure_suffix_ignore_case")
+  if type(suffix) ~= "string" or suffix == "" then
+    error("ensure_suffix_ignore_case suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix,
+    "ensure_suffix_ignore_case suffix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+    ")) THEN " .. quoted .. " ELSE CONCAT(" .. quoted .. ", " .. literal ..
+    ") END", "ensure_suffix_ignore_case")
+end
+
+-- Ensures a leading prefix and trailing suffix around each string.
+function DataFrame:ensure_affixes(column, prefix, suffix, name)
+  local source = string_marker_column(self, column, "ensure_affixes")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("ensure_affixes prefix must be a non-empty string", 2)
+  end
+  if type(suffix) ~= "string" or suffix == "" then
+    error("ensure_affixes suffix must be a non-empty string", 2)
+  end
+  local p = sql_scalar_literal(prefix, "ensure_affixes prefix")
+  local s = sql_scalar_literal(suffix, "ensure_affixes suffix")
+  local quoted = quote_identifier(source)
+  local first = "CASE WHEN STARTS_WITH(" .. quoted .. ", " .. p ..
+    ") THEN " .. quoted .. " ELSE CONCAT(" .. p .. ", " .. quoted ..
+    ") END"
+  local second = "CASE WHEN ENDS_WITH(" .. first .. ", " .. s ..
+    ") THEN " .. first .. " ELSE CONCAT(" .. first .. ", " .. s .. ") END"
+  return append_expression(self, name, second, "ensure_affixes")
+end
+
+-- Ensures leading/trailing affixes around each string, ignoring ASCII case.
+function DataFrame:ensure_affixes_ignore_case(column, prefix, suffix, name)
+  local source = string_marker_column(self, column,
+    "ensure_affixes_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("ensure_affixes_ignore_case prefix must be a non-empty string", 2)
+  end
+  if type(suffix) ~= "string" or suffix == "" then
+    error("ensure_affixes_ignore_case suffix must be a non-empty string", 2)
+  end
+  local p = sql_scalar_literal(prefix, "ensure_affixes_ignore_case prefix")
+  local s = sql_scalar_literal(suffix, "ensure_affixes_ignore_case suffix")
+  local quoted = quote_identifier(source)
+  local first = "CASE WHEN STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" ..
+    p .. ")) THEN " .. quoted .. " ELSE CONCAT(" .. p .. ", " .. quoted ..
+    ") END"
+  local second = "CASE WHEN ENDS_WITH(LOWER(" .. first .. "), LOWER(" ..
+    s .. ")) THEN " .. first .. " ELSE CONCAT(" .. first .. ", " .. s ..
+    ") END"
+  return append_expression(self, name, second, "ensure_affixes_ignore_case")
+end
+
+-- Removes leading prefix and trailing suffix, ignoring ASCII case.
+function DataFrame:strip_affixes_ignore_case(column, prefix, suffix, name)
+  local source = string_marker_column(self, column,
+    "strip_affixes_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("strip_affixes_ignore_case prefix must be a non-empty string", 2)
+  end
+  if type(suffix) ~= "string" or suffix == "" then
+    error("strip_affixes_ignore_case suffix must be a non-empty string", 2)
+  end
+  local p = sql_scalar_literal(prefix, "strip_affixes_ignore_case prefix")
+  local s = sql_scalar_literal(suffix, "strip_affixes_ignore_case suffix")
+  local quoted = quote_identifier(source)
+  local first = "CASE WHEN STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" ..
+    p .. ")) THEN SUBSTR(" .. quoted .. ", LENGTH(" .. p .. ") + 1) ELSE " ..
+    quoted .. " END"
+  local second = "CASE WHEN ENDS_WITH(LOWER(" .. first .. "), LOWER(" ..
+    s .. ")) THEN LEFT(" .. first .. ", LENGTH(" .. first .. ") - LENGTH(" ..
+    s .. ")) ELSE " .. first .. " END"
+  return append_expression(self, name, second, "strip_affixes_ignore_case")
+end
+
 -- Counts non-overlapping literal occurrences in each string.
 function DataFrame:count_substring(column, needle, name)
   local source = string_marker_column(self, column, "count_substring")

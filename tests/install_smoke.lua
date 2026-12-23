@@ -843,6 +843,29 @@ do
       "unexpected strip_affixes")
     paired:close()
   end
+  do
+    local prefix = row_tools:ensure_prefix_ignore_case("name", "A-")
+    check(prefix:to_table()[1].ensure_prefix_ignore_case == "A-ana",
+      "unexpected ensure_prefix_ignore_case")
+    prefix:close()
+    local suffix = row_tools:ensure_suffix_ignore_case("name", "-A")
+    check(suffix:to_table()[1].ensure_suffix_ignore_case == "ana-A",
+      "unexpected ensure_suffix_ignore_case")
+    suffix:close()
+    local ensured = row_tools:ensure_affixes("name", "pre-", "-end")
+    check(ensured:to_table()[1].ensure_affixes == "pre-ana-end",
+      "unexpected ensure_affixes")
+    ensured:close()
+    local ensured_ci = row_tools:ensure_affixes_ignore_case("name",
+      "PRE-", "-END")
+    check(ensured_ci:to_table()[1].ensure_affixes_ignore_case ==
+      "PRE-ana-END", "unexpected ensure_affixes_ignore_case")
+    ensured_ci:close()
+    local stripped = row_tools:strip_affixes_ignore_case("name", "A", "A")
+    check(stripped:to_table()[1].strip_affixes_ignore_case == "n",
+      "unexpected strip_affixes_ignore_case")
+    stripped:close()
+  end
   local count = row_tools:count_substring("name", "a")
   check(count:to_table()[1].count_substring == 2,
     "unexpected count_substring")

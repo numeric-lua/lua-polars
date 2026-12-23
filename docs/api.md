@@ -8139,6 +8139,49 @@ Removes one leading prefix and one trailing suffix when present.
 local stripped = df:strip_affixes("name", "pre-", "-end")
 ```
 
+### `df:ensure_prefix_ignore_case(column, prefix [, name]) -> DataFrame`
+
+Prepends a non-empty literal prefix when the string does not start with it,
+ignoring ASCII case.
+
+```lua
+local ensured = df:ensure_prefix_ignore_case("name", "PRE-")
+```
+
+### `df:ensure_suffix_ignore_case(column, suffix [, name]) -> DataFrame`
+
+Appends a non-empty literal suffix when the string does not end with it,
+ignoring ASCII case.
+
+```lua
+local ensured = df:ensure_suffix_ignore_case("name", "-END")
+```
+
+### `df:ensure_affixes(column, prefix, suffix [, name]) -> DataFrame`
+
+Ensures both a leading prefix and trailing suffix around each string.
+
+```lua
+local ensured = df:ensure_affixes("name", "pre-", "-end")
+```
+
+### `df:ensure_affixes_ignore_case(column, prefix, suffix [, name]) -> DataFrame`
+
+Ensures leading/trailing affixes around each string, ignoring ASCII case.
+
+```lua
+local ensured = df:ensure_affixes_ignore_case("name", "PRE-", "-END")
+```
+
+### `df:strip_affixes_ignore_case(column, prefix, suffix [, name]) -> DataFrame`
+
+Removes one leading prefix and one trailing suffix when present, ignoring ASCII
+case.
+
+```lua
+local stripped = df:strip_affixes_ignore_case("name", "PRE-", "-END")
+```
+
 ### `df:count_substring(column, needle [, name]) -> DataFrame`
 
 Counts non-overlapping occurrences of the non-empty literal `needle` in a `str`
