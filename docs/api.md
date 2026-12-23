@@ -7012,6 +7012,51 @@ ignoring ASCII case.
 local marked = df:starts_with_any_ignore_case("name", { "A", "B" })
 ```
 
+### `df:ends_with_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string ends with any listed suffix,
+ignoring ASCII case.
+
+```lua
+local marked = df:ends_with_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:not_contains_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string contains none of the listed
+literals, ignoring ASCII case.
+
+```lua
+local marked = df:not_contains_any_ignore_case("name", { "A" })
+```
+
+### `df:not_starts_with_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string starts with none of the listed
+prefixes, ignoring ASCII case.
+
+```lua
+local marked = df:not_starts_with_any_ignore_case("name", { "Z" })
+```
+
+### `df:not_ends_with_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string ends with none of the listed
+suffixes, ignoring ASCII case.
+
+```lua
+local marked = df:not_ends_with_any_ignore_case("name", { "B" })
+```
+
+### `df:like_any_ignore_case(column, patterns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string matches any listed SQL `LIKE`
+pattern, ignoring ASCII case via `ILIKE`.
+
+```lua
+local marked = df:like_any_ignore_case("name", { "A%" })
+```
+
 ### `df:contains_any(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string contains any non-empty literal

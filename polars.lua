@@ -6151,6 +6151,41 @@ function DataFrame:starts_with_any_ignore_case(column, values, name)
   end, "starts_with_any_ignore_case", name, false)
 end
 
+-- True when a string ends with any listed suffix, ignoring ASCII case.
+function DataFrame:ends_with_any_ignore_case(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "ends_with_any_ignore_case", name, false)
+end
+
+-- True when a string contains none of the listed literals, ignoring case.
+function DataFrame:not_contains_any_ignore_case(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+  end, "not_contains_any_ignore_case", name, true)
+end
+
+-- True when a string starts with none of the listed prefixes, ignoring case.
+function DataFrame:not_starts_with_any_ignore_case(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "not_starts_with_any_ignore_case", name, true)
+end
+
+-- True when a string ends with none of the listed suffixes, ignoring case.
+function DataFrame:not_ends_with_any_ignore_case(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "not_ends_with_any_ignore_case", name, true)
+end
+
+-- True when a string matches any listed SQL LIKE pattern, ignoring case.
+function DataFrame:like_any_ignore_case(column, values, name)
+  return any_string_marker(self, column, values, function(quoted, literal)
+    return quoted .. " ILIKE " .. literal
+  end, "like_any_ignore_case", name, false)
+end
+
 -- True when a string matches any of the listed SQL LIKE patterns.
 function DataFrame:like_any(column, values, name)
   return any_string_marker(self, column, values, function(quoted, literal)
