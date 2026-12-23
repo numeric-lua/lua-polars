@@ -138,6 +138,23 @@ do
     marked:close()
   end
 end
+do
+  local cases = {
+    { method = "not_ends_with_ignore_case", arg = "B", want = true },
+    { method = "equals_ignore_case", arg = "ANA", want = true },
+    { method = "not_equals_ignore_case", arg = "ANA", want = false },
+    { method = "contains_any_ignore_case", arg = { "A", "O" },
+      want = true },
+    { method = "starts_with_any_ignore_case", arg = { "A", "B" },
+      want = true },
+  }
+  for _, case in ipairs(cases) do
+    local marked = row_tools[case.method](row_tools, "name", case.arg)
+    check(marked:to_table()[1][case.method] == case.want,
+      "unexpected " .. case.method)
+    marked:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

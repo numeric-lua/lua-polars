@@ -15989,6 +15989,66 @@ test("case-insensitive string markers reject invalid arguments", function()
   df:close()
 end)
 
+test("more case-insensitive string markers", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "not_ends_with_ignore_case", arg = "B",
+      expected = { true, true, true, true, true } },
+    { method = "equals_ignore_case", arg = "ANA",
+      expected = { true, false, false, false, false } },
+    { method = "not_equals_ignore_case", arg = "ANA",
+      expected = { false, true, true, true, true } },
+    { method = "contains_any_ignore_case", arg = { "A", "O" },
+      expected = { true, true, true, true, true } },
+    { method = "starts_with_any_ignore_case", arg = { "A", "B" },
+      expected = { true, true, false, false, false } },
+  }
+  for _, case in ipairs(cases) do
+    local marked = df[case.method](df, "name", case.arg)
+    for index, want in ipairs(case.expected) do
+      eq(marked:to_table()[index][case.method], want,
+        case.method .. " row " .. index)
+    end
+    marked:close()
+  end
+  df:close()
+end)
+
+test("more case-insensitive string markers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "not_ends_with_ignore_case",
+      "equals_ignore_case", "not_equals_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "contains_any_ignore_case",
+      "starts_with_any_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "A" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:equals_ignore_case("name", 1)
+  end)
+  eq(ok, false, "equals_ignore_case accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "equals_ignore_case value error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:contains_any_ignore_case("name", { "A" }, "name")
+  end)
+  eq(ok, false, "contains_any_ignore_case accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "contains_any_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -6967,6 +6967,51 @@ ASCII case.
 local marked = df:ends_with_ignore_case("name", "A")
 ```
 
+### `df:not_ends_with_ignore_case(column, suffix [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string does not end with a literal,
+ignoring ASCII case.
+
+```lua
+local marked = df:not_ends_with_ignore_case("name", "B")
+```
+
+### `df:equals_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string equals a literal, ignoring ASCII
+case.
+
+```lua
+local marked = df:equals_ignore_case("name", "ANA")
+```
+
+### `df:not_equals_ignore_case(column, value [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string differs from a literal, ignoring
+ASCII case.
+
+```lua
+local marked = df:not_equals_ignore_case("name", "ANA")
+```
+
+### `df:contains_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string contains any listed literal,
+ignoring ASCII case.
+
+```lua
+local marked = df:contains_any_ignore_case("name", { "A", "O" })
+```
+
+### `df:starts_with_any_ignore_case(column, values [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string starts with any listed prefix,
+ignoring ASCII case.
+
+```lua
+local marked = df:starts_with_any_ignore_case("name", { "A", "B" })
+```
+
 ### `df:contains_any(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string contains any non-empty literal

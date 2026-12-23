@@ -263,7 +263,10 @@ end
   `filter_greater_column_ignore_case`,
   `contains`/`starts_with`/`ends_with`/`contains_ignore_case`/
   `not_contains_ignore_case`/`starts_with_ignore_case`/
-  `not_starts_with_ignore_case`/`ends_with_ignore_case`/`is_in`/`is_not_in`/
+  `not_starts_with_ignore_case`/`ends_with_ignore_case`/
+  `not_ends_with_ignore_case`/`equals_ignore_case`/
+  `not_equals_ignore_case`/`contains_any_ignore_case`/
+  `starts_with_any_ignore_case`/`is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
   `contains_any`/`not_contains_any`/`starts_with_any`/`ends_with_any`/
@@ -1203,6 +1206,11 @@ df:not_contains_ignore_case("name", "ZZ")
 df:starts_with_ignore_case("name", "A")
 df:not_starts_with_ignore_case("name", "B")
 df:ends_with_ignore_case("name", "A")
+df:not_ends_with_ignore_case("name", "B")
+df:equals_ignore_case("name", "ANA")
+df:not_equals_ignore_case("name", "ANA")
+df:contains_any_ignore_case("name", { "A", "O" })
+df:starts_with_any_ignore_case("name", { "A", "B" })
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
