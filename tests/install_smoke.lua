@@ -821,6 +821,28 @@ do
   check(suffix:to_table()[1].strip_suffix == "an",
     "unexpected strip_suffix")
   suffix:close()
+  do
+    local prefix = row_tools:strip_prefix_ignore_case("name", "A")
+    check(prefix:to_table()[1].strip_prefix_ignore_case == "na",
+      "unexpected strip_prefix_ignore_case")
+    prefix:close()
+    local suffix = row_tools:strip_suffix_ignore_case("name", "A")
+    check(suffix:to_table()[1].strip_suffix_ignore_case == "an",
+      "unexpected strip_suffix_ignore_case")
+    suffix:close()
+    local ensured_prefix = row_tools:ensure_prefix("name", "pre-")
+    check(ensured_prefix:to_table()[1].ensure_prefix == "pre-ana",
+      "unexpected ensure_prefix")
+    ensured_prefix:close()
+    local ensured_suffix = row_tools:ensure_suffix("name", "-end")
+    check(ensured_suffix:to_table()[1].ensure_suffix == "ana-end",
+      "unexpected ensure_suffix")
+    ensured_suffix:close()
+    local paired = row_tools:strip_affixes("name", "a", "a")
+    check(paired:to_table()[1].strip_affixes == "n",
+      "unexpected strip_affixes")
+    paired:close()
+  end
   local count = row_tools:count_substring("name", "a")
   check(count:to_table()[1].count_substring == 2,
     "unexpected count_substring")

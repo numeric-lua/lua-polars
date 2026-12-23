@@ -1241,6 +1241,19 @@
 - `./scripts/test.sh` passes 645 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five affix utility helpers:
+  - `df:strip_prefix_ignore_case(column, prefix [, name])` and
+    `df:strip_suffix_ignore_case(column, suffix [, name])`;
+  - `df:ensure_prefix(column, prefix [, name])` and
+    `df:ensure_suffix(column, suffix [, name])`;
+  - `df:strip_affixes(column, prefix, suffix [, name])`;
+- these additions reuse string validation and SQL string operations, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty affixes, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 647 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

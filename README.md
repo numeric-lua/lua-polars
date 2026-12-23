@@ -299,7 +299,9 @@ end
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
   `split_count`/`split_first`/`split_second`/`split_third`/`split_last`/
-  `split_penultimate`/`strip_prefix`/`strip_suffix`/`count_substring`/
+  `split_penultimate`/`strip_prefix`/`strip_suffix`/
+  `strip_prefix_ignore_case`/`strip_suffix_ignore_case`/`ensure_prefix`/
+  `ensure_suffix`/`strip_affixes`/`count_substring`/
   `is_alpha`/`is_digit`/`is_alnum`/`is_not_alpha`/`is_not_digit`/
   `is_not_alnum`/`is_not_uppercase`/`is_not_lowercase`/
   `is_not_integer_string`/`is_not_decimal_string`/`is_not_hex_string`/
@@ -1380,6 +1382,11 @@ df:capitalize("name")
 df:left("name", 2)
 df:right("name", 2)
 df:strip_prefix("name", "a")
+df:strip_prefix_ignore_case("name", "A")
+df:strip_suffix_ignore_case("name", "A")
+df:ensure_prefix("name", "pre-")
+df:ensure_suffix("name", "-end")
+df:strip_affixes("name", "a", "a")
 df:strip_suffix("name", "a")
 df:prepend_str("name", "<")
 df:append_str("name", ">")

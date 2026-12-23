@@ -8097,6 +8097,48 @@ the value unchanged. The result is named `name` (default `"strip_suffix"`).
 local stripped = df:strip_suffix("name", "-old")
 ```
 
+### `df:strip_prefix_ignore_case(column, prefix [, name]) -> DataFrame`
+
+Removes one leading non-empty literal prefix when present, ignoring ASCII case.
+
+```lua
+local stripped = df:strip_prefix_ignore_case("name", "PRE-")
+```
+
+### `df:strip_suffix_ignore_case(column, suffix [, name]) -> DataFrame`
+
+Removes one trailing non-empty literal suffix when present, ignoring ASCII case.
+
+```lua
+local stripped = df:strip_suffix_ignore_case("name", "-OLD")
+```
+
+### `df:ensure_prefix(column, prefix [, name]) -> DataFrame`
+
+Prepends a non-empty literal prefix when the string does not already start with
+it.
+
+```lua
+local ensured = df:ensure_prefix("name", "pre-")
+```
+
+### `df:ensure_suffix(column, suffix [, name]) -> DataFrame`
+
+Appends a non-empty literal suffix when the string does not already end with
+it.
+
+```lua
+local ensured = df:ensure_suffix("name", "-end")
+```
+
+### `df:strip_affixes(column, prefix, suffix [, name]) -> DataFrame`
+
+Removes one leading prefix and one trailing suffix when present.
+
+```lua
+local stripped = df:strip_affixes("name", "pre-", "-end")
+```
+
 ### `df:count_substring(column, needle [, name]) -> DataFrame`
 
 Counts non-overlapping occurrences of the non-empty literal `needle` in a `str`

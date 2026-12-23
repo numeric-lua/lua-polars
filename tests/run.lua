@@ -15828,6 +15828,66 @@ test("split convenience helpers reject invalid arguments", function()
   df:close()
 end)
 
+test("affix strip and ensure helpers", function()
+  local df = polars.read_csv(fixture)
+  local prefix = df:strip_prefix_ignore_case("name", "A")
+  eq(prefix:to_table()[1].strip_prefix_ignore_case, "na")
+  prefix:close()
+  local suffix = df:strip_suffix_ignore_case("name", "A")
+  eq(suffix:to_table()[1].strip_suffix_ignore_case, "an")
+  suffix:close()
+  local ensured_prefix = df:ensure_prefix("name", "pre-")
+  eq(ensured_prefix:to_table()[1].ensure_prefix, "pre-ana")
+  ensured_prefix:close()
+  local ensured_suffix = df:ensure_suffix("name", "-end")
+  eq(ensured_suffix:to_table()[1].ensure_suffix, "ana-end")
+  ensured_suffix:close()
+  local paired = df:strip_affixes("name", "a", "a")
+  eq(paired:to_table()[1].strip_affixes, "n")
+  paired:close()
+  df:close()
+end)
+
+test("affix strip and ensure helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  local calls = {
+    { "strip_prefix_ignore_case", "name", "A" },
+    { "strip_suffix_ignore_case", "name", "A" },
+    { "ensure_prefix", "name", "pre-" },
+    { "ensure_suffix", "name", "-end" },
+  }
+  for _, call in ipairs(calls) do
+    local method = call[1]
+    local ok, err = pcall(function() df[method](df, "score", "x") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty affix")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " affix error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:strip_affixes("name", "", "x")
+  end)
+  eq(ok, false, "strip_affixes accepted an empty prefix")
+  truthy(tostring(err):find("non-empty", 1, true),
+    "strip_affixes prefix error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:strip_affixes("name", "x", "")
+  end)
+  eq(ok, false, "strip_affixes accepted an empty suffix")
+  truthy(tostring(err):find("non-empty", 1, true),
+    "strip_affixes suffix error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:ensure_suffix("name", "-end", "name")
+  end)
+  eq(ok, false, "ensure_suffix accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "ensure_suffix collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

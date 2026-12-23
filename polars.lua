@@ -7760,6 +7760,85 @@ function DataFrame:strip_suffix(column, suffix, name)
   return strip_affix(self, column, suffix, "suffix", "strip_suffix", name)
 end
 
+-- Removes one leading literal ignoring ASCII case.
+function DataFrame:strip_prefix_ignore_case(column, prefix, name)
+  local source = string_marker_column(self, column,
+    "strip_prefix_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("strip_prefix_ignore_case prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix, "strip_prefix_ignore_case prefix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+    ")) THEN SUBSTR(" .. quoted .. ", LENGTH(" .. literal .. ") + 1) " ..
+    "ELSE " .. quoted .. " END", "strip_prefix_ignore_case")
+end
+
+-- Removes one trailing literal ignoring ASCII case.
+function DataFrame:strip_suffix_ignore_case(column, suffix, name)
+  local source = string_marker_column(self, column,
+    "strip_suffix_ignore_case")
+  if type(suffix) ~= "string" or suffix == "" then
+    error("strip_suffix_ignore_case suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix, "strip_suffix_ignore_case suffix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+    ")) THEN LEFT(" .. quoted .. ", LENGTH(" .. quoted .. ") - LENGTH(" ..
+    literal .. ")) ELSE " .. quoted .. " END", "strip_suffix_ignore_case")
+end
+
+-- Prepends a literal when the string does not already start with it.
+function DataFrame:ensure_prefix(column, prefix, name)
+  local source = string_marker_column(self, column, "ensure_prefix")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("ensure_prefix prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix, "ensure_prefix prefix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN STARTS_WITH(" .. quoted .. ", " .. literal .. ") THEN " ..
+    quoted .. " ELSE CONCAT(" .. literal .. ", " .. quoted .. ") END",
+    "ensure_prefix")
+end
+
+-- Appends a literal when the string does not already end with it.
+function DataFrame:ensure_suffix(column, suffix, name)
+  local source = string_marker_column(self, column, "ensure_suffix")
+  if type(suffix) ~= "string" or suffix == "" then
+    error("ensure_suffix suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix, "ensure_suffix suffix")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN ENDS_WITH(" .. quoted .. ", " .. literal .. ") THEN " ..
+    quoted .. " ELSE CONCAT(" .. quoted .. ", " .. literal .. ") END",
+    "ensure_suffix")
+end
+
+-- Removes one leading prefix and one trailing suffix when present.
+function DataFrame:strip_affixes(column, prefix, suffix, name)
+  local source = string_marker_column(self, column, "strip_affixes")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("strip_affixes prefix must be a non-empty string", 2)
+  end
+  if type(suffix) ~= "string" or suffix == "" then
+    error("strip_affixes suffix must be a non-empty string", 2)
+  end
+  local p = sql_scalar_literal(prefix, "strip_affixes prefix")
+  local s = sql_scalar_literal(suffix, "strip_affixes suffix")
+  local quoted = quote_identifier(source)
+  local first = "CASE WHEN STARTS_WITH(" .. quoted .. ", " .. p ..
+    ") THEN SUBSTR(" .. quoted .. ", LENGTH(" .. p .. ") + 1) ELSE " ..
+    quoted .. " END"
+  local second = "CASE WHEN ENDS_WITH(" .. first .. ", " .. s ..
+    ") THEN LEFT(" .. first .. ", LENGTH(" .. first .. ") - LENGTH(" ..
+    s .. ")) ELSE " .. first .. " END"
+  return append_expression(self, name, second, "strip_affixes")
+end
+
 -- Counts non-overlapping literal occurrences in each string.
 function DataFrame:count_substring(column, needle, name)
   local source = string_marker_column(self, column, "count_substring")
