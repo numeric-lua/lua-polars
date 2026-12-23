@@ -5964,6 +5964,72 @@ function DataFrame:ends_with(column, suffix, name)
     "ends_with")
 end
 
+-- True when a string column contains a literal, ignoring ASCII case.
+function DataFrame:contains_ignore_case(column, needle, name)
+  local source = string_marker_column(self, column, "contains_ignore_case")
+  if type(needle) ~= "string" or needle == "" then
+    error("contains_ignore_case needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle, "contains_ignore_case needle")
+  return marker_frame(self, name,
+    "STRPOS(LOWER(" .. quote_identifier(source) .. "), LOWER(" .. literal ..
+    ")) > 0", "contains_ignore_case")
+end
+
+-- True when a string column does not contain a literal, ignoring ASCII case.
+function DataFrame:not_contains_ignore_case(column, needle, name)
+  local source = string_marker_column(self, column,
+    "not_contains_ignore_case")
+  if type(needle) ~= "string" or needle == "" then
+    error("not_contains_ignore_case needle must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(needle,
+    "not_contains_ignore_case needle")
+  return marker_frame(self, name,
+    "STRPOS(LOWER(" .. quote_identifier(source) .. "), LOWER(" .. literal ..
+    ")) = 0", "not_contains_ignore_case")
+end
+
+-- True when a string column starts with a literal, ignoring ASCII case.
+function DataFrame:starts_with_ignore_case(column, prefix, name)
+  local source = string_marker_column(self, column,
+    "starts_with_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("starts_with_ignore_case prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "starts_with_ignore_case prefix")
+  return marker_frame(self, name,
+    "STARTS_WITH(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+    literal .. "))", "starts_with_ignore_case")
+end
+
+-- True when a string column does not start with a literal, ignoring case.
+function DataFrame:not_starts_with_ignore_case(column, prefix, name)
+  local source = string_marker_column(self, column,
+    "not_starts_with_ignore_case")
+  if type(prefix) ~= "string" or prefix == "" then
+    error("not_starts_with_ignore_case prefix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "not_starts_with_ignore_case prefix")
+  return marker_frame(self, name,
+    "NOT STARTS_WITH(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+    literal .. "))", "not_starts_with_ignore_case")
+end
+
+-- True when a string column ends with a literal, ignoring ASCII case.
+function DataFrame:ends_with_ignore_case(column, suffix, name)
+  local source = string_marker_column(self, column, "ends_with_ignore_case")
+  if type(suffix) ~= "string" or suffix == "" then
+    error("ends_with_ignore_case suffix must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(suffix, "ends_with_ignore_case suffix")
+  return marker_frame(self, name,
+    "ENDS_WITH(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+    literal .. "))", "ends_with_ignore_case")
+end
+
 local function nonempty_string_list(values, label)
   if type(values) ~= "table" or #values == 0 then
     error(label .. " values must be a non-empty list of strings", 2)

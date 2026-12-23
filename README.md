@@ -261,7 +261,9 @@ end
   `filter_less_column_ignore_case`/
   `filter_less_equal_column_ignore_case`/
   `filter_greater_column_ignore_case`,
-  `contains`/`starts_with`/`ends_with`/`is_in`/`is_not_in`/
+  `contains`/`starts_with`/`ends_with`/`contains_ignore_case`/
+  `not_contains_ignore_case`/`starts_with_ignore_case`/
+  `not_starts_with_ignore_case`/`ends_with_ignore_case`/`is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
   `contains_any`/`not_contains_any`/`starts_with_any`/`ends_with_any`/
@@ -1196,6 +1198,11 @@ df:filter_less_equal_column_ignore_case("name", "team")
 df:filter_greater_column_ignore_case("name", "team")
 df:contains("name", "a")
 df:starts_with("name", "a")
+df:contains_ignore_case("name", "A")
+df:not_contains_ignore_case("name", "ZZ")
+df:starts_with_ignore_case("name", "A")
+df:not_starts_with_ignore_case("name", "B")
+df:ends_with_ignore_case("name", "A")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
