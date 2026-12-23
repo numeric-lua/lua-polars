@@ -8178,6 +8178,47 @@ local function split_literal(separator, label)
   return sql_scalar_literal(separator, label .. " separator")
 end
 
+-- Appends the first separator-delimited field.
+function DataFrame:split_first(column, separator, name)
+  return self:split_part(column, separator, 1, name or "split_first")
+end
+
+-- Appends the second separator-delimited field.
+function DataFrame:split_second(column, separator, name)
+  return self:split_part(column, separator, 2, name or "split_second")
+end
+
+-- Appends the third separator-delimited field.
+function DataFrame:split_third(column, separator, name)
+  return self:split_part(column, separator, 3, name or "split_third")
+end
+
+-- Appends the last separator-delimited field.
+function DataFrame:split_last(column, separator, name)
+  local source = string_marker_column(self, column, "split_last")
+  local literal = split_literal(separator, "split_last")
+  local quoted = quote_identifier(source)
+  local count = "CAST((LENGTH(" .. quoted .. ") - LENGTH(REPLACE(" ..
+    quoted .. ", " .. literal .. ", ''))) / LENGTH(" .. literal ..
+    ") AS BIGINT) + 1"
+  return append_expression(self, name,
+    "SPLIT_PART(" .. quoted .. ", " .. literal .. ", " .. count .. ")",
+    "split_last")
+end
+
+-- Appends the second-to-last separator-delimited field.
+function DataFrame:split_penultimate(column, separator, name)
+  local source = string_marker_column(self, column, "split_penultimate")
+  local literal = split_literal(separator, "split_penultimate")
+  local quoted = quote_identifier(source)
+  local count = "CAST((LENGTH(" .. quoted .. ") - LENGTH(REPLACE(" ..
+    quoted .. ", " .. literal .. ", ''))) / LENGTH(" .. literal ..
+    ") AS BIGINT) + 1"
+  return append_expression(self, name,
+    "CASE WHEN " .. count .. " > 1 THEN SPLIT_PART(" .. quoted .. ", " ..
+    literal .. ", " .. count .. " - 1) ELSE '' END", "split_penultimate")
+end
+
 -- Appends the text before the first occurrence of a separator.
 function DataFrame:before(column, separator, name)
   local source = string_marker_column(self, column, "before")

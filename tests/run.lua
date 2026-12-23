@@ -15784,6 +15784,50 @@ test("grouped tab and newline helpers reject arguments", function()
   df:close()
 end)
 
+test("split convenience helpers select positional fields", function()
+  local path = new_temp_path(".csv")
+  local file = assert(io.open(path, "w"))
+  file:write("s\na-b-c\nx\n")
+  file:close()
+  local df = polars.read_csv(path)
+  local cases = {
+    { method = "split_first", first = "a", second = "x" },
+    { method = "split_second", first = "b", second = "" },
+    { method = "split_third", first = "c", second = "" },
+    { method = "split_last", first = "c", second = "x" },
+    { method = "split_penultimate", first = "b", second = "" },
+  }
+  for _, case in ipairs(cases) do
+    local split = df[case.method](df, "s", "-")
+    eq(split:to_table()[1][case.method], case.first, case.method)
+    eq(split:to_table()[2][case.method], case.second, case.method)
+    split:close()
+  end
+  df:close()
+end)
+
+test("split convenience helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "split_first", "split_second", "split_third",
+      "split_last", "split_penultimate" }) do
+    local ok, err = pcall(function() df[method](df, "score", "-") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty separator")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " separator error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:split_first("name", "-", "name")
+  end)
+  eq(ok, false, "split_first accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "split_first collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

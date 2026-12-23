@@ -298,7 +298,8 @@ end
   `remove_uppercase_hex_digits`/`remove_brackets`/`remove_punctuation`/
   `remove_backslashes`/
   `before`/`after`/`before_last`/`after_last`/
-  `split_count`/`strip_prefix`/`strip_suffix`/`count_substring`/
+  `split_count`/`split_first`/`split_second`/`split_third`/`split_last`/
+  `split_penultimate`/`strip_prefix`/`strip_suffix`/`count_substring`/
   `is_alpha`/`is_digit`/`is_alnum`/`is_not_alpha`/`is_not_digit`/
   `is_not_alnum`/`is_not_uppercase`/`is_not_lowercase`/
   `is_not_integer_string`/`is_not_decimal_string`/`is_not_hex_string`/
@@ -1445,6 +1446,11 @@ df:after("name", "-")
 df:before_last("name", "-")
 df:after_last("name", "-")
 df:split_count("name", "-")
+df:split_first("name", "-")
+df:split_second("name", "-")
+df:split_third("name", "-")
+df:split_last("name", "-")
+df:split_penultimate("name", "-")
 df:count_substring("name", "a")
 df:is_alpha("name")
 df:is_not_alpha("name")

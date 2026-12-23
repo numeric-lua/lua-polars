@@ -1228,6 +1228,19 @@
 - `./scripts/test.sh` passes 643 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five positional split helpers:
+  - `df:split_first(column, separator [, name])`,
+    `df:split_second(column, separator [, name])`, and
+    `df:split_third(column, separator [, name])`;
+  - `df:split_last(column, separator [, name])` and
+    `df:split_penultimate(column, separator [, name])`;
+- these additions reuse `SPLIT_PART` and separator validation, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty separators, and colliding output
+  names;
+- `./scripts/test.sh` passes 645 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

@@ -8582,6 +8582,47 @@ non-empty literal `separator`. The result is named `name` (default
 local field = df:split_part("name", "a", 2)
 ```
 
+### `df:split_first(column, separator [, name]) -> DataFrame`
+
+Appends the first separator-delimited field.
+
+```lua
+local field = df:split_first("name", "-")
+```
+
+### `df:split_second(column, separator [, name]) -> DataFrame`
+
+Appends the second separator-delimited field.
+
+```lua
+local field = df:split_second("name", "-")
+```
+
+### `df:split_third(column, separator [, name]) -> DataFrame`
+
+Appends the third separator-delimited field.
+
+```lua
+local field = df:split_third("name", "-")
+```
+
+### `df:split_last(column, separator [, name]) -> DataFrame`
+
+Appends the last separator-delimited field.
+
+```lua
+local field = df:split_last("name", "-")
+```
+
+### `df:split_penultimate(column, separator [, name]) -> DataFrame`
+
+Appends the second-to-last separator-delimited field, or an empty string when
+fewer than two fields exist.
+
+```lua
+local field = df:split_penultimate("name", "-")
+```
+
 ### `df:before(column, separator [, name]) -> DataFrame`
 
 Appends the text before the first occurrence of the non-empty literal

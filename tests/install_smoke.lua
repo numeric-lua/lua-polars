@@ -216,6 +216,21 @@ local split_part = row_tools:split_part("name", "a", 2)
 check(split_part:to_table()[1].split_part == "n",
   "unexpected split_part value")
 split_part:close()
+do
+  local cases = {
+    { method = "split_first", expected = "" },
+    { method = "split_second", expected = "n" },
+    { method = "split_third", expected = "" },
+    { method = "split_last", expected = "" },
+    { method = "split_penultimate", expected = "n" },
+  }
+  for _, case in ipairs(cases) do
+    local split = row_tools[case.method](row_tools, "name", "a")
+    check(split:to_table()[1][case.method] == case.expected,
+      "unexpected " .. case.method)
+    split:close()
+  end
+end
 local position = row_tools:strpos("name", "a")
 check(position:to_table()[1].strpos == 1, "unexpected strpos value")
 position:close()
