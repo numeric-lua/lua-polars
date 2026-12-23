@@ -1216,6 +1216,18 @@
 - `./scripts/test.sh` passes 641 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped tab/newline helpers:
+  - `df:group_has_tab(keys, column [, name])`,
+    `df:group_has_newline(keys, column [, name])`, and
+    `df:group_has_carriage_return(keys, column [, name])`;
+  - `df:group_count_has_tab(keys, column [, name])` and
+    `df:group_count_has_newline(keys, column [, name])`;
+- these additions reuse `group_text`/`STRPOS`, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns and colliding output names;
+- `./scripts/test.sh` passes 643 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

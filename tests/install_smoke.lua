@@ -2703,6 +2703,31 @@ do
   end
 end
 do
+  local markers = {
+    group_has_tab = "has_tab",
+    group_has_newline = "has_newline",
+    group_has_carriage_return = "has_carriage_return",
+  }
+  for method, output in pairs(markers) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == false, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local counts = {
+    group_count_has_tab = "count_has_tab",
+    group_count_has_newline = "count_has_newline",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == 0, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local prefixed = row_tools:prefix_columns("x_")
   check(prefixed:columns()[1] == "x_name", "unexpected prefix_columns")
   local restored = prefixed:strip_column_prefix("x_")

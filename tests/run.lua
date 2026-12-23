@@ -15735,6 +15735,55 @@ test("grouped character-class counts reject arguments", function()
   df:close()
 end)
 
+test("grouped tab and newline helpers", function()
+  local df = polars.read_csv(fixture)
+  local markers = {
+    group_has_tab = "has_tab",
+    group_has_newline = "has_newline",
+    group_has_carriage_return = "has_carriage_return",
+  }
+  for method, output in pairs(markers) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], false, method)
+    end
+    grouped:close()
+  end
+  local counts = {
+    group_count_has_tab = "count_has_tab",
+    group_count_has_newline = "count_has_newline",
+  }
+  for method, output in pairs(counts) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], 0, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped tab and newline helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_tab", "group_has_newline",
+      "group_has_carriage_return", "group_count_has_tab",
+      "group_count_has_newline" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score")
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_tab("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_tab accepted a colliding output")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_tab collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

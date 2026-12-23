@@ -3056,6 +3056,46 @@ Groups text rows and appends the count containing ASCII spaces.
 local grouped = df:group_count_has_space("team", "name")
 ```
 
+### `df:group_has_tab(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing a tab character.
+
+```lua
+local marked = df:group_has_tab("team", "name")
+```
+
+### `df:group_has_newline(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing a newline character.
+
+```lua
+local marked = df:group_has_newline("team", "name")
+```
+
+### `df:group_has_carriage_return(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing a carriage-return character.
+
+```lua
+local marked = df:group_has_carriage_return("team", "name")
+```
+
+### `df:group_count_has_tab(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing tab characters.
+
+```lua
+local grouped = df:group_count_has_tab("team", "name")
+```
+
+### `df:group_count_has_newline(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing newline characters.
+
+```lua
+local grouped = df:group_count_has_newline("team", "name")
+```
+
 ### `df:group_has_upper_snake_case(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups in `UPPER_SNAKE_CASE`.

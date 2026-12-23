@@ -11485,6 +11485,26 @@ function DataFrame:group_count_has_space(keys, column, name)
   end, "count_has_space", "group_count_has_space", name)
 end
 
+-- Groups text rows and appends the count containing tab characters.
+function DataFrame:group_count_has_tab(keys, column, name)
+  local literal = sql_scalar_literal("\t",
+    "group_count_has_tab character")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") > 0 THEN 1 ELSE 0 END)"
+  end, "count_has_tab", "group_count_has_tab", name)
+end
+
+-- Groups text rows and appends the count containing newline characters.
+function DataFrame:group_count_has_newline(keys, column, name)
+  local literal = sql_scalar_literal("\n",
+    "group_count_has_newline character")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") > 0 THEN 1 ELSE 0 END)"
+  end, "count_has_newline", "group_count_has_newline", name)
+end
+
 -- Groups numeric rows and marks groups with positive values.
 function DataFrame:group_has_positive(keys, column, name)
   return group_numeric_expression(self, keys, column, function(source)
@@ -11590,6 +11610,34 @@ function DataFrame:group_has_space(keys, column, name)
     return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) ..
       ", ' ') > 0 THEN 1 ELSE 0 END) = 1"
   end, "has_space", "group_has_space", name)
+end
+
+-- Groups text rows and marks groups with a tab character.
+function DataFrame:group_has_tab(keys, column, name)
+  local literal = sql_scalar_literal("\t", "group_has_tab character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") > 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_tab", "group_has_tab", name)
+end
+
+-- Groups text rows and marks groups with a newline character.
+function DataFrame:group_has_newline(keys, column, name)
+  local literal = sql_scalar_literal("\n", "group_has_newline character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") > 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_newline", "group_has_newline", name)
+end
+
+-- Groups text rows and marks groups with a carriage-return character.
+function DataFrame:group_has_carriage_return(keys, column, name)
+  local literal = sql_scalar_literal("\r",
+    "group_has_carriage_return character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") > 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_carriage_return", "group_has_carriage_return", name)
 end
 
 local function group_has_literal(self, keys, column, value, build, default,
