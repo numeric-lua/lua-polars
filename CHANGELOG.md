@@ -1306,6 +1306,19 @@
 - `./scripts/test.sh` passes 655 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five padding convenience helpers:
+  - `df:pad_left_zeros(column, width [, name])` and
+    `df:pad_right_zeros(column, width [, name])`;
+  - `df:pad_left_spaces(column, width [, name])` and
+    `df:pad_right_spaces(column, width [, name])`;
+  - `df:pad_center(column, width [, fill, name])`;
+- these additions reuse padding validation and SQL `LPAD`/`RPAD`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers invalid widths, non-string columns, empty fills, colliding
+  output names, and closed frames;
+- `./scripts/test.sh` passes 657 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.27.0] — 2026-12-11
 

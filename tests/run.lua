@@ -16100,6 +16100,54 @@ test("case-insensitive any-list markers reject arguments", function()
   df:close()
 end)
 
+test("padding convenience helpers", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "pad_left_zeros", args = { 5 }, expected = "00ana" },
+    { method = "pad_right_zeros", args = { 5 }, expected = "ana00" },
+    { method = "pad_left_spaces", args = { 5 }, expected = "  ana" },
+    { method = "pad_right_spaces", args = { 5 }, expected = "ana  " },
+    { method = "pad_center", args = { 5, "." }, expected = ".ana." },
+  }
+  for _, case in ipairs(cases) do
+    local padded = df[case.method](df, "name", unpack(case.args))
+    eq(padded:to_table()[1][case.method], case.expected, case.method)
+    padded:close()
+  end
+  local already = df:pad_center("name", 2, ".")
+  eq(already:to_table()[1].pad_center, "ana")
+  already:close()
+  df:close()
+end)
+
+test("padding convenience helpers reject invalid arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "pad_left_zeros", "pad_right_zeros",
+      "pad_left_spaces", "pad_right_spaces" }) do
+    local ok, err = pcall(function() df[method](df, "name", 0) end)
+    eq(ok, false, method .. " accepted width zero")
+    truthy(tostring(err):find("positive integer", 1, true),
+      method .. " width error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", 5) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:pad_center("name", 5, "")
+  end)
+  eq(ok, false, "pad_center accepted an empty fill")
+  truthy(tostring(err):find("non-empty", 1, true),
+    "pad_center fill error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:pad_center("name", 5, ".", "name")
+  end)
+  eq(ok, false, "pad_center accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "pad_center collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

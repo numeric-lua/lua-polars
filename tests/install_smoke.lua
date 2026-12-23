@@ -245,6 +245,22 @@ modulo:close()
 local padded = row_tools:pad_left("name", 5, "x")
 check(padded:to_table()[1].pad_left == "xxana", "unexpected pad_left value")
 padded:close()
+do
+  local cases = {
+    { method = "pad_left_zeros", args = { 5 }, expected = "00ana" },
+    { method = "pad_right_zeros", args = { 5 }, expected = "ana00" },
+    { method = "pad_left_spaces", args = { 5 }, expected = "  ana" },
+    { method = "pad_right_spaces", args = { 5 }, expected = "ana  " },
+    { method = "pad_center", args = { 5, "." }, expected = ".ana." },
+  }
+  for _, case in ipairs(cases) do
+    local padded = row_tools[case.method](row_tools, "name",
+      unpack(case.args))
+    check(padded:to_table()[1][case.method] == case.expected,
+      "unexpected " .. case.method)
+    padded:close()
+  end
+end
 local repeated = row_tools:repeat_str("name", 2)
 check(repeated:to_table()[1].repeat_str == "anaana",
   "unexpected repeat_str value")

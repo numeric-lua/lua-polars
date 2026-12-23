@@ -329,7 +329,8 @@ end
   `is_hex_string`/`is_uuid`/`is_email`/`is_ipv4`/`is_url`/
   `is_date_string`/`is_time_string`/`is_datetime_string`/`is_uppercase`/
   `is_lowercase`/`has_uppercase`/`has_lowercase`/`has_digit`/
-  `pad_left`/`pad_right`/`repeat_str`/
+  `pad_left`/`pad_right`/`pad_left_zeros`/`pad_right_zeros`/
+  `pad_left_spaces`/`pad_right_spaces`/`pad_center`/`repeat_str`/
   `reverse_str`/
   `capitalize`/`left`/`right`/`split_part`/`strpos`/`strpos_from_right`/
   `char_at`/`char_at_from_end`/`first_char`/`last_char`/`trimmed_length`/
@@ -1402,6 +1403,11 @@ df:xor_columns("active", "active")
 df:not_column("active")
 df:pad_left("name", 5, "x")
 df:pad_right("name", 5)
+df:pad_left_zeros("name", 5)
+df:pad_right_zeros("name", 5)
+df:pad_left_spaces("name", 5)
+df:pad_right_spaces("name", 5)
+df:pad_center("name", 5, ".")
 df:repeat_str("name", 2)
 df:reverse_str("name")
 df:capitalize("name")

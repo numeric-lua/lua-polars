@@ -7671,6 +7671,47 @@ the same validation as `pad_left`.
 local padded = df:pad_right("name", 5)
 ```
 
+### `df:pad_left_zeros(column, width [, name]) -> DataFrame`
+
+Left-pads a string column with `"0"`.
+
+```lua
+local padded = df:pad_left_zeros("id", 5)
+```
+
+### `df:pad_right_zeros(column, width [, name]) -> DataFrame`
+
+Right-pads a string column with `"0"`.
+
+```lua
+local padded = df:pad_right_zeros("id", 5)
+```
+
+### `df:pad_left_spaces(column, width [, name]) -> DataFrame`
+
+Left-pads a string column with spaces.
+
+```lua
+local padded = df:pad_left_spaces("name", 5)
+```
+
+### `df:pad_right_spaces(column, width [, name]) -> DataFrame`
+
+Right-pads a string column with spaces.
+
+```lua
+local padded = df:pad_right_spaces("name", 5)
+```
+
+### `df:pad_center(column, width [, fill, name]) -> DataFrame`
+
+Centers a string within `width`, using `fill` (default space). Values already at
+least `width` long are unchanged.
+
+```lua
+local centered = df:pad_center("name", 5, ".")
+```
+
 ### `df:repeat_str(column, count [, name]) -> DataFrame`
 
 Appends a `str` column named `name` (default `"repeat_str"`) repeating the

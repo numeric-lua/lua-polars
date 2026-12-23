@@ -7769,6 +7769,50 @@ function DataFrame:pad_right(column, width, fill, name)
   return pad_string(self, column, width, fill, false, name, "pad_right")
 end
 
+-- Left-pads a string column with zeros.
+function DataFrame:pad_left_zeros(column, width, name)
+  return self:pad_left(column, width, "0", name or "pad_left_zeros")
+end
+
+-- Right-pads a string column with zeros.
+function DataFrame:pad_right_zeros(column, width, name)
+  return self:pad_right(column, width, "0", name or "pad_right_zeros")
+end
+
+-- Left-pads a string column with spaces.
+function DataFrame:pad_left_spaces(column, width, name)
+  return self:pad_left(column, width, " ", name or "pad_left_spaces")
+end
+
+-- Right-pads a string column with spaces.
+function DataFrame:pad_right_spaces(column, width, name)
+  return self:pad_right(column, width, " ", name or "pad_right_spaces")
+end
+
+-- Centers a string column within a fixed width.
+function DataFrame:pad_center(column, width, fill, name)
+  local source = string_marker_column(self, column, "pad_center")
+  if type(width) ~= "number" or width % 1 ~= 0 or width < 1 or
+      width > MAX_SAFE_INTEGER then
+    error("pad_center width must be a positive integer", 2)
+  end
+  if fill == nil then fill = " " end
+  if type(fill) ~= "string" or fill == "" then
+    error("pad_center fill must be a non-empty string", 2)
+  end
+  local quoted = quote_identifier(source)
+  local literal = sql_scalar_literal(fill, "pad_center fill")
+  local extra = "CAST(FLOOR(GREATEST(CAST(" .. tostring(width) ..
+    " AS BIGINT) - CAST(LENGTH(" .. quoted .. ") AS BIGINT), " ..
+    "CAST(0 AS BIGINT)) / 2.0) AS BIGINT)"
+  local right_length = "LENGTH(" .. quoted .. ") + " .. extra
+  local centered = "LPAD(RPAD(" .. quoted .. ", " .. right_length .. ", " ..
+    literal .. "), " .. tostring(width) .. ", " .. literal .. ")"
+  return append_expression(self, name,
+    "CASE WHEN LENGTH(" .. quoted .. ") >= " .. tostring(width) .. " THEN " ..
+    quoted .. " ELSE " .. centered .. " END", "pad_center")
+end
+
 -- Appends a string column repeated a fixed number of times.
 function DataFrame:repeat_str(column, count, name)
   local source = string_marker_column(self, column, "repeat_str")
