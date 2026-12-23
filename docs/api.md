@@ -3016,6 +3016,46 @@ Groups text rows and marks groups containing an ASCII space.
 local marked = df:group_has_space("team", "name")
 ```
 
+### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII letters.
+
+```lua
+local grouped = df:group_count_has_letter("team", "name")
+```
+
+### `df:group_count_has_alphanumeric(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII letters or digits.
+
+```lua
+local grouped = df:group_count_has_alphanumeric("team", "name")
+```
+
+### `df:group_count_has_punctuation(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII punctuation.
+
+```lua
+local grouped = df:group_count_has_punctuation("team", "name")
+```
+
+### `df:group_count_has_control(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII control characters.
+
+```lua
+local grouped = df:group_count_has_control("team", "name")
+```
+
+### `df:group_count_has_space(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing ASCII spaces.
+
+```lua
+local grouped = df:group_count_has_space("team", "name")
+```
+
 ### `df:group_has_upper_snake_case(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups in `UPPER_SNAKE_CASE`.

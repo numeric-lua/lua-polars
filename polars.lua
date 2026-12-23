@@ -11445,6 +11445,46 @@ function DataFrame:group_count_has_digit(keys, column, name)
   end, "count_has_digit", "group_count_has_digit", name)
 end
 
+-- Groups text rows and appends the count containing ASCII letters.
+function DataFrame:group_count_has_letter(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Za-z]') THEN 1 ELSE 0 END)"
+  end, "count_has_letter", "group_count_has_letter", name)
+end
+
+-- Groups text rows and appends the count containing ASCII letters or digits.
+function DataFrame:group_count_has_alphanumeric(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Za-z0-9]') THEN 1 ELSE 0 END)"
+  end, "count_has_alphanumeric", "group_count_has_alphanumeric", name)
+end
+
+-- Groups text rows and appends the count containing ASCII punctuation.
+function DataFrame:group_count_has_punctuation(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:punct:]]') THEN 1 ELSE 0 END)"
+  end, "count_has_punctuation", "group_count_has_punctuation", name)
+end
+
+-- Groups text rows and appends the count containing control characters.
+function DataFrame:group_count_has_control(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:cntrl:]]') THEN 1 ELSE 0 END)"
+  end, "count_has_control", "group_count_has_control", name)
+end
+
+-- Groups text rows and appends the count containing ASCII spaces.
+function DataFrame:group_count_has_space(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) ..
+      ", ' ') > 0 THEN 1 ELSE 0 END)"
+  end, "count_has_space", "group_count_has_space", name)
+end
+
 -- Groups numeric rows and marks groups with positive values.
 function DataFrame:group_has_positive(keys, column, name)
   return group_numeric_expression(self, keys, column, function(source)

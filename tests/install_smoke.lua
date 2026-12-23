@@ -2677,6 +2677,32 @@ do
   end
 end
 do
+  local expected = {
+    group_count_has_letter = "count_has_letter",
+    group_count_has_alphanumeric = "count_has_alphanumeric",
+  }
+  for method, output in pairs(expected) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = row.team == "red" and 3 or 2
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local zero = {
+    group_count_has_punctuation = "count_has_punctuation",
+    group_count_has_control = "count_has_control",
+    group_count_has_space = "count_has_space",
+  }
+  for method, output in pairs(zero) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == 0, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local prefixed = row_tools:prefix_columns("x_")
   check(prefixed:columns()[1] == "x_name", "unexpected prefix_columns")
   local restored = prefixed:strip_column_prefix("x_")

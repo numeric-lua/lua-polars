@@ -15685,6 +15685,56 @@ test("grouped character-class presence helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped character-class counts", function()
+  local df = polars.read_csv(fixture)
+  local nonzero = {
+    group_count_has_letter = "count_has_letter",
+    group_count_has_alphanumeric = "count_has_alphanumeric",
+  }
+  for method, output in pairs(nonzero) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local expected = row.team == "red" and 3 or 2
+      eq(row[output], expected, method)
+    end
+    grouped:close()
+  end
+  local zero = {
+    group_count_has_punctuation = "count_has_punctuation",
+    group_count_has_control = "count_has_control",
+    group_count_has_space = "count_has_space",
+  }
+  for method, output in pairs(zero) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], 0, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped character-class counts reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_has_letter",
+      "group_count_has_alphanumeric", "group_count_has_punctuation",
+      "group_count_has_control", "group_count_has_space" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score")
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_count_has_space("team", "name", "team")
+  end)
+  eq(ok, false, "group_count_has_space accepted a colliding output")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_count_has_space collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
