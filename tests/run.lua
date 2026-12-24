@@ -16356,6 +16356,69 @@ test("case-insensitive scalar regex helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped regex and ignore-case helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_regex_ignore_case = "count_regex_ignore_case",
+    group_count_not_regex = "count_not_regex",
+    group_count_not_regex_ignore_case = "count_not_regex_ignore_case",
+  }
+  for method, output in pairs(counts) do
+    local grouped = df[method](df, "team", "name", "^A")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_regex_ignore_case" then
+        want = row.team == "red" and 1 or 0
+      elseif method == "group_count_not_regex" then
+        want = row.team == "red" and 3 or 2
+      else
+        want = row.team == "red" and 2 or 2
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_regex_ignore_case = "has_regex_ignore_case",
+    group_has_not_regex = "has_not_regex",
+  }
+  for method, output in pairs(flags) do
+    local grouped = df[method](df, "team", "name", "^A")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_has_not_regex" and true or
+        row.team == "red"
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped regex and ignore-case helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_regex_ignore_case",
+      "group_count_not_regex", "group_count_not_regex_ignore_case",
+      "group_has_regex_ignore_case", "group_has_not_regex" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", "^A")
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty pattern")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " pattern error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_regex_ignore_case("team", "name", "^A", "team")
+  end)
+  eq(ok, false, "group_has_regex_ignore_case accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_regex_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -11980,6 +11980,33 @@ function DataFrame:group_count_regex(keys, column, pattern, name)
   end, "count_regex", "group_count_regex", name)
 end
 
+-- Groups text rows and appends the count matching a regex, ignoring case.
+function DataFrame:group_count_regex_ignore_case(keys, column, pattern, name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_regex_ignore_case", "group_count_regex_ignore_case", name)
+end
+
+-- Groups text rows and appends the count not matching a regex.
+function DataFrame:group_count_not_regex(keys, column, pattern, name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "NOT REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_regex", "group_count_not_regex", name)
+end
+
+-- Groups text rows and appends the count not matching a regex, ignoring case.
+function DataFrame:group_count_not_regex_ignore_case(keys, column, pattern,
+    name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "NOT REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+      "))"
+  end, "count_not_regex_ignore_case",
+    "group_count_not_regex_ignore_case", name)
+end
+
 -- Groups text rows and appends the count of integer-shaped values.
 function DataFrame:group_count_integer_string(keys, column, name)
   return group_text(self, keys, column, function(source)
@@ -12345,6 +12372,22 @@ function DataFrame:group_has_regex(keys, column, pattern, name)
       literal)
     return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
   end, "has_regex", "group_has_regex", name)
+end
+
+-- Groups text rows and marks groups matching a regex, ignoring ASCII case.
+function DataFrame:group_has_regex_ignore_case(keys, column, pattern, name)
+  return group_has_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "has_regex_ignore_case", "group_has_regex_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows not matching a regex.
+function DataFrame:group_has_not_regex(keys, column, pattern, name)
+  return group_has_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "NOT REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "has_not_regex", "group_has_not_regex", name)
 end
 
 -- Groups text rows and marks groups with integer-shaped values.

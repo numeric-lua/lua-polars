@@ -269,6 +269,41 @@ do
   check(row_tools:count_regex_ignore_case("name", "^A") == 1,
     "unexpected count_regex_ignore_case")
 end
+do
+  local counts = {
+    group_count_regex_ignore_case = "count_regex_ignore_case",
+    group_count_not_regex = "count_not_regex",
+    group_count_not_regex_ignore_case = "count_not_regex_ignore_case",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name", "^A")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_regex_ignore_case" then
+        want = row.team == "red" and 1 or 0
+      elseif method == "group_count_not_regex" then
+        want = row.team == "red" and 3 or 2
+      else
+        want = 2
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_regex_ignore_case = "has_regex_ignore_case",
+    group_has_not_regex = "has_not_regex",
+  }
+  for method, output in pairs(flags) do
+    local grouped = row_tools[method](row_tools, "team", "name", "^A")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_has_not_regex" and true or
+        row.team == "red"
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
