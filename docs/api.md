@@ -2529,6 +2529,38 @@ case.
 local counts = df:group_count_not_regex_ignore_case("team", "name", "^A")
 ```
 
+### `df:group_count_regex_any(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and appends the count matching any listed regex.
+
+```lua
+local counts = df:group_count_regex_any("team", "name", { "^a" })
+```
+
+### `df:group_has_regex_any(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and marks groups matching any listed regex.
+
+```lua
+local marked = df:group_has_regex_any("team", "name", { "^a" })
+```
+
+### `df:group_count_not_regex_any(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and appends the count not matching any listed regex.
+
+```lua
+local counts = df:group_count_not_regex_any("team", "name", { "^a" })
+```
+
+### `df:group_has_not_regex_any(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows matching no listed regex.
+
+```lua
+local marked = df:group_has_not_regex_any("team", "name", { "^a" })
+```
+
 ### `df:group_count_integer_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count of integer-shaped values.
@@ -2752,6 +2784,15 @@ expression.
 
 ```lua
 local marked = df:group_has_not_regex("team", "name", "^A")
+```
+
+### `df:group_has_not_regex_ignore_case(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing rows that do not match a regex,
+ignoring ASCII case.
+
+```lua
+local marked = df:group_has_not_regex_ignore_case("team", "name", "^A")
 ```
 
 ### `df:group_has_integer_string(keys, column [, name]) -> DataFrame`

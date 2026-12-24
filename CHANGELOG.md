@@ -80,6 +80,19 @@
 - `./scripts/test.sh` passes 669 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped regex any-list and ignore-case helpers:
+  - `df:group_has_not_regex_ignore_case(keys, column, pattern [, name])`;
+  - `df:group_count_regex_any(keys, column, patterns [, name])` and
+    `df:group_has_regex_any(keys, column, patterns [, name])`;
+  - `df:group_count_not_regex_any(keys, column, patterns [, name])` and
+    `df:group_has_not_regex_any(keys, column, patterns [, name])`;
+- these additions reuse grouped regex validation and SQL conjunctions, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty patterns/lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 671 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
