@@ -12461,6 +12461,98 @@ function DataFrame:group_has_not_regex_any(keys, column, patterns, name)
   end, "has_not_regex_any", "group_has_not_regex_any", name)
 end
 
+-- Groups text rows and appends the count matching any regex ignoring case.
+function DataFrame:group_count_regex_any_ignore_case(keys, column, patterns,
+    name)
+  local list = nonempty_string_list(patterns,
+    "group_count_regex_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_regex_any_ignore_case value") .. "))"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_regex_any_ignore_case",
+    "group_count_regex_any_ignore_case", name)
+end
+
+-- Groups text rows and marks groups matching any regex ignoring case.
+function DataFrame:group_has_regex_any_ignore_case(keys, column, patterns,
+    name)
+  local list = nonempty_string_list(patterns,
+    "group_has_regex_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_regex_any_ignore_case value") .. "))"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_regex_any_ignore_case", "group_has_regex_any_ignore_case", name)
+end
+
+-- Groups text rows and appends the count matching no listed regex ignoring
+-- ASCII case.
+function DataFrame:group_count_not_regex_any_ignore_case(keys, column,
+    patterns, name)
+  local list = nonempty_string_list(patterns,
+    "group_count_not_regex_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_not_regex_any_ignore_case value") .. "))"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_regex_any_ignore_case",
+    "group_count_not_regex_any_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows matching no listed regex,
+-- ignoring ASCII case.
+function DataFrame:group_has_not_regex_any_ignore_case(keys, column, patterns,
+    name)
+  local list = nonempty_string_list(patterns,
+    "group_has_not_regex_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_not_regex_any_ignore_case value") .. "))"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_regex_any_ignore_case",
+    "group_has_not_regex_any_ignore_case", name)
+end
+
+-- Groups text rows and appends the count matching every listed regex.
+function DataFrame:group_count_regex_all(keys, column, patterns, name)
+  local list = nonempty_string_list(patterns, "group_count_regex_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_count_regex_all value") .. ")"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_regex_all", "group_count_regex_all", name)
+end
+
 -- Groups text rows and marks groups with integer-shaped values.
 function DataFrame:group_has_integer_string(keys, column, name)
   return group_text(self, keys, column, function(source)
