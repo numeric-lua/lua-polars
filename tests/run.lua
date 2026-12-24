@@ -16565,6 +16565,84 @@ test("grouped case-insensitive regex any-list helpers reject arguments", functio
   df:close()
 end)
 
+test("grouped regex all and ignore-case helpers", function()
+  local df = polars.read_csv(fixture)
+  local markers = {
+    group_has_regex_all = "has_regex_all",
+    group_has_not_regex_all = "has_not_regex_all",
+    group_has_regex_all_ignore_case = "has_regex_all_ignore_case",
+  }
+  for method, output in pairs(markers) do
+    local patterns
+    if method == "group_has_regex_all_ignore_case" then
+      patterns = { "^A", "A$" }
+    else
+      patterns = { "^a", "a$" }
+    end
+    local grouped = df[method](df, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_not_regex_all" then
+        want = true
+      else
+        want = row.team == "red"
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  local counts = {
+    group_count_not_regex_all = "count_not_regex_all",
+    group_count_regex_all_ignore_case = "count_regex_all_ignore_case",
+  }
+  for method, output in pairs(counts) do
+    local patterns
+    if method == "group_count_regex_all_ignore_case" then
+      patterns = { "^A", "A$" }
+    else
+      patterns = { "^a", "a$" }
+    end
+    local grouped = df[method](df, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_not_regex_all" then
+        want = 2
+      else
+        want = row.team == "red" and 1 or 0
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped regex all and ignore-case helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_regex_all",
+      "group_count_not_regex_all", "group_has_not_regex_all",
+      "group_count_regex_all_ignore_case",
+      "group_has_regex_all_ignore_case" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "^a" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_regex_all("team", "name", { "^a" }, "team")
+  end)
+  eq(ok, false, "group_has_regex_all accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_regex_all collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

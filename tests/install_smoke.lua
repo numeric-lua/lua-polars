@@ -391,6 +391,39 @@ do
   end
   all:close()
 end
+do
+  local markers = {
+    group_has_regex_all = { "has_regex_all", { "^a", "a$" } },
+    group_has_not_regex_all = { "has_not_regex_all", { "^a", "a$" } },
+    group_has_regex_all_ignore_case = {
+      "has_regex_all_ignore_case", { "^A", "A$" } },
+  }
+  for method, spec in pairs(markers) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_has_not_regex_all" and true or
+        row.team == "red"
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local counts = {
+    group_count_not_regex_all = { "count_not_regex_all", { "^a", "a$" } },
+    group_count_regex_all_ignore_case = {
+      "count_regex_all_ignore_case", { "^A", "A$" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_count_not_regex_all" and 2 or
+        (row.team == "red" and 1 or 0)
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
