@@ -7139,6 +7139,47 @@ Reports whether any row matches every listed regular expression.
 local present = df:has_regex_all("name", { "^a", "a$" })
 ```
 
+### `df:regex_any_ignore_case(column, patterns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string matches any listed regex,
+ignoring ASCII case.
+
+```lua
+local marked = df:regex_any_ignore_case("name", { "^A" })
+```
+
+### `df:filter_regex_any_ignore_case(column, patterns) -> DataFrame`
+
+Keeps rows matching any listed regex, ignoring ASCII case.
+
+```lua
+local marked = df:filter_regex_any_ignore_case("name", { "^A" })
+```
+
+### `df:filter_not_regex_any_ignore_case(column, patterns) -> DataFrame`
+
+Keeps rows matching none of the listed regex, ignoring ASCII case.
+
+```lua
+local marked = df:filter_not_regex_any_ignore_case("name", { "^A" })
+```
+
+### `df:count_regex_any_ignore_case(column, patterns) -> integer`
+
+Counts rows matching any listed regex, ignoring ASCII case.
+
+```lua
+local count = df:count_regex_any_ignore_case("name", { "^A" })
+```
+
+### `df:has_regex_any_ignore_case(column, patterns) -> boolean`
+
+Reports whether any row matches any listed regex, ignoring ASCII case.
+
+```lua
+local present = df:has_regex_any_ignore_case("name", { "^A" })
+```
+
 ### `df:contains_any(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string contains any non-empty literal

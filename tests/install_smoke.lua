@@ -208,6 +208,27 @@ do
   check(row_tools:has_regex_all("name", { "^a", "z$" }) == false,
     "unexpected has_regex_all absent")
 end
+do
+  local marked = row_tools:regex_any_ignore_case("name", { "^A" })
+  check(marked:to_table()[1].regex_any_ignore_case == true,
+    "unexpected regex_any_ignore_case")
+  marked:close()
+  local included = row_tools:filter_regex_any_ignore_case("name", { "^A" })
+  check(included:shape() == 1,
+    "unexpected filter_regex_any_ignore_case")
+  included:close()
+  local excluded = row_tools:filter_not_regex_any_ignore_case("name",
+    { "^A" })
+  check(excluded:shape() == 4,
+    "unexpected filter_not_regex_any_ignore_case")
+  excluded:close()
+  check(row_tools:count_regex_any_ignore_case("name", { "^A" }) == 1,
+    "unexpected count_regex_any_ignore_case")
+  check(row_tools:has_regex_any_ignore_case("name", { "^A" }) == true,
+    "unexpected has_regex_any_ignore_case")
+  check(row_tools:has_regex_any_ignore_case("name", { "^Z" }) == false,
+    "unexpected has_regex_any_ignore_case absent")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

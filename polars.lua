@@ -6510,6 +6510,40 @@ function DataFrame:has_regex_any(column, patterns)
   return self:count_regex_any(column, patterns) > 0
 end
 
+-- True when a string matches any listed regex, ignoring ASCII case.
+function DataFrame:regex_any_ignore_case(column, patterns, name)
+  return any_string_marker(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "regex_any_ignore_case", name, false)
+end
+
+-- Keeps rows matching any listed regex, ignoring ASCII case.
+function DataFrame:filter_regex_any_ignore_case(column, patterns)
+  return filter_any_string(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "filter_regex_any_ignore_case", false)
+end
+
+-- Keeps rows matching none of the listed regex, ignoring ASCII case.
+function DataFrame:filter_not_regex_any_ignore_case(column, patterns)
+  return filter_any_string(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "filter_not_regex_any_ignore_case", true)
+end
+
+-- Counts rows matching any listed regex, ignoring ASCII case.
+function DataFrame:count_regex_any_ignore_case(column, patterns)
+  local filtered = self:filter_regex_any_ignore_case(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row matches any listed regex, ignoring ASCII case.
+function DataFrame:has_regex_any_ignore_case(column, patterns)
+  return self:count_regex_any_ignore_case(column, patterns) > 0
+end
+
 -- True when a string matches every listed regular expression.
 function DataFrame:regex_all(column, patterns, name)
   local source = string_marker_column(self, column, "regex_all")
