@@ -6599,6 +6599,67 @@ function DataFrame:has_regex_all(column, patterns)
   return self:count_regex_all(column, patterns) > 0
 end
 
+-- True when a string matches every listed regex, ignoring ASCII case.
+function DataFrame:regex_all_ignore_case(column, patterns, name)
+  local source = string_marker_column(self, column,
+    "regex_all_ignore_case")
+  local list = nonempty_string_list(patterns, "regex_all_ignore_case")
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+      sql_scalar_literal(value, "regex_all_ignore_case value") .. "))"
+  end
+  return marker_frame(self, name,
+    "(" .. table.concat(parts, " AND ") .. ")", "regex_all_ignore_case")
+end
+
+-- Keeps rows matching every listed regex, ignoring ASCII case.
+function DataFrame:filter_regex_all_ignore_case(column, patterns)
+  local source = string_marker_column(self, column,
+    "filter_regex_all_ignore_case")
+  local list = nonempty_string_list(patterns,
+    "filter_regex_all_ignore_case")
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+      sql_scalar_literal(value, "filter_regex_all_ignore_case value") .. "))"
+  end
+  return self:sql("SELECT * FROM df WHERE (" ..
+    table.concat(parts, " AND ") .. ")")
+end
+
+-- Keeps rows missing at least one listed regex, ignoring ASCII case.
+function DataFrame:filter_not_regex_all_ignore_case(column, patterns)
+  local source = string_marker_column(self, column,
+    "filter_not_regex_all_ignore_case")
+  local list = nonempty_string_list(patterns,
+    "filter_not_regex_all_ignore_case")
+  local quoted = quote_identifier(source)
+  local parts = {}
+  for index, value in ipairs(list) do
+    parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+      sql_scalar_literal(value,
+        "filter_not_regex_all_ignore_case value") .. "))"
+  end
+  return self:sql("SELECT * FROM df WHERE NOT (" ..
+    table.concat(parts, " AND ") .. ")")
+end
+
+-- Counts rows matching every listed regex, ignoring ASCII case.
+function DataFrame:count_regex_all_ignore_case(column, patterns)
+  local filtered = self:filter_regex_all_ignore_case(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row matches every listed regex, ignoring ASCII case.
+function DataFrame:has_regex_all_ignore_case(column, patterns)
+  return self:count_regex_all_ignore_case(column, patterns) > 0
+end
+
 -- Reports whether any row contains any listed literal.
 function DataFrame:has_contains_any(column, values)
   local filtered = filter_any_string(self, column, values,
