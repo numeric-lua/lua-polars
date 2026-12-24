@@ -7057,6 +7057,47 @@ pattern, ignoring ASCII case via `ILIKE`.
 local marked = df:like_any_ignore_case("name", { "A%" })
 ```
 
+### `df:regex_any(column, patterns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string matches any listed regular
+expression.
+
+```lua
+local marked = df:regex_any("name", { "^a", "^c" })
+```
+
+### `df:filter_regex_any(column, patterns) -> DataFrame`
+
+Keeps rows matching any listed regular expression.
+
+```lua
+local marked = df:filter_regex_any("name", { "^a", "^c" })
+```
+
+### `df:filter_not_regex_any(column, patterns) -> DataFrame`
+
+Keeps rows matching none of the listed regular expressions.
+
+```lua
+local marked = df:filter_not_regex_any("name", { "^a" })
+```
+
+### `df:count_regex_any(column, patterns) -> integer`
+
+Counts rows matching any listed regular expression.
+
+```lua
+local count = df:count_regex_any("name", { "^a", "^b" })
+```
+
+### `df:has_regex_any(column, patterns) -> boolean`
+
+Reports whether any row matches any listed regular expression.
+
+```lua
+local present = df:has_regex_any("name", { "^a" })
+```
+
 ### `df:contains_any(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string contains any non-empty literal

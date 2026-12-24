@@ -174,6 +174,23 @@ do
     marked:close()
   end
 end
+do
+  local marked = row_tools:regex_any("name", { "^a", "^c" })
+  check(marked:to_table()[1].regex_any == true, "unexpected regex_any")
+  marked:close()
+  local included = row_tools:filter_regex_any("name", { "^a", "^c" })
+  check(included:shape() == 2, "unexpected filter_regex_any")
+  included:close()
+  local excluded = row_tools:filter_not_regex_any("name", { "^a" })
+  check(excluded:shape() == 4, "unexpected filter_not_regex_any")
+  excluded:close()
+  check(row_tools:count_regex_any("name", { "^a", "^b" }) == 2,
+    "unexpected count_regex_any")
+  check(row_tools:has_regex_any("name", { "^a" }) == true,
+    "unexpected has_regex_any")
+  check(row_tools:has_regex_any("name", { "^z" }) == false,
+    "unexpected has_regex_any absent")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

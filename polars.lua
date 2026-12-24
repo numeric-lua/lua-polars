@@ -6476,6 +6476,40 @@ function DataFrame:filter_like_any(column, values)
   end, "filter_like_any", false)
 end
 
+-- True when a string matches any listed regular expression.
+function DataFrame:regex_any(column, patterns, name)
+  return any_string_marker(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "regex_any", name, false)
+end
+
+-- Keeps rows matching any listed regular expression.
+function DataFrame:filter_regex_any(column, patterns)
+  return filter_any_string(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_regex_any", false)
+end
+
+-- Keeps rows matching none of the listed regular expressions.
+function DataFrame:filter_not_regex_any(column, patterns)
+  return filter_any_string(self, column, patterns, function(quoted, literal)
+    return "REGEXP_LIKE(" .. quoted .. ", " .. literal .. ")"
+  end, "filter_not_regex_any", true)
+end
+
+-- Counts rows matching any listed regular expression.
+function DataFrame:count_regex_any(column, patterns)
+  local filtered = self:filter_regex_any(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row matches any listed regular expression.
+function DataFrame:has_regex_any(column, patterns)
+  return self:count_regex_any(column, patterns) > 0
+end
+
 -- Reports whether any row contains any listed literal.
 function DataFrame:has_contains_any(column, values)
   local filtered = filter_any_string(self, column, values,

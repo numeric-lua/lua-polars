@@ -1,3 +1,21 @@
+## Unreleased
+
+### Added
+
+- five regex any-list helpers:
+  - `df:regex_any(column, patterns [, name])`;
+  - `df:filter_regex_any(column, patterns)` and
+    `df:filter_not_regex_any(column, patterns)`;
+  - `df:count_regex_any(column, patterns)`;
+  - `df:has_regex_any(column, patterns)`;
+- these additions reuse any-list regex projections, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, empty pattern lists, colliding marker
+  names, and closed frames;
+- `./scripts/test.sh` passes 659 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
+
 ## [0.28.0] — 2026-12-23
 
 ### Added
