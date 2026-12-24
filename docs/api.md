@@ -7478,6 +7478,48 @@ local other = df:not_regex_match("name", "^a")
 Non-string or unknown columns, empty or invalid regular expressions, empty or
 colliding marker names, and closed frames are errors.
 
+### `df:regex_match_ignore_case(column, pattern [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string matches the non-empty regular
+expression `pattern`, ignoring ASCII case.
+
+```lua
+local marked = df:regex_match_ignore_case("name", "A")
+```
+
+### `df:not_regex_match_ignore_case(column, pattern [, name]) -> DataFrame`
+
+Appends a Boolean marker true when a string does not match the non-empty regular
+expression `pattern`, ignoring ASCII case.
+
+```lua
+local marked = df:not_regex_match_ignore_case("name", "Z")
+```
+
+### `df:filter_regex_ignore_case(column, pattern) -> DataFrame`
+
+Keeps rows whose string matches the regular expression, ignoring ASCII case.
+
+```lua
+local marked = df:filter_regex_ignore_case("name", "^A")
+```
+
+### `df:filter_not_regex_ignore_case(column, pattern) -> DataFrame`
+
+Keeps rows whose string fails the regular expression, ignoring ASCII case.
+
+```lua
+local marked = df:filter_not_regex_ignore_case("name", "^A")
+```
+
+### `df:count_regex_ignore_case(column, pattern) -> integer`
+
+Counts rows whose string matches the regular expression, ignoring ASCII case.
+
+```lua
+local count = df:count_regex_ignore_case("name", "^A")
+```
+
 ### `df:is_positive(column [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"is_positive"`) that is true

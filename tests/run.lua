@@ -16315,6 +16315,47 @@ test("case-insensitive regex all-list helpers reject arguments", function()
   df:close()
 end)
 
+test("case-insensitive scalar regex helpers", function()
+  local df = polars.read_csv(fixture)
+  local marked = df:regex_match_ignore_case("name", "A")
+  eq(marked:to_table()[1].regex_match_ignore_case, true)
+  marked:close()
+  local negated = df:not_regex_match_ignore_case("name", "Z")
+  eq(negated:to_table()[1].not_regex_match_ignore_case, true)
+  negated:close()
+  local included = df:filter_regex_ignore_case("name", "^A")
+  eq(included:shape(), 1)
+  included:close()
+  local excluded = df:filter_not_regex_ignore_case("name", "^A")
+  eq(excluded:shape(), 4)
+  excluded:close()
+  eq(df:count_regex_ignore_case("name", "^A"), 1)
+  df:close()
+end)
+
+test("case-insensitive scalar regex helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "regex_match_ignore_case",
+      "not_regex_match_ignore_case", "filter_regex_ignore_case",
+      "filter_not_regex_ignore_case", "count_regex_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "^A") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty pattern")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " pattern error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:regex_match_ignore_case("name", "^A", "name")
+  end)
+  eq(ok, false, "regex_match_ignore_case accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "regex_match_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

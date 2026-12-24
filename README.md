@@ -277,6 +277,9 @@ end
   `has_regex_any_ignore_case`/`regex_all_ignore_case`/
   `filter_regex_all_ignore_case`/`filter_not_regex_all_ignore_case`/
   `count_regex_all_ignore_case`/`has_regex_all_ignore_case`/
+  `regex_match_ignore_case`/`not_regex_match_ignore_case`/
+  `filter_regex_ignore_case`/`filter_not_regex_ignore_case`/
+  `count_regex_ignore_case`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1248,6 +1251,11 @@ df:filter_regex_all_ignore_case("name", { "^A", "A$" })
 df:filter_not_regex_all_ignore_case("name", { "^A", "A$" })
 df:count_regex_all_ignore_case("name", { "^A", "A$" })
 df:has_regex_all_ignore_case("name", { "^A", "A$" })
+df:regex_match_ignore_case("name", "A")
+df:not_regex_match_ignore_case("name", "Z")
+df:filter_regex_ignore_case("name", "^A")
+df:filter_not_regex_ignore_case("name", "^A")
+df:count_regex_ignore_case("name", "^A")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })

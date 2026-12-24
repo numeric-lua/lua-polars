@@ -7018,6 +7018,72 @@ function DataFrame:not_regex_match(column, pattern, name)
     "not_regex_match")
 end
 
+-- True when a string matches a regex, ignoring ASCII case.
+function DataFrame:regex_match_ignore_case(column, pattern, name)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("regex_match_ignore_case pattern must be a non-empty string", 2)
+  end
+  local source = string_marker_column(self, column,
+    "regex_match_ignore_case")
+  local literal = sql_scalar_literal(pattern,
+    "regex_match_ignore_case pattern")
+  return marker_frame(self, name,
+    "REGEXP_LIKE(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+    literal .. "))", "regex_match_ignore_case")
+end
+
+-- True when a string does not match a regex, ignoring ASCII case.
+function DataFrame:not_regex_match_ignore_case(column, pattern, name)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("not_regex_match_ignore_case pattern must be a non-empty string", 2)
+  end
+  local source = string_marker_column(self, column,
+    "not_regex_match_ignore_case")
+  local literal = sql_scalar_literal(pattern,
+    "not_regex_match_ignore_case pattern")
+  return marker_frame(self, name,
+    "NOT REGEXP_LIKE(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+    literal .. "))", "not_regex_match_ignore_case")
+end
+
+-- Keeps rows whose string matches a regex, ignoring ASCII case.
+function DataFrame:filter_regex_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("filter_regex_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern,
+    "filter_regex_ignore_case pattern")
+  return filter_string_condition(self, column, function(source)
+    return "REGEXP_LIKE(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+      literal .. "))"
+  end, "filter_regex_ignore_case")
+end
+
+-- Keeps rows whose string fails a regex, ignoring ASCII case.
+function DataFrame:filter_not_regex_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("filter_not_regex_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern,
+    "filter_not_regex_ignore_case pattern")
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(LOWER(" .. quote_identifier(source) ..
+      "), LOWER(" .. literal .. "))"
+  end, "filter_not_regex_ignore_case")
+end
+
+-- Counts rows whose string matches a regex, ignoring ASCII case.
+function DataFrame:count_regex_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_regex_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern,
+    "count_regex_ignore_case pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_regex_ignore_case")
+end
+
 local function numeric_marker(self, column, condition, label, name)
   local source = numeric_column_name(self, column, label)
   return marker_frame(self, name, condition(source), label)
