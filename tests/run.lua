@@ -16188,6 +16188,46 @@ test("regex any-list helpers reject arguments", function()
   df:close()
 end)
 
+test("regex all-list helpers", function()
+  local df = polars.read_csv(fixture)
+  local marked = df:regex_all("name", { "^a", "a$" })
+  eq(marked:to_table()[1].regex_all, true)
+  eq(marked:to_table()[2].regex_all, false)
+  marked:close()
+  local included = df:filter_regex_all("name", { "^a", "a$" })
+  eq(included:shape(), 1)
+  included:close()
+  local excluded = df:filter_not_regex_all("name", { "^a", "a$" })
+  eq(excluded:shape(), 4)
+  excluded:close()
+  eq(df:count_regex_all("name", { "^a", "a$" }), 1)
+  eq(df:has_regex_all("name", { "^a", "a$" }), true)
+  eq(df:has_regex_all("name", { "^a", "z$" }), false)
+  df:close()
+end)
+
+test("regex all-list helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "regex_all", "filter_regex_all",
+      "filter_not_regex_all", "count_regex_all", "has_regex_all" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "^a" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:regex_all("name", { "^a" }, "name")
+  end)
+  eq(ok, false, "regex_all accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "regex_all collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -7098,6 +7098,47 @@ Reports whether any row matches any listed regular expression.
 local present = df:has_regex_any("name", { "^a" })
 ```
 
+### `df:regex_all(column, patterns [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string matches every listed regular
+expression.
+
+```lua
+local marked = df:regex_all("name", { "^a", "a$" })
+```
+
+### `df:filter_regex_all(column, patterns) -> DataFrame`
+
+Keeps rows matching every listed regular expression.
+
+```lua
+local marked = df:filter_regex_all("name", { "^a", "a$" })
+```
+
+### `df:filter_not_regex_all(column, patterns) -> DataFrame`
+
+Keeps rows missing at least one listed regular expression.
+
+```lua
+local marked = df:filter_not_regex_all("name", { "^a", "a$" })
+```
+
+### `df:count_regex_all(column, patterns) -> integer`
+
+Counts rows matching every listed regular expression.
+
+```lua
+local count = df:count_regex_all("name", { "^a", "a$" })
+```
+
+### `df:has_regex_all(column, patterns) -> boolean`
+
+Reports whether any row matches every listed regular expression.
+
+```lua
+local present = df:has_regex_all("name", { "^a", "a$" })
+```
+
 ### `df:contains_any(column, values [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string contains any non-empty literal

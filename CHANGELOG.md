@@ -15,6 +15,19 @@
 - `./scripts/test.sh` passes 659 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five regex all-list helpers:
+  - `df:regex_all(column, patterns [, name])`;
+  - `df:filter_regex_all(column, patterns)` and
+    `df:filter_not_regex_all(column, patterns)`;
+  - `df:count_regex_all(column, patterns)`;
+  - `df:has_regex_all(column, patterns)`;
+- these additions reuse `REGEXP_LIKE` conjunctions, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers non-string columns, empty pattern lists, colliding marker
+  names, and closed frames;
+- `./scripts/test.sh` passes 661 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
