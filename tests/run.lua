@@ -17117,6 +17117,68 @@ test("grouped negative prefix and suffix helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped prefix and suffix all-list helpers", function()
+  local df = polars.read_csv(fixture)
+  local remaining = df:group_has_not_ends_with_any_ignore_case("team",
+    "name", { "A" })
+  for _, row in ipairs(remaining:to_table()) do
+    eq(row.has_not_ends_with_any_ignore_case, row.team == "blue",
+      "group_has_not_ends_with_any_ignore_case")
+  end
+  remaining:close()
+  local counts = {
+    group_count_starts_with_all = { "count_starts_with_all",
+      { "a", "an" } },
+    group_count_ends_with_all = { "count_ends_with_all", { "a", "na" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], row.team == "red" and 1 or 0, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_starts_with_all = { "has_starts_with_all", { "a", "an" } },
+    group_has_ends_with_all = { "has_ends_with_all", { "a", "na" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], row.team == "red", method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped prefix and suffix all-list helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_not_ends_with_any_ignore_case",
+      "group_count_starts_with_all", "group_has_starts_with_all",
+      "group_count_ends_with_all", "group_has_ends_with_all" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "a" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_ends_with_all("team", "name", { "a" }, "team")
+  end)
+  eq(ok, false, "group_has_ends_with_all accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_ends_with_all collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -214,6 +214,19 @@
 - `./scripts/test.sh` passes 689 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped prefix/suffix all-list helpers:
+  - `df:group_count_starts_with_all(keys, column, values [, name])` and
+    `df:group_has_starts_with_all(keys, column, values [, name])`;
+  - `df:group_count_ends_with_all(keys, column, values [, name])` and
+    `df:group_has_ends_with_all(keys, column, values [, name])`;
+  - `df:group_has_not_ends_with_any_ignore_case(keys, column, values [, name])`;
+- these additions reuse grouped validation and `STARTS_WITH`/`ENDS_WITH`, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty value lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 691 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
