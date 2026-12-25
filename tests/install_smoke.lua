@@ -566,6 +566,52 @@ do
   end
   partial:close()
 end
+do
+  local partial = row_tools:group_has_not_contains_all_ignore_case("team",
+    "name", { "A", "I" })
+  for _, row in ipairs(partial:to_table()) do
+    check(row.has_not_contains_all_ignore_case == true,
+      "unexpected group_has_not_contains_all_ignore_case")
+  end
+  partial:close()
+  local counts = {
+    group_count_starts_with_any = { "count_starts_with_any",
+      { "a", "b" } },
+    group_count_ends_with_any = { "count_ends_with_any", { "a", "o" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_starts_with_any" then
+        want = row.team == "red" and 2 or 0
+      else
+        want = row.team == "red" and 3 or 2
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_starts_with_any = { "has_starts_with_any", { "a", "b" } },
+    group_has_ends_with_any = { "has_ends_with_any", { "a", "o" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_starts_with_any" then
+        want = row.team == "red"
+      else
+        want = true
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

@@ -12123,6 +12123,56 @@ function DataFrame:group_count_not_contains_all_ignore_case(keys, column,
     "group_count_not_contains_all_ignore_case", name)
 end
 
+-- Groups text rows and marks groups with rows missing at least one literal
+-- ignoring ASCII case.
+function DataFrame:group_has_not_contains_all_ignore_case(keys, column,
+    values, name)
+  local list = nonempty_string_list(values,
+    "group_has_not_contains_all_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_not_contains_all_ignore_case value") .. ")) > 0"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_contains_all_ignore_case",
+    "group_has_not_contains_all_ignore_case", name)
+end
+
+-- Groups text rows and appends the count starting with any listed prefix.
+function DataFrame:group_count_starts_with_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_starts_with_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STARTS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_count_starts_with_any value") .. ")"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_starts_with_any", "group_count_starts_with_any", name)
+end
+
+-- Groups text rows and appends the count ending with any listed suffix.
+function DataFrame:group_count_ends_with_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_ends_with_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "ENDS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_count_ends_with_any value") .. ")"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_ends_with_any", "group_count_ends_with_any", name)
+end
+
 -- Groups text rows and appends the count starting with a prefix.
 function DataFrame:group_count_starts_with(keys, column, prefix, name)
   return group_count_literal(self, keys, column, prefix, function(quoted,
@@ -12636,6 +12686,36 @@ function DataFrame:group_has_not_contains_any_ignore_case(keys, column,
       ") THEN 1 ELSE 0 END) = 1"
   end, "has_not_contains_any_ignore_case",
     "group_has_not_contains_any_ignore_case", name)
+end
+
+-- Groups text rows and marks groups starting with any listed prefix.
+function DataFrame:group_has_starts_with_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_starts_with_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STARTS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_has_starts_with_any value") .. ")"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_starts_with_any", "group_has_starts_with_any", name)
+end
+
+-- Groups text rows and marks groups ending with any listed suffix.
+function DataFrame:group_has_ends_with_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_ends_with_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "ENDS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_has_ends_with_any value") .. ")"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_ends_with_any", "group_has_ends_with_any", name)
 end
 
 -- Groups text rows and marks groups starting with a prefix.

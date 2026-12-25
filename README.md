@@ -304,6 +304,9 @@ end
   `group_count_not_contains_any_ignore_case`/
   `group_has_not_contains_any_ignore_case`/
   `group_count_not_contains_all_ignore_case`/
+  `group_has_not_contains_all_ignore_case`/`group_count_starts_with_any`/
+  `group_has_starts_with_any`/`group_count_ends_with_any`/
+  `group_has_ends_with_any`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1321,6 +1324,11 @@ df:group_count_not_contains_any_ignore_case("team", "name",
   { "AN", "IO" })
 df:group_has_not_contains_any_ignore_case("team", "name", { "AN", "IO" })
 df:group_count_not_contains_all_ignore_case("team", "name", { "A", "I" })
+df:group_has_not_contains_all_ignore_case("team", "name", { "A", "I" })
+df:group_count_starts_with_any("team", "name", { "a", "b" })
+df:group_has_starts_with_any("team", "name", { "a", "b" })
+df:group_count_ends_with_any("team", "name", { "a", "o" })
+df:group_has_ends_with_any("team", "name", { "a", "o" })
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
