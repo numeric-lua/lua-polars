@@ -16832,6 +16832,73 @@ test("grouped negative and ignore-case literal helpers reject arguments", functi
   df:close()
 end)
 
+test("grouped ignore-case literal-list helpers", function()
+  local df = polars.read_csv(fixture)
+  local all_count = df:group_count_contains_all_ignore_case("team", "name",
+    { "A", "N" })
+  for _, row in ipairs(all_count:to_table()) do
+    eq(row.count_contains_all_ignore_case, row.team == "red" and 1 or 0,
+      "group_count_contains_all_ignore_case")
+  end
+  all_count:close()
+  local all_flag = df:group_has_contains_all_ignore_case("team", "name",
+    { "A", "N" })
+  for _, row in ipairs(all_flag:to_table()) do
+    eq(row.has_contains_all_ignore_case, row.team == "red",
+      "group_has_contains_all_ignore_case")
+  end
+  all_flag:close()
+  local none_count = df:group_count_not_contains_any_ignore_case("team",
+    "name", { "AN", "IO" })
+  for _, row in ipairs(none_count:to_table()) do
+    eq(row.count_not_contains_any_ignore_case, row.team == "red" and 2 or 1,
+      "group_count_not_contains_any_ignore_case")
+  end
+  none_count:close()
+  local none_flag = df:group_has_not_contains_any_ignore_case("team",
+    "name", { "AN", "IO" })
+  for _, row in ipairs(none_flag:to_table()) do
+    eq(row.has_not_contains_any_ignore_case, true,
+      "group_has_not_contains_any_ignore_case")
+  end
+  none_flag:close()
+  local partial = df:group_count_not_contains_all_ignore_case("team",
+    "name", { "A", "I" })
+  for _, row in ipairs(partial:to_table()) do
+    eq(row.count_not_contains_all_ignore_case, row.team == "red" and 2 or 1,
+      "group_count_not_contains_all_ignore_case")
+  end
+  partial:close()
+  df:close()
+end)
+
+test("grouped ignore-case literal-list helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_contains_all_ignore_case",
+      "group_has_contains_all_ignore_case",
+      "group_count_not_contains_any_ignore_case",
+      "group_has_not_contains_any_ignore_case",
+      "group_count_not_contains_all_ignore_case" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "a" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_contains_all_ignore_case("team", "name", { "a" }, "team")
+  end)
+  eq(ok, false, "group_has_contains_all_ignore_case accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_contains_all_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
