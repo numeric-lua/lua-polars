@@ -424,6 +424,28 @@ do
     grouped:close()
   end
 end
+do
+  check(row_tools:count_not_regex_ignore_case("name", "^A") == 4,
+    "unexpected count_not_regex_ignore_case")
+  check(row_tools:has_regex_match_ignore_case("name", "^A") == true,
+    "unexpected has_regex_match_ignore_case")
+  check(row_tools:has_not_regex_ignore_case("name", "^A") == true,
+    "unexpected has_not_regex_ignore_case")
+  local counts = row_tools:group_count_not_regex_all_ignore_case("team",
+    "name", { "^A", "A$" })
+  for _, row in ipairs(counts:to_table()) do
+    check(row.count_not_regex_all_ignore_case == 2,
+      "unexpected group_count_not_regex_all_ignore_case")
+  end
+  counts:close()
+  local marked = row_tools:group_has_not_regex_all_ignore_case("team",
+    "name", { "^A", "A$" })
+  for _, row in ipairs(marked:to_table()) do
+    check(row.has_not_regex_all_ignore_case == true,
+      "unexpected group_has_not_regex_all_ignore_case")
+  end
+  marked:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

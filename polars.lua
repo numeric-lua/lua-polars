@@ -7084,6 +7084,29 @@ function DataFrame:count_regex_ignore_case(column, pattern)
   end, "count_regex_ignore_case")
 end
 
+-- Counts rows whose string fails a regex, ignoring ASCII case.
+function DataFrame:count_not_regex_ignore_case(column, pattern)
+  if type(pattern) ~= "string" or pattern == "" then
+    error("count_not_regex_ignore_case pattern must be a non-empty string", 2)
+  end
+  local literal = sql_scalar_literal(pattern,
+    "count_not_regex_ignore_case pattern")
+  return count_string_condition(self, column, function(quoted)
+    return "NOT REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+      "))"
+  end, "count_not_regex_ignore_case")
+end
+
+-- Reports whether any row matches a regex, ignoring ASCII case.
+function DataFrame:has_regex_match_ignore_case(column, pattern)
+  return self:count_regex_ignore_case(column, pattern) > 0
+end
+
+-- Reports whether any row fails a regex, ignoring ASCII case.
+function DataFrame:has_not_regex_ignore_case(column, pattern)
+  return self:count_not_regex_ignore_case(column, pattern) > 0
+end
+
 local function numeric_marker(self, column, condition, label, name)
   local source = numeric_column_name(self, column, label)
   return marker_frame(self, name, condition(source), label)
@@ -12635,6 +12658,46 @@ function DataFrame:group_has_regex_all_ignore_case(keys, column, patterns,
     return "MAX(CASE WHEN (" .. table.concat(parts, " AND ") ..
       ") THEN 1 ELSE 0 END) = 1"
   end, "has_regex_all_ignore_case", "group_has_regex_all_ignore_case", name)
+end
+
+-- Groups text rows and appends the count not matching every listed regex,
+-- ignoring ASCII case.
+function DataFrame:group_count_not_regex_all_ignore_case(keys, column,
+    patterns, name)
+  local list = nonempty_string_list(patterns,
+    "group_count_not_regex_all_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_not_regex_all_ignore_case value") .. "))"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_regex_all_ignore_case",
+    "group_count_not_regex_all_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows missing at least one regex,
+-- ignoring ASCII case.
+function DataFrame:group_has_not_regex_all_ignore_case(keys, column, patterns,
+    name)
+  local list = nonempty_string_list(patterns,
+    "group_has_not_regex_all_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "REGEXP_LIKE(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_not_regex_all_ignore_case value") .. "))"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_regex_all_ignore_case",
+    "group_has_not_regex_all_ignore_case", name)
 end
 
 -- Groups text rows and marks groups with integer-shaped values.

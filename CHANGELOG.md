@@ -121,6 +121,20 @@
 - `./scripts/test.sh` passes 675 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining negative and grouped regex helpers:
+  - `df:count_not_regex_ignore_case(column, pattern)`;
+  - `df:has_regex_match_ignore_case(column, pattern)` and
+    `df:has_not_regex_ignore_case(column, pattern)`;
+  - `df:group_count_not_regex_all_ignore_case(keys, column, patterns [, name])`
+    and
+    `df:group_has_not_regex_all_ignore_case(keys, column, patterns [, name])`;
+- these additions reuse regex validation and SQL case folding, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty patterns/lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 677 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
