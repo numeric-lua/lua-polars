@@ -487,6 +487,44 @@ do
     grouped:close()
   end
 end
+do
+  local count = row_tools:group_count_not_contains_all("team", "name",
+    { "a", "i" })
+  for _, row in ipairs(count:to_table()) do
+    local want = row.team == "red" and 2 or 1
+    check(row.count_not_contains_all == want,
+      "unexpected group_count_not_contains_all")
+  end
+  count:close()
+  local negative = row_tools:group_has_not_contains_any("team", "name",
+    { "an", "io" })
+  for _, row in ipairs(negative:to_table()) do
+    check(row.has_not_contains_any == true,
+      "unexpected group_has_not_contains_any")
+  end
+  negative:close()
+  local none_all = row_tools:group_has_not_contains_all("team", "name",
+    { "a", "i" })
+  for _, row in ipairs(none_all:to_table()) do
+    check(row.has_not_contains_all == true,
+      "unexpected group_has_not_contains_all")
+  end
+  none_all:close()
+  local ignore_count = row_tools:group_count_contains_any_ignore_case(
+    "team", "name", { "AN", "IO" })
+  for _, row in ipairs(ignore_count:to_table()) do
+    check(row.count_contains_any_ignore_case == 1,
+      "unexpected group_count_contains_any_ignore_case")
+  end
+  ignore_count:close()
+  local ignore_flag = row_tools:group_has_contains_any_ignore_case(
+    "team", "name", { "AN", "IO" })
+  for _, row in ipairs(ignore_flag:to_table()) do
+    check(row.has_contains_any_ignore_case == true,
+      "unexpected group_has_contains_any_ignore_case")
+  end
+  ignore_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

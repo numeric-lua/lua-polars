@@ -296,6 +296,9 @@ end
   `group_has_not_regex_all_ignore_case`/`group_count_contains_any`/
   `group_has_contains_any`/`group_count_contains_all`/
   `group_has_contains_all`/`group_count_not_contains_any`/
+  `group_has_not_contains_any`/`group_count_not_contains_all`/
+  `group_has_not_contains_all`/`group_count_contains_any_ignore_case`/
+  `group_has_contains_any_ignore_case`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1302,6 +1305,11 @@ df:group_has_contains_any("team", "name", { "an", "io" })
 df:group_count_contains_all("team", "name", { "a", "i" })
 df:group_has_contains_all("team", "name", { "an", "a" })
 df:group_count_not_contains_any("team", "name", { "an", "io" })
+df:group_has_not_contains_any("team", "name", { "an", "io" })
+df:group_count_not_contains_all("team", "name", { "a", "i" })
+df:group_has_not_contains_all("team", "name", { "a", "i" })
+df:group_count_contains_any_ignore_case("team", "name", { "AN", "IO" })
+df:group_has_contains_any_ignore_case("team", "name", { "AN", "IO" })
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })

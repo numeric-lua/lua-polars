@@ -2505,6 +2505,25 @@ local counts = df:group_count_not_contains_any("team", "name",
   { "an", "io" })
 ```
 
+### `df:group_count_not_contains_all(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count missing at least one listed literal.
+
+```lua
+local counts = df:group_count_not_contains_all("team", "name",
+  { "a", "i" })
+```
+
+### `df:group_count_contains_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing any listed literal, ignoring
+ASCII case.
+
+```lua
+local counts = df:group_count_contains_any_ignore_case("team", "name",
+  { "AN", "IO" })
+```
+
 ### `df:group_count_starts_with(keys, column, prefix [, name]) -> DataFrame`
 
 Groups text rows and appends the count starting with a non-empty prefix.
@@ -2894,6 +2913,33 @@ Groups text rows and marks groups containing every listed literal.
 
 ```lua
 local marked = df:group_has_contains_all("team", "name", { "an", "a" })
+```
+
+### `df:group_has_not_contains_any(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing none of the listed literals.
+
+```lua
+local marked = df:group_has_not_contains_any("team", "name",
+  { "an", "io" })
+```
+
+### `df:group_has_not_contains_all(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows missing at least one listed literal.
+
+```lua
+local marked = df:group_has_not_contains_all("team", "name", { "a", "i" })
+```
+
+### `df:group_has_contains_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing any listed literal, ignoring ASCII
+case.
+
+```lua
+local marked = df:group_has_contains_any_ignore_case("team", "name",
+  { "AN", "IO" })
 ```
 
 ### `df:group_has_starts_with(keys, column, prefix [, name]) -> DataFrame`

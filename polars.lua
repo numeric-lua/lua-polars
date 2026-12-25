@@ -12027,6 +12027,42 @@ function DataFrame:group_count_not_contains_any(keys, column, values, name)
   end, "count_not_contains_any", "group_count_not_contains_any", name)
 end
 
+-- Groups text rows and appends the count missing at least one listed literal.
+function DataFrame:group_count_not_contains_all(keys, column, values, name)
+  local list = nonempty_string_list(values,
+    "group_count_not_contains_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_count_not_contains_all value") .. ") > 0"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_contains_all", "group_count_not_contains_all", name)
+end
+
+-- Groups text rows and appends the count containing any literal ignoring case.
+function DataFrame:group_count_contains_any_ignore_case(keys, column, values,
+    name)
+  local list = nonempty_string_list(values,
+    "group_count_contains_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_contains_any_ignore_case value") .. ")) > 0"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_contains_any_ignore_case",
+    "group_count_contains_any_ignore_case", name)
+end
+
 -- Groups text rows and appends the count starting with a prefix.
 function DataFrame:group_count_starts_with(keys, column, prefix, name)
   return group_count_literal(self, keys, column, prefix, function(quoted,
@@ -12449,6 +12485,57 @@ function DataFrame:group_has_contains_all(keys, column, values, name)
     return "MAX(CASE WHEN (" .. table.concat(parts, " AND ") ..
       ") THEN 1 ELSE 0 END) = 1"
   end, "has_contains_all", "group_has_contains_all", name)
+end
+
+-- Groups text rows and marks groups containing no listed literal.
+function DataFrame:group_has_not_contains_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_not_contains_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_has_not_contains_any value") .. ") > 0"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_contains_any", "group_has_not_contains_any", name)
+end
+
+-- Groups text rows and marks groups with rows missing at least one literal.
+function DataFrame:group_has_not_contains_all(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_not_contains_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_has_not_contains_all value") .. ") > 0"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_contains_all", "group_has_not_contains_all", name)
+end
+
+-- Groups text rows and marks groups containing any literal ignoring case.
+function DataFrame:group_has_contains_any_ignore_case(keys, column, values,
+    name)
+  local list = nonempty_string_list(values,
+    "group_has_contains_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_contains_any_ignore_case value") .. ")) > 0"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_contains_any_ignore_case",
+    "group_has_contains_any_ignore_case", name)
 end
 
 -- Groups text rows and marks groups starting with a prefix.
