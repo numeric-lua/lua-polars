@@ -446,6 +446,47 @@ do
   end
   marked:close()
 end
+do
+  local counts = {
+    group_count_contains_any = { "count_contains_any",
+      { "an", "io" } },
+    group_count_not_contains_any = { "count_not_contains_any",
+      { "an", "io" } },
+    group_count_contains_all = { "count_contains_all", { "a", "i" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_not_contains_any" then
+        want = row.team == "red" and 2 or 1
+      else
+        want = 1
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_contains_any = { "has_contains_any", { "an", "io" } },
+    group_has_contains_all = { "has_contains_all", { "an", "a" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_contains_all" then
+        want = row.team == "red"
+      else
+        want = true
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

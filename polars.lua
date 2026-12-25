@@ -11979,6 +11979,54 @@ function DataFrame:group_count_contains(keys, column, needle, name)
   end, "count_contains", "group_count_contains", name)
 end
 
+-- Groups text rows and appends the count containing any listed literal.
+function DataFrame:group_count_contains_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_contains_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_count_contains_any value") .. ") > 0"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_contains_any", "group_count_contains_any", name)
+end
+
+-- Groups text rows and appends the count containing every listed literal.
+function DataFrame:group_count_contains_all(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_contains_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_count_contains_all value") .. ") > 0"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_contains_all", "group_count_contains_all", name)
+end
+
+-- Groups text rows and appends the count containing none of the listed
+-- literals.
+function DataFrame:group_count_not_contains_any(keys, column, values, name)
+  local list = nonempty_string_list(values,
+    "group_count_not_contains_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_count_not_contains_any value") .. ") > 0"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_contains_any", "group_count_not_contains_any", name)
+end
+
 -- Groups text rows and appends the count starting with a prefix.
 function DataFrame:group_count_starts_with(keys, column, prefix, name)
   return group_count_literal(self, keys, column, prefix, function(quoted,
@@ -12371,6 +12419,36 @@ function DataFrame:group_has_contains(keys, column, needle, name)
       literal)
     return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
   end, "has_contains", "group_has_contains", name)
+end
+
+-- Groups text rows and marks groups containing any listed literal.
+function DataFrame:group_has_contains_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_contains_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_has_contains_any value") .. ") > 0"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_contains_any", "group_has_contains_any", name)
+end
+
+-- Groups text rows and marks groups containing every listed literal.
+function DataFrame:group_has_contains_all(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_contains_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STRPOS(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_has_contains_all value") .. ") > 0"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_contains_all", "group_has_contains_all", name)
 end
 
 -- Groups text rows and marks groups starting with a prefix.

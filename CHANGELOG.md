@@ -135,6 +135,19 @@
 - `./scripts/test.sh` passes 677 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped literal-list helpers:
+  - `df:group_count_contains_any(keys, column, values [, name])` and
+    `df:group_has_contains_any(keys, column, values [, name])`;
+  - `df:group_count_contains_all(keys, column, values [, name])` and
+    `df:group_has_contains_all(keys, column, values [, name])`;
+  - `df:group_count_not_contains_any(keys, column, values [, name])`;
+- these additions reuse grouped literal validation and `STRPOS`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty value lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 679 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
