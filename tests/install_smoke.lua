@@ -612,6 +612,55 @@ do
     grouped:close()
   end
 end
+do
+  local counts = {
+    group_count_starts_with_any_ignore_case = {
+      "count_starts_with_any_ignore_case", { "A", "B" } },
+    group_count_ends_with_any_ignore_case = {
+      "count_ends_with_any_ignore_case", { "A", "O" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_starts_with_any_ignore_case" then
+        want = row.team == "red" and 2 or 0
+      else
+        want = row.team == "red" and 3 or 2
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_starts_with_any_ignore_case = {
+      "has_starts_with_any_ignore_case", { "A", "B" } },
+    group_has_ends_with_any_ignore_case = {
+      "has_ends_with_any_ignore_case", { "A", "O" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_starts_with_any_ignore_case" then
+        want = row.team == "red"
+      else
+        want = true
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local negative = row_tools:group_has_not_starts_with_any("team",
+    "name", { "a", "b" })
+  for _, row in ipairs(negative:to_table()) do
+    check(row.has_not_starts_with_any == true,
+      "unexpected group_has_not_starts_with_any")
+  end
+  negative:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
