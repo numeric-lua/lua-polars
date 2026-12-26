@@ -2599,6 +2599,23 @@ Groups text rows and appends the count matching a non-empty SQL `LIKE` pattern.
 local counts = df:group_count_like("team", "name", "a%")
 ```
 
+### `df:group_count_like_ignore_case(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and appends the count matching a `LIKE` pattern, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_like_ignore_case("team", "name", "A%")
+```
+
+### `df:group_count_not_like(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and appends the count not matching a SQL `LIKE` pattern.
+
+```lua
+local counts = df:group_count_not_like("team", "name", "a%")
+```
+
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
 
 Groups text rows and appends the count matching any listed SQL `LIKE` pattern.
@@ -2641,6 +2658,16 @@ ASCII case.
 ```lua
 local counts = df:group_count_like_all_ignore_case("team", "name",
   { "A%", "%A" })
+```
+
+### `df:group_count_not_like_any_ignore_case(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and appends the count matching no `LIKE` pattern, ignoring
+ASCII case.
+
+```lua
+local counts = df:group_count_not_like_any_ignore_case("team", "name",
+  { "A%", "B%" })
 ```
 
 ### `df:group_count_not_like_all(keys, column, patterns [, name]) -> DataFrame`
@@ -3261,6 +3288,23 @@ Groups text rows and marks groups matching a non-empty SQL `LIKE` pattern.
 
 ```lua
 local marked = df:group_has_like("team", "name", "a%")
+```
+
+### `df:group_has_like_ignore_case(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups matching a `LIKE` pattern, ignoring ASCII
+case.
+
+```lua
+local marked = df:group_has_like_ignore_case("team", "name", "A%")
+```
+
+### `df:group_has_not_like(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows not matching a SQL `LIKE` pattern.
+
+```lua
+local marked = df:group_has_not_like("team", "name", "a%")
 ```
 
 ### `df:group_has_like_any(keys, column, patterns [, name]) -> DataFrame`

@@ -12223,6 +12223,23 @@ function DataFrame:group_count_like(keys, column, pattern, name)
   end, "count_like", "group_count_like", name)
 end
 
+-- Groups text rows and appends the count matching a LIKE pattern ignoring
+-- ASCII case.
+function DataFrame:group_count_like_ignore_case(keys, column, pattern, name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return quoted .. " ILIKE " .. literal
+  end, "count_like_ignore_case", "group_count_like_ignore_case", name)
+end
+
+-- Groups text rows and appends the count not matching a LIKE pattern.
+function DataFrame:group_count_not_like(keys, column, pattern, name)
+  return group_count_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "NOT (" .. quoted .. " LIKE " .. literal .. ")"
+  end, "count_not_like", "group_count_not_like", name)
+end
+
 -- Groups text rows and appends the count matching any listed LIKE pattern.
 function DataFrame:group_count_like_any(keys, column, patterns, name)
   local list = nonempty_string_list(patterns, "group_count_like_any")
@@ -12270,6 +12287,26 @@ function DataFrame:group_count_not_like_any(keys, column, patterns, name)
     return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
       ") THEN 1 ELSE 0 END)"
   end, "count_not_like_any", "group_count_not_like_any", name)
+end
+
+-- Groups text rows and appends the count matching no listed LIKE pattern,
+-- ignoring ASCII case.
+function DataFrame:group_count_not_like_any_ignore_case(keys, column,
+    patterns, name)
+  local list = nonempty_string_list(patterns,
+    "group_count_not_like_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = quoted .. " ILIKE " ..
+        sql_scalar_literal(value,
+          "group_count_not_like_any_ignore_case value")
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_like_any_ignore_case",
+    "group_count_not_like_any_ignore_case", name)
 end
 
 -- Groups text rows and appends the count missing at least one listed LIKE
@@ -13150,6 +13187,23 @@ function DataFrame:group_has_like(keys, column, pattern, name)
       literal)
     return quoted .. " LIKE " .. literal
   end, "has_like", "group_has_like", name)
+end
+
+-- Groups text rows and marks groups matching a LIKE pattern ignoring ASCII
+-- case.
+function DataFrame:group_has_like_ignore_case(keys, column, pattern, name)
+  return group_has_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return quoted .. " ILIKE " .. literal
+  end, "has_like_ignore_case", "group_has_like_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows not matching a LIKE pattern.
+function DataFrame:group_has_not_like(keys, column, pattern, name)
+  return group_has_literal(self, keys, column, pattern, function(quoted,
+      literal)
+    return "NOT (" .. quoted .. " LIKE " .. literal .. ")"
+  end, "has_not_like", "group_has_not_like", name)
 end
 
 -- Groups text rows and marks groups matching any listed LIKE pattern.

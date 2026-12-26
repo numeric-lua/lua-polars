@@ -976,6 +976,40 @@ do
   end
   none_flag:close()
 end
+do
+  local counts = row_tools:group_count_like_ignore_case("team", "name", "A%")
+  for _, row in ipairs(counts:to_table()) do
+    local want = row.team == "red" and 1 or 0
+    check(row.count_like_ignore_case == want,
+      "unexpected group_count_like_ignore_case")
+  end
+  counts:close()
+  local flags = row_tools:group_has_like_ignore_case("team", "name", "A%")
+  for _, row in ipairs(flags:to_table()) do
+    local want = row.team == "red"
+    check(row.has_like_ignore_case == want,
+      "unexpected group_has_like_ignore_case")
+  end
+  flags:close()
+  local negative = row_tools:group_count_not_like("team", "name", "a%")
+  for _, row in ipairs(negative:to_table()) do
+    check(row.count_not_like == 2, "unexpected group_count_not_like")
+  end
+  negative:close()
+  local negative_flag = row_tools:group_has_not_like("team", "name", "a%")
+  for _, row in ipairs(negative_flag:to_table()) do
+    check(row.has_not_like == true, "unexpected group_has_not_like")
+  end
+  negative_flag:close()
+  local any_ignore = row_tools:group_count_not_like_any_ignore_case(
+    "team", "name", { "A%", "B%" })
+  for _, row in ipairs(any_ignore:to_table()) do
+    local want = row.team == "red" and 1 or 2
+    check(row.count_not_like_any_ignore_case == want,
+      "unexpected group_count_not_like_any_ignore_case")
+  end
+  any_ignore:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
