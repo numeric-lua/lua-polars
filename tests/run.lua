@@ -17373,6 +17373,77 @@ test("grouped not-all ignore-case and LIKE helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped LIKE and ignore-case helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_like_any_ignore_case = {
+      "count_like_any_ignore_case", { "A%", "B%" } },
+    group_count_not_like_any = { "count_not_like_any", { "a%", "b%" } },
+    group_count_like_all = { "count_like_all", { "a%", "%a" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_like_any_ignore_case" then
+        want = row.team == "red" and 2 or 0
+      elseif method == "group_count_not_like_any" then
+        want = row.team == "red" and 1 or 2
+      else
+        want = row.team == "red" and 1 or 0
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_like_any_ignore_case = {
+      "has_like_any_ignore_case", { "A%", "B%" } },
+    group_has_not_like_any = { "has_not_like_any", { "a%", "b%" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_like_any_ignore_case" then
+        want = row.team == "red"
+      else
+        want = true
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped LIKE and ignore-case helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_like_any_ignore_case",
+      "group_has_like_any_ignore_case", "group_count_not_like_any",
+      "group_has_not_like_any", "group_count_like_all" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "a%" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_count_like_all("team", "name", { "a%" }, "team")
+  end)
+  eq(ok, false, "group_count_like_all accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_count_like_all collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
