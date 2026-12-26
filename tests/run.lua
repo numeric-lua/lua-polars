@@ -17248,6 +17248,68 @@ test("grouped ignore-case all-list prefix helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped not-all prefix and suffix helpers", function()
+  local df = polars.read_csv(fixture)
+  local starts = df:group_count_not_starts_with_all("team", "name", { "a" })
+  for _, row in ipairs(starts:to_table()) do
+    eq(row.count_not_starts_with_all, 2, "group_count_not_starts_with_all")
+  end
+  starts:close()
+  local starts_flag = df:group_has_not_starts_with_all("team", "name",
+    { "a" })
+  for _, row in ipairs(starts_flag:to_table()) do
+    eq(row.has_not_starts_with_all, true, "group_has_not_starts_with_all")
+  end
+  starts_flag:close()
+  local ends = df:group_count_not_ends_with_all("team", "name", { "a" })
+  for _, row in ipairs(ends:to_table()) do
+    eq(row.count_not_ends_with_all, row.team == "blue" and 1 or 0,
+      "group_count_not_ends_with_all")
+  end
+  ends:close()
+  local ends_flag = df:group_has_not_ends_with_all("team", "name", { "a" })
+  for _, row in ipairs(ends_flag:to_table()) do
+    eq(row.has_not_ends_with_all, row.team == "blue",
+      "group_has_not_ends_with_all")
+  end
+  ends_flag:close()
+  local ends_ignore = df:group_count_not_ends_with_all_ignore_case("team",
+    "name", { "A" })
+  for _, row in ipairs(ends_ignore:to_table()) do
+    eq(row.count_not_ends_with_all_ignore_case,
+      row.team == "blue" and 1 or 0,
+      "group_count_not_ends_with_all_ignore_case")
+  end
+  ends_ignore:close()
+  df:close()
+end)
+
+test("grouped not-all prefix and suffix helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_starts_with_all",
+      "group_has_not_starts_with_all", "group_count_not_ends_with_all",
+      "group_has_not_ends_with_all",
+      "group_count_not_ends_with_all_ignore_case" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "a" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_starts_with_all("team", "name", { "a" }, "team")
+  end)
+  eq(ok, false, "group_has_not_starts_with_all accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_starts_with_all collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

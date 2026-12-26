@@ -12143,6 +12143,23 @@ function DataFrame:group_has_not_contains_all_ignore_case(keys, column,
     "group_has_not_contains_all_ignore_case", name)
 end
 
+-- Groups text rows and appends the count missing at least one listed prefix.
+function DataFrame:group_count_not_starts_with_all(keys, column, values, name)
+  local list = nonempty_string_list(values,
+    "group_count_not_starts_with_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STARTS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_count_not_starts_with_all value") .. ")"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_starts_with_all", "group_count_not_starts_with_all", name)
+end
+
 -- Groups text rows and appends the count starting with every listed prefix,
 -- ignoring ASCII case.
 function DataFrame:group_count_starts_with_all_ignore_case(keys, column,
@@ -12191,6 +12208,23 @@ function DataFrame:group_count_starts_with_any(keys, column, values, name)
     return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
       ") THEN 1 ELSE 0 END)"
   end, "count_starts_with_any", "group_count_starts_with_any", name)
+end
+
+-- Groups text rows and appends the count missing at least one listed suffix.
+function DataFrame:group_count_not_ends_with_all(keys, column, values, name)
+  local list = nonempty_string_list(values,
+    "group_count_not_ends_with_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "ENDS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_count_not_ends_with_all value") .. ")"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_ends_with_all", "group_count_not_ends_with_all", name)
 end
 
 -- Groups text rows and appends the count ending with every listed suffix,
@@ -12315,6 +12349,26 @@ function DataFrame:group_count_not_ends_with_any(keys, column, values, name)
     return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
       ") THEN 1 ELSE 0 END)"
   end, "count_not_ends_with_any", "group_count_not_ends_with_any", name)
+end
+
+-- Groups text rows and appends the count missing at least one listed suffix,
+-- ignoring ASCII case.
+function DataFrame:group_count_not_ends_with_all_ignore_case(keys, column,
+    values, name)
+  local list = nonempty_string_list(values,
+    "group_count_not_ends_with_all_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_not_ends_with_all_ignore_case value") .. "))"
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_ends_with_all_ignore_case",
+    "group_count_not_ends_with_all_ignore_case", name)
 end
 
 -- Groups text rows and appends the count ending with any listed suffix,
@@ -12872,6 +12926,22 @@ function DataFrame:group_has_not_contains_any_ignore_case(keys, column,
     "group_has_not_contains_any_ignore_case", name)
 end
 
+-- Groups text rows and marks groups with rows missing at least one prefix.
+function DataFrame:group_has_not_starts_with_all(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_not_starts_with_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "STARTS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value,
+          "group_has_not_starts_with_all value") .. ")"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_starts_with_all", "group_has_not_starts_with_all", name)
+end
+
 -- Groups text rows and marks groups starting with every listed prefix,
 -- ignoring ASCII case.
 function DataFrame:group_has_starts_with_all_ignore_case(keys, column,
@@ -12920,6 +12990,21 @@ function DataFrame:group_has_starts_with_any(keys, column, values, name)
     return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
       ") THEN 1 ELSE 0 END) = 1"
   end, "has_starts_with_any", "group_has_starts_with_any", name)
+end
+
+-- Groups text rows and marks groups with rows missing at least one suffix.
+function DataFrame:group_has_not_ends_with_all(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_not_ends_with_all")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "ENDS_WITH(" .. quoted .. ", " ..
+        sql_scalar_literal(value, "group_has_not_ends_with_all value") .. ")"
+    end
+    return "MAX(CASE WHEN NOT (" .. table.concat(parts, " AND ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_ends_with_all", "group_has_not_ends_with_all", name)
 end
 
 -- Groups text rows and marks groups ending with every listed suffix,
