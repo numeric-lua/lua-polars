@@ -1,3 +1,62 @@
+# lua-polars 0.29.0
+
+0.29.0 collects the Unreleased work since 0.28.0: one continuous batch of
+grouped string helpers across regex, literal-substring, prefix/suffix, LIKE
+and equality families, with case-insensitive, negated, all-list and any-list
+variants. Every helper reuses existing grouped validation and SQL predicates,
+adds no C ABI symbol, and keeps earlier signatures and defaults.
+
+## Regex helpers
+
+- Scalar, any-list and all-list regex projections, filters, counts, and
+  markers: `regex_any`, `regex_all`, `filter_regex_any`, `filter_regex_all`,
+  `filter_not_regex_any`, `filter_not_regex_all`, `count_regex_any`,
+  `count_regex_all`, `has_regex_any`, `has_regex_all`.
+- Case-insensitive variants of the same family (`*_ignore_case`), plus
+  `regex_match_ignore_case`, `not_regex_match_ignore_case`,
+  `count_not_regex_ignore_case`, `has_regex_match_ignore_case`, and
+  `has_not_regex_ignore_case`.
+- Grouped scalar, any-list and all-list regex helpers (`group_count_regex*`,
+  `group_has_regex*`) including negated and ignore-case forms.
+
+## Literal substring helpers
+
+- Grouped literal-list containment: `group_count_contains_any`,
+  `group_count_contains_all`, `group_has_contains_any`,
+  `group_has_contains_all`, negated `group_count_not_contains_any`,
+  `group_count_not_contains_all`, `group_has_not_contains_any`,
+  `group_has_not_contains_all`, and their ignore-case forms built on
+  `STRPOS`/`STRPOS(LOWER(...))`.
+
+## Prefix and suffix helpers
+
+- Grouped `starts_with`/`ends_with` counts and markers for single-value,
+  any-list and all-list forms, with ignore-case and negated complements
+  (`group_count_starts_with*`, `group_has_starts_with*`,
+  `group_count_ends_with*`, `group_has_ends_with*`, `group_count_not_*`,
+  `group_has_not_*`).
+
+## LIKE helpers
+
+- Grouped `LIKE`/`ILIKE` helpers for single patterns, all-list and any-list
+  forms, with negated and ignore-case complements, plus
+  `group_count_like`/`group_has_like` single-pattern variants.
+
+## Equality helpers
+
+- Grouped equality counts and markers for scalar values and value lists,
+  negated and ignore-case forms (`group_count_equals*`,
+  `group_has_equals*`, `group_count_not_equals*`,
+  `group_has_not_equals*`).
+- Grouped empty-string checks: `group_count_not_empty_string` and
+  `group_has_not_empty_string`.
+
+## Verification
+
+- `./scripts/test.sh` passes 713 tests.
+- `./scripts/smoke.sh` and `./scripts/rockspec.sh` validate the installed
+  layouts.
+
 # lua-polars 0.28.0
 
 0.28.0 collects the Unreleased work since 0.27.0: a large additive batch of

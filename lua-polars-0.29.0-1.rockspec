@@ -1,9 +1,9 @@
 package = "lua-polars"
-version = "0.28.0-1"
+version = "0.29.0-1"
 
 source = {
    url = "git+https://github.com/numeric-lua/lua-polars.git",
-   tag = "v0.28.0",
+   tag = "v0.29.0",
 }
 
 description = {
