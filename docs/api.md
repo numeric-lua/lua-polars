@@ -2591,6 +2591,14 @@ local counts = df:group_count_starts_with_all("team", "name",
   { "a", "an" })
 ```
 
+### `df:group_count_like(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and appends the count matching a non-empty SQL `LIKE` pattern.
+
+```lua
+local counts = df:group_count_like("team", "name", "a%")
+```
+
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
 
 Groups text rows and appends the count matching any listed SQL `LIKE` pattern.
@@ -2642,6 +2650,16 @@ pattern.
 
 ```lua
 local counts = df:group_count_not_like_all("team", "name", { "a%", "%a" })
+```
+
+### `df:group_count_not_like_all_ignore_case(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and appends the count missing at least one `LIKE` pattern,
+ignoring ASCII case.
+
+```lua
+local counts = df:group_count_not_like_all_ignore_case("team", "name",
+  { "A%", "%A" })
 ```
 
 ### `df:group_count_starts_with_any(keys, column, values [, name]) -> DataFrame`
@@ -3237,6 +3255,14 @@ Groups text rows and marks groups starting with every listed prefix.
 local marked = df:group_has_starts_with_all("team", "name", { "a", "an" })
 ```
 
+### `df:group_has_like(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups matching a non-empty SQL `LIKE` pattern.
+
+```lua
+local marked = df:group_has_like("team", "name", "a%")
+```
+
 ### `df:group_has_like_any(keys, column, patterns [, name]) -> DataFrame`
 
 Groups text rows and marks groups matching any listed SQL `LIKE` pattern.
@@ -3261,6 +3287,16 @@ Groups text rows and marks groups matching no listed `LIKE` pattern.
 
 ```lua
 local marked = df:group_has_not_like_any("team", "name", { "a%", "b%" })
+```
+
+### `df:group_has_not_like_any_ignore_case(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and marks groups matching no `LIKE` pattern, ignoring ASCII
+case.
+
+```lua
+local marked = df:group_has_not_like_any_ignore_case("team", "name",
+  { "A%", "B%" })
 ```
 
 ### `df:group_has_like_all(keys, column, patterns [, name]) -> DataFrame`
@@ -3288,6 +3324,16 @@ pattern.
 
 ```lua
 local marked = df:group_has_not_like_all("team", "name", { "a%", "%a" })
+```
+
+### `df:group_has_not_like_all_ignore_case(keys, column, patterns [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows missing at least one `LIKE` pattern,
+ignoring ASCII case.
+
+```lua
+local marked = df:group_has_not_like_all_ignore_case("team", "name",
+  { "A%", "%A" })
 ```
 
 ### `df:group_has_starts_with_any(keys, column, values [, name]) -> DataFrame`
