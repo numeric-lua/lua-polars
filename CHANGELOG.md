@@ -321,6 +321,19 @@
 - `./scripts/test.sh` passes 705 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped LIKE and equality helpers:
+  - `df:group_count_not_like_ignore_case(keys, column, pattern [, name])` and
+    `df:group_has_not_like_ignore_case(keys, column, pattern [, name])`;
+  - `df:group_count_equals(keys, column, value [, name])` and
+    `df:group_has_equals(keys, column, value [, name])`;
+  - `df:group_count_not_equals(keys, column, value [, name])`;
+- these additions reuse grouped validation and SQL equality/`LIKE` predicates,
+  add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty values, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 707 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 

@@ -2608,12 +2608,37 @@ case.
 local counts = df:group_count_like_ignore_case("team", "name", "A%")
 ```
 
+### `df:group_count_not_like_ignore_case(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and appends the count not matching a `LIKE` pattern, ignoring
+ASCII case.
+
+```lua
+local counts = df:group_count_not_like_ignore_case("team", "name", "A%")
+```
+
 ### `df:group_count_not_like(keys, column, pattern [, name]) -> DataFrame`
 
 Groups text rows and appends the count not matching a SQL `LIKE` pattern.
 
 ```lua
 local counts = df:group_count_not_like("team", "name", "a%")
+```
+
+### `df:group_count_equals(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and appends the count equal to a non-empty string.
+
+```lua
+local counts = df:group_count_equals("team", "name", "ana")
+```
+
+### `df:group_count_not_equals(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and appends the count different from a non-empty string.
+
+```lua
+local counts = df:group_count_not_equals("team", "name", "ana")
 ```
 
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
@@ -3299,12 +3324,29 @@ case.
 local marked = df:group_has_like_ignore_case("team", "name", "A%")
 ```
 
+### `df:group_has_not_like_ignore_case(keys, column, pattern [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows not matching a `LIKE` pattern,
+ignoring ASCII case.
+
+```lua
+local marked = df:group_has_not_like_ignore_case("team", "name", "A%")
+```
+
 ### `df:group_has_not_like(keys, column, pattern [, name]) -> DataFrame`
 
 Groups text rows and marks groups with rows not matching a SQL `LIKE` pattern.
 
 ```lua
 local marked = df:group_has_not_like("team", "name", "a%")
+```
+
+### `df:group_has_equals(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row equal to a non-empty string.
+
+```lua
+local marked = df:group_has_equals("team", "name", "ana")
 ```
 
 ### `df:group_has_like_any(keys, column, patterns [, name]) -> DataFrame`

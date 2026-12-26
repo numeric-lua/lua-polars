@@ -1010,6 +1010,40 @@ do
   end
   any_ignore:close()
 end
+do
+  local not_like = row_tools:group_count_not_like_ignore_case("team",
+    "name", "A%")
+  for _, row in ipairs(not_like:to_table()) do
+    check(row.count_not_like_ignore_case == 2,
+      "unexpected group_count_not_like_ignore_case")
+  end
+  not_like:close()
+  local not_like_flag = row_tools:group_has_not_like_ignore_case("team",
+    "name", "A%")
+  for _, row in ipairs(not_like_flag:to_table()) do
+    check(row.has_not_like_ignore_case == true,
+      "unexpected group_has_not_like_ignore_case")
+  end
+  not_like_flag:close()
+  local equals = row_tools:group_count_equals("team", "name", "ana")
+  for _, row in ipairs(equals:to_table()) do
+    local want = row.team == "red" and 1 or 0
+    check(row.count_equals == want, "unexpected group_count_equals")
+  end
+  equals:close()
+  local equals_flag = row_tools:group_has_equals("team", "name", "ana")
+  for _, row in ipairs(equals_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_equals == want, "unexpected group_has_equals")
+  end
+  equals_flag:close()
+  local not_equals = row_tools:group_count_not_equals("team", "name",
+    "ana")
+  for _, row in ipairs(not_equals:to_table()) do
+    check(row.count_not_equals == 2, "unexpected group_count_not_equals")
+  end
+  not_equals:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
