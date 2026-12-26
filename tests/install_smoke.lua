@@ -819,6 +819,44 @@ do
   end
   ends_ignore:close()
 end
+do
+  local starts = row_tools:group_count_not_starts_with_all_ignore_case(
+    "team", "name", { "A" })
+  for _, row in ipairs(starts:to_table()) do
+    check(row.count_not_starts_with_all_ignore_case == 2,
+      "unexpected group_count_not_starts_with_all_ignore_case")
+  end
+  starts:close()
+  local starts_flag = row_tools:group_has_not_starts_with_all_ignore_case(
+    "team", "name", { "A" })
+  for _, row in ipairs(starts_flag:to_table()) do
+    check(row.has_not_starts_with_all_ignore_case == true,
+      "unexpected group_has_not_starts_with_all_ignore_case")
+  end
+  starts_flag:close()
+  local ends_flag = row_tools:group_has_not_ends_with_all_ignore_case(
+    "team", "name", { "A" })
+  for _, row in ipairs(ends_flag:to_table()) do
+    local want = row.team == "blue"
+    check(row.has_not_ends_with_all_ignore_case == want,
+      "unexpected group_has_not_ends_with_all_ignore_case")
+  end
+  ends_flag:close()
+  local likes = row_tools:group_count_like_any("team", "name",
+    { "a%", "b%" })
+  for _, row in ipairs(likes:to_table()) do
+    local want = row.team == "red" and 2 or 0
+    check(row.count_like_any == want, "unexpected group_count_like_any")
+  end
+  likes:close()
+  local like_flag = row_tools:group_has_like_any("team", "name",
+    { "a%", "b%" })
+  for _, row in ipairs(like_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_like_any == want, "unexpected group_has_like_any")
+  end
+  like_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
