@@ -12267,6 +12267,24 @@ function DataFrame:group_count_not_equals(keys, column, value, name)
   end, "count_not_equals", "group_count_not_equals", name)
 end
 
+-- Groups text rows and appends the count equal to a string ignoring ASCII case.
+function DataFrame:group_count_equals_ignore_case(keys, column, value, name)
+  return group_count_literal(self, keys, column, value, function(quoted,
+      literal)
+    return "LOWER(" .. quoted .. ") = LOWER(" .. literal .. ")"
+  end, "count_equals_ignore_case", "group_count_equals_ignore_case", name)
+end
+
+-- Groups text rows and appends the count different from a string ignoring case.
+function DataFrame:group_count_not_equals_ignore_case(keys, column, value,
+    name)
+  return group_count_literal(self, keys, column, value, function(quoted,
+      literal)
+    return "LOWER(" .. quoted .. ") <> LOWER(" .. literal .. ")"
+  end, "count_not_equals_ignore_case", "group_count_not_equals_ignore_case",
+    name)
+end
+
 -- Groups text rows and appends the count matching any listed LIKE pattern.
 function DataFrame:group_count_like_any(keys, column, patterns, name)
   local list = nonempty_string_list(patterns, "group_count_like_any")
@@ -13248,6 +13266,33 @@ function DataFrame:group_has_equals(keys, column, value, name)
       literal)
     return quoted .. " = " .. literal
   end, "has_equals", "group_has_equals", name)
+end
+
+-- Groups text rows and marks groups with rows different from a value.
+function DataFrame:group_has_not_equals(keys, column, value, name)
+  return group_has_literal(self, keys, column, value, function(quoted,
+      literal)
+    return quoted .. " <> " .. literal
+  end, "has_not_equals", "group_has_not_equals", name)
+end
+
+-- Groups text rows and marks groups with a row equal to a value ignoring ASCII
+-- case.
+function DataFrame:group_has_equals_ignore_case(keys, column, value, name)
+  return group_has_literal(self, keys, column, value, function(quoted,
+      literal)
+    return "LOWER(" .. quoted .. ") = LOWER(" .. literal .. ")"
+  end, "has_equals_ignore_case", "group_has_equals_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with a row different from a value ignoring
+-- ASCII case.
+function DataFrame:group_has_not_equals_ignore_case(keys, column, value, name)
+  return group_has_literal(self, keys, column, value, function(quoted,
+      literal)
+    return "LOWER(" .. quoted .. ") <> LOWER(" .. literal .. ")"
+  end, "has_not_equals_ignore_case", "group_has_not_equals_ignore_case",
+    name)
 end
 
 -- Groups text rows and marks groups matching any listed LIKE pattern.

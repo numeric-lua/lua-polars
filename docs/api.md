@@ -2641,6 +2641,23 @@ Groups text rows and appends the count different from a non-empty string.
 local counts = df:group_count_not_equals("team", "name", "ana")
 ```
 
+### `df:group_count_equals_ignore_case(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and appends the count equal to a string, ignoring ASCII case.
+
+```lua
+local counts = df:group_count_equals_ignore_case("team", "name", "ANA")
+```
+
+### `df:group_count_not_equals_ignore_case(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and appends the count different from a string, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_not_equals_ignore_case("team", "name", "ANA")
+```
+
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
 
 Groups text rows and appends the count matching any listed SQL `LIKE` pattern.
@@ -3347,6 +3364,32 @@ Groups text rows and marks groups with a row equal to a non-empty string.
 
 ```lua
 local marked = df:group_has_equals("team", "name", "ana")
+```
+
+### `df:group_has_not_equals(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row different from a non-empty string.
+
+```lua
+local marked = df:group_has_not_equals("team", "name", "ana")
+```
+
+### `df:group_has_equals_ignore_case(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row equal to a string, ignoring ASCII
+case.
+
+```lua
+local marked = df:group_has_equals_ignore_case("team", "name", "ANA")
+```
+
+### `df:group_has_not_equals_ignore_case(keys, column, value [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row different from a string, ignoring
+ASCII case.
+
+```lua
+local marked = df:group_has_not_equals_ignore_case("team", "name", "ANA")
 ```
 
 ### `df:group_has_like_any(keys, column, patterns [, name]) -> DataFrame`

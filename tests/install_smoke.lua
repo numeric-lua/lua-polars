@@ -1044,6 +1044,43 @@ do
   end
   not_equals:close()
 end
+do
+  local not_equals = row_tools:group_has_not_equals("team", "name", "ana")
+  for _, row in ipairs(not_equals:to_table()) do
+    check(row.has_not_equals == true, "unexpected group_has_not_equals")
+  end
+  not_equals:close()
+  local equals = row_tools:group_count_equals_ignore_case("team", "name",
+    "ANA")
+  for _, row in ipairs(equals:to_table()) do
+    local want = row.team == "red" and 1 or 0
+    check(row.count_equals_ignore_case == want,
+      "unexpected group_count_equals_ignore_case")
+  end
+  equals:close()
+  local equals_flag = row_tools:group_has_equals_ignore_case("team",
+    "name", "ANA")
+  for _, row in ipairs(equals_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_equals_ignore_case == want,
+      "unexpected group_has_equals_ignore_case")
+  end
+  equals_flag:close()
+  local not_equals_ci = row_tools:group_count_not_equals_ignore_case(
+    "team", "name", "ANA")
+  for _, row in ipairs(not_equals_ci:to_table()) do
+    check(row.count_not_equals_ignore_case == 2,
+      "unexpected group_count_not_equals_ignore_case")
+  end
+  not_equals_ci:close()
+  local not_equals_ci_flag =
+    row_tools:group_has_not_equals_ignore_case("team", "name", "ANA")
+  for _, row in ipairs(not_equals_ci_flag:to_table()) do
+    check(row.has_not_equals_ignore_case == true,
+      "unexpected group_has_not_equals_ignore_case")
+  end
+  not_equals_ci_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
