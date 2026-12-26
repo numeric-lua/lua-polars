@@ -281,6 +281,19 @@
 - `./scripts/test.sh` passes 699 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped LIKE all-list helpers:
+  - `df:group_has_like_all(keys, column, patterns [, name])`;
+  - `df:group_count_not_like_all(keys, column, patterns [, name])` and
+    `df:group_has_not_like_all(keys, column, patterns [, name])`;
+  - `df:group_count_like_all_ignore_case(keys, column, patterns [, name])` and
+    `df:group_has_like_all_ignore_case(keys, column, patterns [, name])`;
+- these additions reuse grouped validation and SQL `LIKE`/`ILIKE`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, empty pattern lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 701 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 

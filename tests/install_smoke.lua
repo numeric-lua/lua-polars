@@ -900,6 +900,47 @@ do
     grouped:close()
   end
 end
+do
+  local counts = {
+    group_count_not_like_all = { "count_not_like_all", { "a%", "%a" } },
+    group_count_like_all_ignore_case = {
+      "count_like_all_ignore_case", { "A%", "%A" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_not_like_all" then
+        want = 2
+      else
+        want = row.team == "red" and 1 or 0
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_like_all = { "has_like_all", { "a%", "%a" } },
+    group_has_like_all_ignore_case = {
+      "has_like_all_ignore_case", { "A%", "%A" } },
+    group_has_not_like_all = { "has_not_like_all", { "a%", "%a" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, patterns = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", patterns)
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_has_not_like_all" then
+        want = true
+      else
+        want = row.team == "red"
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
