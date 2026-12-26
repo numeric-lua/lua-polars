@@ -2684,6 +2684,16 @@ Groups text rows and appends the count different from every listed value.
 local counts = df:group_count_not_equals_any("team", "name", { "ana" })
 ```
 
+### `df:group_count_not_equals_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count different from every listed value,
+ignoring ASCII case.
+
+```lua
+local counts = df:group_count_not_equals_any_ignore_case("team", "name",
+  { "ANA" })
+```
+
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
 
 Groups text rows and appends the count matching any listed SQL `LIKE` pattern.
@@ -3400,6 +3410,24 @@ Groups text rows and marks groups with a row different from a non-empty string.
 local marked = df:group_has_not_equals("team", "name", "ana")
 ```
 
+### `df:group_has_not_equals_any(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row different from every listed value.
+
+```lua
+local marked = df:group_has_not_equals_any("team", "name", { "ana" })
+```
+
+### `df:group_has_not_equals_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row different from every listed value,
+ignoring ASCII case.
+
+```lua
+local marked = df:group_has_not_equals_any_ignore_case("team", "name",
+  { "ANA" })
+```
+
 ### `df:group_has_equals_any(keys, column, values [, name]) -> DataFrame`
 
 Groups text rows and marks groups with a row equal to any listed value.
@@ -3788,6 +3816,14 @@ Groups text rows and appends the count of exactly empty values.
 local counts = df:group_count_empty_string("team", "name")
 ```
 
+### `df:group_count_not_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of non-empty values.
+
+```lua
+local counts = df:group_count_not_empty_string("team", "name")
+```
+
 ### `df:group_count_whitespace(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count of whitespace-only values.
@@ -4090,6 +4126,14 @@ Groups text rows and marks groups with exactly empty values.
 
 ```lua
 local marked = df:group_has_empty_string("team", "name")
+```
+
+### `df:group_has_not_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with non-empty values.
+
+```lua
+local marked = df:group_has_not_empty_string("team", "name")
 ```
 
 ### `df:group_has_whitespace(keys, column [, name]) -> DataFrame`

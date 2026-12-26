@@ -1118,6 +1118,44 @@ do
     grouped:close()
   end
 end
+do
+  local not_any = row_tools:group_has_not_equals_any("team", "name",
+    { "ana" })
+  for _, row in ipairs(not_any:to_table()) do
+    check(row.has_not_equals_any == true,
+      "unexpected group_has_not_equals_any")
+  end
+  not_any:close()
+  local not_any_ci = row_tools:group_count_not_equals_any_ignore_case(
+    "team", "name", { "ANA" })
+  for _, row in ipairs(not_any_ci:to_table()) do
+    check(row.count_not_equals_any_ignore_case == 2,
+      "unexpected group_count_not_equals_any_ignore_case")
+  end
+  not_any_ci:close()
+  local not_any_ci_flag =
+    row_tools:group_has_not_equals_any_ignore_case("team", "name",
+      { "ANA" })
+  for _, row in ipairs(not_any_ci_flag:to_table()) do
+    check(row.has_not_equals_any_ignore_case == true,
+      "unexpected group_has_not_equals_any_ignore_case")
+  end
+  not_any_ci_flag:close()
+  local nonempty = row_tools:group_count_not_empty_string("team", "name")
+  for _, row in ipairs(nonempty:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_empty_string == want,
+      "unexpected group_count_not_empty_string")
+  end
+  nonempty:close()
+  local nonempty_flag = row_tools:group_has_not_empty_string("team",
+    "name")
+  for _, row in ipairs(nonempty_flag:to_table()) do
+    check(row.has_not_empty_string == true,
+      "unexpected group_has_not_empty_string")
+  end
+  nonempty_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

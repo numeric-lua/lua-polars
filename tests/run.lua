@@ -17827,6 +17827,72 @@ test("grouped equality list helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped equality complements and non-empty helpers", function()
+  local df = polars.read_csv(fixture)
+  local not_any = df:group_has_not_equals_any("team", "name", { "ana" })
+  for _, row in ipairs(not_any:to_table()) do
+    eq(row.has_not_equals_any, true, "group_has_not_equals_any")
+  end
+  not_any:close()
+  local not_any_ci = df:group_count_not_equals_any_ignore_case("team",
+    "name", { "ANA" })
+  for _, row in ipairs(not_any_ci:to_table()) do
+    eq(row.count_not_equals_any_ignore_case, 2,
+      "group_count_not_equals_any_ignore_case")
+  end
+  not_any_ci:close()
+  local not_any_ci_flag = df:group_has_not_equals_any_ignore_case("team",
+    "name", { "ANA" })
+  for _, row in ipairs(not_any_ci_flag:to_table()) do
+    eq(row.has_not_equals_any_ignore_case, true,
+      "group_has_not_equals_any_ignore_case")
+  end
+  not_any_ci_flag:close()
+  local nonempty = df:group_count_not_empty_string("team", "name")
+  for _, row in ipairs(nonempty:to_table()) do
+    eq(row.count_not_empty_string, row.team == "red" and 3 or 2,
+      "group_count_not_empty_string")
+  end
+  nonempty:close()
+  local nonempty_flag = df:group_has_not_empty_string("team", "name")
+  for _, row in ipairs(nonempty_flag:to_table()) do
+    eq(row.has_not_empty_string, true, "group_has_not_empty_string")
+  end
+  nonempty_flag:close()
+  df:close()
+end)
+
+test("grouped equality complements and non-empty helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_not_equals_any",
+      "group_count_not_equals_any_ignore_case",
+      "group_has_not_equals_any_ignore_case" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "x" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_count_not_empty_string("team", "score")
+  end)
+  eq(ok, false, "group_count_not_empty_string accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "group_count_not_empty_string dtype error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:group_has_not_empty_string("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_not_empty_string accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_empty_string collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

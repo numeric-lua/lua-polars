@@ -360,6 +360,20 @@
 - `./scripts/test.sh` passes 711 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped equality complement and non-empty helpers:
+  - `df:group_has_not_equals_any(keys, column, values [, name])`;
+  - `df:group_count_not_equals_any_ignore_case(keys, column, values [, name])`
+    and
+    `df:group_has_not_equals_any_ignore_case(keys, column, values [, name])`;
+  - `df:group_count_not_empty_string(keys, column [, name])` and
+    `df:group_has_not_empty_string(keys, column [, name])`;
+- these additions reuse grouped validation and SQL emptiness/equality
+  predicates, add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty value lists, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 713 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.28.0] — 2026-12-23
 
