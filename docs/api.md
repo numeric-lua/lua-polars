@@ -2641,6 +2641,24 @@ Groups text rows and appends the count different from a non-empty string.
 local counts = df:group_count_not_equals("team", "name", "ana")
 ```
 
+### `df:group_count_equals_any(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count equal to any listed value.
+
+```lua
+local counts = df:group_count_equals_any("team", "name", { "ana", "bia" })
+```
+
+### `df:group_count_equals_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count equal to any listed value, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_equals_any_ignore_case("team", "name",
+  { "ANA", "BIA" })
+```
+
 ### `df:group_count_equals_ignore_case(keys, column, value [, name]) -> DataFrame`
 
 Groups text rows and appends the count equal to a string, ignoring ASCII case.
@@ -2656,6 +2674,14 @@ case.
 
 ```lua
 local counts = df:group_count_not_equals_ignore_case("team", "name", "ANA")
+```
+
+### `df:group_count_not_equals_any(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and appends the count different from every listed value.
+
+```lua
+local counts = df:group_count_not_equals_any("team", "name", { "ana" })
 ```
 
 ### `df:group_count_like_any(keys, column, patterns [, name]) -> DataFrame`
@@ -3372,6 +3398,24 @@ Groups text rows and marks groups with a row different from a non-empty string.
 
 ```lua
 local marked = df:group_has_not_equals("team", "name", "ana")
+```
+
+### `df:group_has_equals_any(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row equal to any listed value.
+
+```lua
+local marked = df:group_has_equals_any("team", "name", { "ana", "bia" })
+```
+
+### `df:group_has_equals_any_ignore_case(keys, column, values [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a row equal to any listed value, ignoring
+ASCII case.
+
+```lua
+local marked = df:group_has_equals_any_ignore_case("team", "name",
+  { "ANA", "BIA" })
 ```
 
 ### `df:group_has_equals_ignore_case(keys, column, value [, name]) -> DataFrame`

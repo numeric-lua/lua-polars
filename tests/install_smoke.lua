@@ -1081,6 +1081,43 @@ do
   end
   not_equals_ci_flag:close()
 end
+do
+  local counts = {
+    group_count_equals_any = { "count_equals_any", { "ana", "bia" } },
+    group_count_equals_any_ignore_case = {
+      "count_equals_any_ignore_case", { "ANA", "BIA" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want = row.team == "red" and 2 or 0
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local not_any = row_tools:group_count_not_equals_any("team", "name",
+    { "ana" })
+  for _, row in ipairs(not_any:to_table()) do
+    check(row.count_not_equals_any == 2,
+      "unexpected group_count_not_equals_any")
+  end
+  not_any:close()
+  local flags = {
+    group_has_equals_any = { "has_equals_any", { "ana", "bia" } },
+    group_has_equals_any_ignore_case = {
+      "has_equals_any_ignore_case", { "ANA", "BIA" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = row_tools[method](row_tools, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      local want = row.team == "red"
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

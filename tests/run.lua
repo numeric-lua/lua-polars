@@ -17765,6 +17765,68 @@ test("grouped equality ignore-case helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped equality list helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_equals_any = { "count_equals_any", { "ana", "bia" } },
+    group_count_equals_any_ignore_case = {
+      "count_equals_any_ignore_case", { "ANA", "BIA" } },
+  }
+  for method, spec in pairs(counts) do
+    local output, values = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], row.team == "red" and 2 or 0, method)
+    end
+    grouped:close()
+  end
+  local not_any = df:group_count_not_equals_any("team", "name", { "ana" })
+  for _, row in ipairs(not_any:to_table()) do
+    eq(row.count_not_equals_any, 2, "group_count_not_equals_any")
+  end
+  not_any:close()
+  local flags = {
+    group_has_equals_any = { "has_equals_any", { "ana", "bia" } },
+    group_has_equals_any_ignore_case = {
+      "has_equals_any_ignore_case", { "ANA", "BIA" } },
+  }
+  for method, spec in pairs(flags) do
+    local output, values = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", values)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], row.team == "red", method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped equality list helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_equals_any",
+      "group_has_equals_any", "group_count_equals_any_ignore_case",
+      "group_has_equals_any_ignore_case",
+      "group_count_not_equals_any" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", { "x" })
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_equals_any("team", "name", { "ana" }, "team")
+  end)
+  eq(ok, false, "group_has_equals_any accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_equals_any collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

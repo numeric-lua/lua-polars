@@ -12267,6 +12267,56 @@ function DataFrame:group_count_not_equals(keys, column, value, name)
   end, "count_not_equals", "group_count_not_equals", name)
 end
 
+-- Groups text rows and appends the count equal to any listed value.
+function DataFrame:group_count_equals_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_equals_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = quoted .. " = " ..
+        sql_scalar_literal(value, "group_count_equals_any value")
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_equals_any", "group_count_equals_any", name)
+end
+
+-- Groups text rows and appends the count equal to any listed value ignoring
+-- ASCII case.
+function DataFrame:group_count_equals_any_ignore_case(keys, column, values,
+    name)
+  local list = nonempty_string_list(values,
+    "group_count_equals_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "LOWER(" .. quoted .. ") = LOWER(" ..
+        sql_scalar_literal(value,
+          "group_count_equals_any_ignore_case value") .. ")"
+    end
+    return "SUM(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_equals_any_ignore_case",
+    "group_count_equals_any_ignore_case", name)
+end
+
+-- Groups text rows and appends the count different from every listed value.
+function DataFrame:group_count_not_equals_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_count_not_equals_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = quoted .. " = " ..
+        sql_scalar_literal(value, "group_count_not_equals_any value")
+    end
+    return "SUM(CASE WHEN NOT (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_equals_any", "group_count_not_equals_any", name)
+end
+
 -- Groups text rows and appends the count equal to a string ignoring ASCII case.
 function DataFrame:group_count_equals_ignore_case(keys, column, value, name)
   return group_count_literal(self, keys, column, value, function(quoted,
@@ -13266,6 +13316,41 @@ function DataFrame:group_has_equals(keys, column, value, name)
       literal)
     return quoted .. " = " .. literal
   end, "has_equals", "group_has_equals", name)
+end
+
+-- Groups text rows and marks groups with a row equal to any listed value.
+function DataFrame:group_has_equals_any(keys, column, values, name)
+  local list = nonempty_string_list(values, "group_has_equals_any")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = quoted .. " = " ..
+        sql_scalar_literal(value, "group_has_equals_any value")
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_equals_any", "group_has_equals_any", name)
+end
+
+-- Groups text rows and marks groups with a row equal to any listed value
+-- ignoring ASCII case.
+function DataFrame:group_has_equals_any_ignore_case(keys, column, values,
+    name)
+  local list = nonempty_string_list(values,
+    "group_has_equals_any_ignore_case")
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    local parts = {}
+    for index, value in ipairs(list) do
+      parts[index] = "LOWER(" .. quoted .. ") = LOWER(" ..
+        sql_scalar_literal(value,
+          "group_has_equals_any_ignore_case value") .. ")"
+    end
+    return "MAX(CASE WHEN (" .. table.concat(parts, " OR ") ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_equals_any_ignore_case",
+    "group_has_equals_any_ignore_case", name)
 end
 
 -- Groups text rows and marks groups with rows different from a value.

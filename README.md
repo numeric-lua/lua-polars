@@ -342,7 +342,9 @@ end
   `group_count_equals`/`group_has_equals`/`group_count_not_equals`/
   `group_has_not_equals`/`group_count_equals_ignore_case`/
   `group_has_equals_ignore_case`/`group_count_not_equals_ignore_case`/
-  `group_has_not_equals_ignore_case`/
+  `group_has_not_equals_ignore_case`/`group_count_equals_any`/
+  `group_has_equals_any`/`group_count_equals_any_ignore_case`/
+  `group_has_equals_any_ignore_case`/`group_count_not_equals_any`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1425,6 +1427,11 @@ df:group_count_equals_ignore_case("team", "name", "ANA")
 df:group_has_equals_ignore_case("team", "name", "ANA")
 df:group_count_not_equals_ignore_case("team", "name", "ANA")
 df:group_has_not_equals_ignore_case("team", "name", "ANA")
+df:group_count_equals_any("team", "name", { "ana", "bia" })
+df:group_has_equals_any("team", "name", { "ana", "bia" })
+df:group_count_equals_any_ignore_case("team", "name", { "ANA", "BIA" })
+df:group_has_equals_any_ignore_case("team", "name", { "ANA", "BIA" })
+df:group_count_not_equals_any("team", "name", { "ana" })
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
