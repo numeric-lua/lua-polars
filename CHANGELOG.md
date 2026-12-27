@@ -54,6 +54,19 @@
 - `./scripts/test.sh` passes 721 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped character-class negative helpers:
+  - `df:group_count_not_lowercase(keys, column [, name])` and
+    `df:group_has_not_lowercase(keys, column [, name])`;
+  - `df:group_count_not_control(keys, column [, name])` and
+    `df:group_has_not_control(keys, column [, name])`;
+  - `df:group_has_not_space(keys, column [, name])`;
+- these additions reuse grouped validation and POSIX/ASCII regex classes, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 723 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

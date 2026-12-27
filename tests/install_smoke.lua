@@ -1277,6 +1277,38 @@ do
     grouped:close()
   end
 end
+do
+  local lowercase = row_tools:group_count_not_lowercase("team", "name")
+  for _, row in ipairs(lowercase:to_table()) do
+    check(row.count_not_lowercase == 0,
+      "unexpected group_count_not_lowercase")
+  end
+  lowercase:close()
+  local lowercase_flag = row_tools:group_has_not_lowercase("team", "name")
+  for _, row in ipairs(lowercase_flag:to_table()) do
+    check(row.has_not_lowercase == false,
+      "unexpected group_has_not_lowercase")
+  end
+  lowercase_flag:close()
+  local control = row_tools:group_count_not_control("team", "name")
+  for _, row in ipairs(control:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_control == want,
+      "unexpected group_count_not_control")
+  end
+  control:close()
+  local control_flag = row_tools:group_has_not_control("team", "name")
+  for _, row in ipairs(control_flag:to_table()) do
+    check(row.has_not_control == true,
+      "unexpected group_has_not_control")
+  end
+  control_flag:close()
+  local space_flag = row_tools:group_has_not_space("team", "name")
+  for _, row in ipairs(space_flag:to_table()) do
+    check(row.has_not_space == true, "unexpected group_has_not_space")
+  end
+  space_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

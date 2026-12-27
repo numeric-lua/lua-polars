@@ -4160,6 +4160,46 @@ Groups text rows and marks groups with rows having no uppercase letter.
 local marked = df:group_has_not_uppercase("team", "name")
 ```
 
+### `df:group_count_not_lowercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no lowercase ASCII letter.
+
+```lua
+local counts = df:group_count_not_lowercase("team", "name")
+```
+
+### `df:group_has_not_lowercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no lowercase letter.
+
+```lua
+local marked = df:group_has_not_lowercase("team", "name")
+```
+
+### `df:group_count_not_control(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII control character.
+
+```lua
+local counts = df:group_count_not_control("team", "name")
+```
+
+### `df:group_has_not_control(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no control character.
+
+```lua
+local marked = df:group_has_not_control("team", "name")
+```
+
+### `df:group_has_not_space(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no ASCII space.
+
+```lua
+local marked = df:group_has_not_space("team", "name")
+```
+
 ### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing ASCII letters.

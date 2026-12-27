@@ -18104,6 +18104,56 @@ test("more grouped negative character-class helpers reject arguments", function(
   df:close()
 end)
 
+test("grouped lowercase and control negative helpers", function()
+  local df = polars.read_csv(fixture)
+  local lowercase = df:group_count_not_lowercase("team", "name")
+  for _, row in ipairs(lowercase:to_table()) do
+    eq(row.count_not_lowercase, 0, "group_count_not_lowercase")
+  end
+  lowercase:close()
+  local lowercase_flag = df:group_has_not_lowercase("team", "name")
+  for _, row in ipairs(lowercase_flag:to_table()) do
+    eq(row.has_not_lowercase, false, "group_has_not_lowercase")
+  end
+  lowercase_flag:close()
+  local control = df:group_count_not_control("team", "name")
+  for _, row in ipairs(control:to_table()) do
+    eq(row.count_not_control, row.team == "red" and 3 or 2,
+      "group_count_not_control")
+  end
+  control:close()
+  local control_flag = df:group_has_not_control("team", "name")
+  for _, row in ipairs(control_flag:to_table()) do
+    eq(row.has_not_control, true, "group_has_not_control")
+  end
+  control_flag:close()
+  local space_flag = df:group_has_not_space("team", "name")
+  for _, row in ipairs(space_flag:to_table()) do
+    eq(row.has_not_space, true, "group_has_not_space")
+  end
+  space_flag:close()
+  df:close()
+end)
+
+test("grouped lowercase and control negative helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_lowercase",
+      "group_has_not_lowercase", "group_count_not_control",
+      "group_has_not_control", "group_has_not_space" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_space("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_not_space accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_space collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

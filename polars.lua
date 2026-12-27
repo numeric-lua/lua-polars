@@ -13232,6 +13232,46 @@ function DataFrame:group_has_not_uppercase(keys, column, name)
   end, "has_not_uppercase", "group_has_not_uppercase", name)
 end
 
+-- Groups text rows and appends the count with no lowercase ASCII letter.
+function DataFrame:group_count_not_lowercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[a-z]') THEN 1 ELSE 0 END)"
+  end, "count_not_lowercase", "group_count_not_lowercase", name)
+end
+
+-- Groups text rows and marks groups with rows having no lowercase letter.
+function DataFrame:group_has_not_lowercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[a-z]') THEN 1 ELSE 0 END) = 1"
+  end, "has_not_lowercase", "group_has_not_lowercase", name)
+end
+
+-- Groups text rows and appends the count with no ASCII control character.
+function DataFrame:group_count_not_control(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:cntrl:]]') THEN 1 ELSE 0 END)"
+  end, "count_not_control", "group_count_not_control", name)
+end
+
+-- Groups text rows and marks groups with rows having no control character.
+function DataFrame:group_has_not_control(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:cntrl:]]') THEN 1 ELSE 0 END) = 1"
+  end, "has_not_control", "group_has_not_control", name)
+end
+
+-- Groups text rows and marks groups with rows having no ASCII space.
+function DataFrame:group_has_not_space(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) ..
+      ", ' ') = 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_not_space", "group_has_not_space", name)
+end
+
 -- Groups text rows and marks groups with a tab character.
 function DataFrame:group_has_tab(keys, column, name)
   local literal = sql_scalar_literal("\t", "group_has_tab character")
