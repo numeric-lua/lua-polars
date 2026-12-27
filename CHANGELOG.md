@@ -120,6 +120,20 @@
 - `./scripts/test.sh` passes 731 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped negative contains and suffix ignore-case helpers:
+  - `df:group_has_not_ends_with_ignore_case(keys, column, suffix [, name])`;
+  - `df:group_count_not_contains(keys, column, needle [, name])` and
+    `df:group_has_not_contains(keys, column, needle [, name])`;
+  - `df:group_count_not_contains_ignore_case(keys, column, needle [, name])`
+    and
+    `df:group_has_not_contains_ignore_case(keys, column, needle [, name])`;
+- these additions reuse grouped validation and `STRPOS(LOWER(...))`/`ENDS_WITH`,
+  add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty literals, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 733 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

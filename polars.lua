@@ -12075,6 +12075,24 @@ function DataFrame:group_count_contains(keys, column, needle, name)
   end, "count_contains", "group_count_contains", name)
 end
 
+-- Groups text rows and appends the count not containing a literal.
+function DataFrame:group_count_not_contains(keys, column, needle, name)
+  return group_count_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") = 0"
+  end, "count_not_contains", "group_count_not_contains", name)
+end
+
+-- Groups text rows and appends the count not containing a literal ignoring case.
+function DataFrame:group_count_not_contains_ignore_case(keys, column, needle,
+    name)
+  return group_count_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) = 0"
+  end, "count_not_contains_ignore_case",
+    "group_count_not_contains_ignore_case", name)
+end
+
 -- Groups text rows and appends the count containing a literal ignoring case.
 function DataFrame:group_count_contains_ignore_case(keys, column, needle, name)
   return group_count_literal(self, keys, column, needle, function(quoted,
@@ -13454,6 +13472,25 @@ function DataFrame:group_has_contains(keys, column, needle, name)
   end, "has_contains", "group_has_contains", name)
 end
 
+-- Groups text rows and marks groups not containing a literal.
+function DataFrame:group_has_not_contains(keys, column, needle, name)
+  return group_has_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(" .. quoted .. ", " .. literal .. ") = 0"
+  end, "has_not_contains", "group_has_not_contains", name)
+end
+
+-- Groups text rows and marks groups not containing a literal ignoring ASCII
+-- case.
+function DataFrame:group_has_not_contains_ignore_case(keys, column, needle,
+    name)
+  return group_has_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) = 0"
+  end, "has_not_contains_ignore_case", "group_has_not_contains_ignore_case",
+    name)
+end
+
 -- Groups text rows and marks groups containing a literal ignoring ASCII case.
 function DataFrame:group_has_contains_ignore_case(keys, column, needle, name)
   return group_has_literal(self, keys, column, needle, function(quoted,
@@ -13506,6 +13543,17 @@ function DataFrame:group_has_not_starts_with_ignore_case(keys, column,
       "))"
   end, "has_not_starts_with_ignore_case",
     "group_has_not_starts_with_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows not ending with a suffix,
+-- ignoring ASCII case.
+function DataFrame:group_has_not_ends_with_ignore_case(keys, column, suffix,
+    name)
+  return group_has_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "NOT ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "has_not_ends_with_ignore_case",
+    "group_has_not_ends_with_ignore_case", name)
 end
 
 -- Groups text rows and marks groups containing any listed literal.

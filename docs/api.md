@@ -2472,6 +2472,23 @@ Groups text rows and appends the count of non-blank values, named `name`
 local counts = df:group_count_not_blank("team", "name")
 ```
 
+### `df:group_count_not_contains(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and appends the count not containing a non-empty literal.
+
+```lua
+local counts = df:group_count_not_contains("team", "name", "an")
+```
+
+### `df:group_count_not_contains_ignore_case(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and appends the count not containing a literal, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_not_contains_ignore_case("team", "name", "AN")
+```
+
 ### `df:group_count_contains(keys, column, needle [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing a non-empty literal.
@@ -2538,6 +2555,15 @@ case.
 
 ```lua
 local counts = df:group_count_not_ends_with_ignore_case("team", "name", "A")
+```
+
+### `df:group_has_not_ends_with_ignore_case(keys, column, suffix [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows not ending with a suffix, ignoring
+ASCII case.
+
+```lua
+local marked = df:group_has_not_ends_with_ignore_case("team", "name", "A")
 ```
 
 ### `df:group_count_contains_any(keys, column, values [, name]) -> DataFrame`
@@ -3301,6 +3327,22 @@ Groups text rows and marks groups with non-blank values.
 
 ```lua
 local marked = df:group_has_not_blank("team", "name")
+```
+
+### `df:group_has_not_contains(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and marks groups not containing a non-empty literal.
+
+```lua
+local marked = df:group_has_not_contains("team", "name", "an")
+```
+
+### `df:group_has_not_contains_ignore_case(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and marks groups not containing a literal, ignoring ASCII case.
+
+```lua
+local marked = df:group_has_not_contains_ignore_case("team", "name", "AN")
 ```
 
 ### `df:group_has_contains(keys, column, needle [, name]) -> DataFrame`

@@ -18387,6 +18387,68 @@ test("grouped negative affix single-pattern helpers reject arguments", function(
   df:close()
 end)
 
+test("grouped negative contains and suffix ignore-case helpers", function()
+  local df = polars.read_csv(fixture)
+  local ends_flag = df:group_has_not_ends_with_ignore_case("team", "name",
+    "A")
+  for _, row in ipairs(ends_flag:to_table()) do
+    eq(row.has_not_ends_with_ignore_case, row.team == "blue",
+      "group_has_not_ends_with_ignore_case")
+  end
+  ends_flag:close()
+  local counts = {
+    group_count_not_contains = { "count_not_contains", "an" },
+    group_count_not_contains_ignore_case = {
+      "count_not_contains_ignore_case", "AN" },
+  }
+  for method, spec in pairs(counts) do
+    local output, needle = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", needle)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], 2, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_contains = { "has_not_contains", "an" },
+    group_has_not_contains_ignore_case = {
+      "has_not_contains_ignore_case", "AN" },
+  }
+  for method, spec in pairs(flags) do
+    local output, needle = spec[1], spec[2]
+    local grouped = df[method](df, "team", "name", needle)
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], true, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped negative contains helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_not_ends_with_ignore_case",
+      "group_count_not_contains", "group_has_not_contains",
+      "group_count_not_contains_ignore_case",
+      "group_has_not_contains_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " literal error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_contains("team", "name", "a", "team")
+  end)
+  eq(ok, false, "group_has_not_contains accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_contains collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
