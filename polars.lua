@@ -12075,6 +12075,25 @@ function DataFrame:group_count_contains(keys, column, needle, name)
   end, "count_contains", "group_count_contains", name)
 end
 
+-- Groups text rows and appends the count containing a literal ignoring case.
+function DataFrame:group_count_contains_ignore_case(keys, column, needle, name)
+  return group_count_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+  end, "count_contains_ignore_case", "group_count_contains_ignore_case",
+    name)
+end
+
+-- Groups text rows and appends the count starting with a prefix ignoring case.
+function DataFrame:group_count_starts_with_ignore_case(keys, column, prefix,
+    name)
+  return group_count_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_starts_with_ignore_case", "group_count_starts_with_ignore_case",
+    name)
+end
+
 -- Groups text rows and appends the count containing any listed literal.
 function DataFrame:group_count_contains_any(keys, column, values, name)
   local list = nonempty_string_list(values, "group_count_contains_any")
@@ -13317,6 +13336,27 @@ function DataFrame:group_has_not_newline(keys, column, name)
   end, "has_not_newline", "group_has_not_newline", name)
 end
 
+-- Groups text rows and appends the count with no carriage-return character.
+function DataFrame:group_count_not_carriage_return(keys, column, name)
+  local literal = sql_scalar_literal("\r",
+    "group_count_not_carriage_return character")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END)"
+  end, "count_not_carriage_return", "group_count_not_carriage_return",
+    name)
+end
+
+-- Groups text rows and marks groups with rows having no carriage return.
+function DataFrame:group_has_not_carriage_return(keys, column, name)
+  local literal = sql_scalar_literal("\r",
+    "group_has_not_carriage_return character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_not_carriage_return", "group_has_not_carriage_return", name)
+end
+
 -- Groups text rows and marks groups with a tab character.
 function DataFrame:group_has_tab(keys, column, name)
   local literal = sql_scalar_literal("\t", "group_has_tab character")
@@ -13363,6 +13403,14 @@ function DataFrame:group_has_contains(keys, column, needle, name)
       literal)
     return "STRPOS(" .. quoted .. ", " .. literal .. ") > 0"
   end, "has_contains", "group_has_contains", name)
+end
+
+-- Groups text rows and marks groups containing a literal ignoring ASCII case.
+function DataFrame:group_has_contains_ignore_case(keys, column, needle, name)
+  return group_has_literal(self, keys, column, needle, function(quoted,
+      literal)
+    return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
+  end, "has_contains_ignore_case", "group_has_contains_ignore_case", name)
 end
 
 -- Groups text rows and marks groups containing any listed literal.

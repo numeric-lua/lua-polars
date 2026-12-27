@@ -80,6 +80,19 @@
 - `./scripts/test.sh` passes 725 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped carriage-return and ignore-case literal helpers:
+  - `df:group_count_not_carriage_return(keys, column [, name])` and
+    `df:group_has_not_carriage_return(keys, column [, name])`;
+  - `df:group_count_contains_ignore_case(keys, column, needle [, name])` and
+    `df:group_has_contains_ignore_case(keys, column, needle [, name])`;
+  - `df:group_count_starts_with_ignore_case(keys, column, prefix [, name])`;
+- these additions reuse grouped validation and SQL `STRPOS(LOWER(...))`, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty literals, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 727 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

@@ -18201,6 +18201,72 @@ test("grouped whitespace character negative helpers reject arguments", function(
   df:close()
 end)
 
+test("grouped carriage-return and ignore-case literal helpers", function()
+  local df = polars.read_csv(fixture)
+  local cr = df:group_count_not_carriage_return("team", "name")
+  for _, row in ipairs(cr:to_table()) do
+    eq(row.count_not_carriage_return, row.team == "red" and 3 or 2,
+      "group_count_not_carriage_return")
+  end
+  cr:close()
+  local cr_flag = df:group_has_not_carriage_return("team", "name")
+  for _, row in ipairs(cr_flag:to_table()) do
+    eq(row.has_not_carriage_return, true,
+      "group_has_not_carriage_return")
+  end
+  cr_flag:close()
+  local contains = df:group_count_contains_ignore_case("team", "name", "AN")
+  for _, row in ipairs(contains:to_table()) do
+    eq(row.count_contains_ignore_case, row.team == "red" and 1 or 0,
+      "group_count_contains_ignore_case")
+  end
+  contains:close()
+  local contains_flag = df:group_has_contains_ignore_case("team", "name",
+    "AN")
+  for _, row in ipairs(contains_flag:to_table()) do
+    eq(row.has_contains_ignore_case, row.team == "red",
+      "group_has_contains_ignore_case")
+  end
+  contains_flag:close()
+  local starts = df:group_count_starts_with_ignore_case("team", "name", "A")
+  for _, row in ipairs(starts:to_table()) do
+    eq(row.count_starts_with_ignore_case, row.team == "red" and 1 or 0,
+      "group_count_starts_with_ignore_case")
+  end
+  starts:close()
+  df:close()
+end)
+
+test("grouped carriage-return and ignore-case literal helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_carriage_return",
+      "group_has_not_carriage_return" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_count_contains_ignore_case",
+      "group_has_contains_ignore_case",
+      "group_count_starts_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty literal")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " literal error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_contains_ignore_case("team", "name", "a", "team")
+  end)
+  eq(ok, false, "group_has_contains_ignore_case accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_contains_ignore_case collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

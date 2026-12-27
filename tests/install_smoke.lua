@@ -1335,6 +1335,45 @@ do
     grouped:close()
   end
 end
+do
+  local cr = row_tools:group_count_not_carriage_return("team", "name")
+  for _, row in ipairs(cr:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_carriage_return == want,
+      "unexpected group_count_not_carriage_return")
+  end
+  cr:close()
+  local cr_flag = row_tools:group_has_not_carriage_return("team", "name")
+  for _, row in ipairs(cr_flag:to_table()) do
+    check(row.has_not_carriage_return == true,
+      "unexpected group_has_not_carriage_return")
+  end
+  cr_flag:close()
+  local contains = row_tools:group_count_contains_ignore_case("team",
+    "name", "AN")
+  for _, row in ipairs(contains:to_table()) do
+    local want = row.team == "red" and 1 or 0
+    check(row.count_contains_ignore_case == want,
+      "unexpected group_count_contains_ignore_case")
+  end
+  contains:close()
+  local contains_flag = row_tools:group_has_contains_ignore_case("team",
+    "name", "AN")
+  for _, row in ipairs(contains_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_contains_ignore_case == want,
+      "unexpected group_has_contains_ignore_case")
+  end
+  contains_flag:close()
+  local starts = row_tools:group_count_starts_with_ignore_case("team",
+    "name", "A")
+  for _, row in ipairs(starts:to_table()) do
+    local want = row.team == "red" and 1 or 0
+    check(row.count_starts_with_ignore_case == want,
+      "unexpected group_count_starts_with_ignore_case")
+  end
+  starts:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

@@ -2480,6 +2480,24 @@ Groups text rows and appends the count containing a non-empty literal.
 local counts = df:group_count_contains("team", "name", "a")
 ```
 
+### `df:group_count_contains_ignore_case(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and appends the count containing a literal, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_contains_ignore_case("team", "name", "AN")
+```
+
+### `df:group_count_starts_with_ignore_case(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and appends the count starting with a prefix, ignoring ASCII
+case.
+
+```lua
+local counts = df:group_count_starts_with_ignore_case("team", "name", "A")
+```
+
 ### `df:group_count_contains_any(keys, column, values [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing any listed literal.
@@ -3249,6 +3267,14 @@ Groups text rows and marks groups containing a non-empty literal.
 
 ```lua
 local marked = df:group_has_contains("team", "name", "a")
+```
+
+### `df:group_has_contains_ignore_case(keys, column, needle [, name]) -> DataFrame`
+
+Groups text rows and marks groups containing a literal, ignoring ASCII case.
+
+```lua
+local marked = df:group_has_contains_ignore_case("team", "name", "AN")
 ```
 
 ### `df:group_has_contains_any(keys, column, values [, name]) -> DataFrame`
@@ -4238,6 +4264,22 @@ Groups text rows and marks groups with rows having no newline character.
 
 ```lua
 local marked = df:group_has_not_newline("team", "name")
+```
+
+### `df:group_count_not_carriage_return(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no carriage-return character.
+
+```lua
+local counts = df:group_count_not_carriage_return("team", "name")
+```
+
+### `df:group_has_not_carriage_return(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no carriage return.
+
+```lua
+local marked = df:group_has_not_carriage_return("team", "name")
 ```
 
 ### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
