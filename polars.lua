@@ -13192,6 +13192,46 @@ function DataFrame:group_has_not_punctuation(keys, column, name)
   end, "has_not_punctuation", "group_has_not_punctuation", name)
 end
 
+-- Groups text rows and appends the count with no ASCII punctuation.
+function DataFrame:group_count_not_punctuation(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:punct:]]') THEN 1 ELSE 0 END)"
+  end, "count_not_punctuation", "group_count_not_punctuation", name)
+end
+
+-- Groups text rows and appends the count with no ASCII digit.
+function DataFrame:group_count_not_digit(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[0-9]') THEN 1 ELSE 0 END)"
+  end, "count_not_digit", "group_count_not_digit", name)
+end
+
+-- Groups text rows and marks groups with rows having no ASCII digit.
+function DataFrame:group_has_not_digit(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[0-9]') THEN 1 ELSE 0 END) = 1"
+  end, "has_not_digit", "group_has_not_digit", name)
+end
+
+-- Groups text rows and appends the count with no uppercase ASCII letter.
+function DataFrame:group_count_not_uppercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Z]') THEN 1 ELSE 0 END)"
+  end, "count_not_uppercase", "group_count_not_uppercase", name)
+end
+
+-- Groups text rows and marks groups with rows having no uppercase letter.
+function DataFrame:group_has_not_uppercase(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[A-Z]') THEN 1 ELSE 0 END) = 1"
+  end, "has_not_uppercase", "group_has_not_uppercase", name)
+end
+
 -- Groups text rows and marks groups with a tab character.
 function DataFrame:group_has_tab(keys, column, name)
   local literal = sql_scalar_literal("\t", "group_has_tab character")

@@ -18057,6 +18057,53 @@ test("grouped negative character-class helpers reject arguments", function()
   df:close()
 end)
 
+test("more grouped negative character-class helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_not_punctuation = "count_not_punctuation",
+    group_count_not_digit = "count_not_digit",
+    group_count_not_uppercase = "count_not_uppercase",
+  }
+  for method, output in pairs(counts) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], row.team == "red" and 3 or 2, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_digit = "has_not_digit",
+    group_has_not_uppercase = "has_not_uppercase",
+  }
+  for method, output in pairs(flags) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], true, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("more grouped negative character-class helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_punctuation",
+      "group_count_not_digit", "group_has_not_digit",
+      "group_count_not_uppercase", "group_has_not_uppercase" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_digit("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_not_digit accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_digit collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

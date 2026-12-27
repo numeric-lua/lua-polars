@@ -4120,6 +4120,46 @@ Groups text rows and marks groups with rows having no ASCII punctuation.
 local marked = df:group_has_not_punctuation("team", "name")
 ```
 
+### `df:group_count_not_punctuation(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII punctuation.
+
+```lua
+local counts = df:group_count_not_punctuation("team", "name")
+```
+
+### `df:group_count_not_digit(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII digit.
+
+```lua
+local counts = df:group_count_not_digit("team", "name")
+```
+
+### `df:group_has_not_digit(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no ASCII digit.
+
+```lua
+local marked = df:group_has_not_digit("team", "name")
+```
+
+### `df:group_count_not_uppercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no uppercase ASCII letter.
+
+```lua
+local counts = df:group_count_not_uppercase("team", "name")
+```
+
+### `df:group_has_not_uppercase(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no uppercase letter.
+
+```lua
+local marked = df:group_has_not_uppercase("team", "name")
+```
+
 ### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing ASCII letters.

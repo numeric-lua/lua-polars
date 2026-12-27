@@ -1251,6 +1251,32 @@ do
   end
   punctuation:close()
 end
+do
+  local counts = {
+    group_count_not_punctuation = "count_not_punctuation",
+    group_count_not_digit = "count_not_digit",
+    group_count_not_uppercase = "count_not_uppercase",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = row.team == "red" and 3 or 2
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_digit = "has_not_digit",
+    group_has_not_uppercase = "has_not_uppercase",
+  }
+  for method, output in pairs(flags) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == true, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

@@ -355,6 +355,9 @@ end
   `group_has_not_whitespace`/`group_count_not_letter`/
   `group_has_not_letter`/`group_count_not_alphanumeric`/
   `group_has_not_alphanumeric`/`group_has_not_punctuation`/
+  `group_count_not_punctuation`/`group_count_not_digit`/
+  `group_has_not_digit`/`group_count_not_uppercase`/
+  `group_has_not_uppercase`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1462,6 +1465,11 @@ df:group_has_not_letter("team", "name")
 df:group_count_not_alphanumeric("team", "name")
 df:group_has_not_alphanumeric("team", "name")
 df:group_has_not_punctuation("team", "name")
+df:group_count_not_punctuation("team", "name")
+df:group_count_not_digit("team", "name")
+df:group_has_not_digit("team", "name")
+df:group_count_not_uppercase("team", "name")
+df:group_has_not_uppercase("team", "name")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
