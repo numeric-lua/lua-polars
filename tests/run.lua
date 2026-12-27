@@ -18325,6 +18325,68 @@ test("grouped starts/ends ignore-case and negative helpers reject arguments", fu
   df:close()
 end)
 
+test("grouped negative prefix and suffix single-pattern helpers", function()
+  local df = polars.read_csv(fixture)
+  local not_ends = df:group_count_not_ends_with("team", "name", "a")
+  for _, row in ipairs(not_ends:to_table()) do
+    eq(row.count_not_ends_with, row.team == "blue" and 1 or 0,
+      "group_count_not_ends_with")
+  end
+  not_ends:close()
+  local not_ends_flag = df:group_has_not_ends_with("team", "name", "a")
+  for _, row in ipairs(not_ends_flag:to_table()) do
+    eq(row.has_not_ends_with, row.team == "blue",
+      "group_has_not_ends_with")
+  end
+  not_ends_flag:close()
+  local not_starts_ci = df:group_count_not_starts_with_ignore_case("team",
+    "name", "A")
+  for _, row in ipairs(not_starts_ci:to_table()) do
+    eq(row.count_not_starts_with_ignore_case, 2,
+      "group_count_not_starts_with_ignore_case")
+  end
+  not_starts_ci:close()
+  local not_starts_ci_flag = df:group_has_not_starts_with_ignore_case(
+    "team", "name", "A")
+  for _, row in ipairs(not_starts_ci_flag:to_table()) do
+    eq(row.has_not_starts_with_ignore_case, true,
+      "group_has_not_starts_with_ignore_case")
+  end
+  not_starts_ci_flag:close()
+  local not_ends_ci = df:group_count_not_ends_with_ignore_case("team",
+    "name", "A")
+  for _, row in ipairs(not_ends_ci:to_table()) do
+    eq(row.count_not_ends_with_ignore_case, row.team == "blue" and 1 or 0,
+      "group_count_not_ends_with_ignore_case")
+  end
+  not_ends_ci:close()
+  df:close()
+end)
+
+test("grouped negative affix single-pattern helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_ends_with",
+      "group_has_not_ends_with", "group_count_not_starts_with_ignore_case",
+      "group_has_not_starts_with_ignore_case",
+      "group_count_not_ends_with_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score", "a") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", "") end)
+    eq(ok, false, method .. " accepted an empty affix")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " affix error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_ends_with("team", "name", "a", "team")
+  end)
+  eq(ok, false, "group_has_not_ends_with accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_ends_with collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

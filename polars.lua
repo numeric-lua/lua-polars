@@ -12112,6 +12112,37 @@ function DataFrame:group_count_not_starts_with(keys, column, prefix, name)
   end, "count_not_starts_with", "group_count_not_starts_with", name)
 end
 
+-- Groups text rows and appends the count not ending with a suffix.
+function DataFrame:group_count_not_ends_with(keys, column, suffix, name)
+  return group_count_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "NOT ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_ends_with", "group_count_not_ends_with", name)
+end
+
+-- Groups text rows and appends the count not starting with a prefix ignoring
+-- ASCII case.
+function DataFrame:group_count_not_starts_with_ignore_case(keys, column,
+    prefix, name)
+  return group_count_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "NOT STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+      "))"
+  end, "count_not_starts_with_ignore_case",
+    "group_count_not_starts_with_ignore_case", name)
+end
+
+-- Groups text rows and appends the count not ending with a suffix ignoring
+-- ASCII case.
+function DataFrame:group_count_not_ends_with_ignore_case(keys, column,
+    suffix, name)
+  return group_count_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "NOT ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_not_ends_with_ignore_case",
+    "group_count_not_ends_with_ignore_case", name)
+end
+
 -- Groups text rows and appends the count containing any listed literal.
 function DataFrame:group_count_contains_any(keys, column, values, name)
   local list = nonempty_string_list(values, "group_count_contains_any")
@@ -13455,6 +13486,26 @@ function DataFrame:group_has_not_starts_with(keys, column, prefix, name)
       literal)
     return "NOT STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
   end, "has_not_starts_with", "group_has_not_starts_with", name)
+end
+
+-- Groups text rows and marks groups with rows not ending with a suffix.
+function DataFrame:group_has_not_ends_with(keys, column, suffix, name)
+  return group_has_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "NOT ENDS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "has_not_ends_with", "group_has_not_ends_with", name)
+end
+
+-- Groups text rows and marks groups with rows not starting with a prefix,
+-- ignoring ASCII case.
+function DataFrame:group_has_not_starts_with_ignore_case(keys, column,
+    prefix, name)
+  return group_has_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "NOT STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal ..
+      "))"
+  end, "has_not_starts_with_ignore_case",
+    "group_has_not_starts_with_ignore_case", name)
 end
 
 -- Groups text rows and marks groups containing any listed literal.

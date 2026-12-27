@@ -106,6 +106,20 @@
 - `./scripts/test.sh` passes 729 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped negative prefix/suffix single-pattern helpers:
+  - `df:group_count_not_ends_with(keys, column, suffix [, name])` and
+    `df:group_has_not_ends_with(keys, column, suffix [, name])`;
+  - `df:group_count_not_starts_with_ignore_case(keys, column, prefix [, name])`
+    and
+    `df:group_has_not_starts_with_ignore_case(keys, column, prefix [, name])`;
+  - `df:group_count_not_ends_with_ignore_case(keys, column, suffix [, name])`;
+- these additions reuse grouped validation and `STARTS_WITH`/`ENDS_WITH`, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty affixes, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 731 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
