@@ -17951,6 +17951,61 @@ test("grouped null helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped null/empty and whitespace complement helpers", function()
+  local df = polars.read_csv(fixture)
+  local has_empty = df:group_has_null_or_empty_string("team", "name")
+  for _, row in ipairs(has_empty:to_table()) do
+    eq(row.has_null_or_empty_string, false,
+      "group_has_null_or_empty_string")
+  end
+  has_empty:close()
+  local not_empty = df:group_count_not_null_or_empty_string("team", "name")
+  for _, row in ipairs(not_empty:to_table()) do
+    eq(row.count_not_null_or_empty_string, row.team == "red" and 3 or 2,
+      "group_count_not_null_or_empty_string")
+  end
+  not_empty:close()
+  local not_empty_flag = df:group_has_not_null_or_empty_string("team",
+    "name")
+  for _, row in ipairs(not_empty_flag:to_table()) do
+    eq(row.has_not_null_or_empty_string, true,
+      "group_has_not_null_or_empty_string")
+  end
+  not_empty_flag:close()
+  local not_ws = df:group_count_not_whitespace("team", "name")
+  for _, row in ipairs(not_ws:to_table()) do
+    eq(row.count_not_whitespace, row.team == "red" and 3 or 2,
+      "group_count_not_whitespace")
+  end
+  not_ws:close()
+  local not_ws_flag = df:group_has_not_whitespace("team", "name")
+  for _, row in ipairs(not_ws_flag:to_table()) do
+    eq(row.has_not_whitespace, true, "group_has_not_whitespace")
+  end
+  not_ws_flag:close()
+  df:close()
+end)
+
+test("grouped null/empty and whitespace complement helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_null_or_empty_string",
+      "group_count_not_null_or_empty_string",
+      "group_has_not_null_or_empty_string",
+      "group_count_not_whitespace", "group_has_not_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_whitespace("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_not_whitespace accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

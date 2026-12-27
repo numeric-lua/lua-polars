@@ -15,6 +15,19 @@
 - `./scripts/test.sh` passes 715 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped null/empty and whitespace complement helpers:
+  - `df:group_has_null_or_empty_string(keys, column [, name])`;
+  - `df:group_count_not_null_or_empty_string(keys, column [, name])` and
+    `df:group_has_not_null_or_empty_string(keys, column [, name])`;
+  - `df:group_count_not_whitespace(keys, column [, name])` and
+    `df:group_has_not_whitespace(keys, column [, name])`;
+- these additions reuse grouped validation and SQL emptiness/whitespace
+  predicates, add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 717 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

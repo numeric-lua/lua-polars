@@ -3848,6 +3848,30 @@ Groups text rows and appends the count of null or empty values.
 local counts = df:group_count_null_or_empty_string("team", "name")
 ```
 
+### `df:group_has_null_or_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with null or empty values.
+
+```lua
+local marked = df:group_has_null_or_empty_string("team", "name")
+```
+
+### `df:group_count_not_null_or_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of non-null, non-empty values.
+
+```lua
+local counts = df:group_count_not_null_or_empty_string("team", "name")
+```
+
+### `df:group_has_not_null_or_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with non-null, non-empty values.
+
+```lua
+local marked = df:group_has_not_null_or_empty_string("team", "name")
+```
+
 ### `df:group_count_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count of exactly empty values.
@@ -3870,6 +3894,14 @@ Groups text rows and appends the count of whitespace-only values.
 
 ```lua
 local counts = df:group_count_whitespace("team", "name")
+```
+
+### `df:group_count_not_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of non-whitespace-only values.
+
+```lua
+local counts = df:group_count_not_whitespace("team", "name")
 ```
 
 ### `df:group_count_alpha(keys, column [, name]) -> DataFrame`
@@ -4160,14 +4192,6 @@ Groups text rows and marks groups in `Sentence case` words.
 local marked = df:group_has_sentence_case("team", "name")
 ```
 
-### `df:group_count_null_or_empty_string(keys, column [, name]) -> DataFrame`
-
-Groups text rows and appends the count of null or empty values.
-
-```lua
-local counts = df:group_count_null_or_empty_string("team", "name")
-```
-
 ### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and marks groups with exactly empty values.
@@ -4190,6 +4214,14 @@ Groups text rows and marks groups with whitespace-only values.
 
 ```lua
 local marked = df:group_has_whitespace("team", "name")
+```
+
+### `df:group_has_not_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with non-whitespace-only values.
+
+```lua
+local marked = df:group_has_not_whitespace("team", "name")
 ```
 
 Keys must be non-empty, distinct, and existing. Aggregate columns must be

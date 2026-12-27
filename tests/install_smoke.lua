@@ -1185,6 +1185,42 @@ do
   end
   empty:close()
 end
+do
+  local has_empty = row_tools:group_has_null_or_empty_string("team", "name")
+  for _, row in ipairs(has_empty:to_table()) do
+    check(row.has_null_or_empty_string == false,
+      "unexpected group_has_null_or_empty_string")
+  end
+  has_empty:close()
+  local not_empty = row_tools:group_count_not_null_or_empty_string("team",
+    "name")
+  for _, row in ipairs(not_empty:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_null_or_empty_string == want,
+      "unexpected group_count_not_null_or_empty_string")
+  end
+  not_empty:close()
+  local not_empty_flag = row_tools:group_has_not_null_or_empty_string(
+    "team", "name")
+  for _, row in ipairs(not_empty_flag:to_table()) do
+    check(row.has_not_null_or_empty_string == true,
+      "unexpected group_has_not_null_or_empty_string")
+  end
+  not_empty_flag:close()
+  local not_ws = row_tools:group_count_not_whitespace("team", "name")
+  for _, row in ipairs(not_ws:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_whitespace == want,
+      "unexpected group_count_not_whitespace")
+  end
+  not_ws:close()
+  local not_ws_flag = row_tools:group_has_not_whitespace("team", "name")
+  for _, row in ipairs(not_ws_flag:to_table()) do
+    check(row.has_not_whitespace == true,
+      "unexpected group_has_not_whitespace")
+  end
+  not_ws_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

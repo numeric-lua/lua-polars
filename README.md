@@ -350,6 +350,9 @@ end
   `group_has_not_empty_string`/`group_count_null`/`group_has_null`/
   `group_count_not_null`/`group_has_not_null`/
   `group_count_null_or_empty_string`/
+  `group_has_null_or_empty_string`/`group_count_not_null_or_empty_string`/
+  `group_has_not_null_or_empty_string`/`group_count_not_whitespace`/
+  `group_has_not_whitespace`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1447,6 +1450,11 @@ df:group_has_null("team", "score")
 df:group_count_not_null("team", "score")
 df:group_has_not_null("team", "score")
 df:group_count_null_or_empty_string("team", "name")
+df:group_has_null_or_empty_string("team", "name")
+df:group_count_not_null_or_empty_string("team", "name")
+df:group_has_not_null_or_empty_string("team", "name")
+df:group_count_not_whitespace("team", "name")
+df:group_has_not_whitespace("team", "name")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })

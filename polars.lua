@@ -11972,6 +11972,35 @@ function DataFrame:group_count_null_or_empty_string(keys, column, name)
     name)
 end
 
+-- Groups text rows and marks groups with null or empty values.
+function DataFrame:group_has_null_or_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " IS NULL OR " .. quoted ..
+      " = '' THEN 1 ELSE 0 END) = 1"
+  end, "has_null_or_empty_string", "group_has_null_or_empty_string", name)
+end
+
+-- Groups text rows and appends the count of non-null, non-empty values.
+function DataFrame:group_count_not_null_or_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " IS NOT NULL AND " .. quoted ..
+      " <> '' THEN 1 ELSE 0 END)"
+  end, "count_not_null_or_empty_string",
+    "group_count_not_null_or_empty_string", name)
+end
+
+-- Groups text rows and marks groups with non-null, non-empty values.
+function DataFrame:group_has_not_null_or_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " IS NOT NULL AND " .. quoted ..
+      " <> '' THEN 1 ELSE 0 END) = 1"
+  end, "has_not_null_or_empty_string",
+    "group_has_not_null_or_empty_string", name)
+end
+
 -- Groups text rows and appends the minimum value.
 function DataFrame:group_min_text(keys, column, name)
   return group_text(self, keys, column, function(source)
@@ -14321,6 +14350,15 @@ function DataFrame:group_count_whitespace(keys, column, name)
   end, "count_whitespace", "group_count_whitespace", name)
 end
 
+-- Groups text rows and appends the count of non-whitespace-only values.
+function DataFrame:group_count_not_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN NOT (TRIM(" .. quoted .. ") = '' AND " .. quoted ..
+      " <> '') THEN 1 ELSE 0 END)"
+  end, "count_not_whitespace", "group_count_not_whitespace", name)
+end
+
 -- Groups text rows and appends the count of only-letter values.
 function DataFrame:group_count_alpha(keys, column, name)
   return group_text(self, keys, column, function(source)
@@ -14512,6 +14550,15 @@ function DataFrame:group_has_whitespace(keys, column, name)
     return "MAX(CASE WHEN TRIM(" .. quoted .. ") = '' AND " .. quoted ..
       " <> '' THEN 1 ELSE 0 END) = 1"
   end, "has_whitespace", "group_has_whitespace", name)
+end
+
+-- Groups text rows and marks groups with non-whitespace-only values.
+function DataFrame:group_has_not_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN NOT (TRIM(" .. quoted .. ") = '' AND " .. quoted ..
+      " <> '') THEN 1 ELSE 0 END) = 1"
+  end, "has_not_whitespace", "group_has_not_whitespace", name)
 end
 
 local function group_value(self, keys, column, function_name, default, label,
