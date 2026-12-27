@@ -4200,6 +4200,46 @@ Groups text rows and marks groups with rows having no ASCII space.
 local marked = df:group_has_not_space("team", "name")
 ```
 
+### `df:group_count_not_space(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII space.
+
+```lua
+local counts = df:group_count_not_space("team", "name")
+```
+
+### `df:group_count_not_tab(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no tab character.
+
+```lua
+local counts = df:group_count_not_tab("team", "name")
+```
+
+### `df:group_has_not_tab(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no tab character.
+
+```lua
+local marked = df:group_has_not_tab("team", "name")
+```
+
+### `df:group_count_not_newline(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no newline character.
+
+```lua
+local counts = df:group_count_not_newline("team", "name")
+```
+
+### `df:group_has_not_newline(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no newline character.
+
+```lua
+local marked = df:group_has_not_newline("team", "name")
+```
+
 ### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing ASCII letters.

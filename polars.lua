@@ -13272,6 +13272,51 @@ function DataFrame:group_has_not_space(keys, column, name)
   end, "has_not_space", "group_has_not_space", name)
 end
 
+-- Groups text rows and appends the count with no ASCII space.
+function DataFrame:group_count_not_space(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) ..
+      ", ' ') = 0 THEN 1 ELSE 0 END)"
+  end, "count_not_space", "group_count_not_space", name)
+end
+
+-- Groups text rows and appends the count with no tab character.
+function DataFrame:group_count_not_tab(keys, column, name)
+  local literal = sql_scalar_literal("\t", "group_count_not_tab character")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END)"
+  end, "count_not_tab", "group_count_not_tab", name)
+end
+
+-- Groups text rows and marks groups with rows having no tab character.
+function DataFrame:group_has_not_tab(keys, column, name)
+  local literal = sql_scalar_literal("\t", "group_has_not_tab character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_not_tab", "group_has_not_tab", name)
+end
+
+-- Groups text rows and appends the count with no newline character.
+function DataFrame:group_count_not_newline(keys, column, name)
+  local literal = sql_scalar_literal("\n",
+    "group_count_not_newline character")
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END)"
+  end, "count_not_newline", "group_count_not_newline", name)
+end
+
+-- Groups text rows and marks groups with rows having no newline character.
+function DataFrame:group_has_not_newline(keys, column, name)
+  local literal = sql_scalar_literal("\n", "group_has_not_newline character")
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN STRPOS(" .. quote_identifier(source) .. ", " ..
+      literal .. ") = 0 THEN 1 ELSE 0 END) = 1"
+  end, "has_not_newline", "group_has_not_newline", name)
+end
+
 -- Groups text rows and marks groups with a tab character.
 function DataFrame:group_has_tab(keys, column, name)
   local literal = sql_scalar_literal("\t", "group_has_tab character")

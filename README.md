@@ -360,6 +360,8 @@ end
   `group_has_not_uppercase`/`group_count_not_lowercase`/
   `group_has_not_lowercase`/`group_count_not_control`/
   `group_has_not_control`/`group_has_not_space`/
+  `group_count_not_space`/`group_count_not_tab`/`group_has_not_tab`/
+  `group_count_not_newline`/`group_has_not_newline`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1477,6 +1479,11 @@ df:group_has_not_lowercase("team", "name")
 df:group_count_not_control("team", "name")
 df:group_has_not_control("team", "name")
 df:group_has_not_space("team", "name")
+df:group_count_not_space("team", "name")
+df:group_count_not_tab("team", "name")
+df:group_has_not_tab("team", "name")
+df:group_count_not_newline("team", "name")
+df:group_has_not_newline("team", "name")
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })

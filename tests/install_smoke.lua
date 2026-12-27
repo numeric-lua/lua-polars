@@ -1309,6 +1309,32 @@ do
   end
   space_flag:close()
 end
+do
+  local counts = {
+    group_count_not_space = "count_not_space",
+    group_count_not_tab = "count_not_tab",
+    group_count_not_newline = "count_not_newline",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = row.team == "red" and 3 or 2
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_tab = "has_not_tab",
+    group_has_not_newline = "has_not_newline",
+  }
+  for method, output in pairs(flags) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == true, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
