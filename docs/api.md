@@ -3808,6 +3808,46 @@ Groups text rows and marks groups with only ASCII letters.
 local marked = df:group_has_alpha("team", "name")
 ```
 
+### `df:group_count_null(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the count of null values in any column.
+
+```lua
+local counts = df:group_count_null("team", "score")
+```
+
+### `df:group_has_null(keys, column [, name]) -> DataFrame`
+
+Groups rows and marks groups with null values in any column.
+
+```lua
+local marked = df:group_has_null("team", "score")
+```
+
+### `df:group_count_not_null(keys, column [, name]) -> DataFrame`
+
+Groups rows and appends the count of non-null values in any column.
+
+```lua
+local counts = df:group_count_not_null("team", "score")
+```
+
+### `df:group_has_not_null(keys, column [, name]) -> DataFrame`
+
+Groups rows and marks groups with non-null values in any column.
+
+```lua
+local marked = df:group_has_not_null("team", "score")
+```
+
+### `df:group_count_null_or_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of null or empty values.
+
+```lua
+local counts = df:group_count_null_or_empty_string("team", "name")
+```
+
 ### `df:group_count_empty_string(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count of exactly empty values.
@@ -4118,6 +4158,14 @@ Groups text rows and marks groups in `Sentence case` words.
 
 ```lua
 local marked = df:group_has_sentence_case("team", "name")
+```
+
+### `df:group_count_null_or_empty_string(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count of null or empty values.
+
+```lua
+local counts = df:group_count_null_or_empty_string("team", "name")
 ```
 
 ### `df:group_has_empty_string(keys, column [, name]) -> DataFrame`

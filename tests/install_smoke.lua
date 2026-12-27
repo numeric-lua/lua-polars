@@ -1156,6 +1156,35 @@ do
   end
   nonempty_flag:close()
 end
+do
+  local nulls = row_tools:group_count_null("team", "score")
+  for _, row in ipairs(nulls:to_table()) do
+    check(row.count_null == 0, "unexpected group_count_null")
+  end
+  nulls:close()
+  local has_null = row_tools:group_has_null("team", "score")
+  for _, row in ipairs(has_null:to_table()) do
+    check(row.has_null == false, "unexpected group_has_null")
+  end
+  has_null:close()
+  local not_null = row_tools:group_count_not_null("team", "score")
+  for _, row in ipairs(not_null:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_null == want, "unexpected group_count_not_null")
+  end
+  not_null:close()
+  local has_not_null = row_tools:group_has_not_null("team", "score")
+  for _, row in ipairs(has_not_null:to_table()) do
+    check(row.has_not_null == true, "unexpected group_has_not_null")
+  end
+  has_not_null:close()
+  local empty = row_tools:group_count_null_or_empty_string("team", "name")
+  for _, row in ipairs(empty:to_table()) do
+    check(row.count_null_or_empty_string == 0,
+      "unexpected group_count_null_or_empty_string")
+  end
+  empty:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

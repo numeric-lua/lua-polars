@@ -17893,6 +17893,64 @@ test("grouped equality complements and non-empty helpers reject arguments", func
   df:close()
 end)
 
+test("grouped null helpers", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_null", "group_has_null" }) do
+    local output = method:gsub("^group_", "")
+    local grouped = df[method](df, "team", "score")
+    for _, row in ipairs(grouped:to_table()) do
+      if method == "group_count_null" then
+        eq(row[output], 0, method)
+      else
+        eq(row[output], false, method)
+      end
+    end
+    grouped:close()
+  end
+  local not_null = df:group_count_not_null("team", "score")
+  for _, row in ipairs(not_null:to_table()) do
+    eq(row.count_not_null, row.team == "red" and 3 or 2,
+      "group_count_not_null")
+  end
+  not_null:close()
+  local not_null_flag = df:group_has_not_null("team", "score")
+  for _, row in ipairs(not_null_flag:to_table()) do
+    eq(row.has_not_null, true, "group_has_not_null")
+  end
+  not_null_flag:close()
+  local empty = df:group_count_null_or_empty_string("team", "name")
+  for _, row in ipairs(empty:to_table()) do
+    eq(row.count_null_or_empty_string, 0,
+      "group_count_null_or_empty_string")
+  end
+  empty:close()
+  df:close()
+end)
+
+test("grouped null helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_null", "group_has_null",
+      "group_count_not_null", "group_has_not_null" }) do
+    local ok, err = pcall(function() df[method](df, "team", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("is not a column", 1, true),
+      method .. " column error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_count_null("team", "score", "team")
+  end)
+  eq(ok, false, "group_count_null accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_count_null collision error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:group_count_null_or_empty_string("team", "score")
+  end)
+  eq(ok, false, "group_count_null_or_empty_string accepted numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "group_count_null_or_empty_string dtype error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

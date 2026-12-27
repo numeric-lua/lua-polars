@@ -11905,6 +11905,73 @@ local function group_text(self, keys, column, expression, default, label, name)
   })
 end
 
+-- Groups rows and appends the count of null values in any column.
+function DataFrame:group_count_null(keys, column, name)
+  keys = group_keys(self, keys, "group_count_null")
+  if type(column) ~= "string" or column == "" then
+    error("group_count_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "group_count_null")[1]
+  name = group_output_name(keys, name, "count_null", "group_count_null")
+  return self:group_by(keys, {
+    "SUM(CASE WHEN " .. quote_identifier(source) ..
+      " IS NULL THEN 1 ELSE 0 END) AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups rows and appends the count of non-null values in any column.
+function DataFrame:group_count_not_null(keys, column, name)
+  keys = group_keys(self, keys, "group_count_not_null")
+  if type(column) ~= "string" or column == "" then
+    error("group_count_not_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "group_count_not_null")[1]
+  name = group_output_name(keys, name, "count_not_null",
+    "group_count_not_null")
+  return self:group_by(keys, {
+    "SUM(CASE WHEN " .. quote_identifier(source) ..
+      " IS NOT NULL THEN 1 ELSE 0 END) AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups rows and marks groups with null values in any column.
+function DataFrame:group_has_null(keys, column, name)
+  keys = group_keys(self, keys, "group_has_null")
+  if type(column) ~= "string" or column == "" then
+    error("group_has_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "group_has_null")[1]
+  name = group_output_name(keys, name, "has_null", "group_has_null")
+  return self:group_by(keys, {
+    "MAX(CASE WHEN " .. quote_identifier(source) ..
+      " IS NULL THEN 1 ELSE 0 END) = 1 AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups rows and marks groups with non-null values in any column.
+function DataFrame:group_has_not_null(keys, column, name)
+  keys = group_keys(self, keys, "group_has_not_null")
+  if type(column) ~= "string" or column == "" then
+    error("group_has_not_null column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "group_has_not_null")[1]
+  name = group_output_name(keys, name, "has_not_null", "group_has_not_null")
+  return self:group_by(keys, {
+    "MAX(CASE WHEN " .. quote_identifier(source) ..
+      " IS NOT NULL THEN 1 ELSE 0 END) = 1 AS " .. quote_identifier(name),
+  })
+end
+
+-- Groups text rows and appends the count of null or empty values.
+function DataFrame:group_count_null_or_empty_string(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " IS NULL OR " .. quoted ..
+      " = '' THEN 1 ELSE 0 END)"
+  end, "count_null_or_empty_string", "group_count_null_or_empty_string",
+    name)
+end
+
 -- Groups text rows and appends the minimum value.
 function DataFrame:group_min_text(keys, column, name)
   return group_text(self, keys, column, function(source)
