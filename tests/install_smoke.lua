@@ -1221,6 +1221,36 @@ do
   end
   not_ws_flag:close()
 end
+do
+  local counts = {
+    group_count_not_letter = "count_not_letter",
+    group_count_not_alphanumeric = "count_not_alphanumeric",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == 0, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_letter = "has_not_letter",
+    group_has_not_alphanumeric = "has_not_alphanumeric",
+  }
+  for method, output in pairs(flags) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      check(row[output] == false, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local punctuation = row_tools:group_has_not_punctuation("team", "name")
+  for _, row in ipairs(punctuation:to_table()) do
+    check(row.has_not_punctuation == true,
+      "unexpected group_has_not_punctuation")
+  end
+  punctuation:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

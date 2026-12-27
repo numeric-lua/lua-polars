@@ -4080,6 +4080,46 @@ Groups text rows and marks groups containing an ASCII space.
 local marked = df:group_has_space("team", "name")
 ```
 
+### `df:group_count_not_letter(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII letter.
+
+```lua
+local counts = df:group_count_not_letter("team", "name")
+```
+
+### `df:group_has_not_letter(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no ASCII letter.
+
+```lua
+local marked = df:group_has_not_letter("team", "name")
+```
+
+### `df:group_count_not_alphanumeric(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with no ASCII letter or digit.
+
+```lua
+local counts = df:group_count_not_alphanumeric("team", "name")
+```
+
+### `df:group_has_not_alphanumeric(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no ASCII letter or digit.
+
+```lua
+local marked = df:group_has_not_alphanumeric("team", "name")
+```
+
+### `df:group_has_not_punctuation(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows having no ASCII punctuation.
+
+```lua
+local marked = df:group_has_not_punctuation("team", "name")
+```
+
 ### `df:group_count_has_letter(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing ASCII letters.

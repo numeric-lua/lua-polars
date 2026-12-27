@@ -18006,6 +18006,57 @@ test("grouped null/empty and whitespace complement helpers reject arguments", fu
   df:close()
 end)
 
+test("grouped negative character-class helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_not_letter = "count_not_letter",
+    group_count_not_alphanumeric = "count_not_alphanumeric",
+  }
+  for method, output in pairs(counts) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], 0, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_not_letter = "has_not_letter",
+    group_has_not_alphanumeric = "has_not_alphanumeric",
+  }
+  for method, output in pairs(flags) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      eq(row[output], false, method)
+    end
+    grouped:close()
+  end
+  local punctuation = df:group_has_not_punctuation("team", "name")
+  for _, row in ipairs(punctuation:to_table()) do
+    eq(row.has_not_punctuation, true, "group_has_not_punctuation")
+  end
+  punctuation:close()
+  df:close()
+end)
+
+test("grouped negative character-class helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_not_letter",
+      "group_has_not_letter", "group_count_not_alphanumeric",
+      "group_has_not_alphanumeric", "group_has_not_punctuation" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_not_punctuation("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_not_punctuation accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_not_punctuation collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
