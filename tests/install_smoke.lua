@@ -1374,6 +1374,45 @@ do
   end
   starts:close()
 end
+do
+  local starts_flag = row_tools:group_has_starts_with_ignore_case("team",
+    "name", "A")
+  for _, row in ipairs(starts_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_starts_with_ignore_case == want,
+      "unexpected group_has_starts_with_ignore_case")
+  end
+  starts_flag:close()
+  local ends = row_tools:group_count_ends_with_ignore_case("team", "name",
+    "A")
+  for _, row in ipairs(ends:to_table()) do
+    local want = row.team == "red" and 3 or 1
+    check(row.count_ends_with_ignore_case == want,
+      "unexpected group_count_ends_with_ignore_case")
+  end
+  ends:close()
+  local ends_flag = row_tools:group_has_ends_with_ignore_case("team",
+    "name", "A")
+  for _, row in ipairs(ends_flag:to_table()) do
+    check(row.has_ends_with_ignore_case == true,
+      "unexpected group_has_ends_with_ignore_case")
+  end
+  ends_flag:close()
+  local not_starts = row_tools:group_count_not_starts_with("team", "name",
+    "a")
+  for _, row in ipairs(not_starts:to_table()) do
+    check(row.count_not_starts_with == 2,
+      "unexpected group_count_not_starts_with")
+  end
+  not_starts:close()
+  local not_starts_flag = row_tools:group_has_not_starts_with("team",
+    "name", "a")
+  for _, row in ipairs(not_starts_flag:to_table()) do
+    check(row.has_not_starts_with == true,
+      "unexpected group_has_not_starts_with")
+  end
+  not_starts_flag:close()
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

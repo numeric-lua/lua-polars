@@ -2498,6 +2498,22 @@ case.
 local counts = df:group_count_starts_with_ignore_case("team", "name", "A")
 ```
 
+### `df:group_count_ends_with_ignore_case(keys, column, suffix [, name]) -> DataFrame`
+
+Groups text rows and appends the count ending with a suffix, ignoring ASCII case.
+
+```lua
+local counts = df:group_count_ends_with_ignore_case("team", "name", "A")
+```
+
+### `df:group_count_not_starts_with(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and appends the count not starting with a prefix.
+
+```lua
+local counts = df:group_count_not_starts_with("team", "name", "a")
+```
+
 ### `df:group_count_contains_any(keys, column, values [, name]) -> DataFrame`
 
 Groups text rows and appends the count containing any listed literal.
@@ -3275,6 +3291,30 @@ Groups text rows and marks groups containing a literal, ignoring ASCII case.
 
 ```lua
 local marked = df:group_has_contains_ignore_case("team", "name", "AN")
+```
+
+### `df:group_has_starts_with_ignore_case(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and marks groups starting with a prefix, ignoring ASCII case.
+
+```lua
+local marked = df:group_has_starts_with_ignore_case("team", "name", "A")
+```
+
+### `df:group_has_ends_with_ignore_case(keys, column, suffix [, name]) -> DataFrame`
+
+Groups text rows and marks groups ending with a suffix, ignoring ASCII case.
+
+```lua
+local marked = df:group_has_ends_with_ignore_case("team", "name", "A")
+```
+
+### `df:group_has_not_starts_with(keys, column, prefix [, name]) -> DataFrame`
+
+Groups text rows and marks groups with rows not starting with a prefix.
+
+```lua
+local marked = df:group_has_not_starts_with("team", "name", "a")
 ```
 
 ### `df:group_has_contains_any(keys, column, values [, name]) -> DataFrame`

@@ -12094,6 +12094,24 @@ function DataFrame:group_count_starts_with_ignore_case(keys, column, prefix,
     name)
 end
 
+-- Groups text rows and appends the count ending with a suffix ignoring case.
+function DataFrame:group_count_ends_with_ignore_case(keys, column, suffix,
+    name)
+  return group_count_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "count_ends_with_ignore_case", "group_count_ends_with_ignore_case",
+    name)
+end
+
+-- Groups text rows and appends the count not starting with a prefix.
+function DataFrame:group_count_not_starts_with(keys, column, prefix, name)
+  return group_count_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "NOT STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "count_not_starts_with", "group_count_not_starts_with", name)
+end
+
 -- Groups text rows and appends the count containing any listed literal.
 function DataFrame:group_count_contains_any(keys, column, values, name)
   local list = nonempty_string_list(values, "group_count_contains_any")
@@ -13411,6 +13429,32 @@ function DataFrame:group_has_contains_ignore_case(keys, column, needle, name)
       literal)
     return "STRPOS(LOWER(" .. quoted .. "), LOWER(" .. literal .. ")) > 0"
   end, "has_contains_ignore_case", "group_has_contains_ignore_case", name)
+end
+
+-- Groups text rows and marks groups starting with a prefix ignoring case.
+function DataFrame:group_has_starts_with_ignore_case(keys, column, prefix,
+    name)
+  return group_has_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "STARTS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "has_starts_with_ignore_case", "group_has_starts_with_ignore_case",
+    name)
+end
+
+-- Groups text rows and marks groups ending with a suffix ignoring case.
+function DataFrame:group_has_ends_with_ignore_case(keys, column, suffix, name)
+  return group_has_literal(self, keys, column, suffix, function(quoted,
+      literal)
+    return "ENDS_WITH(LOWER(" .. quoted .. "), LOWER(" .. literal .. "))"
+  end, "has_ends_with_ignore_case", "group_has_ends_with_ignore_case", name)
+end
+
+-- Groups text rows and marks groups with rows not starting with a prefix.
+function DataFrame:group_has_not_starts_with(keys, column, prefix, name)
+  return group_has_literal(self, keys, column, prefix, function(quoted,
+      literal)
+    return "NOT STARTS_WITH(" .. quoted .. ", " .. literal .. ")"
+  end, "has_not_starts_with", "group_has_not_starts_with", name)
 end
 
 -- Groups text rows and marks groups containing any listed literal.
