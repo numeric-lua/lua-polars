@@ -9318,6 +9318,22 @@ Keeps string rows at most as long as the given length.
 local matched = df:filter_length_lte("name", 3)
 ```
 
+### `df:filter_length_not_eq(column, length) -> DataFrame`
+
+Keeps string rows whose length differs from the given length.
+
+```lua
+local matched = df:filter_length_not_eq("name", 3)
+```
+
+### `df:filter_length_not_between(column, min_length, max_length) -> DataFrame`
+
+Keeps string rows whose length is outside the inclusive bounds.
+
+```lua
+local matched = df:filter_length_not_between("name", 3, 3)
+```
+
 ### `df:filter_length_between(column, min_length, max_length) -> DataFrame`
 
 Keeps string rows whose length is within the inclusive bounds.
@@ -9356,6 +9372,30 @@ Counts string rows strictly shorter than the given length.
 
 ```lua
 local count = df:count_length_lt("name", 3)
+```
+
+### `df:count_length_gte(column, length) -> integer`
+
+Counts string rows at least as long as the given length.
+
+```lua
+local count = df:count_length_gte("name", 3)
+```
+
+### `df:count_length_lte(column, length) -> integer`
+
+Counts string rows at most as long as the given length.
+
+```lua
+local count = df:count_length_lte("name", 3)
+```
+
+### `df:count_length_not_between(column, min_length, max_length) -> integer`
+
+Counts string rows whose length is outside the inclusive bounds.
+
+```lua
+local count = df:count_length_not_between("name", 3, 3)
 ```
 
 ### `df:trim(column [, name]) -> DataFrame`

@@ -378,7 +378,9 @@ end
   `group_count_distinct_length`/`filter_length_eq`/`filter_length_gt`/
   `filter_length_lt`/`filter_length_between`/`count_length_between`/
   `filter_length_gte`/`filter_length_lte`/`count_length_eq`/
-  `count_length_gt`/`count_length_lt`/
+  `count_length_gt`/`count_length_lt`/`count_length_gte`/
+  `count_length_lte`/`filter_length_not_eq`/
+  `filter_length_not_between`/`count_length_not_between`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1536,6 +1538,11 @@ df:filter_length_lte("name", 3)
 df:count_length_eq("name", 3)
 df:count_length_gt("name", 3)
 df:count_length_lt("name", 3)
+df:count_length_gte("name", 3)
+df:count_length_lte("name", 3)
+df:filter_length_not_eq("name", 3)
+df:filter_length_not_between("name", 3, 3)
+df:count_length_not_between("name", 3, 3)
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })
