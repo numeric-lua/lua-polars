@@ -18496,6 +18496,52 @@ test("grouped string length statistics reject arguments", function()
   df:close()
 end)
 
+test("length threshold filters and counts", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "filter_length_eq", args = { 3 }, rows = 3 },
+    { method = "filter_length_gt", args = { 3 }, rows = 2 },
+    { method = "filter_length_lt", args = { 3 }, rows = 0 },
+    { method = "filter_length_between", args = { 3, 3 }, rows = 3 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "name", unpack(case.args))
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  eq(df:count_length_between("name", 3, 4), 5)
+  df:close()
+end)
+
+test("length threshold helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_length_eq", "filter_length_gt",
+      "filter_length_lt" }) do
+    local ok, err = pcall(function() df[method](df, "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "filter_length_between",
+      "count_length_between" }) do
+    local ok, err = pcall(function() df[method](df, "name", 4, 3) end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not exceed", 1, true),
+      method .. " bounds error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:filter_length_eq("name", 1.5)
+  end)
+  eq(ok, false, "filter_length_eq accepted a fractional length")
+  truthy(tostring(err):find("non-negative integer", 1, true),
+    "filter_length_eq fractional error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

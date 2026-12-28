@@ -1513,6 +1513,22 @@ do
     grouped:close()
   end
 end
+do
+  local cases = {
+    { method = "filter_length_eq", args = { 3 }, rows = 3 },
+    { method = "filter_length_gt", args = { 3 }, rows = 2 },
+    { method = "filter_length_lt", args = { 3 }, rows = 0 },
+    { method = "filter_length_between", args = { 3, 3 }, rows = 3 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = row_tools[case.method](row_tools, "name",
+      unpack(case.args))
+    check(filtered:shape() == case.rows, "unexpected " .. case.method)
+    filtered:close()
+  end
+  check(row_tools:count_length_between("name", 3, 4) == 5,
+    "unexpected count_length_between")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

@@ -7490,6 +7490,81 @@ function DataFrame:length(column, name)
     "LENGTH(" .. quote_identifier(source) .. ")", "length")
 end
 
+-- Keeps strings with exactly the given character length.
+function DataFrame:filter_length_eq(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("filter_length_eq length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") = " .. value
+  end, "filter_length_eq")
+end
+
+-- Keeps strings strictly longer than the given length.
+function DataFrame:filter_length_gt(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("filter_length_gt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") > " .. value
+  end, "filter_length_gt")
+end
+
+-- Keeps strings strictly shorter than the given length.
+function DataFrame:filter_length_lt(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("filter_length_lt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") < " .. value
+  end, "filter_length_lt")
+end
+
+-- Keeps strings whose length is within the inclusive bounds.
+function DataFrame:filter_length_between(column, min_length, max_length)
+  for label, value in pairs({ min_length = min_length,
+      max_length = max_length }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or
+        value > MAX_SAFE_INTEGER then
+      error("filter_length_between " .. label .. " must be a non-negative integer", 2)
+    end
+  end
+  local low = tostring(min_length)
+  local high = tostring(max_length)
+  if min_length > max_length then
+    error("filter_length_between minimum must not exceed maximum", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") BETWEEN " .. low ..
+      " AND " .. high
+  end, "filter_length_between")
+end
+
+-- Counts strings whose length is within the inclusive bounds.
+function DataFrame:count_length_between(column, min_length, max_length)
+  for label, value in pairs({ min_length = min_length,
+      max_length = max_length }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or
+        value > MAX_SAFE_INTEGER then
+      error("count_length_between " .. label .. " must be a non-negative integer", 2)
+    end
+  end
+  local low = tostring(min_length)
+  local high = tostring(max_length)
+  if min_length > max_length then
+    error("count_length_between minimum must not exceed maximum", 2)
+  end
+  return count_string_condition(self, column, function(quoted)
+    return "LENGTH(" .. quoted .. ") BETWEEN " .. low .. " AND " .. high
+  end, "count_length_between")
+end
+
 local function single_string_expression(self, column, function_name, label, name)
   local source = string_marker_column(self, column, label)
   return append_expression(self, name,

@@ -9278,6 +9278,46 @@ local lengths = df:length("name")
 Non-string, empty, or unknown source columns, non-`str` dtypes, empty or
 colliding output names, and closed frames are errors.
 
+### `df:filter_length_eq(column, length) -> DataFrame`
+
+Keeps string rows with exactly the given character length.
+
+```lua
+local matched = df:filter_length_eq("name", 3)
+```
+
+### `df:filter_length_gt(column, length) -> DataFrame`
+
+Keeps string rows strictly longer than the given length.
+
+```lua
+local matched = df:filter_length_gt("name", 3)
+```
+
+### `df:filter_length_lt(column, length) -> DataFrame`
+
+Keeps string rows strictly shorter than the given length.
+
+```lua
+local matched = df:filter_length_lt("name", 3)
+```
+
+### `df:filter_length_between(column, min_length, max_length) -> DataFrame`
+
+Keeps string rows whose length is within the inclusive bounds.
+
+```lua
+local matched = df:filter_length_between("name", 3, 4)
+```
+
+### `df:count_length_between(column, min_length, max_length) -> integer`
+
+Counts string rows whose length is within the inclusive bounds.
+
+```lua
+local count = df:count_length_between("name", 3, 4)
+```
+
 ### `df:trim(column [, name]) -> DataFrame`
 
 Appends whitespace-trimmed values from a `str` column named `name` (default

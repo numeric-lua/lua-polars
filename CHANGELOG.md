@@ -147,6 +147,19 @@
 - `./scripts/test.sh` passes 735 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five string-length threshold helpers:
+  - `df:filter_length_eq(column, length)`,
+    `df:filter_length_gt(column, length)`, and
+    `df:filter_length_lt(column, length)`;
+  - `df:filter_length_between(column, min_length, max_length)`;
+  - `df:count_length_between(column, min_length, max_length)`;
+- these additions reuse string filtering/counting and SQL `LENGTH`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, negative/fractional lengths, inverted
+  bounds, and closed frames;
+- `./scripts/test.sh` passes 737 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
