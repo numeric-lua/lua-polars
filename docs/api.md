@@ -9772,6 +9772,46 @@ Wraps each value in backticks.
 local wrapped = df:backtick_str("name")
 ```
 
+### `df:equals_signs(column [, name]) -> DataFrame`
+
+Wraps each value in equals signs.
+
+```lua
+local wrapped = df:equals_signs("name")
+```
+
+### `df:pipe_str(column [, name]) -> DataFrame`
+
+Wraps each value in vertical bars.
+
+```lua
+local wrapped = df:pipe_str("name")
+```
+
+### `df:slash_str(column [, name]) -> DataFrame`
+
+Wraps each value in slashes.
+
+```lua
+local wrapped = df:slash_str("name")
+```
+
+### `df:tilde_str(column [, name]) -> DataFrame`
+
+Wraps each value in tildes.
+
+```lua
+local wrapped = df:tilde_str("name")
+```
+
+### `df:asterisk_str(column [, name]) -> DataFrame`
+
+Wraps each value in asterisks.
+
+```lua
+local wrapped = df:asterisk_str("name")
+```
+
 ### `df:remove_spaces(column [, name]) -> DataFrame`
 
 Removes ASCII spaces from each value, named `name` (default

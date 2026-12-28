@@ -8661,6 +8661,31 @@ function DataFrame:backtick_str(column, name)
     literal .. ")", "backtick_str")
 end
 
+-- Wraps every string value in equals signs.
+function DataFrame:equals_signs(column, name)
+  return self:surround_str(column, "=", "=", name or "equals_signs")
+end
+
+-- Wraps every string value in vertical bars.
+function DataFrame:pipe_str(column, name)
+  return self:surround_str(column, "|", "|", name or "pipe_str")
+end
+
+-- Wraps every string value in slashes.
+function DataFrame:slash_str(column, name)
+  return self:surround_str(column, "/", "/", name or "slash_str")
+end
+
+-- Wraps every string value in tildes.
+function DataFrame:tilde_str(column, name)
+  return self:surround_str(column, "~", "~", name or "tilde_str")
+end
+
+-- Wraps every string value in asterisks.
+function DataFrame:asterisk_str(column, name)
+  return self:surround_str(column, "*", "*", name or "asterisk_str")
+end
+
 local function strip_affix(self, column, affix, side, label, name)
   local source = string_marker_column(self, column, label)
   if type(affix) ~= "string" or affix == "" then

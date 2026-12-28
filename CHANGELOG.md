@@ -238,6 +238,19 @@
 - `./scripts/test.sh` passes 749 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five additional literal wrapper helpers:
+  - `df:equals_signs(column [, name])`;
+  - `df:pipe_str(column [, name])`;
+  - `df:slash_str(column [, name])`;
+  - `df:tilde_str(column [, name])`;
+  - `df:asterisk_str(column [, name])`;
+- these additions reuse `surround_str`, add no C ABI symbols, and preserve every
+  earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 751 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

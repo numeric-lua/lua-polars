@@ -2543,6 +2543,21 @@ do
   end
 end
 do
+  local expected = {
+    equals_signs = "=ana=",
+    pipe_str = "|ana|",
+    slash_str = "/ana/",
+    tilde_str = "~ana~",
+    asterisk_str = "*ana*",
+  }
+  for method, want in pairs(expected) do
+    local wrapped = row_tools[method](row_tools, "name")
+    check(wrapped:to_table()[1][method] == want,
+      "unexpected " .. method)
+    wrapped:close()
+  end
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
