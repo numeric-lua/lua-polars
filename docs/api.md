@@ -9732,6 +9732,46 @@ local wrapped = df:parenthesize("name")
 Non-string or unknown columns, non-string literals, empty or colliding output
 names, and closed frames are errors.
 
+### `df:square_bracket(column [, name]) -> DataFrame`
+
+Wraps each value in square brackets.
+
+```lua
+local wrapped = df:square_bracket("name")
+```
+
+### `df:brace_str(column [, name]) -> DataFrame`
+
+Wraps each value in curly braces.
+
+```lua
+local wrapped = df:brace_str("name")
+```
+
+### `df:angle_bracket(column [, name]) -> DataFrame`
+
+Wraps each value in angle brackets.
+
+```lua
+local wrapped = df:angle_bracket("name")
+```
+
+### `df:double_quote_str(column [, name]) -> DataFrame`
+
+Wraps each value in double quotes.
+
+```lua
+local wrapped = df:double_quote_str("name")
+```
+
+### `df:backtick_str(column [, name]) -> DataFrame`
+
+Wraps each value in backticks.
+
+```lua
+local wrapped = df:backtick_str("name")
+```
+
 ### `df:remove_spaces(column [, name]) -> DataFrame`
 
 Removes ASCII spaces from each value, named `name` (default

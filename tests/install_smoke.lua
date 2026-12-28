@@ -2528,6 +2528,19 @@ do
   check(parenthesized:to_table()[1].parenthesize == "(ana)",
     "unexpected parenthesize")
   parenthesized:close()
+  local expected = {
+    square_bracket = "[ana]",
+    brace_str = "{ana}",
+    angle_bracket = "<ana>",
+    double_quote_str = '"ana"',
+    backtick_str = "`ana`",
+  }
+  for method, want in pairs(expected) do
+    local wrapped = row_tools[method](row_tools, "name")
+    check(wrapped:to_table()[1][method] == want,
+      "unexpected " .. method)
+    wrapped:close()
+  end
 end
 do
   local negated = row_tools:negate("score")

@@ -18742,6 +18742,44 @@ test("remaining length presence checks reject arguments", function()
   df:close()
 end)
 
+test("literal wrappers", function()
+  local df = polars.read_csv(fixture)
+  local expected = {
+    square_bracket = "[ana]",
+    brace_str = "{ana}",
+    angle_bracket = "<ana>",
+    double_quote_str = '"ana"',
+    backtick_str = "`ana`",
+  }
+  for method, want in pairs(expected) do
+    local wrapped = df[method](df, "name")
+    eq(wrapped:to_table()[1][method], want, method)
+    wrapped:close()
+  end
+  local named = df:square_bracket("name", "wrapped")
+  eq(named:to_table()[1].wrapped, "[ana]")
+  named:close()
+  df:close()
+end)
+
+test("literal wrappers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "square_bracket", "brace_str",
+      "angle_bracket", "double_quote_str", "backtick_str" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:brace_str("name", "name")
+  end)
+  eq(ok, false, "brace_str accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "brace_str collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

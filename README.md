@@ -402,7 +402,8 @@ end
   `if_else`/`if_null`/`if_zero`/`if_negative`/`if_positive`,
   `coalesce`/`concat_str`/`lower`/`upper`/`length`/`trim`/`ltrim`/`rtrim`/
   `replace_str`/`substr`/`prepend_str`/`append_str`/`surround_str`/
-  `quote_str`/`parenthesize`/`remove_spaces`/`remove_tabs`/
+  `quote_str`/`parenthesize`/`square_bracket`/`brace_str`/
+  `angle_bracket`/`double_quote_str`/`backtick_str`/`remove_spaces`/`remove_tabs`/
   `remove_newlines`/`remove_carriage_returns`/`remove_whitespace`/
   `remove_hyphens`/`remove_underscores`/`remove_dots`/`remove_slashes`/
   `remove_commas`/`remove_colons`/`remove_semicolons`/`remove_quotes`/
@@ -1773,6 +1774,11 @@ df:append_str("name", ">")
 df:surround_str("name", "[", "]")
 df:quote_str("name")
 df:parenthesize("name")
+df:square_bracket("name")
+df:brace_str("name")
+df:angle_bracket("name")
+df:double_quote_str("name")
+df:backtick_str("name")
 df:remove_spaces("name")
 df:remove_tabs("name")
 df:remove_newlines("name")

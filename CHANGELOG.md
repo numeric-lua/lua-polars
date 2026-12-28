@@ -225,6 +225,19 @@
 - `./scripts/test.sh` passes 747 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five literal wrapper helpers:
+  - `df:square_bracket(column [, name])`;
+  - `df:brace_str(column [, name])` and
+    `df:angle_bracket(column [, name])`;
+  - `df:double_quote_str(column [, name])` and
+    `df:backtick_str(column [, name])`;
+- these additions reuse string expression appending and SQL `CONCAT`, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 749 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

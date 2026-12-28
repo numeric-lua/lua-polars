@@ -8622,6 +8622,45 @@ function DataFrame:parenthesize(column, name)
     "CONCAT('(', " .. quote_identifier(source) .. ", ')')", "parenthesize")
 end
 
+-- Wraps every string value in square brackets.
+function DataFrame:square_bracket(column, name)
+  local source = string_marker_column(self, column, "square_bracket")
+  return append_expression(self, name,
+    "CONCAT('[', " .. quote_identifier(source) .. ", ']')", "square_bracket")
+end
+
+-- Wraps every string value in braces.
+function DataFrame:brace_str(column, name)
+  local source = string_marker_column(self, column, "brace_str")
+  return append_expression(self, name,
+    "CONCAT('{', " .. quote_identifier(source) .. ", '}')", "brace_str")
+end
+
+-- Wraps every string value in angle brackets.
+function DataFrame:angle_bracket(column, name)
+  local source = string_marker_column(self, column, "angle_bracket")
+  return append_expression(self, name,
+    "CONCAT('<', " .. quote_identifier(source) .. ", '>')", "angle_bracket")
+end
+
+-- Wraps every string value in double quotes.
+function DataFrame:double_quote_str(column, name)
+  local source = string_marker_column(self, column, "double_quote_str")
+  local literal = sql_scalar_literal('"', "double_quote_str quote")
+  return append_expression(self, name,
+    "CONCAT(" .. literal .. ", " .. quote_identifier(source) .. ", " ..
+    literal .. ")", "double_quote_str")
+end
+
+-- Wraps every string value in backticks.
+function DataFrame:backtick_str(column, name)
+  local source = string_marker_column(self, column, "backtick_str")
+  local literal = sql_scalar_literal("`", "backtick_str quote")
+  return append_expression(self, name,
+    "CONCAT(" .. literal .. ", " .. quote_identifier(source) .. ", " ..
+    literal .. ")", "backtick_str")
+end
+
 local function strip_affix(self, column, affix, side, label, name)
   local source = string_marker_column(self, column, label)
   if type(affix) ~= "string" or affix == "" then
