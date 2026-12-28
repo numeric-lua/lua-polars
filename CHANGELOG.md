@@ -199,6 +199,19 @@
 - `./scripts/test.sh` passes 743 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five additional string-length markers and presence checks:
+  - `df:is_length_not_eq(column, length [, name])`;
+  - `df:is_length_between(column, min_length, max_length [, name])` and
+    `df:is_length_not_between(column, min_length, max_length [, name])`;
+  - `df:has_length_eq(column, length)` and
+    `df:has_length_gt(column, length)`;
+- these additions reuse string marker/count validation and SQL `LENGTH`, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, negative lengths, inverted bounds,
+  colliding marker names, and closed frames;
+- `./scripts/test.sh` passes 745 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

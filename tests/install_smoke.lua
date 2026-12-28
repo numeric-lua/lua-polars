@@ -1572,6 +1572,24 @@ do
     marked:close()
   end
 end
+do
+  local not_eq = row_tools:is_length_not_eq("name", 3)
+  check(not_eq:to_table()[1].is_length_not_eq == false,
+    "unexpected is_length_not_eq")
+  not_eq:close()
+  local between = row_tools:is_length_between("name", 3, 4)
+  check(between:to_table()[1].is_length_between == true,
+    "unexpected is_length_between")
+  between:close()
+  local outside = row_tools:is_length_not_between("name", 3, 3)
+  check(outside:to_table()[1].is_length_not_between == false,
+    "unexpected is_length_not_between")
+  outside:close()
+  check(row_tools:has_length_eq("name", 3) == true,
+    "unexpected has_length_eq")
+  check(row_tools:has_length_gt("name", 3) == true,
+    "unexpected has_length_gt")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

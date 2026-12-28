@@ -18662,6 +18662,53 @@ test("string length markers reject arguments", function()
   df:close()
 end)
 
+test("additional length markers and presence checks", function()
+  local df = polars.read_csv(fixture)
+  local not_eq = df:is_length_not_eq("name", 3)
+  eq(not_eq:to_table()[1].is_length_not_eq, false)
+  not_eq:close()
+  local between = df:is_length_between("name", 3, 4)
+  eq(between:to_table()[1].is_length_between, true)
+  between:close()
+  local outside = df:is_length_not_between("name", 3, 3)
+  eq(outside:to_table()[1].is_length_not_between, false)
+  outside:close()
+  eq(df:has_length_eq("name", 3), true)
+  eq(df:has_length_gt("name", 3), true)
+  df:close()
+end)
+
+test("additional length markers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_length_not_eq", "has_length_eq",
+      "has_length_gt" }) do
+    local ok, err = pcall(function() df[method](df, "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "is_length_between",
+      "is_length_not_between" }) do
+    local ok, err = pcall(function()
+      df[method](df, "name", 4, 3)
+    end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not exceed", 1, true),
+      method .. " bounds error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:is_length_between("name", 3, 4, "name")
+  end)
+  eq(ok, false, "is_length_between accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "is_length_between collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

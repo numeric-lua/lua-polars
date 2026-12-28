@@ -9442,6 +9442,49 @@ length.
 local marked = df:is_length_lte("name", 3)
 ```
 
+### `df:is_length_not_eq(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string length differs from the given
+length.
+
+```lua
+local marked = df:is_length_not_eq("name", 3)
+```
+
+### `df:is_length_between(column, min_length, max_length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string length is within the inclusive
+bounds.
+
+```lua
+local marked = df:is_length_between("name", 3, 4)
+```
+
+### `df:is_length_not_between(column, min_length, max_length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string length is outside the inclusive
+bounds.
+
+```lua
+local marked = df:is_length_not_between("name", 3, 3)
+```
+
+### `df:has_length_eq(column, length) -> boolean`
+
+Reports whether any string has exactly the given length.
+
+```lua
+local present = df:has_length_eq("name", 3)
+```
+
+### `df:has_length_gt(column, length) -> boolean`
+
+Reports whether any string is strictly longer than the given length.
+
+```lua
+local present = df:has_length_gt("name", 3)
+```
+
 ### `df:trim(column [, name]) -> DataFrame`
 
 Appends whitespace-trimmed values from a `str` column named `name` (default
