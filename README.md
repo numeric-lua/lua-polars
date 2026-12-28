@@ -384,6 +384,8 @@ end
   `is_length_eq`/`is_length_gt`/`is_length_lt`/`is_length_gte`/
   `is_length_lte`/`is_length_not_eq`/`is_length_between`/
   `is_length_not_between`/`has_length_eq`/`has_length_gt`/
+  `has_length_lt`/`has_length_gte`/`has_length_lte`/
+  `has_length_between`/`has_length_not_between`/
   `is_in`/`is_not_in`/
   `is_in_ignore_case`/`is_not_in_ignore_case`/`equals`/
   `not_equals`/`is_true`/`is_false`/`between` Boolean markers,
@@ -1556,6 +1558,11 @@ df:is_length_between("name", 3, 4)
 df:is_length_not_between("name", 3, 3)
 df:has_length_eq("name", 3)
 df:has_length_gt("name", 3)
+df:has_length_lt("name", 3)
+df:has_length_gte("name", 3)
+df:has_length_lte("name", 3)
+df:has_length_between("name", 3, 4)
+df:has_length_not_between("name", 3, 3)
 df:ends_with("name", "a")
 df:is_in("team", { "red", "blue" })
 df:is_not_in("team", { "red" })

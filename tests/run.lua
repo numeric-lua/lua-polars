@@ -18709,6 +18709,39 @@ test("additional length markers reject arguments", function()
   df:close()
 end)
 
+test("remaining length presence checks", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_length_lt("name", 3), false)
+  eq(df:has_length_gte("name", 3), true)
+  eq(df:has_length_lte("name", 3), true)
+  eq(df:has_length_between("name", 3, 4), true)
+  eq(df:has_length_not_between("name", 3, 3), true)
+  df:close()
+end)
+
+test("remaining length presence checks reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_length_lt", "has_length_gte",
+      "has_length_lte" }) do
+    local ok, err = pcall(function() df[method](df, "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "has_length_between",
+      "has_length_not_between" }) do
+    local ok, err = pcall(function() df[method](df, "name", 4, 3) end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not exceed", 1, true),
+      method .. " bounds error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

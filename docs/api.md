@@ -9485,6 +9485,46 @@ Reports whether any string is strictly longer than the given length.
 local present = df:has_length_gt("name", 3)
 ```
 
+### `df:has_length_lt(column, length) -> boolean`
+
+Reports whether any string is strictly shorter than the given length.
+
+```lua
+local present = df:has_length_lt("name", 3)
+```
+
+### `df:has_length_gte(column, length) -> boolean`
+
+Reports whether any string is at least as long as the given length.
+
+```lua
+local present = df:has_length_gte("name", 3)
+```
+
+### `df:has_length_lte(column, length) -> boolean`
+
+Reports whether any string is at most as long as the given length.
+
+```lua
+local present = df:has_length_lte("name", 3)
+```
+
+### `df:has_length_between(column, min_length, max_length) -> boolean`
+
+Reports whether any string length is within the inclusive bounds.
+
+```lua
+local present = df:has_length_between("name", 3, 4)
+```
+
+### `df:has_length_not_between(column, min_length, max_length) -> boolean`
+
+Reports whether any string length is outside the inclusive bounds.
+
+```lua
+local present = df:has_length_not_between("name", 3, 3)
+```
+
 ### `df:trim(column [, name]) -> DataFrame`
 
 Appends whitespace-trimmed values from a `str` column named `name` (default

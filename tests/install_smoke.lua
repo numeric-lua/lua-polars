@@ -1590,6 +1590,18 @@ do
   check(row_tools:has_length_gt("name", 3) == true,
     "unexpected has_length_gt")
 end
+do
+  check(row_tools:has_length_lt("name", 3) == false,
+    "unexpected has_length_lt")
+  check(row_tools:has_length_gte("name", 3) == true,
+    "unexpected has_length_gte")
+  check(row_tools:has_length_lte("name", 3) == true,
+    "unexpected has_length_lte")
+  check(row_tools:has_length_between("name", 3, 4) == true,
+    "unexpected has_length_between")
+  check(row_tools:has_length_not_between("name", 3, 3) == true,
+    "unexpected has_length_not_between")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()
