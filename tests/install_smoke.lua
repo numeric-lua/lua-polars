@@ -1557,6 +1557,21 @@ do
   check(row_tools:count_length_not_between("name", 3, 3) == 2,
     "unexpected count_length_not_between")
 end
+do
+  local expected = {
+    is_length_eq = true,
+    is_length_gt = false,
+    is_length_lt = false,
+    is_length_gte = true,
+    is_length_lte = true,
+  }
+  for method, want in pairs(expected) do
+    local marked = row_tools[method](row_tools, "name", 3)
+    check(marked:to_table()[1][method] == want,
+      "unexpected " .. method)
+    marked:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

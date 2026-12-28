@@ -9398,6 +9398,50 @@ Counts string rows whose length is outside the inclusive bounds.
 local count = df:count_length_not_between("name", 3, 3)
 ```
 
+### `df:is_length_eq(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has exactly the given length.
+
+```lua
+local marked = df:is_length_eq("name", 3)
+```
+
+### `df:is_length_gt(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string is strictly longer than the given
+length.
+
+```lua
+local marked = df:is_length_gt("name", 3)
+```
+
+### `df:is_length_lt(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string is strictly shorter than the given
+length.
+
+```lua
+local marked = df:is_length_lt("name", 3)
+```
+
+### `df:is_length_gte(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string is at least as long as the given
+length.
+
+```lua
+local marked = df:is_length_gte("name", 3)
+```
+
+### `df:is_length_lte(column, length [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string is at most as long as the given
+length.
+
+```lua
+local marked = df:is_length_lte("name", 3)
+```
+
 ### `df:trim(column [, name]) -> DataFrame`
 
 Appends whitespace-trimmed values from a `str` column named `name` (default

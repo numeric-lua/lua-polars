@@ -7490,6 +7490,66 @@ function DataFrame:length(column, name)
     "LENGTH(" .. quote_identifier(source) .. ")", "length")
 end
 
+-- True when a string has exactly the given character length.
+function DataFrame:is_length_eq(column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("is_length_eq length must be a non-negative integer", 2)
+  end
+  local source = string_marker_column(self, column, "is_length_eq")
+  return marker_frame(self, name,
+    "LENGTH(" .. quote_identifier(source) .. ") = " .. tostring(length),
+    "is_length_eq")
+end
+
+-- True when a string is strictly longer than the given length.
+function DataFrame:is_length_gt(column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("is_length_gt length must be a non-negative integer", 2)
+  end
+  local source = string_marker_column(self, column, "is_length_gt")
+  return marker_frame(self, name,
+    "LENGTH(" .. quote_identifier(source) .. ") > " .. tostring(length),
+    "is_length_gt")
+end
+
+-- True when a string is strictly shorter than the given length.
+function DataFrame:is_length_lt(column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("is_length_lt length must be a non-negative integer", 2)
+  end
+  local source = string_marker_column(self, column, "is_length_lt")
+  return marker_frame(self, name,
+    "LENGTH(" .. quote_identifier(source) .. ") < " .. tostring(length),
+    "is_length_lt")
+end
+
+-- True when a string is at least as long as the given length.
+function DataFrame:is_length_gte(column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("is_length_gte length must be a non-negative integer", 2)
+  end
+  local source = string_marker_column(self, column, "is_length_gte")
+  return marker_frame(self, name,
+    "LENGTH(" .. quote_identifier(source) .. ") >= " .. tostring(length),
+    "is_length_gte")
+end
+
+-- True when a string is at most as long as the given length.
+function DataFrame:is_length_lte(column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("is_length_lte length must be a non-negative integer", 2)
+  end
+  local source = string_marker_column(self, column, "is_length_lte")
+  return marker_frame(self, name,
+    "LENGTH(" .. quote_identifier(source) .. ") <= " .. tostring(length),
+    "is_length_lte")
+end
+
 -- Keeps strings with exactly the given character length.
 function DataFrame:filter_length_eq(column, length)
   if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or

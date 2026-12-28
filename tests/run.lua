@@ -18623,6 +18623,45 @@ test("string length complement helpers reject arguments", function()
   df:close()
 end)
 
+test("string length markers", function()
+  local df = polars.read_csv(fixture)
+  local expected = {
+    is_length_eq = true,
+    is_length_gt = false,
+    is_length_lt = false,
+    is_length_gte = true,
+    is_length_lte = true,
+  }
+  for method, want in pairs(expected) do
+    local marked = df[method](df, "name", 3)
+    eq(marked:to_table()[1][method], want, method)
+    marked:close()
+  end
+  df:close()
+end)
+
+test("string length markers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_length_eq", "is_length_gt",
+      "is_length_lt", "is_length_gte", "is_length_lte" }) do
+    local ok, err = pcall(function() df[method](df, "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:is_length_eq("name", 3, "name")
+  end)
+  eq(ok, false, "is_length_eq accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "is_length_eq collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
