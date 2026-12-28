@@ -1529,6 +1529,20 @@ do
   check(row_tools:count_length_between("name", 3, 4) == 5,
     "unexpected count_length_between")
 end
+do
+  local gte = row_tools:filter_length_gte("name", 3)
+  check(gte:shape() == 5, "unexpected filter_length_gte")
+  gte:close()
+  local lte = row_tools:filter_length_lte("name", 3)
+  check(lte:shape() == 3, "unexpected filter_length_lte")
+  lte:close()
+  check(row_tools:count_length_eq("name", 3) == 3,
+    "unexpected count_length_eq")
+  check(row_tools:count_length_gt("name", 3) == 2,
+    "unexpected count_length_gt")
+  check(row_tools:count_length_lt("name", 3) == 0,
+    "unexpected count_length_lt")
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

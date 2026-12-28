@@ -18542,6 +18542,39 @@ test("length threshold helpers reject arguments", function()
   df:close()
 end)
 
+test("additional length filters and counts", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_length_gte", "filter_length_lte" }) do
+    local filtered = df[method](df, "name", 3)
+    eq(filtered:shape(), method == "filter_length_gte" and 5 or 3, method)
+    filtered:close()
+  end
+  eq(df:count_length_eq("name", 3), 3)
+  eq(df:count_length_gt("name", 3), 2)
+  eq(df:count_length_lt("name", 3), 0)
+  df:close()
+end)
+
+test("additional length filters and counts reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_length_gte", "filter_length_lte",
+      "count_length_eq", "count_length_gt", "count_length_lt" }) do
+    local ok, err = pcall(function() df[method](df, "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 1.5) end)
+    eq(ok, false, method .. " accepted a fractional length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " fractional error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

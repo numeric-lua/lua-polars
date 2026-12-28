@@ -7526,6 +7526,30 @@ function DataFrame:filter_length_lt(column, length)
   end, "filter_length_lt")
 end
 
+-- Keeps strings at least as long as the given length.
+function DataFrame:filter_length_gte(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("filter_length_gte length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") >= " .. value
+  end, "filter_length_gte")
+end
+
+-- Keeps strings at most as long as the given length.
+function DataFrame:filter_length_lte(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("filter_length_lte length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return filter_string_condition(self, column, function(source)
+    return "LENGTH(" .. quote_identifier(source) .. ") <= " .. value
+  end, "filter_length_lte")
+end
+
 -- Keeps strings whose length is within the inclusive bounds.
 function DataFrame:filter_length_between(column, min_length, max_length)
   for label, value in pairs({ min_length = min_length,
@@ -7544,6 +7568,42 @@ function DataFrame:filter_length_between(column, min_length, max_length)
     return "LENGTH(" .. quote_identifier(source) .. ") BETWEEN " .. low ..
       " AND " .. high
   end, "filter_length_between")
+end
+
+-- Counts strings with exactly the given character length.
+function DataFrame:count_length_eq(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("count_length_eq length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return count_string_condition(self, column, function(quoted)
+    return "LENGTH(" .. quoted .. ") = " .. value
+  end, "count_length_eq")
+end
+
+-- Counts strings strictly longer than the given length.
+function DataFrame:count_length_gt(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("count_length_gt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return count_string_condition(self, column, function(quoted)
+    return "LENGTH(" .. quoted .. ") > " .. value
+  end, "count_length_gt")
+end
+
+-- Counts strings strictly shorter than the given length.
+function DataFrame:count_length_lt(column, length)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("count_length_lt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return count_string_condition(self, column, function(quoted)
+    return "LENGTH(" .. quoted .. ") < " .. value
+  end, "count_length_lt")
 end
 
 -- Counts strings whose length is within the inclusive bounds.
