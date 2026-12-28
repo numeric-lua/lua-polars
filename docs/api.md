@@ -4556,6 +4556,46 @@ numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
 errors.
 
+### `df:group_min_length(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the minimum string length.
+
+```lua
+local values = df:group_min_length("team", "name")
+```
+
+### `df:group_max_length(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the maximum string length.
+
+```lua
+local values = df:group_max_length("team", "name")
+```
+
+### `df:group_sum_length(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the sum of string lengths.
+
+```lua
+local values = df:group_sum_length("team", "name")
+```
+
+### `df:group_avg_length(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the average string length.
+
+```lua
+local values = df:group_avg_length("team", "name")
+```
+
+### `df:group_count_distinct_length(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the number of distinct string lengths.
+
+```lua
+local values = df:group_count_distinct_length("team", "name")
+```
+
 ### `df:group_min_text(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the lexicographic minimum, named `name` (default

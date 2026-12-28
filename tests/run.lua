@@ -18449,6 +18449,53 @@ test("grouped negative contains helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped string length statistics", function()
+  local df = polars.read_csv(fixture)
+  local expected = {
+    group_min_length = "min_length",
+    group_max_length = "max_length",
+    group_sum_length = "sum_length",
+    group_avg_length = "avg_length",
+    group_count_distinct_length = "count_distinct_length",
+  }
+  for method, output in pairs(expected) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_min_length" or method == "group_max_length"
+          or method == "group_avg_length" then
+        want = row.team == "red" and 3 or 4
+      elseif method == "group_sum_length" then
+        want = row.team == "red" and 9 or 8
+      else
+        want = 1
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped string length statistics reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_min_length", "group_max_length",
+      "group_sum_length", "group_avg_length",
+      "group_count_distinct_length" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_sum_length("team", "name", "team")
+  end)
+  eq(ok, false, "group_sum_length accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_sum_length collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

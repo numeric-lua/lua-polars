@@ -1488,6 +1488,31 @@ do
     grouped:close()
   end
 end
+do
+  local expected = {
+    group_min_length = "min_length",
+    group_max_length = "max_length",
+    group_sum_length = "sum_length",
+    group_avg_length = "avg_length",
+    group_count_distinct_length = "count_distinct_length",
+  }
+  for method, output in pairs(expected) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_min_length" or method == "group_max_length"
+          or method == "group_avg_length" then
+        want = row.team == "red" and 3 or 4
+      elseif method == "group_sum_length" then
+        want = row.team == "red" and 9 or 8
+      else
+        want = 1
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
 local member = row_tools:is_in("team", { "red" })
 check(member:to_table()[1].is_in == true, "unexpected is_in marker")
 member:close()

@@ -12001,6 +12001,41 @@ function DataFrame:group_has_not_null_or_empty_string(keys, column, name)
     "group_has_not_null_or_empty_string", name)
 end
 
+-- Groups text rows and appends the minimum string length.
+function DataFrame:group_min_length(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MIN(LENGTH(" .. quote_identifier(source) .. "))"
+  end, "min_length", "group_min_length", name)
+end
+
+-- Groups text rows and appends the maximum string length.
+function DataFrame:group_max_length(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "MAX(LENGTH(" .. quote_identifier(source) .. "))"
+  end, "max_length", "group_max_length", name)
+end
+
+-- Groups text rows and appends the sum of string lengths.
+function DataFrame:group_sum_length(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "SUM(LENGTH(" .. quote_identifier(source) .. "))"
+  end, "sum_length", "group_sum_length", name)
+end
+
+-- Groups text rows and appends the average string length.
+function DataFrame:group_avg_length(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "AVG(LENGTH(" .. quote_identifier(source) .. "))"
+  end, "avg_length", "group_avg_length", name)
+end
+
+-- Groups text rows and appends the number of distinct string lengths.
+function DataFrame:group_count_distinct_length(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    return "COUNT(DISTINCT LENGTH(" .. quote_identifier(source) .. "))"
+  end, "count_distinct_length", "group_count_distinct_length", name)
+end
+
 -- Groups text rows and appends the minimum value.
 function DataFrame:group_min_text(keys, column, name)
   return group_text(self, keys, column, function(source)

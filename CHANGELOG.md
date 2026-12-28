@@ -134,6 +134,19 @@
 - `./scripts/test.sh` passes 733 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped string-length statistics:
+  - `df:group_min_length(keys, column [, name])` and
+    `df:group_max_length(keys, column [, name])`;
+  - `df:group_sum_length(keys, column [, name])` and
+    `df:group_avg_length(keys, column [, name])`;
+  - `df:group_count_distinct_length(keys, column [, name])`;
+- these additions reuse grouped validation and SQL `LENGTH` aggregates, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 735 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
