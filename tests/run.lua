@@ -18818,6 +18818,54 @@ test("additional literal wrappers reject arguments", function()
   df:close()
 end)
 
+test("character position and drop helpers", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "second_char", "middle_char",
+      "penultimate_char" }) do
+    local value = df[method](df, "name")
+    eq(value:to_table()[1][method], "n", method)
+    value:close()
+  end
+  local left = df:drop_left("name", 1)
+  eq(left:to_table()[1].drop_left, "na")
+  left:close()
+  local right = df:drop_right("name", 1)
+  eq(right:to_table()[1].drop_right, "an")
+  right:close()
+  local zero = df:drop_right("name", 0)
+  eq(zero:to_table()[1].drop_right, "ana")
+  zero:close()
+  df:close()
+end)
+
+test("character position and drop helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "second_char", "middle_char",
+      "penultimate_char" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "drop_left", "drop_right" }) do
+    local ok, err = pcall(function() df[method](df, "score", 1) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", -1) end)
+    eq(ok, false, method .. " accepted a negative count")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " count error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:drop_left("name", 1, "name")
+  end)
+  eq(ok, false, "drop_left accepted a collision")
+  truthy(tostring(err):find("already exists", 1, true),
+    "drop_left collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

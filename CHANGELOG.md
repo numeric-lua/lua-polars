@@ -251,6 +251,19 @@
 - `./scripts/test.sh` passes 751 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five character-position and drop helpers:
+  - `df:second_char(column [, name])`;
+  - `df:middle_char(column [, name])`;
+  - `df:penultimate_char(column [, name])`;
+  - `df:drop_left(column, count [, name])` and
+    `df:drop_right(column, count [, name])`;
+- these additions reuse string validation and SQL `SUBSTR`/`LEFT`/`LENGTH`, add
+  no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, negative counts, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 753 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

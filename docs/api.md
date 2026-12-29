@@ -10989,6 +10989,47 @@ integer.
 local character = df:char_at_from_end("name", 1)
 ```
 
+### `df:second_char(column [, name]) -> DataFrame`
+
+Appends the second character of each string.
+
+```lua
+local character = df:second_char("name")
+```
+
+### `df:middle_char(column [, name]) -> DataFrame`
+
+Appends the middle character of each string (left-biased for even lengths).
+
+```lua
+local character = df:middle_char("name")
+```
+
+### `df:penultimate_char(column [, name]) -> DataFrame`
+
+Appends the penultimate character of each string, or an empty string when
+shorter than two characters.
+
+```lua
+local character = df:penultimate_char("name")
+```
+
+### `df:drop_left(column, count [, name]) -> DataFrame`
+
+Removes the first `count` characters from each string.
+
+```lua
+local trimmed = df:drop_left("name", 1)
+```
+
+### `df:drop_right(column, count [, name]) -> DataFrame`
+
+Removes the last `count` characters from each string.
+
+```lua
+local trimmed = df:drop_right("name", 1)
+```
+
 ### `df:trimmed_length(column [, name]) -> DataFrame`
 
 Appends the character length after trimming whitespace.

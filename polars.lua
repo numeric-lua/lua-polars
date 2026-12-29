@@ -9484,6 +9484,59 @@ function DataFrame:trimmed_length(column, name)
     "LENGTH(TRIM(" .. quote_identifier(source) .. "))", "trimmed_length")
 end
 
+-- Appends the second character of each string.
+function DataFrame:second_char(column, name)
+  local source = string_marker_column(self, column, "second_char")
+  return append_expression(self, name,
+    "SUBSTR(" .. quote_identifier(source) .. ", 2, 1)", "second_char")
+end
+
+-- Appends the middle character of each string (left-biased for even lengths).
+function DataFrame:middle_char(column, name)
+  local source = string_marker_column(self, column, "middle_char")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN LENGTH(" .. quoted .. ") > 0 THEN SUBSTR(" .. quoted ..
+    ", CAST(FLOOR((LENGTH(" .. quoted .. ") + 1) / 2.0) AS BIGINT), 1) " ..
+    "ELSE '' END", "middle_char")
+end
+
+-- Appends the penultimate character of each string.
+function DataFrame:penultimate_char(column, name)
+  local source = string_marker_column(self, column, "penultimate_char")
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN LENGTH(" .. quoted .. ") >= 2 THEN SUBSTR(" .. quoted ..
+    ", LENGTH(" .. quoted .. ") - 1, 1) ELSE '' END", "penultimate_char")
+end
+
+-- Removes the first count characters from each string.
+function DataFrame:drop_left(column, count, name)
+  local source = string_marker_column(self, column, "drop_left")
+  if type(count) ~= "number" or count % 1 ~= 0 or count < 0 or
+      count > MAX_SAFE_INTEGER then
+    error("drop_left count must be a non-negative integer", 2)
+  end
+  return append_expression(self, name,
+    "SUBSTR(" .. quote_identifier(source) .. ", " .. tostring(count + 1) ..
+    ")", "drop_left")
+end
+
+-- Removes the last count characters from each string.
+function DataFrame:drop_right(column, count, name)
+  local source = string_marker_column(self, column, "drop_right")
+  if type(count) ~= "number" or count % 1 ~= 0 or count < 0 or
+      count > MAX_SAFE_INTEGER then
+    error("drop_right count must be a non-negative integer", 2)
+  end
+  local quoted = quote_identifier(source)
+  return append_expression(self, name,
+    "CASE WHEN LENGTH(" .. quoted .. ") > " .. tostring(count) ..
+    " THEN LEFT(" .. quoted .. ", GREATEST(CAST(LENGTH(" .. quoted ..
+    ") AS BIGINT) - " .. tostring(count) .. ", CAST(0 AS BIGINT))) ELSE '' END",
+    "drop_right")
+end
+
 local function single_numeric_expression(self, column, function_name, label,
     name)
   local source = numeric_column_name(self, column, label)

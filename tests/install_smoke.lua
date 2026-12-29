@@ -2558,6 +2558,20 @@ do
   end
 end
 do
+  for _, method in ipairs({ "second_char", "middle_char",
+      "penultimate_char" }) do
+    local value = row_tools[method](row_tools, "name")
+    check(value:to_table()[1][method] == "n", "unexpected " .. method)
+    value:close()
+  end
+  local left = row_tools:drop_left("name", 1)
+  check(left:to_table()[1].drop_left == "na", "unexpected drop_left")
+  left:close()
+  local right = row_tools:drop_right("name", 1)
+  check(right:to_table()[1].drop_right == "an", "unexpected drop_right")
+  right:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
