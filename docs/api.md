@@ -9633,6 +9633,47 @@ Keeps strings with no surrounding whitespace to trim.
 local matched = df:filter_is_trimmed("name")
 ```
 
+### `df:filter_has_leading_whitespace(column) -> DataFrame`
+
+Keeps strings starting with whitespace.
+
+```lua
+local matched = df:filter_has_leading_whitespace("name")
+```
+
+### `df:filter_has_trailing_whitespace(column) -> DataFrame`
+
+Keeps strings ending with whitespace.
+
+```lua
+local matched = df:filter_has_trailing_whitespace("name")
+```
+
+### `df:filter_not_has_leading_whitespace(column) -> DataFrame`
+
+Keeps strings without leading whitespace.
+
+```lua
+local matched = df:filter_not_has_leading_whitespace("name")
+```
+
+### `df:filter_not_has_trailing_whitespace(column) -> DataFrame`
+
+Keeps strings without trailing whitespace.
+
+```lua
+local matched = df:filter_not_has_trailing_whitespace("name")
+```
+
+### `df:has_edge_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has leading or trailing
+whitespace.
+
+```lua
+local marked = df:has_edge_whitespace("name")
+```
+
 ### `df:replace_str(column, old, new [, name]) -> DataFrame`
 
 Appends a `str` column named `name` (default `"replace_str"`) replacing every

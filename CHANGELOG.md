@@ -291,6 +291,20 @@
 - `./scripts/test.sh` passes 757 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five whitespace edge filter and marker helpers:
+  - `df:filter_has_leading_whitespace(column)` and
+    `df:filter_has_trailing_whitespace(column)`;
+  - `df:filter_not_has_leading_whitespace(column)` and
+    `df:filter_not_has_trailing_whitespace(column)`;
+  - `df:has_edge_whitespace(column [, name])`;
+- these additions reuse string filter/marker validation and
+  `TRIM`/`LTRIM`/`RTRIM`, add no C ABI symbols, and preserve every earlier
+  default;
+- validation covers non-string columns, colliding marker names, and closed
+  frames;
+- `./scripts/test.sh` passes 759 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

@@ -2606,6 +2606,26 @@ do
   trimmed:close()
 end
 do
+  local leading = row_tools:filter_has_leading_whitespace("name")
+  check(leading:shape() == 0, "unexpected filter_has_leading_whitespace")
+  leading:close()
+  local trailing = row_tools:filter_has_trailing_whitespace("name")
+  check(trailing:shape() == 0, "unexpected filter_has_trailing_whitespace")
+  trailing:close()
+  local not_leading = row_tools:filter_not_has_leading_whitespace("name")
+  check(not_leading:shape() == 5,
+    "unexpected filter_not_has_leading_whitespace")
+  not_leading:close()
+  local not_trailing = row_tools:filter_not_has_trailing_whitespace("name")
+  check(not_trailing:shape() == 5,
+    "unexpected filter_not_has_trailing_whitespace")
+  not_trailing:close()
+  local edge = row_tools:has_edge_whitespace("name")
+  check(edge:to_table()[1].has_edge_whitespace == false,
+    "unexpected has_edge_whitespace")
+  edge:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
