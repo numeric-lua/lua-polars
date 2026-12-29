@@ -9674,6 +9674,47 @@ whitespace.
 local marked = df:has_edge_whitespace("name")
 ```
 
+### `df:count_edge_whitespace(column) -> integer`
+
+Counts strings with leading or trailing whitespace.
+
+```lua
+local count = df:count_edge_whitespace("name")
+```
+
+### `df:has_not_edge_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has no leading or trailing
+whitespace.
+
+```lua
+local marked = df:has_not_edge_whitespace("name")
+```
+
+### `df:count_not_has_edge_whitespace(column) -> integer`
+
+Counts strings without leading or trailing whitespace.
+
+```lua
+local count = df:count_not_has_edge_whitespace("name")
+```
+
+### `df:filter_has_edge_whitespace(column) -> DataFrame`
+
+Keeps strings with leading or trailing whitespace.
+
+```lua
+local matched = df:filter_has_edge_whitespace("name")
+```
+
+### `df:filter_not_has_edge_whitespace(column) -> DataFrame`
+
+Keeps strings without leading or trailing whitespace.
+
+```lua
+local matched = df:filter_not_has_edge_whitespace("name")
+```
+
 ### `df:replace_str(column, old, new [, name]) -> DataFrame`
 
 Appends a `str` column named `name` (default `"replace_str"`) replacing every

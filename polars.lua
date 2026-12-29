@@ -8055,6 +8055,45 @@ function DataFrame:has_edge_whitespace(column, name)
     quoted .. " <> TRIM(" .. quoted .. ")", "has_edge_whitespace")
 end
 
+-- Counts strings with leading or trailing whitespace.
+function DataFrame:count_edge_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " <> TRIM(" .. quoted .. ")"
+  end, "count_edge_whitespace")
+end
+
+-- True when a string has no leading or trailing whitespace.
+function DataFrame:has_not_edge_whitespace(column, name)
+  local source = string_marker_column(self, column,
+    "has_not_edge_whitespace")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    quoted .. " = TRIM(" .. quoted .. ")", "has_not_edge_whitespace")
+end
+
+-- Counts strings without leading or trailing whitespace.
+function DataFrame:count_not_has_edge_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = TRIM(" .. quoted .. ")"
+  end, "count_not_has_edge_whitespace")
+end
+
+-- Keeps strings with leading or trailing whitespace.
+function DataFrame:filter_has_edge_whitespace(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return quoted .. " <> TRIM(" .. quoted .. ")"
+  end, "filter_has_edge_whitespace")
+end
+
+-- Keeps strings without leading or trailing whitespace.
+function DataFrame:filter_not_has_edge_whitespace(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return quoted .. " = TRIM(" .. quoted .. ")"
+  end, "filter_not_has_edge_whitespace")
+end
+
 local function remove_character(self, column, character, label, name)
   local source = string_marker_column(self, column, label)
   local literal = sql_scalar_literal(character, label .. " character")

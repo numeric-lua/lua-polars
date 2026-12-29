@@ -18982,6 +18982,41 @@ test("whitespace edge filters and marker reject arguments", function()
   df:close()
 end)
 
+test("edge whitespace complement helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_edge_whitespace("name"), 0)
+  local marked = df:has_not_edge_whitespace("name")
+  eq(marked:to_table()[1].has_not_edge_whitespace, true)
+  marked:close()
+  eq(df:count_not_has_edge_whitespace("name"), 5)
+  local with_edge = df:filter_has_edge_whitespace("name")
+  eq(with_edge:shape(), 0)
+  with_edge:close()
+  local without_edge = df:filter_not_has_edge_whitespace("name")
+  eq(without_edge:shape(), 5)
+  without_edge:close()
+  df:close()
+end)
+
+test("edge whitespace complement helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_edge_whitespace",
+      "has_not_edge_whitespace", "count_not_has_edge_whitespace",
+      "filter_has_edge_whitespace", "filter_not_has_edge_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:has_not_edge_whitespace("name", "name")
+  end)
+  eq(ok, false, "has_not_edge_whitespace accepted a collision")
+  truthy(tostring(err):find("already exists", 1, true),
+    "has_not_edge_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

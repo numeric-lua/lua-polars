@@ -2626,6 +2626,24 @@ do
   edge:close()
 end
 do
+  check(row_tools:count_edge_whitespace("name") == 0,
+    "unexpected count_edge_whitespace")
+  local marked = row_tools:has_not_edge_whitespace("name")
+  check(marked:to_table()[1].has_not_edge_whitespace == true,
+    "unexpected has_not_edge_whitespace")
+  marked:close()
+  check(row_tools:count_not_has_edge_whitespace("name") == 5,
+    "unexpected count_not_has_edge_whitespace")
+  local with_edge = row_tools:filter_has_edge_whitespace("name")
+  check(with_edge:shape() == 0,
+    "unexpected filter_has_edge_whitespace")
+  with_edge:close()
+  local without_edge = row_tools:filter_not_has_edge_whitespace("name")
+  check(without_edge:shape() == 5,
+    "unexpected filter_not_has_edge_whitespace")
+  without_edge:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
