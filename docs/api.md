@@ -9552,6 +9552,47 @@ Appends right-trimmed values from a `str` column named `name` (default
 local cleaned = df:rtrim("name")
 ```
 
+### `df:is_trimmed(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has no surrounding whitespace to
+trim.
+
+```lua
+local marked = df:is_trimmed("name")
+```
+
+### `df:has_leading_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string starts with whitespace.
+
+```lua
+local marked = df:has_leading_whitespace("name")
+```
+
+### `df:has_trailing_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string ends with whitespace.
+
+```lua
+local marked = df:has_trailing_whitespace("name")
+```
+
+### `df:count_has_leading_whitespace(column) -> integer`
+
+Counts strings starting with whitespace.
+
+```lua
+local count = df:count_has_leading_whitespace("name")
+```
+
+### `df:count_has_trailing_whitespace(column) -> integer`
+
+Counts strings ending with whitespace.
+
+```lua
+local count = df:count_has_trailing_whitespace("name")
+```
+
 ### `df:replace_str(column, old, new [, name]) -> DataFrame`
 
 Appends a `str` column named `name` (default `"replace_str"`) replacing every

@@ -2572,6 +2572,23 @@ do
   right:close()
 end
 do
+  local trimmed = row_tools:is_trimmed("name")
+  check(trimmed:to_table()[1].is_trimmed == true, "unexpected is_trimmed")
+  trimmed:close()
+  local leading = row_tools:has_leading_whitespace("name")
+  check(leading:to_table()[1].has_leading_whitespace == false,
+    "unexpected has_leading_whitespace")
+  leading:close()
+  local trailing = row_tools:has_trailing_whitespace("name")
+  check(trailing:to_table()[1].has_trailing_whitespace == false,
+    "unexpected has_trailing_whitespace")
+  trailing:close()
+  check(row_tools:count_has_leading_whitespace("name") == 0,
+    "unexpected count_has_leading_whitespace")
+  check(row_tools:count_has_trailing_whitespace("name") == 0,
+    "unexpected count_has_trailing_whitespace")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

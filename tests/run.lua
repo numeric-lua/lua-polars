@@ -18866,6 +18866,47 @@ test("character position and drop helpers reject arguments", function()
   df:close()
 end)
 
+test("whitespace edge helpers", function()
+  local df = polars.read_csv(fixture)
+  local trimmed = df:is_trimmed("name")
+  eq(trimmed:to_table()[1].is_trimmed, true)
+  trimmed:close()
+  local leading = df:has_leading_whitespace("name")
+  eq(leading:to_table()[1].has_leading_whitespace, false)
+  leading:close()
+  local trailing = df:has_trailing_whitespace("name")
+  eq(trailing:to_table()[1].has_trailing_whitespace, false)
+  trailing:close()
+  eq(df:count_has_leading_whitespace("name"), 0)
+  eq(df:count_has_trailing_whitespace("name"), 0)
+  df:close()
+end)
+
+test("whitespace edge helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "is_trimmed", "has_leading_whitespace",
+      "has_trailing_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "count_has_leading_whitespace",
+      "count_has_trailing_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:has_leading_whitespace("name", "name")
+  end)
+  eq(ok, false, "has_leading_whitespace accepted a colliding marker")
+  truthy(tostring(err):find("already exists", 1, true),
+    "has_leading_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
