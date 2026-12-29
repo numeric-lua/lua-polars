@@ -7975,6 +7975,46 @@ function DataFrame:count_has_trailing_whitespace(column)
   end, "count_has_trailing_whitespace")
 end
 
+-- True when a string has no leading whitespace.
+function DataFrame:has_not_leading_whitespace(column, name)
+  local source = string_marker_column(self, column,
+    "has_not_leading_whitespace")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    quoted .. " = LTRIM(" .. quoted .. ")", "has_not_leading_whitespace")
+end
+
+-- True when a string has no trailing whitespace.
+function DataFrame:has_not_trailing_whitespace(column, name)
+  local source = string_marker_column(self, column,
+    "has_not_trailing_whitespace")
+  local quoted = quote_identifier(source)
+  return marker_frame(self, name,
+    quoted .. " = RTRIM(" .. quoted .. ")", "has_not_trailing_whitespace")
+end
+
+-- Counts strings without leading whitespace.
+function DataFrame:count_not_has_leading_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = LTRIM(" .. quoted .. ")"
+  end, "count_not_has_leading_whitespace")
+end
+
+-- Counts strings without trailing whitespace.
+function DataFrame:count_not_has_trailing_whitespace(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = RTRIM(" .. quoted .. ")"
+  end, "count_not_has_trailing_whitespace")
+end
+
+-- Keeps strings with no surrounding whitespace to trim.
+function DataFrame:filter_is_trimmed(column)
+  return filter_string_condition(self, column, function(source)
+    local quoted = quote_identifier(source)
+    return quoted .. " = TRIM(" .. quoted .. ")"
+  end, "filter_is_trimmed")
+end
+
 local function remove_character(self, column, character, label, name)
   local source = string_marker_column(self, column, label)
   local literal = sql_scalar_literal(character, label .. " character")

@@ -18907,6 +18907,41 @@ test("whitespace edge helpers reject arguments", function()
   df:close()
 end)
 
+test("whitespace complement helpers", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_not_leading_whitespace",
+      "has_not_trailing_whitespace" }) do
+    local marked = df[method](df, "name")
+    eq(marked:to_table()[1][method], true, method)
+    marked:close()
+  end
+  eq(df:count_not_has_leading_whitespace("name"), 5)
+  eq(df:count_not_has_trailing_whitespace("name"), 5)
+  local trimmed = df:filter_is_trimmed("name")
+  eq(trimmed:shape(), 5)
+  trimmed:close()
+  df:close()
+end)
+
+test("whitespace complement helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_not_leading_whitespace",
+      "has_not_trailing_whitespace", "count_not_has_leading_whitespace",
+      "count_not_has_trailing_whitespace", "filter_is_trimmed" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:has_not_leading_whitespace("name", "name")
+  end)
+  eq(ok, false, "has_not_leading_whitespace accepted a collision")
+  truthy(tostring(err):find("already exists", 1, true),
+    "has_not_leading_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -9593,6 +9593,46 @@ Counts strings ending with whitespace.
 local count = df:count_has_trailing_whitespace("name")
 ```
 
+### `df:has_not_leading_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has no leading whitespace.
+
+```lua
+local marked = df:has_not_leading_whitespace("name")
+```
+
+### `df:has_not_trailing_whitespace(column [, name]) -> DataFrame`
+
+Appends a Boolean marker true when the string has no trailing whitespace.
+
+```lua
+local marked = df:has_not_trailing_whitespace("name")
+```
+
+### `df:count_not_has_leading_whitespace(column) -> integer`
+
+Counts strings without leading whitespace.
+
+```lua
+local count = df:count_not_has_leading_whitespace("name")
+```
+
+### `df:count_not_has_trailing_whitespace(column) -> integer`
+
+Counts strings without trailing whitespace.
+
+```lua
+local count = df:count_not_has_trailing_whitespace("name")
+```
+
+### `df:filter_is_trimmed(column) -> DataFrame`
+
+Keeps strings with no surrounding whitespace to trim.
+
+```lua
+local matched = df:filter_is_trimmed("name")
+```
+
 ### `df:replace_str(column, old, new [, name]) -> DataFrame`
 
 Appends a `str` column named `name` (default `"replace_str"`) replacing every
