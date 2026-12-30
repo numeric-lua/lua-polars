@@ -2781,6 +2781,43 @@ do
   between_flag:close()
 end
 do
+  local gte_count = row_tools:group_count_length_gte("team", "name", 3)
+  for _, row in ipairs(gte_count:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_length_gte == want,
+      "unexpected group_count_length_gte")
+  end
+  gte_count:close()
+  local lte_count = row_tools:group_count_length_lte("team", "name", 3)
+  for _, row in ipairs(lte_count:to_table()) do
+    local want = row.team == "red" and 3 or 0
+    check(row.count_length_lte == want,
+      "unexpected group_count_length_lte")
+  end
+  lte_count:close()
+  local gte_flag = row_tools:group_has_length_gte("team", "name", 3)
+  for _, row in ipairs(gte_flag:to_table()) do
+    check(row.has_length_gte == true,
+      "unexpected group_has_length_gte")
+  end
+  gte_flag:close()
+  local lte_flag = row_tools:group_has_length_lte("team", "name", 3)
+  for _, row in ipairs(lte_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_length_lte == want,
+      "unexpected group_has_length_lte")
+  end
+  lte_flag:close()
+  local outside = row_tools:group_count_length_not_between("team", "name",
+    3, 3)
+  for _, row in ipairs(outside:to_table()) do
+    local want = row.team == "blue" and 2 or 0
+    check(row.count_length_not_between == want,
+      "unexpected group_count_length_not_between")
+  end
+  outside:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

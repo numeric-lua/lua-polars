@@ -4759,6 +4759,48 @@ bounds.
 local marked = df:group_has_length_between("team", "name", 3, 4)
 ```
 
+### `df:group_count_length_gte(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and appends the count at least as long as the given length.
+
+```lua
+local counts = df:group_count_length_gte("team", "name", 3)
+```
+
+### `df:group_count_length_lte(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and appends the count at most as long as the given length.
+
+```lua
+local counts = df:group_count_length_lte("team", "name", 3)
+```
+
+### `df:group_has_length_gte(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a string at least as long as the given
+length.
+
+```lua
+local marked = df:group_has_length_gte("team", "name", 3)
+```
+
+### `df:group_has_length_lte(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a string at most as long as the given
+length.
+
+```lua
+local marked = df:group_has_length_lte("team", "name", 3)
+```
+
+### `df:group_count_length_not_between(keys, column, min_length, max_length [, name]) -> DataFrame`
+
+Groups text rows and appends the count outside the inclusive length bounds.
+
+```lua
+local counts = df:group_count_length_not_between("team", "name", 3, 3)
+```
+
 ### `df:group_min_text(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the lexicographic minimum, named `name` (default

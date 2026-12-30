@@ -371,6 +371,19 @@
 - `./scripts/test.sh` passes 769 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped length gte/lte complement helpers:
+  - `df:group_count_length_gte(keys, column, length [, name])` and
+    `df:group_count_length_lte(keys, column, length [, name])`;
+  - `df:group_has_length_gte(keys, column, length [, name])` and
+    `df:group_has_length_lte(keys, column, length [, name])`;
+  - `df:group_count_length_not_between(keys, column, min_length, max_length [, name])`;
+- these additions reuse grouped validation and `LENGTH`, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, negative lengths, inverted bounds,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 771 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

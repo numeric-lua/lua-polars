@@ -19259,6 +19259,68 @@ test("remaining grouped length helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped length gte/lte complement helpers", function()
+  local df = polars.read_csv(fixture)
+  local gte_count = df:group_count_length_gte("team", "name", 3)
+  for _, row in ipairs(gte_count:to_table()) do
+    eq(row.count_length_gte, row.team == "red" and 3 or 2,
+      "group_count_length_gte")
+  end
+  gte_count:close()
+  local lte_count = df:group_count_length_lte("team", "name", 3)
+  for _, row in ipairs(lte_count:to_table()) do
+    eq(row.count_length_lte, row.team == "red" and 3 or 0,
+      "group_count_length_lte")
+  end
+  lte_count:close()
+  local gte_flag = df:group_has_length_gte("team", "name", 3)
+  for _, row in ipairs(gte_flag:to_table()) do
+    eq(row.has_length_gte, true, "group_has_length_gte")
+  end
+  gte_flag:close()
+  local lte_flag = df:group_has_length_lte("team", "name", 3)
+  for _, row in ipairs(lte_flag:to_table()) do
+    eq(row.has_length_lte, row.team == "red", "group_has_length_lte")
+  end
+  lte_flag:close()
+  local outside = df:group_count_length_not_between("team", "name", 3, 3)
+  for _, row in ipairs(outside:to_table()) do
+    eq(row.count_length_not_between, row.team == "blue" and 2 or 0,
+      "group_count_length_not_between")
+  end
+  outside:close()
+  df:close()
+end)
+
+test("grouped length gte/lte complement helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_length_gte",
+      "group_count_length_lte", "group_has_length_gte",
+      "group_has_length_lte" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_count_length_not_between("team", "name", 4, 3)
+  end)
+  eq(ok, false, "group_count_length_not_between accepted inverted bounds")
+  truthy(tostring(err):find("must not exceed", 1, true),
+    "group_count_length_not_between bounds error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:group_has_length_lte("team", "name", 3, "team")
+  end)
+  eq(ok, false, "group_has_length_lte accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_length_lte collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
