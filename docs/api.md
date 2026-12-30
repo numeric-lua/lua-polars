@@ -4801,6 +4801,15 @@ Groups text rows and appends the count outside the inclusive length bounds.
 local counts = df:group_count_length_not_between("team", "name", 3, 3)
 ```
 
+### `df:group_has_length_not_between(keys, column, min_length, max_length [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a string outside the inclusive length
+bounds.
+
+```lua
+local marked = df:group_has_length_not_between("team", "name", 3, 3)
+```
+
 ### `df:group_min_text(keys, column [, name]) -> DataFrame`
 
 Groups text rows and appends the lexicographic minimum, named `name` (default
@@ -5454,6 +5463,14 @@ Reports whether a `str` column has exactly empty values.
 
 ```lua
 local empty = df:has_empty_string("note")
+```
+
+### `df:has_not_empty_string(column) -> boolean`
+
+Reports whether a `str` column has non-empty values.
+
+```lua
+local present = df:has_not_empty_string("note")
 ```
 
 ### `df:has_whitespace(column) -> boolean`
@@ -6425,6 +6442,14 @@ Counts exactly empty strings; nulls are ignored.
 
 ```lua
 local empty = df:count_empty_string("note")
+```
+
+### `df:count_not_empty_string(column) -> integer`
+
+Counts non-empty strings; nulls are ignored.
+
+```lua
+local present = df:count_not_empty_string("note")
 ```
 
 ### `df:count_whitespace(column) -> integer`
@@ -7529,6 +7554,22 @@ values are not matched.
 
 ```lua
 local non_blank = df:filter_not_blank("name")
+```
+
+### `df:filter_empty_string(column) -> DataFrame`
+
+Keeps rows where a `str` column is exactly empty.
+
+```lua
+local empty = df:filter_empty_string("name")
+```
+
+### `df:filter_not_empty_string(column) -> DataFrame`
+
+Keeps rows where a `str` column is not empty.
+
+```lua
+local nonempty = df:filter_not_empty_string("name")
 ```
 
 ### `df:filter_has_space(column) -> DataFrame`

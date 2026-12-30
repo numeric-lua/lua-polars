@@ -19321,6 +19321,50 @@ test("grouped length gte/lte complement helpers reject arguments", function()
   df:close()
 end)
 
+test("empty-string helpers and grouped length complement", function()
+  local df = polars.read_csv(fixture)
+  local empty = df:filter_empty_string("name")
+  eq(empty:shape(), 0)
+  empty:close()
+  local nonempty = df:filter_not_empty_string("name")
+  eq(nonempty:shape(), 5)
+  nonempty:close()
+  eq(df:count_not_empty_string("name"), 5)
+  eq(df:has_not_empty_string("name"), true)
+  local grouped = df:group_has_length_not_between("team", "name", 3, 3)
+  for _, row in ipairs(grouped:to_table()) do
+    eq(row.has_length_not_between, row.team == "blue",
+      "group_has_length_not_between")
+  end
+  grouped:close()
+  df:close()
+end)
+
+test("empty-string helpers and grouped length complement reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_empty_string",
+      "filter_not_empty_string", "count_not_empty_string",
+      "has_not_empty_string" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_length_not_between("team", "name", 4, 3)
+  end)
+  eq(ok, false, "group_has_length_not_between accepted inverted bounds")
+  truthy(tostring(err):find("must not exceed", 1, true),
+    "group_has_length_not_between bounds error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:group_has_length_not_between("team", "name", 3, 4, "team")
+  end)
+  eq(ok, false, "group_has_length_not_between accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_length_not_between collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

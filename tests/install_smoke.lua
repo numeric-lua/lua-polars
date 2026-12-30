@@ -2818,6 +2818,26 @@ do
   outside:close()
 end
 do
+  local empty = row_tools:filter_empty_string("name")
+  check(empty:shape() == 0, "unexpected filter_empty_string")
+  empty:close()
+  local nonempty = row_tools:filter_not_empty_string("name")
+  check(nonempty:shape() == 5, "unexpected filter_not_empty_string")
+  nonempty:close()
+  check(row_tools:count_not_empty_string("name") == 5,
+    "unexpected count_not_empty_string")
+  check(row_tools:has_not_empty_string("name") == true,
+    "unexpected has_not_empty_string")
+  local grouped = row_tools:group_has_length_not_between("team", "name",
+    3, 3)
+  for _, row in ipairs(grouped:to_table()) do
+    local want = row.team == "blue"
+    check(row.has_length_not_between == want,
+      "unexpected group_has_length_not_between")
+  end
+  grouped:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

@@ -4065,6 +4065,13 @@ function DataFrame:count_empty_string(column)
   end, "count_empty_string")
 end
 
+-- Counts non-empty strings; nulls are ignored.
+function DataFrame:count_not_empty_string(column)
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " <> ''"
+  end, "count_not_empty_string")
+end
+
 -- Counts non-empty whitespace-only strings; nulls are ignored.
 function DataFrame:count_whitespace(column)
   return count_string_condition(self, column, function(quoted)
@@ -5205,6 +5212,20 @@ function DataFrame:filter_not_blank(column)
   return filter_string_condition(self, column, function(source)
     return "TRIM(" .. quote_identifier(source) .. ") <> ''"
   end, "filter_not_blank")
+end
+
+-- Keeps rows whose str column is exactly empty.
+function DataFrame:filter_empty_string(column)
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " = ''"
+  end, "filter_empty_string")
+end
+
+-- Keeps rows whose str column is not empty.
+function DataFrame:filter_not_empty_string(column)
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " <> ''"
+  end, "filter_not_empty_string")
 end
 
 -- Keeps rows whose string contains an ASCII space.
@@ -11303,6 +11324,11 @@ function DataFrame:has_empty_string(column)
   return self:count_empty_string(column) > 0
 end
 
+-- Reports whether a column has non-empty strings.
+function DataFrame:has_not_empty_string(column)
+  return self:count_not_empty_string(column) > 0
+end
+
 -- Reports whether a column has non-empty whitespace-only strings.
 function DataFrame:has_whitespace(column)
   return self:count_whitespace(column) > 0
@@ -12912,6 +12938,29 @@ function DataFrame:group_has_length_lt(keys, column, length, name)
     return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
       ") < " .. value .. " THEN 1 ELSE 0 END) = 1"
   end, "has_length_lt", "group_has_length_lt", name)
+end
+
+-- Groups text rows and marks groups with a string outside the inclusive length
+-- bounds.
+function DataFrame:group_has_length_not_between(keys, column, min_length,
+    max_length, name)
+  for label, value in pairs({ min_length = min_length,
+      max_length = max_length }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or
+        value > MAX_SAFE_INTEGER then
+      error("group_has_length_not_between " .. label ..
+        " must be a non-negative integer", 2)
+    end
+  end
+  if min_length > max_length then
+    error("group_has_length_not_between minimum must not exceed maximum", 2)
+  end
+  local low = tostring(min_length)
+  local high = tostring(max_length)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") NOT BETWEEN " .. low .. " AND " .. high .. " THEN 1 ELSE 0 END) = 1"
+  end, "has_length_not_between", "group_has_length_not_between", name)
 end
 
 -- Groups text rows and marks groups with a string within the inclusive length

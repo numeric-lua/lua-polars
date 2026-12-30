@@ -384,6 +384,19 @@
 - `./scripts/test.sh` passes 771 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five empty-string and grouped length helpers:
+  - `df:filter_empty_string(column)` and
+    `df:filter_not_empty_string(column)`;
+  - `df:count_not_empty_string(column)` and
+    `df:has_not_empty_string(column)`;
+  - `df:group_has_length_not_between(keys, column, min_length, max_length [, name])`;
+- these additions reuse string filter/count validation and `LENGTH`, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, inverted bounds, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 773 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
