@@ -2838,6 +2838,22 @@ do
   grouped:close()
 end
 do
+  local cases = {
+    { method = "filter_has_whitespace", rows = 0 },
+    { method = "filter_not_has_whitespace", rows = 5 },
+    { method = "filter_has_carriage_return", rows = 0 },
+    { method = "filter_not_has_carriage_return", rows = 5 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = row_tools[case.method](row_tools, "name")
+    check(filtered:shape() == case.rows, "unexpected " .. case.method)
+    filtered:close()
+  end
+  local equal = row_tools:filter_equals_ignore_case("name", "ANA")
+  check(equal:shape() == 1, "unexpected filter_equals_ignore_case")
+  equal:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

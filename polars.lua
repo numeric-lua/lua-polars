@@ -5228,6 +5228,51 @@ function DataFrame:filter_not_empty_string(column)
   end, "filter_not_empty_string")
 end
 
+-- Keeps rows whose string contains whitespace.
+function DataFrame:filter_has_whitespace(column)
+  return filter_string_condition(self, column, function(source)
+    return "REGEXP_LIKE(" .. quote_identifier(source) .. ", '[[:space:]]')"
+  end, "filter_has_whitespace")
+end
+
+-- Keeps rows whose string contains no whitespace.
+function DataFrame:filter_not_has_whitespace(column)
+  return filter_string_condition(self, column, function(source)
+    return "NOT REGEXP_LIKE(" .. quote_identifier(source) ..
+      ", '[[:space:]]')"
+  end, "filter_not_has_whitespace")
+end
+
+-- Keeps rows whose string contains a carriage return.
+function DataFrame:filter_has_carriage_return(column)
+  local literal = sql_scalar_literal("\r",
+    "filter_has_carriage_return character")
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " .. literal .. ") > 0"
+  end, "filter_has_carriage_return")
+end
+
+-- Keeps rows whose string contains no carriage return.
+function DataFrame:filter_not_has_carriage_return(column)
+  local literal = sql_scalar_literal("\r",
+    "filter_not_has_carriage_return character")
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(" .. quote_identifier(source) .. ", " .. literal .. ") = 0"
+  end, "filter_not_has_carriage_return")
+end
+
+-- Keeps rows equal to a literal ignoring ASCII case.
+function DataFrame:filter_equals_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("filter_equals_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_equals_ignore_case value")
+  return filter_string_condition(self, column, function(source)
+    return "LOWER(" .. quote_identifier(source) .. ") = LOWER(" .. literal ..
+      ")"
+  end, "filter_equals_ignore_case")
+end
+
 -- Keeps rows whose string contains an ASCII space.
 function DataFrame:filter_has_space(column)
   return filter_string_condition(self, column, function(source)

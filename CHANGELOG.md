@@ -397,6 +397,18 @@
 - `./scripts/test.sh` passes 773 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five whitespace, carriage-return, and equality filters:
+  - `df:filter_has_whitespace(column)` and
+    `df:filter_not_has_whitespace(column)`;
+  - `df:filter_has_carriage_return(column)` and
+    `df:filter_not_has_carriage_return(column)`;
+  - `df:filter_equals_ignore_case(column, value)`;
+- these additions reuse string filter validation and SQL `REGEXP_LIKE`/`STRPOS`/
+  `LOWER`, add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, non-string values, and closed frames;
+- `./scripts/test.sh` passes 775 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

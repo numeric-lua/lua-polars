@@ -7572,6 +7572,30 @@ Keeps rows where a `str` column is not empty.
 local nonempty = df:filter_not_empty_string("name")
 ```
 
+### `df:filter_has_whitespace(column) -> DataFrame`
+
+Keeps rows whose string contains whitespace.
+
+```lua
+local matched = df:filter_has_whitespace("note")
+```
+
+### `df:filter_not_has_whitespace(column) -> DataFrame`
+
+Keeps rows whose string contains no whitespace.
+
+```lua
+local matched = df:filter_not_has_whitespace("note")
+```
+
+### `df:filter_equals_ignore_case(column, value) -> DataFrame`
+
+Keeps rows equal to a literal, ignoring ASCII case.
+
+```lua
+local matched = df:filter_equals_ignore_case("name", "ANA")
+```
+
 ### `df:filter_has_space(column) -> DataFrame`
 
 Keeps rows whose string contains an ASCII space.
@@ -7594,6 +7618,22 @@ Keeps rows whose string contains a newline character.
 
 ```lua
 local marked = df:filter_has_newline("note")
+```
+
+### `df:filter_has_carriage_return(column) -> DataFrame`
+
+Keeps rows whose string contains a carriage-return character.
+
+```lua
+local matched = df:filter_has_carriage_return("note")
+```
+
+### `df:filter_not_has_carriage_return(column) -> DataFrame`
+
+Keeps rows whose string contains no carriage-return character.
+
+```lua
+local matched = df:filter_not_has_carriage_return("note")
 ```
 
 ### `df:filter_has_control(column) -> DataFrame`

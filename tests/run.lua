@@ -19365,6 +19365,50 @@ test("empty-string helpers and grouped length complement reject arguments", func
   df:close()
 end)
 
+test("whitespace, carriage-return, and equality filters", function()
+  local df = polars.read_csv(fixture)
+  local cases = {
+    { method = "filter_has_whitespace", rows = 0 },
+    { method = "filter_not_has_whitespace", rows = 5 },
+    { method = "filter_has_carriage_return", rows = 0 },
+    { method = "filter_not_has_carriage_return", rows = 5 },
+  }
+  for _, case in ipairs(cases) do
+    local filtered = df[case.method](df, "name")
+    eq(filtered:shape(), case.rows, case.method)
+    filtered:close()
+  end
+  local equal = df:filter_equals_ignore_case("name", "ANA")
+  eq(equal:shape(), 1)
+  equal:close()
+  df:close()
+end)
+
+test("whitespace, carriage-return, and equality filters reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_has_whitespace",
+      "filter_not_has_whitespace", "filter_has_carriage_return",
+      "filter_not_has_carriage_return" }) do
+    local ok, err = pcall(function() df[method](df, "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:filter_equals_ignore_case("score", "10")
+  end)
+  eq(ok, false, "filter_equals_ignore_case accepted a numeric column")
+  truthy(tostring(err):find("str dtype", 1, true),
+    "filter_equals_ignore_case dtype error: " .. tostring(err))
+  ok, err = pcall(function()
+    df:filter_equals_ignore_case("name", 1)
+  end)
+  eq(ok, false, "filter_equals_ignore_case accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "filter_equals_ignore_case value error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
