@@ -12762,6 +12762,41 @@ function DataFrame:group_count_length_gt(keys, column, length, name)
   end, "count_length_gt", "group_count_length_gt", name)
 end
 
+-- Groups text rows and appends the count strictly shorter than a length.
+function DataFrame:group_count_length_lt(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_count_length_lt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") < " .. value .. " THEN 1 ELSE 0 END)"
+  end, "count_length_lt", "group_count_length_lt", name)
+end
+
+-- Groups text rows and appends the count within the inclusive length bounds.
+function DataFrame:group_count_length_between(keys, column, min_length,
+    max_length, name)
+  for label, value in pairs({ min_length = min_length,
+      max_length = max_length }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or
+        value > MAX_SAFE_INTEGER then
+      error("group_count_length_between " .. label ..
+        " must be a non-negative integer", 2)
+    end
+  end
+  if min_length > max_length then
+    error("group_count_length_between minimum must not exceed maximum", 2)
+  end
+  local low = tostring(min_length)
+  local high = tostring(max_length)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") BETWEEN " .. low .. " AND " .. high .. " THEN 1 ELSE 0 END)"
+  end, "count_length_between", "group_count_length_between", name)
+end
+
 -- Groups text rows and marks groups with a string of the exact length.
 function DataFrame:group_has_length_eq(keys, column, length, name)
   if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
@@ -12773,6 +12808,57 @@ function DataFrame:group_has_length_eq(keys, column, length, name)
     return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
       ") = " .. value .. " THEN 1 ELSE 0 END) = 1"
   end, "has_length_eq", "group_has_length_eq", name)
+end
+
+-- Groups text rows and marks groups with a string strictly longer than a
+-- length.
+function DataFrame:group_has_length_gt(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_has_length_gt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") > " .. value .. " THEN 1 ELSE 0 END) = 1"
+  end, "has_length_gt", "group_has_length_gt", name)
+end
+
+-- Groups text rows and marks groups with a string strictly shorter than a
+-- length.
+function DataFrame:group_has_length_lt(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_has_length_lt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") < " .. value .. " THEN 1 ELSE 0 END) = 1"
+  end, "has_length_lt", "group_has_length_lt", name)
+end
+
+-- Groups text rows and marks groups with a string within the inclusive length
+-- bounds.
+function DataFrame:group_has_length_between(keys, column, min_length,
+    max_length, name)
+  for label, value in pairs({ min_length = min_length,
+      max_length = max_length }) do
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 or
+        value > MAX_SAFE_INTEGER then
+      error("group_has_length_between " .. label ..
+        " must be a non-negative integer", 2)
+    end
+  end
+  if min_length > max_length then
+    error("group_has_length_between minimum must not exceed maximum", 2)
+  end
+  local low = tostring(min_length)
+  local high = tostring(max_length)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") BETWEEN " .. low .. " AND " .. high .. " THEN 1 ELSE 0 END) = 1"
+  end, "has_length_between", "group_has_length_between", name)
 end
 
 -- Groups text rows and appends the minimum value.

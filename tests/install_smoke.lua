@@ -2748,6 +2748,39 @@ do
   eq_flag:close()
 end
 do
+  local lt = row_tools:group_count_length_lt("team", "name", 3)
+  for _, row in ipairs(lt:to_table()) do
+    check(row.count_length_lt == 0, "unexpected group_count_length_lt")
+  end
+  lt:close()
+  local gt_flag = row_tools:group_has_length_gt("team", "name", 3)
+  for _, row in ipairs(gt_flag:to_table()) do
+    local want = row.team == "blue"
+    check(row.has_length_gt == want, "unexpected group_has_length_gt")
+  end
+  gt_flag:close()
+  local lt_flag = row_tools:group_has_length_lt("team", "name", 3)
+  for _, row in ipairs(lt_flag:to_table()) do
+    check(row.has_length_lt == false, "unexpected group_has_length_lt")
+  end
+  lt_flag:close()
+  local between = row_tools:group_count_length_between("team", "name", 3,
+    4)
+  for _, row in ipairs(between:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_length_between == want,
+      "unexpected group_count_length_between")
+  end
+  between:close()
+  local between_flag = row_tools:group_has_length_between("team", "name",
+    3, 4)
+  for _, row in ipairs(between_flag:to_table()) do
+    check(row.has_length_between == true,
+      "unexpected group_has_length_between")
+  end
+  between_flag:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

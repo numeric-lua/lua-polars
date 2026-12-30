@@ -357,6 +357,20 @@
 - `./scripts/test.sh` passes 767 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining grouped length helpers:
+  - `df:group_count_length_lt(keys, column, length [, name])`;
+  - `df:group_has_length_gt(keys, column, length [, name])` and
+    `df:group_has_length_lt(keys, column, length [, name])`;
+  - `df:group_count_length_between(keys, column, min_length, max_length [, name])`
+    and
+    `df:group_has_length_between(keys, column, min_length, max_length [, name])`;
+- these additions reuse grouped validation and `LENGTH`, add no C ABI symbols,
+  and preserve every earlier default;
+- validation covers non-string columns, negative lengths, inverted bounds,
+  colliding output names, and closed frames;
+- `./scripts/test.sh` passes 769 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

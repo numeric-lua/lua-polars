@@ -19197,6 +19197,68 @@ test("grouped trailing whitespace and length helpers reject arguments", function
   df:close()
 end)
 
+test("remaining grouped length helpers", function()
+  local df = polars.read_csv(fixture)
+  local lt = df:group_count_length_lt("team", "name", 3)
+  for _, row in ipairs(lt:to_table()) do
+    eq(row.count_length_lt, 0, "group_count_length_lt")
+  end
+  lt:close()
+  local gt_flag = df:group_has_length_gt("team", "name", 3)
+  for _, row in ipairs(gt_flag:to_table()) do
+    eq(row.has_length_gt, row.team == "blue", "group_has_length_gt")
+  end
+  gt_flag:close()
+  local lt_flag = df:group_has_length_lt("team", "name", 3)
+  for _, row in ipairs(lt_flag:to_table()) do
+    eq(row.has_length_lt, false, "group_has_length_lt")
+  end
+  lt_flag:close()
+  local between = df:group_count_length_between("team", "name", 3, 4)
+  for _, row in ipairs(between:to_table()) do
+    eq(row.count_length_between, row.team == "red" and 3 or 2,
+      "group_count_length_between")
+  end
+  between:close()
+  local between_flag = df:group_has_length_between("team", "name", 3, 4)
+  for _, row in ipairs(between_flag:to_table()) do
+    eq(row.has_length_between, true, "group_has_length_between")
+  end
+  between_flag:close()
+  df:close()
+end)
+
+test("remaining grouped length helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_length_lt", "group_has_length_gt",
+      "group_has_length_lt" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score", 3) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_count_length_between",
+      "group_has_length_between" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "name", 4, 3)
+    end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not exceed", 1, true),
+      method .. " bounds error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_length_between("team", "name", 3, 4, "team")
+  end)
+  eq(ok, false, "group_has_length_between accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_length_between collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
