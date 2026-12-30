@@ -4551,6 +4551,46 @@ Groups text rows and marks groups with non-whitespace-only values.
 local marked = df:group_has_not_whitespace("team", "name")
 ```
 
+### `df:group_count_edge_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count with leading or trailing whitespace.
+
+```lua
+local counts = df:group_count_edge_whitespace("team", "name")
+```
+
+### `df:group_has_edge_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with leading or trailing whitespace.
+
+```lua
+local marked = df:group_has_edge_whitespace("team", "name")
+```
+
+### `df:group_count_not_edge_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count without leading or trailing whitespace.
+
+```lua
+local counts = df:group_count_not_edge_whitespace("team", "name")
+```
+
+### `df:group_has_not_edge_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups without leading or trailing whitespace.
+
+```lua
+local marked = df:group_has_not_edge_whitespace("team", "name")
+```
+
+### `df:group_has_leading_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups with leading whitespace.
+
+```lua
+local marked = df:group_has_leading_whitespace("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are

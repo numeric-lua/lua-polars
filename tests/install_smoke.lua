@@ -2644,6 +2644,38 @@ do
   without_edge:close()
 end
 do
+  local counts = {
+    group_count_edge_whitespace = "count_edge_whitespace",
+    group_count_not_edge_whitespace = "count_not_edge_whitespace",
+  }
+  for method, output in pairs(counts) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_edge_whitespace" then
+        want = 0
+      else
+        want = row.team == "red" and 3 or 2
+      end
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_edge_whitespace = "has_edge_whitespace",
+    group_has_not_edge_whitespace = "has_not_edge_whitespace",
+    group_has_leading_whitespace = "has_leading_whitespace",
+  }
+  for method, output in pairs(flags) do
+    local grouped = row_tools[method](row_tools, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_has_not_edge_whitespace"
+      check(row[output] == want, "unexpected " .. method)
+    end
+    grouped:close()
+  end
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

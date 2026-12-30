@@ -19017,6 +19017,60 @@ test("edge whitespace complement helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped edge whitespace helpers", function()
+  local df = polars.read_csv(fixture)
+  local counts = {
+    group_count_edge_whitespace = "count_edge_whitespace",
+    group_count_not_edge_whitespace = "count_not_edge_whitespace",
+  }
+  for method, output in pairs(counts) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want
+      if method == "group_count_edge_whitespace" then
+        want = 0
+      else
+        want = row.team == "red" and 3 or 2
+      end
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  local flags = {
+    group_has_edge_whitespace = "has_edge_whitespace",
+    group_has_not_edge_whitespace = "has_not_edge_whitespace",
+    group_has_leading_whitespace = "has_leading_whitespace",
+  }
+  for method, output in pairs(flags) do
+    local grouped = df[method](df, "team", "name")
+    for _, row in ipairs(grouped:to_table()) do
+      local want = method == "group_has_not_edge_whitespace"
+      eq(row[output], want, method)
+    end
+    grouped:close()
+  end
+  df:close()
+end)
+
+test("grouped edge whitespace helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_count_edge_whitespace",
+      "group_has_edge_whitespace", "group_count_not_edge_whitespace",
+      "group_has_not_edge_whitespace", "group_has_leading_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_edge_whitespace("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_edge_whitespace accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_edge_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

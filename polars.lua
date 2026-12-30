@@ -15652,6 +15652,51 @@ function DataFrame:group_has_not_whitespace(keys, column, name)
   end, "has_not_whitespace", "group_has_not_whitespace", name)
 end
 
+-- Groups text rows and appends the count with leading/trailing whitespace.
+function DataFrame:group_count_edge_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " <> TRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_edge_whitespace", "group_count_edge_whitespace", name)
+end
+
+-- Groups text rows and marks groups with leading/trailing whitespace.
+function DataFrame:group_has_edge_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " <> TRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_edge_whitespace", "group_has_edge_whitespace", name)
+end
+
+-- Groups text rows and appends the count without edge whitespace.
+function DataFrame:group_count_not_edge_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " = TRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_edge_whitespace", "group_count_not_edge_whitespace", name)
+end
+
+-- Groups text rows and marks groups without edge whitespace.
+function DataFrame:group_has_not_edge_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " = TRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_edge_whitespace", "group_has_not_edge_whitespace", name)
+end
+
+-- Groups text rows and marks groups with leading whitespace.
+function DataFrame:group_has_leading_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " <> LTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_leading_whitespace", "group_has_leading_whitespace", name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)
