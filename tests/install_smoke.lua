@@ -2676,6 +2676,43 @@ do
   end
 end
 do
+  local not_leading = row_tools:group_has_not_leading_whitespace("team",
+    "name")
+  for _, row in ipairs(not_leading:to_table()) do
+    check(row.has_not_leading_whitespace == true,
+      "unexpected group_has_not_leading_whitespace")
+  end
+  not_leading:close()
+  local leading = row_tools:group_count_has_leading_whitespace("team",
+    "name")
+  for _, row in ipairs(leading:to_table()) do
+    check(row.count_has_leading_whitespace == 0,
+      "unexpected group_count_has_leading_whitespace")
+  end
+  leading:close()
+  local not_leading_count =
+    row_tools:group_count_not_has_leading_whitespace("team", "name")
+  for _, row in ipairs(not_leading_count:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_has_leading_whitespace == want,
+      "unexpected group_count_not_has_leading_whitespace")
+  end
+  not_leading_count:close()
+  local trailing = row_tools:group_has_trailing_whitespace("team", "name")
+  for _, row in ipairs(trailing:to_table()) do
+    check(row.has_trailing_whitespace == false,
+      "unexpected group_has_trailing_whitespace")
+  end
+  trailing:close()
+  local trailing_count = row_tools:group_count_has_trailing_whitespace(
+    "team", "name")
+  for _, row in ipairs(trailing_count:to_table()) do
+    check(row.count_has_trailing_whitespace == 0,
+      "unexpected group_count_has_trailing_whitespace")
+  end
+  trailing_count:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

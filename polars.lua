@@ -15697,6 +15697,55 @@ function DataFrame:group_has_leading_whitespace(keys, column, name)
   end, "has_leading_whitespace", "group_has_leading_whitespace", name)
 end
 
+-- Groups text rows and marks groups without leading whitespace.
+function DataFrame:group_has_not_leading_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " = LTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_leading_whitespace", "group_has_not_leading_whitespace",
+    name)
+end
+
+-- Groups text rows and appends the count with leading whitespace.
+function DataFrame:group_count_has_leading_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " <> LTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_has_leading_whitespace", "group_count_has_leading_whitespace",
+    name)
+end
+
+-- Groups text rows and appends the count without leading whitespace.
+function DataFrame:group_count_not_has_leading_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " = LTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_has_leading_whitespace",
+    "group_count_not_has_leading_whitespace", name)
+end
+
+-- Groups text rows and marks groups with trailing whitespace.
+function DataFrame:group_has_trailing_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " <> RTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_trailing_whitespace", "group_has_trailing_whitespace", name)
+end
+
+-- Groups text rows and appends the count with trailing whitespace.
+function DataFrame:group_count_has_trailing_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " <> RTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_has_trailing_whitespace", "group_count_has_trailing_whitespace",
+    name)
+end
+
 local function group_value(self, keys, column, function_name, default, label,
     name)
   keys = group_keys(self, keys, label)

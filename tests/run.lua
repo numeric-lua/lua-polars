@@ -19071,6 +19071,65 @@ test("grouped edge whitespace helpers reject arguments", function()
   df:close()
 end)
 
+test("grouped leading and trailing whitespace helpers", function()
+  local df = polars.read_csv(fixture)
+  local not_leading = df:group_has_not_leading_whitespace("team", "name")
+  for _, row in ipairs(not_leading:to_table()) do
+    eq(row.has_not_leading_whitespace, true,
+      "group_has_not_leading_whitespace")
+  end
+  not_leading:close()
+  local leading = df:group_count_has_leading_whitespace("team", "name")
+  for _, row in ipairs(leading:to_table()) do
+    eq(row.count_has_leading_whitespace, 0,
+      "group_count_has_leading_whitespace")
+  end
+  leading:close()
+  local not_leading_count =
+    df:group_count_not_has_leading_whitespace("team", "name")
+  for _, row in ipairs(not_leading_count:to_table()) do
+    eq(row.count_not_has_leading_whitespace,
+      row.team == "red" and 3 or 2,
+      "group_count_not_has_leading_whitespace")
+  end
+  not_leading_count:close()
+  local trailing = df:group_has_trailing_whitespace("team", "name")
+  for _, row in ipairs(trailing:to_table()) do
+    eq(row.has_trailing_whitespace, false,
+      "group_has_trailing_whitespace")
+  end
+  trailing:close()
+  local trailing_count = df:group_count_has_trailing_whitespace("team",
+    "name")
+  for _, row in ipairs(trailing_count:to_table()) do
+    eq(row.count_has_trailing_whitespace, 0,
+      "group_count_has_trailing_whitespace")
+  end
+  trailing_count:close()
+  df:close()
+end)
+
+test("grouped leading and trailing whitespace helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_not_leading_whitespace",
+      "group_count_has_leading_whitespace",
+      "group_count_not_has_leading_whitespace",
+      "group_has_trailing_whitespace",
+      "group_count_has_trailing_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_trailing_whitespace("team", "name", "team")
+  end)
+  eq(ok, false, "group_has_trailing_whitespace accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_trailing_whitespace collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

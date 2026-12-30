@@ -331,6 +331,19 @@
 - `./scripts/test.sh` passes 763 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped leading/trailing whitespace helpers:
+  - `df:group_has_not_leading_whitespace(keys, column [, name])`;
+  - `df:group_count_has_leading_whitespace(keys, column [, name])` and
+    `df:group_count_not_has_leading_whitespace(keys, column [, name])`;
+  - `df:group_has_trailing_whitespace(keys, column [, name])` and
+    `df:group_count_has_trailing_whitespace(keys, column [, name])`;
+- these additions reuse grouped validation and `LTRIM`/`RTRIM`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, colliding output names, and closed
+  frames;
+- `./scripts/test.sh` passes 765 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
