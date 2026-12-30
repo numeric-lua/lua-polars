@@ -4631,6 +4631,22 @@ Groups text rows and appends the count with trailing whitespace.
 local counts = df:group_count_has_trailing_whitespace("team", "name")
 ```
 
+### `df:group_has_not_trailing_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and marks groups without trailing whitespace.
+
+```lua
+local marked = df:group_has_not_trailing_whitespace("team", "name")
+```
+
+### `df:group_count_not_has_trailing_whitespace(keys, column [, name]) -> DataFrame`
+
+Groups text rows and appends the count without trailing whitespace.
+
+```lua
+local counts = df:group_count_not_has_trailing_whitespace("team", "name")
+```
+
 Keys must be non-empty, distinct, and existing. Aggregate columns must be
 numeric or string as appropriate, probabilities must be finite and within
 `[0, 1]`, output names must not collide with group keys, and closed frames are
@@ -4674,6 +4690,30 @@ Groups text rows and appends the number of distinct string lengths.
 
 ```lua
 local values = df:group_count_distinct_length("team", "name")
+```
+
+### `df:group_count_length_eq(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and appends the count with an exact string length.
+
+```lua
+local counts = df:group_count_length_eq("team", "name", 3)
+```
+
+### `df:group_has_length_eq(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and marks groups with a string of the exact length.
+
+```lua
+local marked = df:group_has_length_eq("team", "name", 3)
+```
+
+### `df:group_count_length_gt(keys, column, length [, name]) -> DataFrame`
+
+Groups text rows and appends the count strictly longer than the given length.
+
+```lua
+local counts = df:group_count_length_gt("team", "name", 3)
 ```
 
 ### `df:group_min_text(keys, column [, name]) -> DataFrame`

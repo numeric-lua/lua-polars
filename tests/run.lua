@@ -19130,6 +19130,73 @@ test("grouped leading and trailing whitespace helpers reject arguments", functio
   df:close()
 end)
 
+test("grouped trailing whitespace and length helpers", function()
+  local df = polars.read_csv(fixture)
+  local trailing = df:group_has_not_trailing_whitespace("team", "name")
+  for _, row in ipairs(trailing:to_table()) do
+    eq(row.has_not_trailing_whitespace, true,
+      "group_has_not_trailing_whitespace")
+  end
+  trailing:close()
+  local trailing_count = df:group_count_not_has_trailing_whitespace("team",
+    "name")
+  for _, row in ipairs(trailing_count:to_table()) do
+    eq(row.count_not_has_trailing_whitespace,
+      row.team == "red" and 3 or 2,
+      "group_count_not_has_trailing_whitespace")
+  end
+  trailing_count:close()
+  local eq_count = df:group_count_length_eq("team", "name", 3)
+  for _, row in ipairs(eq_count:to_table()) do
+    eq(row.count_length_eq, row.team == "red" and 3 or 0,
+      "group_count_length_eq")
+  end
+  eq_count:close()
+  local gt_count = df:group_count_length_gt("team", "name", 3)
+  for _, row in ipairs(gt_count:to_table()) do
+    eq(row.count_length_gt, row.team == "blue" and 2 or 0,
+      "group_count_length_gt")
+  end
+  gt_count:close()
+  local eq_flag = df:group_has_length_eq("team", "name", 3)
+  for _, row in ipairs(eq_flag:to_table()) do
+    eq(row.has_length_eq, row.team == "red", "group_has_length_eq")
+  end
+  eq_flag:close()
+  df:close()
+end)
+
+test("grouped trailing whitespace and length helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "group_has_not_trailing_whitespace",
+      "group_count_not_has_trailing_whitespace" }) do
+    local ok, err = pcall(function() df[method](df, "team", "score") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  for _, method in ipairs({ "group_count_length_eq",
+      "group_count_length_gt", "group_has_length_eq" }) do
+    local ok, err = pcall(function()
+      df[method](df, "team", "score", 3)
+    end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "team", "name", -1) end)
+    eq(ok, false, method .. " accepted a negative length")
+    truthy(tostring(err):find("non-negative integer", 1, true),
+      method .. " length error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:group_has_length_eq("team", "name", 3, "team")
+  end)
+  eq(ok, false, "group_has_length_eq accepted a collision")
+  truthy(tostring(err):find("collides", 1, true),
+    "group_has_length_eq collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

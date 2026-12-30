@@ -2713,6 +2713,41 @@ do
   trailing_count:close()
 end
 do
+  local trailing = row_tools:group_has_not_trailing_whitespace("team",
+    "name")
+  for _, row in ipairs(trailing:to_table()) do
+    check(row.has_not_trailing_whitespace == true,
+      "unexpected group_has_not_trailing_whitespace")
+  end
+  trailing:close()
+  local trailing_count = row_tools:group_count_not_has_trailing_whitespace(
+    "team", "name")
+  for _, row in ipairs(trailing_count:to_table()) do
+    local want = row.team == "red" and 3 or 2
+    check(row.count_not_has_trailing_whitespace == want,
+      "unexpected group_count_not_has_trailing_whitespace")
+  end
+  trailing_count:close()
+  local eq_count = row_tools:group_count_length_eq("team", "name", 3)
+  for _, row in ipairs(eq_count:to_table()) do
+    local want = row.team == "red" and 3 or 0
+    check(row.count_length_eq == want, "unexpected group_count_length_eq")
+  end
+  eq_count:close()
+  local gt_count = row_tools:group_count_length_gt("team", "name", 3)
+  for _, row in ipairs(gt_count:to_table()) do
+    local want = row.team == "blue" and 2 or 0
+    check(row.count_length_gt == want, "unexpected group_count_length_gt")
+  end
+  gt_count:close()
+  local eq_flag = row_tools:group_has_length_eq("team", "name", 3)
+  for _, row in ipairs(eq_flag:to_table()) do
+    local want = row.team == "red"
+    check(row.has_length_eq == want, "unexpected group_has_length_eq")
+  end
+  eq_flag:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

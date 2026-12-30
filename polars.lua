@@ -12736,6 +12736,45 @@ function DataFrame:group_count_distinct_length(keys, column, name)
   end, "count_distinct_length", "group_count_distinct_length", name)
 end
 
+-- Groups text rows and appends the count with an exact string length.
+function DataFrame:group_count_length_eq(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_count_length_eq length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") = " .. value .. " THEN 1 ELSE 0 END)"
+  end, "count_length_eq", "group_count_length_eq", name)
+end
+
+-- Groups text rows and appends the count strictly longer than a length.
+function DataFrame:group_count_length_gt(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_count_length_gt length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "SUM(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") > " .. value .. " THEN 1 ELSE 0 END)"
+  end, "count_length_gt", "group_count_length_gt", name)
+end
+
+-- Groups text rows and marks groups with a string of the exact length.
+function DataFrame:group_has_length_eq(keys, column, length, name)
+  if type(length) ~= "number" or length % 1 ~= 0 or length < 0 or
+      length > MAX_SAFE_INTEGER then
+    error("group_has_length_eq length must be a non-negative integer", 2)
+  end
+  local value = tostring(length)
+  return group_text(self, keys, column, function(source)
+    return "MAX(CASE WHEN LENGTH(" .. quote_identifier(source) ..
+      ") = " .. value .. " THEN 1 ELSE 0 END) = 1"
+  end, "has_length_eq", "group_has_length_eq", name)
+end
+
 -- Groups text rows and appends the minimum value.
 function DataFrame:group_min_text(keys, column, name)
   return group_text(self, keys, column, function(source)
@@ -15744,6 +15783,26 @@ function DataFrame:group_count_has_trailing_whitespace(keys, column, name)
       ") THEN 1 ELSE 0 END)"
   end, "count_has_trailing_whitespace", "group_count_has_trailing_whitespace",
     name)
+end
+
+-- Groups text rows and marks groups without trailing whitespace.
+function DataFrame:group_has_not_trailing_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "MAX(CASE WHEN " .. quoted .. " = RTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END) = 1"
+  end, "has_not_trailing_whitespace", "group_has_not_trailing_whitespace",
+    name)
+end
+
+-- Groups text rows and appends the count without trailing whitespace.
+function DataFrame:group_count_not_has_trailing_whitespace(keys, column, name)
+  return group_text(self, keys, column, function(source)
+    local quoted = quote_identifier(source)
+    return "SUM(CASE WHEN " .. quoted .. " = RTRIM(" .. quoted ..
+      ") THEN 1 ELSE 0 END)"
+  end, "count_not_has_trailing_whitespace",
+    "group_count_not_has_trailing_whitespace", name)
 end
 
 local function group_value(self, keys, column, function_name, default, label,

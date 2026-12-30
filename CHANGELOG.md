@@ -344,6 +344,19 @@
 - `./scripts/test.sh` passes 765 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five grouped trailing whitespace and length helpers:
+  - `df:group_has_not_trailing_whitespace(keys, column [, name])`;
+  - `df:group_count_not_has_trailing_whitespace(keys, column [, name])`;
+  - `df:group_count_length_eq(keys, column, length [, name])` and
+    `df:group_has_length_eq(keys, column, length [, name])`;
+  - `df:group_count_length_gt(keys, column, length [, name])`;
+- these additions reuse grouped validation and `RTRIM`/`LENGTH`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-string columns, negative lengths, colliding output
+  names, and closed frames;
+- `./scripts/test.sh` passes 767 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 
