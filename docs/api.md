@@ -7596,6 +7596,46 @@ Keeps rows equal to a literal, ignoring ASCII case.
 local matched = df:filter_equals_ignore_case("name", "ANA")
 ```
 
+### `df:filter_not_equals_ignore_case(column, value) -> DataFrame`
+
+Keeps rows different from a literal, ignoring ASCII case.
+
+```lua
+local matched = df:filter_not_equals_ignore_case("name", "ANA")
+```
+
+### `df:count_equals_ignore_case(column, value) -> integer`
+
+Counts strings equal to a literal, ignoring ASCII case.
+
+```lua
+local count = df:count_equals_ignore_case("name", "ANA")
+```
+
+### `df:count_not_equals_ignore_case(column, value) -> integer`
+
+Counts strings different from a literal, ignoring ASCII case.
+
+```lua
+local count = df:count_not_equals_ignore_case("name", "ANA")
+```
+
+### `df:has_equals_ignore_case(column, value) -> boolean`
+
+Reports whether any string equals a literal, ignoring ASCII case.
+
+```lua
+local present = df:has_equals_ignore_case("name", "ANA")
+```
+
+### `df:has_not_equals_ignore_case(column, value) -> boolean`
+
+Reports whether any string differs from a literal, ignoring ASCII case.
+
+```lua
+local present = df:has_not_equals_ignore_case("name", "ANA")
+```
+
 ### `df:filter_has_space(column) -> DataFrame`
 
 Keeps rows whose string contains an ASCII space.

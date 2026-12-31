@@ -5273,6 +5273,52 @@ function DataFrame:filter_equals_ignore_case(column, value)
   end, "filter_equals_ignore_case")
 end
 
+-- Keeps rows different from a literal ignoring ASCII case.
+function DataFrame:filter_not_equals_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("filter_not_equals_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value,
+    "filter_not_equals_ignore_case value")
+  return filter_string_condition(self, column, function(source)
+    return "LOWER(" .. quote_identifier(source) .. ") <> LOWER(" .. literal ..
+      ")"
+  end, "filter_not_equals_ignore_case")
+end
+
+-- Counts strings equal to a literal ignoring ASCII case.
+function DataFrame:count_equals_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("count_equals_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "count_equals_ignore_case value")
+  return count_string_condition(self, column, function(quoted)
+    return "LOWER(" .. quoted .. ") = LOWER(" .. literal .. ")"
+  end, "count_equals_ignore_case")
+end
+
+-- Counts strings different from a literal ignoring ASCII case.
+function DataFrame:count_not_equals_ignore_case(column, value)
+  if type(value) ~= "string" then
+    error("count_not_equals_ignore_case value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value,
+    "count_not_equals_ignore_case value")
+  return count_string_condition(self, column, function(quoted)
+    return "LOWER(" .. quoted .. ") <> LOWER(" .. literal .. ")"
+  end, "count_not_equals_ignore_case")
+end
+
+-- Reports whether any string equals a literal ignoring ASCII case.
+function DataFrame:has_equals_ignore_case(column, value)
+  return self:count_equals_ignore_case(column, value) > 0
+end
+
+-- Reports whether any string differs from a literal ignoring ASCII case.
+function DataFrame:has_not_equals_ignore_case(column, value)
+  return self:count_not_equals_ignore_case(column, value) > 0
+end
+
 -- Keeps rows whose string contains an ASCII space.
 function DataFrame:filter_has_space(column)
   return filter_string_condition(self, column, function(source)

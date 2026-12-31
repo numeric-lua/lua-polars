@@ -19409,6 +19409,35 @@ test("whitespace, carriage-return, and equality filters reject arguments", funct
   df:close()
 end)
 
+test("case-insensitive equality helpers", function()
+  local df = polars.read_csv(fixture)
+  local different = df:filter_not_equals_ignore_case("name", "ANA")
+  eq(different:shape(), 4)
+  different:close()
+  eq(df:count_equals_ignore_case("name", "ANA"), 1)
+  eq(df:count_not_equals_ignore_case("name", "ANA"), 4)
+  eq(df:has_equals_ignore_case("name", "ANA"), true)
+  eq(df:has_not_equals_ignore_case("name", "ANA"), true)
+  df:close()
+end)
+
+test("case-insensitive equality helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_equals_ignore_case",
+      "count_equals_ignore_case", "count_not_equals_ignore_case",
+      "has_equals_ignore_case", "has_not_equals_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "10") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 1) end)
+    eq(ok, false, method .. " accepted a number")
+    truthy(tostring(err):find("must be a string", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
