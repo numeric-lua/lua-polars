@@ -6748,6 +6748,14 @@ Reports whether any string contains the non-empty literal `needle`.
 local present = df:has_contains("name", "a")
 ```
 
+### `df:has_not_contains(column, needle) -> boolean`
+
+Reports whether any string does not contain the non-empty literal `needle`.
+
+```lua
+local present = df:has_not_contains("name", "zz")
+```
+
 ### `df:has_starts_with(column, prefix) -> boolean`
 
 Reports whether any string starts with the non-empty literal `prefix`.
@@ -7519,6 +7527,14 @@ Keeps rows containing a non-empty literal, ignoring ASCII case.
 local matching = df:filter_contains_ignore_case("name", "A")
 ```
 
+### `df:filter_not_contains_ignore_case(column, needle) -> DataFrame`
+
+Keeps rows not containing a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_not_contains_ignore_case("name", "A")
+```
+
 ### `df:filter_starts_with_ignore_case(column, prefix) -> DataFrame`
 
 Keeps rows starting with a non-empty literal, ignoring ASCII case.
@@ -7527,12 +7543,28 @@ Keeps rows starting with a non-empty literal, ignoring ASCII case.
 local matching = df:filter_starts_with_ignore_case("name", "A")
 ```
 
+### `df:filter_not_starts_with_ignore_case(column, prefix) -> DataFrame`
+
+Keeps rows not starting with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_not_starts_with_ignore_case("name", "A")
+```
+
 ### `df:filter_ends_with_ignore_case(column, suffix) -> DataFrame`
 
 Keeps rows ending with a non-empty literal, ignoring ASCII case.
 
 ```lua
 local matching = df:filter_ends_with_ignore_case("name", "A")
+```
+
+### `df:filter_not_ends_with_ignore_case(column, suffix) -> DataFrame`
+
+Keeps rows not ending with a non-empty literal, ignoring ASCII case.
+
+```lua
+local matching = df:filter_not_ends_with_ignore_case("name", "A")
 ```
 
 ### `df:filter_blank(column) -> DataFrame`
@@ -7642,6 +7674,14 @@ Reports whether any string equals a literal.
 
 ```lua
 local present = df:has_equals("name", "ana")
+```
+
+### `df:has_not_equals(column, value) -> boolean`
+
+Reports whether any string differs from a literal.
+
+```lua
+local present = df:has_not_equals("name", "zz")
 ```
 
 ### `df:count_equals_ignore_case(column, value) -> integer`

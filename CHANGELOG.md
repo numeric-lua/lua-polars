@@ -433,6 +433,19 @@
 - `./scripts/test.sh` passes 779 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative contains and ignore-case affix helpers:
+  - `df:has_not_equals(column, value)` and
+    `df:has_not_contains(column, needle)`;
+  - `df:filter_not_contains_ignore_case(column, needle)`;
+  - `df:filter_not_starts_with_ignore_case(column, prefix)` and
+    `df:filter_not_ends_with_ignore_case(column, suffix)`;
+- these additions reuse string filter/count validation and SQL case folding, add
+  no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, non-string/empty literals, and closed
+  frames;
+- `./scripts/test.sh` passes 781 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

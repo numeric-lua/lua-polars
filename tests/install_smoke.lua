@@ -2882,6 +2882,24 @@ do
     "unexpected has_equals")
 end
 do
+  check(row_tools:has_not_equals("name", "zz") == true,
+    "unexpected has_not_equals")
+  check(row_tools:has_not_contains("name", "zz") == true,
+    "unexpected has_not_contains")
+  local contains = row_tools:filter_not_contains_ignore_case("name", "AN")
+  check(contains:shape() == 4,
+    "unexpected filter_not_contains_ignore_case")
+  contains:close()
+  local starts = row_tools:filter_not_starts_with_ignore_case("name", "A")
+  check(starts:shape() == 4,
+    "unexpected filter_not_starts_with_ignore_case")
+  starts:close()
+  local ends = row_tools:filter_not_ends_with_ignore_case("name", "A")
+  check(ends:shape() == 1,
+    "unexpected filter_not_ends_with_ignore_case")
+  ends:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

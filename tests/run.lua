@@ -19468,6 +19468,53 @@ test("case-sensitive equality helpers reject arguments", function()
   df:close()
 end)
 
+test("negative contains and ignore-case affix filters", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_not_equals("name", "zz"), true)
+  eq(df:has_not_contains("name", "zz"), true)
+  local contains = df:filter_not_contains_ignore_case("name", "AN")
+  eq(contains:shape(), 4)
+  contains:close()
+  local starts = df:filter_not_starts_with_ignore_case("name", "A")
+  eq(starts:shape(), 4)
+  starts:close()
+  local ends = df:filter_not_ends_with_ignore_case("name", "A")
+  eq(ends:shape(), 1)
+  ends:close()
+  df:close()
+end)
+
+test("negative contains and ignore-case affix filters reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_not_equals", "has_not_contains" }) do
+    local ok, err = pcall(function() df[method](df, "score", "x") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:has_not_equals("name", 1)
+  end)
+  eq(ok, false, "has_not_equals accepted a number")
+  truthy(tostring(err):find("must be a string", 1, true),
+    "has_not_equals value error: " .. tostring(err))
+  for _, method in ipairs({ "filter_not_contains_ignore_case",
+      "filter_not_starts_with_ignore_case",
+      "filter_not_ends_with_ignore_case" }) do
+    local call_ok, call_err = pcall(function()
+      df[method](df, "score", "a")
+    end)
+    eq(call_ok, false, method .. " accepted a numeric column")
+    truthy(tostring(call_err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(call_err))
+    call_ok, call_err = pcall(function() df[method](df, "name", "") end)
+    eq(call_ok, false, method .. " accepted an empty literal")
+    truthy(tostring(call_err):find("non-empty", 1, true),
+      method .. " literal error: " .. tostring(call_err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -5322,6 +5322,58 @@ function DataFrame:has_equals(column, value)
   return self:count_equals(column, value) > 0
 end
 
+-- Reports whether any string differs from a literal.
+function DataFrame:has_not_equals(column, value)
+  return self:count_not_equals(column, value) > 0
+end
+
+-- Reports whether any string does not contain a non-empty literal.
+function DataFrame:has_not_contains(column, needle)
+  return self:count_not_contains(column, needle) > 0
+end
+
+-- Keeps rows whose string does not contain a literal ignoring ASCII case.
+function DataFrame:filter_not_contains_ignore_case(column, needle)
+  if type(needle) ~= "string" or needle == "" then
+    error("filter_not_contains_ignore_case needle must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(needle,
+    "filter_not_contains_ignore_case needle")
+  return filter_string_condition(self, column, function(source)
+    return "STRPOS(LOWER(" .. quote_identifier(source) .. "), LOWER(" ..
+      literal .. ")) = 0"
+  end, "filter_not_contains_ignore_case")
+end
+
+-- Keeps rows whose string does not start with a prefix ignoring ASCII case.
+function DataFrame:filter_not_starts_with_ignore_case(column, prefix)
+  if type(prefix) ~= "string" or prefix == "" then
+    error("filter_not_starts_with_ignore_case prefix must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(prefix,
+    "filter_not_starts_with_ignore_case prefix")
+  return filter_string_condition(self, column, function(source)
+    return "NOT STARTS_WITH(LOWER(" .. quote_identifier(source) ..
+      "), LOWER(" .. literal .. "))"
+  end, "filter_not_starts_with_ignore_case")
+end
+
+-- Keeps rows whose string does not end with a suffix ignoring ASCII case.
+function DataFrame:filter_not_ends_with_ignore_case(column, suffix)
+  if type(suffix) ~= "string" or suffix == "" then
+    error("filter_not_ends_with_ignore_case suffix must be a non-empty string",
+      2)
+  end
+  local literal = sql_scalar_literal(suffix,
+    "filter_not_ends_with_ignore_case suffix")
+  return filter_string_condition(self, column, function(source)
+    return "NOT ENDS_WITH(LOWER(" .. quote_identifier(source) ..
+      "), LOWER(" .. literal .. "))"
+  end, "filter_not_ends_with_ignore_case")
+end
+
 -- Keeps rows different from a literal ignoring ASCII case.
 function DataFrame:filter_not_equals_ignore_case(column, value)
   if type(value) ~= "string" then
