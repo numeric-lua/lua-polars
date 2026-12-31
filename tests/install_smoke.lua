@@ -2927,6 +2927,18 @@ do
     "unexpected has_not_eq")
 end
 do
+  check(row_tools:has_not_regex("name", "z") == true,
+    "unexpected has_not_regex")
+  check(row_tools:count_not_regex_any("name", { "^a", "^b" }) == 3,
+    "unexpected count_not_regex_any")
+  check(row_tools:has_not_regex_any("name", { "^a", "^b" }) == true,
+    "unexpected has_not_regex_any")
+  check(row_tools:count_not_regex_all("name", { "^a", "^b" }) == 5,
+    "unexpected count_not_regex_all")
+  check(row_tools:has_not_regex_all("name", { "^a", "^b" }) == true,
+    "unexpected has_not_regex_all")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

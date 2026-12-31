@@ -469,6 +469,18 @@
 - `./scripts/test.sh` passes 785 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative regular-expression helpers:
+  - `df:has_not_regex(column, pattern)`;
+  - `df:count_not_regex_any(column, patterns)` and
+    `df:has_not_regex_any(column, patterns)`;
+  - `df:count_not_regex_all(column, patterns)` and
+    `df:has_not_regex_all(column, patterns)`;
+- these additions reuse string filter/count validation and `REGEXP_LIKE`, add no
+  C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty pattern lists, and closed frames;
+- `./scripts/test.sh` passes 787 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

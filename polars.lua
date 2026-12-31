@@ -4602,6 +4602,11 @@ function DataFrame:has_not_ends_with_ignore_case(column, suffix)
   return self:count_not_ends_with_ignore_case(column, suffix) > 0
 end
 
+-- Reports whether any string fails a regular expression.
+function DataFrame:has_not_regex(column, pattern)
+  return self:count_not_regex(column, pattern) > 0
+end
+
 -- Reports whether any string does not match a SQL LIKE pattern.
 function DataFrame:has_not_like(column, pattern)
   if type(pattern) ~= "string" then
@@ -6905,6 +6910,38 @@ end
 -- Reports whether any row matches every listed regular expression.
 function DataFrame:has_regex_all(column, patterns)
   return self:count_regex_all(column, patterns) > 0
+end
+
+-- Reports whether any row matches none of the listed regular expressions.
+function DataFrame:has_not_regex_any(column, patterns)
+  local filtered = self:filter_not_regex_any(column, patterns)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Counts rows matching none of the listed regular expressions.
+function DataFrame:count_not_regex_any(column, patterns)
+  local filtered = self:filter_not_regex_any(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row misses at least one listed regular expression.
+function DataFrame:has_not_regex_all(column, patterns)
+  local filtered = self:filter_not_regex_all(column, patterns)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Counts rows missing at least one listed regular expression.
+function DataFrame:count_not_regex_all(column, patterns)
+  local filtered = self:filter_not_regex_all(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
 end
 
 -- True when a string matches every listed regex, ignoring ASCII case.

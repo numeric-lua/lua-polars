@@ -6828,6 +6828,14 @@ Counts strings not matching the non-empty regular expression.
 local matched = df:count_not_regex("name", "^a")
 ```
 
+### `df:has_not_regex(column, pattern) -> boolean`
+
+Reports whether any string fails the regular expression.
+
+```lua
+local present = df:has_not_regex("name", "z")
+```
+
 ### `df:count_not_like(column, pattern) -> integer`
 
 Counts strings not matching the non-empty SQL `LIKE` pattern.
@@ -9031,6 +9039,22 @@ Reports whether any row matches any listed regular expression.
 local present = df:has_regex_any("name", { "^a" })
 ```
 
+### `df:count_not_regex_any(column, patterns) -> integer`
+
+Counts rows matching none of the listed regular expressions.
+
+```lua
+local count = df:count_not_regex_any("name", { "^a", "^b" })
+```
+
+### `df:has_not_regex_any(column, patterns) -> boolean`
+
+Reports whether any row matches none of the listed regular expressions.
+
+```lua
+local present = df:has_not_regex_any("name", { "^a", "^b" })
+```
+
 ### `df:regex_all(column, patterns [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string matches every listed regular
@@ -9070,6 +9094,22 @@ Reports whether any row matches every listed regular expression.
 
 ```lua
 local present = df:has_regex_all("name", { "^a", "a$" })
+```
+
+### `df:count_not_regex_all(column, patterns) -> integer`
+
+Counts rows missing at least one listed regular expression.
+
+```lua
+local count = df:count_not_regex_all("name", { "^a", "^b" })
+```
+
+### `df:has_not_regex_all(column, patterns) -> boolean`
+
+Reports whether any row misses at least one listed regular expression.
+
+```lua
+local present = df:has_not_regex_all("name", { "^a", "^b" })
 ```
 
 ### `df:regex_any_ignore_case(column, patterns [, name]) -> DataFrame`
