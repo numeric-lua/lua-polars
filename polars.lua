@@ -5273,6 +5273,55 @@ function DataFrame:filter_equals_ignore_case(column, value)
   end, "filter_equals_ignore_case")
 end
 
+-- Keeps rows equal to a literal.
+function DataFrame:filter_equals(column, value)
+  if type(value) ~= "string" then
+    error("filter_equals value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_equals value")
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " = " .. literal
+  end, "filter_equals")
+end
+
+-- Keeps rows different from a literal.
+function DataFrame:filter_not_equals(column, value)
+  if type(value) ~= "string" then
+    error("filter_not_equals value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_not_equals value")
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " <> " .. literal
+  end, "filter_not_equals")
+end
+
+-- Counts strings equal to a literal.
+function DataFrame:count_equals(column, value)
+  if type(value) ~= "string" then
+    error("count_equals value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "count_equals value")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = " .. literal
+  end, "count_equals")
+end
+
+-- Counts strings different from a literal.
+function DataFrame:count_not_equals(column, value)
+  if type(value) ~= "string" then
+    error("count_not_equals value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "count_not_equals value")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " <> " .. literal
+  end, "count_not_equals")
+end
+
+-- Reports whether any string equals a literal.
+function DataFrame:has_equals(column, value)
+  return self:count_equals(column, value) > 0
+end
+
 -- Keeps rows different from a literal ignoring ASCII case.
 function DataFrame:filter_not_equals_ignore_case(column, value)
   if type(value) ~= "string" then

@@ -2868,6 +2868,20 @@ do
     "unexpected has_not_equals_ignore_case")
 end
 do
+  local equal = row_tools:filter_equals("name", "ana")
+  check(equal:shape() == 1, "unexpected filter_equals")
+  equal:close()
+  local different = row_tools:filter_not_equals("name", "ana")
+  check(different:shape() == 4, "unexpected filter_not_equals")
+  different:close()
+  check(row_tools:count_equals("name", "ana") == 1,
+    "unexpected count_equals")
+  check(row_tools:count_not_equals("name", "ana") == 4,
+    "unexpected count_not_equals")
+  check(row_tools:has_equals("name", "ana") == true,
+    "unexpected has_equals")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

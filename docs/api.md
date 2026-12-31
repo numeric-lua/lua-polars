@@ -7604,6 +7604,46 @@ Keeps rows different from a literal, ignoring ASCII case.
 local matched = df:filter_not_equals_ignore_case("name", "ANA")
 ```
 
+### `df:filter_equals(column, value) -> DataFrame`
+
+Keeps rows equal to a literal.
+
+```lua
+local matched = df:filter_equals("name", "ana")
+```
+
+### `df:filter_not_equals(column, value) -> DataFrame`
+
+Keeps rows different from a literal.
+
+```lua
+local matched = df:filter_not_equals("name", "ana")
+```
+
+### `df:count_equals(column, value) -> integer`
+
+Counts strings equal to a literal.
+
+```lua
+local count = df:count_equals("name", "ana")
+```
+
+### `df:count_not_equals(column, value) -> integer`
+
+Counts strings different from a literal.
+
+```lua
+local count = df:count_not_equals("name", "ana")
+```
+
+### `df:has_equals(column, value) -> boolean`
+
+Reports whether any string equals a literal.
+
+```lua
+local present = df:has_equals("name", "ana")
+```
+
 ### `df:count_equals_ignore_case(column, value) -> integer`
 
 Counts strings equal to a literal, ignoring ASCII case.
