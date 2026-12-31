@@ -19551,6 +19551,34 @@ test("remaining LIKE helpers reject arguments", function()
   df:close()
 end)
 
+test("remaining equality helpers", function()
+  local df = polars.read_csv(fixture)
+  local different = df:filter_not_eq("name", "ana")
+  eq(different:shape(), 4)
+  different:close()
+  eq(df:count_eq("name", "ana"), 1)
+  eq(df:count_not_eq("name", "ana"), 4)
+  eq(df:has_eq("name", "ana"), true)
+  eq(df:has_not_eq("name", "ana"), true)
+  df:close()
+end)
+
+test("remaining equality helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_not_eq", "count_eq", "count_not_eq",
+      "has_eq", "has_not_eq" }) do
+    local ok, err = pcall(function() df[method](df, "score", "10") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 1) end)
+    eq(ok, false, method .. " accepted a number")
+    truthy(tostring(err):find("must be a string", 1, true),
+      method .. " value error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

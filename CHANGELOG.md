@@ -459,6 +459,16 @@
 - `./scripts/test.sh` passes 783 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining scalar equality helpers:
+  - `df:filter_not_eq(column, value)`;
+  - `df:count_eq(column, value)` and `df:count_not_eq(column, value)`;
+  - `df:has_eq(column, value)` and `df:has_not_eq(column, value)`;
+- these additions reuse string filter/count validation and SQL equality, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, non-string values, and closed frames;
+- `./scripts/test.sh` passes 785 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

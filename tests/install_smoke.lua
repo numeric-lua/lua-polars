@@ -2914,6 +2914,19 @@ do
     "unexpected has_not_like_any")
 end
 do
+  local different = row_tools:filter_not_eq("name", "ana")
+  check(different:shape() == 4, "unexpected filter_not_eq")
+  different:close()
+  check(row_tools:count_eq("name", "ana") == 1,
+    "unexpected count_eq")
+  check(row_tools:count_not_eq("name", "ana") == 4,
+    "unexpected count_not_eq")
+  check(row_tools:has_eq("name", "ana") == true,
+    "unexpected has_eq")
+  check(row_tools:has_not_eq("name", "ana") == true,
+    "unexpected has_not_eq")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

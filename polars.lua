@@ -5379,6 +5379,49 @@ function DataFrame:has_not_equals(column, value)
   return self:count_not_equals(column, value) > 0
 end
 
+-- Keeps rows different from a literal.
+function DataFrame:filter_not_eq(column, value)
+  if type(value) ~= "string" then
+    error("filter_not_eq value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "filter_not_eq value")
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " <> " .. literal
+  end, "filter_not_eq")
+end
+
+-- Counts strings equal to a literal.
+function DataFrame:count_eq(column, value)
+  if type(value) ~= "string" then
+    error("count_eq value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "count_eq value")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " = " .. literal
+  end, "count_eq")
+end
+
+-- Counts strings different from a literal.
+function DataFrame:count_not_eq(column, value)
+  if type(value) ~= "string" then
+    error("count_not_eq value must be a string", 2)
+  end
+  local literal = sql_scalar_literal(value, "count_not_eq value")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " <> " .. literal
+  end, "count_not_eq")
+end
+
+-- Reports whether any string equals a literal.
+function DataFrame:has_eq(column, value)
+  return self:count_eq(column, value) > 0
+end
+
+-- Reports whether any string differs from a literal.
+function DataFrame:has_not_eq(column, value)
+  return self:count_not_eq(column, value) > 0
+end
+
 -- Reports whether any string does not contain a non-empty literal.
 function DataFrame:has_not_contains(column, needle)
   return self:count_not_contains(column, needle) > 0

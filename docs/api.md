@@ -7716,6 +7716,46 @@ Reports whether any string differs from a literal.
 local present = df:has_not_equals("name", "zz")
 ```
 
+### `df:filter_not_eq(column, value) -> DataFrame`
+
+Keeps rows whose `str` column differs from a literal.
+
+```lua
+local matched = df:filter_not_eq("name", "ana")
+```
+
+### `df:count_eq(column, value) -> integer`
+
+Counts strings equal to a literal.
+
+```lua
+local count = df:count_eq("name", "ana")
+```
+
+### `df:count_not_eq(column, value) -> integer`
+
+Counts strings different from a literal.
+
+```lua
+local count = df:count_not_eq("name", "ana")
+```
+
+### `df:has_eq(column, value) -> boolean`
+
+Reports whether any string equals a literal.
+
+```lua
+local present = df:has_eq("name", "ana")
+```
+
+### `df:has_not_eq(column, value) -> boolean`
+
+Reports whether any string differs from a literal.
+
+```lua
+local present = df:has_not_eq("name", "ana")
+```
+
 ### `df:count_equals_ignore_case(column, value) -> integer`
 
 Counts strings equal to a literal, ignoring ASCII case.
