@@ -19515,6 +19515,42 @@ test("negative contains and ignore-case affix filters reject arguments", functio
   df:close()
 end)
 
+test("remaining LIKE helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_like("name", "a%"), 1)
+  local matching = df:filter_like_ignore_case("name", "A%")
+  eq(matching:shape(), 1)
+  matching:close()
+  local other = df:filter_not_like_ignore_case("name", "A%")
+  eq(other:shape(), 4)
+  other:close()
+  eq(df:has_not_like("name", "z%"), true)
+  eq(df:has_not_like_any("name", { "a%", "b%" }), true)
+  df:close()
+end)
+
+test("remaining LIKE helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_like", "filter_like_ignore_case",
+      "filter_not_like_ignore_case", "has_not_like" }) do
+    local ok, err = pcall(function() df[method](df, "score", "a%") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", 1) end)
+    eq(ok, false, method .. " accepted a number")
+    truthy(tostring(err):find("must be a string", 1, true),
+      method .. " pattern error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:has_not_like_any("name", {})
+  end)
+  eq(ok, false, "has_not_like_any accepted an empty list")
+  truthy(tostring(err):find("non-empty", 1, true),
+    "has_not_like_any list error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

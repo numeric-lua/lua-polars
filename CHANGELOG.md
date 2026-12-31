@@ -446,6 +446,19 @@
 - `./scripts/test.sh` passes 781 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining scalar LIKE helpers:
+  - `df:count_like(column, pattern)`;
+  - `df:filter_like_ignore_case(column, pattern)` and
+    `df:filter_not_like_ignore_case(column, pattern)`;
+  - `df:has_not_like(column, pattern)` and
+    `df:has_not_like_any(column, values)`;
+- these additions reuse string filter/count validation and SQL `LIKE`/`ILIKE`,
+  add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, non-string patterns, empty pattern
+  lists, and closed frames;
+- `./scripts/test.sh` passes 783 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

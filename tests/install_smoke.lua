@@ -2900,6 +2900,20 @@ do
   ends:close()
 end
 do
+  check(row_tools:count_like("name", "a%") == 1,
+    "unexpected count_like")
+  local matching = row_tools:filter_like_ignore_case("name", "A%")
+  check(matching:shape() == 1, "unexpected filter_like_ignore_case")
+  matching:close()
+  local other = row_tools:filter_not_like_ignore_case("name", "A%")
+  check(other:shape() == 4, "unexpected filter_not_like_ignore_case")
+  other:close()
+  check(row_tools:has_not_like("name", "z%") == true,
+    "unexpected has_not_like")
+  check(row_tools:has_not_like_any("name", { "a%", "b%" }) == true,
+    "unexpected has_not_like_any")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

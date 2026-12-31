@@ -4553,6 +4553,17 @@ function DataFrame:count_not_ends_with_ignore_case(column, suffix)
   end, "count_not_ends_with_ignore_case")
 end
 
+-- Counts strings matching a SQL LIKE pattern.
+function DataFrame:count_like(column, pattern)
+  if type(pattern) ~= "string" then
+    error("count_like pattern must be a string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "count_like pattern")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " LIKE " .. literal
+  end, "count_like")
+end
+
 -- Counts strings matching a non-empty SQL LIKE pattern, ignoring case.
 function DataFrame:count_like_ignore_case(column, pattern)
   if type(pattern) ~= "string" or pattern == "" then
@@ -4589,6 +4600,25 @@ end
 -- Reports whether any string does not end with a literal, ignoring case.
 function DataFrame:has_not_ends_with_ignore_case(column, suffix)
   return self:count_not_ends_with_ignore_case(column, suffix) > 0
+end
+
+-- Reports whether any string does not match a SQL LIKE pattern.
+function DataFrame:has_not_like(column, pattern)
+  if type(pattern) ~= "string" then
+    error("has_not_like pattern must be a string", 2)
+  end
+  local literal = sql_scalar_literal(pattern, "has_not_like pattern")
+  return count_string_condition(self, column, function(quoted)
+    return quoted .. " NOT LIKE " .. literal
+  end, "has_not_like") > 0
+end
+
+-- Reports whether any string matches no listed LIKE pattern.
+function DataFrame:has_not_like_any(column, values)
+  local filtered = self:filter_not_like_any(column, values)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
 end
 
 -- Reports whether any string matches a non-empty SQL LIKE pattern, ignoring case.
@@ -5134,6 +5164,28 @@ function DataFrame:filter_not_like(column, pattern)
     return quote_identifier(source) .. " NOT LIKE " ..
       sql_scalar_literal(pattern, "filter_not_like pattern")
   end, "filter_not_like")
+end
+
+-- Keeps rows whose str column matches a SQL LIKE pattern ignoring case.
+function DataFrame:filter_like_ignore_case(column, pattern)
+  if type(pattern) ~= "string" then
+    error("filter_like_ignore_case pattern must be a string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " ILIKE " ..
+      sql_scalar_literal(pattern, "filter_like_ignore_case pattern")
+  end, "filter_like_ignore_case")
+end
+
+-- Keeps rows whose str column does not match a LIKE pattern ignoring case.
+function DataFrame:filter_not_like_ignore_case(column, pattern)
+  if type(pattern) ~= "string" then
+    error("filter_not_like_ignore_case pattern must be a string", 2)
+  end
+  return filter_string_condition(self, column, function(source)
+    return quote_identifier(source) .. " NOT ILIKE " ..
+      sql_scalar_literal(pattern, "filter_not_like_ignore_case pattern")
+  end, "filter_not_like_ignore_case")
 end
 
 -- Keeps rows equal to a literal, ignoring ASCII case.

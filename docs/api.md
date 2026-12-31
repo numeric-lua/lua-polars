@@ -6788,6 +6788,14 @@ Reports whether any string matches the non-empty SQL `LIKE` pattern.
 local present = df:has_like("name", "d%")
 ```
 
+### `df:has_not_like(column, pattern) -> boolean`
+
+Reports whether any string fails a SQL `LIKE` pattern.
+
+```lua
+local present = df:has_not_like("name", "z%")
+```
+
 ### `df:count_not_contains(column, needle) -> integer`
 
 Counts strings not containing the non-empty literal `needle`.
@@ -6931,6 +6939,14 @@ Counts strings not ending with a non-empty literal, ignoring ASCII case.
 
 ```lua
 local matched = df:count_not_ends_with_ignore_case("name", "A")
+```
+
+### `df:count_like(column, pattern) -> integer`
+
+Counts strings matching a SQL `LIKE` pattern.
+
+```lua
+local matched = df:count_like("name", "a%")
 ```
 
 ### `df:count_like_ignore_case(column, pattern) -> integer`
@@ -7501,6 +7517,22 @@ Keeps rows where a `str` column does not match the SQL `LIKE` `pattern`.
 
 ```lua
 local matching = df:filter_not_like("name", "a%")
+```
+
+### `df:filter_like_ignore_case(column, pattern) -> DataFrame`
+
+Keeps rows matching a SQL `LIKE` pattern, ignoring ASCII case.
+
+```lua
+local matching = df:filter_like_ignore_case("name", "A%")
+```
+
+### `df:filter_not_like_ignore_case(column, pattern) -> DataFrame`
+
+Keeps rows not matching a SQL `LIKE` pattern, ignoring ASCII case.
+
+```lua
+local matching = df:filter_not_like_ignore_case("name", "A%")
 ```
 
 ### `df:filter_eq_ignore_case(column, value) -> DataFrame`
@@ -8110,6 +8142,14 @@ Reports whether any row matches any listed SQL `LIKE` pattern.
 
 ```lua
 local present = df:has_like_any("name", { "a%", "c%" })
+```
+
+### `df:has_not_like_any(column, patterns) -> boolean`
+
+Reports whether any row fails every listed SQL `LIKE` pattern.
+
+```lua
+local present = df:has_not_like_any("name", { "a%", "b%" })
 ```
 
 ### `df:has_contains_any_ignore_case(column, values) -> boolean`
