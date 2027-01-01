@@ -2991,6 +2991,21 @@ do
     "unexpected has_greater_equal_column")
 end
 do
+  local greater_equal =
+    row_tools:filter_greater_equal_column_ignore_case("name", "name")
+  check(greater_equal:shape() == 5,
+    "unexpected filter_greater_equal_column_ignore_case")
+  greater_equal:close()
+  check(row_tools:count_less_column_ignore_case("name", "name") == 0,
+    "unexpected count_less_column_ignore_case")
+  check(row_tools:has_less_column_ignore_case("name", "name") == false,
+    "unexpected has_less_column_ignore_case")
+  check(row_tools:count_less_equal_column_ignore_case("name", "name") == 5,
+    "unexpected count_less_equal_column_ignore_case")
+  check(row_tools:has_less_equal_column_ignore_case("name", "name") == true,
+    "unexpected has_less_equal_column_ignore_case")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

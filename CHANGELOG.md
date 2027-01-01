@@ -530,6 +530,18 @@
 - `./scripts/test.sh` passes 795 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining ignore-case column comparison helpers:
+  - `df:filter_greater_equal_column_ignore_case(left, right)`;
+  - `df:count_less_column_ignore_case(left, right)` and
+    `df:has_less_column_ignore_case(left, right)`;
+  - `df:count_less_equal_column_ignore_case(left, right)` and
+    `df:has_less_equal_column_ignore_case(left, right)`;
+- these additions reuse column-comparison filters and case folding, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers unknown columns, non-string columns, and closed frames;
+- `./scripts/test.sh` passes 797 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

@@ -6197,6 +6197,49 @@ function DataFrame:filter_greater_column_ignore_case(left, right)
     quote_identifier(right_name) .. ")")
 end
 
+-- Keeps rows where left >= right, ignoring ASCII case.
+function DataFrame:filter_greater_equal_column_ignore_case(left, right)
+  local left_name = string_marker_column(self, left,
+    "filter_greater_equal_column_ignore_case")
+  local right_name = string_marker_column(self, right,
+    "filter_greater_equal_column_ignore_case")
+  return self:sql("SELECT * FROM df WHERE LOWER(" ..
+    quote_identifier(left_name) .. ") >= LOWER(" ..
+    quote_identifier(right_name) .. ")")
+end
+
+-- Counts rows where left < right, ignoring ASCII case.
+function DataFrame:count_less_column_ignore_case(left, right)
+  local filtered = self:filter_less_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left < right, ignoring ASCII case.
+function DataFrame:has_less_column_ignore_case(left, right)
+  local filtered = self:filter_less_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Counts rows where left <= right, ignoring ASCII case.
+function DataFrame:count_less_equal_column_ignore_case(left, right)
+  local filtered = self:filter_less_equal_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left <= right, ignoring ASCII case.
+function DataFrame:has_less_equal_column_ignore_case(left, right)
+  local filtered = self:filter_less_equal_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Keeps rows where a numeric column is between two numeric columns.
 function DataFrame:filter_between_columns(column, lower, upper)
   local source = numeric_column_name(self, column, "filter_between_columns")

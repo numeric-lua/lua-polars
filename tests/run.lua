@@ -19733,6 +19733,37 @@ test("final column comparison helpers reject arguments", function()
   df:close()
 end)
 
+test("remaining ignore-case column comparison helpers", function()
+  local df = polars.read_csv(fixture)
+  local greater_equal =
+    df:filter_greater_equal_column_ignore_case("name", "name")
+  eq(greater_equal:shape(), 5)
+  greater_equal:close()
+  eq(df:count_less_column_ignore_case("name", "name"), 0)
+  eq(df:has_less_column_ignore_case("name", "name"), false)
+  eq(df:count_less_equal_column_ignore_case("name", "name"), 5)
+  eq(df:has_less_equal_column_ignore_case("name", "name"), true)
+  df:close()
+end)
+
+test("remaining ignore-case column comparison helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "filter_greater_equal_column_ignore_case",
+      "count_less_column_ignore_case", "has_less_column_ignore_case",
+      "count_less_equal_column_ignore_case",
+      "has_less_equal_column_ignore_case" }) do
+    local ok, err = pcall(function() df[method](df, "score", "name") end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "missing") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("not a column", 1, true),
+      method .. " column error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()
