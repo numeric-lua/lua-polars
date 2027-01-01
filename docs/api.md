@@ -8799,12 +8799,36 @@ Keeps rows where `left < right`. Null comparisons do not match.
 local lower = df:filter_less_column("score", "bonus")
 ```
 
+### `df:count_less_column(left, right) -> integer`
+
+Counts rows where `left < right`.
+
+```lua
+local count = df:count_less_column("score", "bonus")
+```
+
+### `df:has_less_column(left, right) -> boolean`
+
+Reports whether any row has `left < right`.
+
+```lua
+local present = df:has_less_column("score", "bonus")
+```
+
 ### `df:filter_less_equal_column(left, right) -> DataFrame`
 
 Keeps rows where `left <= right`.
 
 ```lua
 local lower_or_equal = df:filter_less_equal_column("score", "bonus")
+```
+
+### `df:count_less_equal_column(left, right) -> integer`
+
+Counts rows where `left <= right`.
+
+```lua
+local count = df:count_less_equal_column("score", "bonus")
 ```
 
 ### `df:filter_greater_column(left, right) -> DataFrame`
@@ -8837,6 +8861,22 @@ Counts rows where two string columns are equal, ignoring ASCII case.
 
 ```lua
 local count = df:count_eq_column_ignore_case("name", "name")
+```
+
+### `df:count_ne_column_ignore_case(left, right) -> integer`
+
+Counts rows where two string columns differ, ignoring ASCII case.
+
+```lua
+local count = df:count_ne_column_ignore_case("name", "name")
+```
+
+### `df:has_ne_column_ignore_case(left, right) -> boolean`
+
+Reports whether any row has two differing string columns ignoring ASCII case.
+
+```lua
+local present = df:has_ne_column_ignore_case("name", "name")
 ```
 
 ### `df:filter_ne_column_ignore_case(left, right) -> DataFrame`

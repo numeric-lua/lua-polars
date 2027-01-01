@@ -6036,10 +6036,34 @@ function DataFrame:filter_less_column(left, right)
     "filter_less_column")
 end
 
+-- Counts rows where left < right.
+function DataFrame:count_less_column(left, right)
+  local filtered = self:filter_less_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left < right.
+function DataFrame:has_less_column(left, right)
+  local filtered = self:filter_less_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Keeps rows where left <= right.
 function DataFrame:filter_less_equal_column(left, right)
   return filter_column_comparison(self, left, right, "<=",
     "filter_less_equal_column")
+end
+
+-- Counts rows where left <= right.
+function DataFrame:count_less_equal_column(left, right)
+  local filtered = self:filter_less_equal_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
 end
 
 -- Keeps rows where left > right.
@@ -6082,6 +6106,22 @@ function DataFrame:count_eq_column_ignore_case(left, right)
   local count = filtered:shape()
   filtered:close()
   return count
+end
+
+-- Counts rows where two string columns differ, ignoring ASCII case.
+function DataFrame:count_ne_column_ignore_case(left, right)
+  local filtered = self:filter_ne_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has two differing string columns ignoring case.
+function DataFrame:has_ne_column_ignore_case(left, right)
+  local filtered = self:filter_ne_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
 end
 
 -- Keeps rows where left < right, ignoring ASCII case.

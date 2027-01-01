@@ -2967,6 +2967,18 @@ do
     "unexpected count_eq_column_ignore_case")
 end
 do
+  check(row_tools:count_ne_column_ignore_case("name", "name") == 0,
+    "unexpected count_ne_column_ignore_case")
+  check(row_tools:has_ne_column_ignore_case("name", "name") == false,
+    "unexpected has_ne_column_ignore_case")
+  check(row_tools:count_less_column("name", "name") == 0,
+    "unexpected count_less_column")
+  check(row_tools:has_less_column("name", "name") == false,
+    "unexpected has_less_column")
+  check(row_tools:count_less_equal_column("name", "name") == 5,
+    "unexpected count_less_equal_column")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
