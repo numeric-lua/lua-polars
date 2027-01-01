@@ -8747,6 +8747,22 @@ operands must have compatible types.
 local same = df:filter_eq_column("score", "bonus")
 ```
 
+### `df:count_eq_column(left, right) -> integer`
+
+Counts rows where two columns are equal.
+
+```lua
+local count = df:count_eq_column("name", "name")
+```
+
+### `df:has_eq_column(left, right) -> boolean`
+
+Reports whether any row has two equal columns.
+
+```lua
+local present = df:has_eq_column("name", "name")
+```
+
 ### `df:filter_ne_column(left, right) -> DataFrame`
 
 Keeps rows where two columns differ. Null comparisons do not match and the
@@ -8754,6 +8770,22 @@ operands must have compatible types.
 
 ```lua
 local different = df:filter_ne_column("score", "bonus")
+```
+
+### `df:count_ne_column(left, right) -> integer`
+
+Counts rows where two columns differ.
+
+```lua
+local count = df:count_ne_column("name", "name")
+```
+
+### `df:has_ne_column(left, right) -> boolean`
+
+Reports whether any row has two differing columns.
+
+```lua
+local present = df:has_ne_column("name", "name")
 ```
 
 Non-string or unknown columns, empty or invalid regular expressions,
@@ -8797,6 +8829,14 @@ Keeps rows where two string columns are equal, ignoring ASCII case.
 
 ```lua
 local matching = df:filter_eq_column_ignore_case("name", "team")
+```
+
+### `df:count_eq_column_ignore_case(left, right) -> integer`
+
+Counts rows where two string columns are equal, ignoring ASCII case.
+
+```lua
+local count = df:count_eq_column_ignore_case("name", "name")
 ```
 
 ### `df:filter_ne_column_ignore_case(left, right) -> DataFrame`

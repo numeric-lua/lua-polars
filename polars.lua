@@ -5993,9 +5993,41 @@ function DataFrame:filter_eq_column(left, right)
   return filter_column_comparison(self, left, right, "=", "filter_eq_column")
 end
 
+-- Counts rows where two columns are equal.
+function DataFrame:count_eq_column(left, right)
+  local filtered = self:filter_eq_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has two equal columns.
+function DataFrame:has_eq_column(left, right)
+  local filtered = self:filter_eq_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Keeps rows where two columns differ.
 function DataFrame:filter_ne_column(left, right)
   return filter_column_comparison(self, left, right, "<>", "filter_ne_column")
+end
+
+-- Counts rows where two columns differ.
+function DataFrame:count_ne_column(left, right)
+  local filtered = self:filter_ne_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has two differing columns.
+function DataFrame:has_ne_column(left, right)
+  local filtered = self:filter_ne_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
 end
 
 -- Keeps rows where left < right.
@@ -6042,6 +6074,14 @@ function DataFrame:filter_ne_column_ignore_case(left, right)
   return self:sql("SELECT * FROM df WHERE LOWER(" ..
     quote_identifier(left_name) .. ") <> LOWER(" ..
     quote_identifier(right_name) .. ")")
+end
+
+-- Counts rows where two string columns are equal, ignoring ASCII case.
+function DataFrame:count_eq_column_ignore_case(left, right)
+  local filtered = self:filter_eq_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
 end
 
 -- Keeps rows where left < right, ignoring ASCII case.
