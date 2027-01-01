@@ -6290,6 +6290,51 @@ function DataFrame:filter_between_columns(column, lower, upper)
     quote_identifier(upper_name))
 end
 
+-- Counts rows where a numeric column is between two numeric columns.
+function DataFrame:count_between_columns(column, lower, upper)
+  local filtered = self:filter_between_columns(column, lower, upper)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has a numeric column between two numeric columns.
+function DataFrame:has_between_columns(column, lower, upper)
+  local filtered = self:filter_between_columns(column, lower, upper)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Keeps rows where a numeric column is outside two numeric columns.
+function DataFrame:filter_not_between_columns(column, lower, upper)
+  local source = numeric_column_name(self, column,
+    "filter_not_between_columns")
+  local lower_name = numeric_column_name(self, lower,
+    "filter_not_between_columns")
+  local upper_name = numeric_column_name(self, upper,
+    "filter_not_between_columns")
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " NOT BETWEEN " .. quote_identifier(lower_name) .. " AND " ..
+    quote_identifier(upper_name))
+end
+
+-- Counts rows where a numeric column is outside two numeric columns.
+function DataFrame:count_not_between_columns(column, lower, upper)
+  local filtered = self:filter_not_between_columns(column, lower, upper)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has a numeric column outside two numeric columns.
+function DataFrame:has_not_between_columns(column, lower, upper)
+  local filtered = self:filter_not_between_columns(column, lower, upper)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 local function marker_frame(frame, name, condition, label)
   name = marker_column(frame, name, label)
   return frame:sql("SELECT *, CASE WHEN " .. condition ..

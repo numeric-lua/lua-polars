@@ -19793,6 +19793,37 @@ test("final ignore-case column comparison helpers reject arguments", function()
   df:close()
 end)
 
+test("between-columns count and presence helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_between_columns("score", "score", "score"), 5)
+  eq(df:has_between_columns("score", "score", "score"), true)
+  local outside = df:filter_not_between_columns("score", "score", "score")
+  eq(outside:shape(), 0)
+  outside:close()
+  eq(df:count_not_between_columns("score", "score", "score"), 0)
+  eq(df:has_not_between_columns("score", "score", "score"), false)
+  df:close()
+end)
+
+test("between-columns count and presence helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_between_columns",
+      "has_between_columns", "filter_not_between_columns",
+      "count_not_between_columns", "has_not_between_columns" }) do
+    local ok, err = pcall(function()
+      df[method](df, "score", "missing", "score")
+    end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("not a column", 1, true),
+      method .. " column error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "score", "score") end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

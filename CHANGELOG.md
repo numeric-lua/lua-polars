@@ -554,6 +554,18 @@
 - `./scripts/test.sh` passes 799 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five between-columns count and presence helpers:
+  - `df:count_between_columns(column, lower, upper)` and
+    `df:has_between_columns(column, lower, upper)`;
+  - `df:filter_not_between_columns(column, lower, upper)`;
+  - `df:count_not_between_columns(column, lower, upper)` and
+    `df:has_not_between_columns(column, lower, upper)`;
+- these additions reuse numeric column validation and SQL `BETWEEN`, add no C
+  ABI symbols, and preserve every earlier default;
+- validation covers unknown/non-numeric columns and closed frames;
+- `./scripts/test.sh` passes 801 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

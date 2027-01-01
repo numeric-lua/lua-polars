@@ -3018,6 +3018,20 @@ do
     "unexpected has_greater_equal_column_ignore_case")
 end
 do
+  check(row_tools:count_between_columns("score", "score", "score") == 5,
+    "unexpected count_between_columns")
+  check(row_tools:has_between_columns("score", "score", "score") == true,
+    "unexpected has_between_columns")
+  local outside = row_tools:filter_not_between_columns("score", "score",
+    "score")
+  check(outside:shape() == 0, "unexpected filter_not_between_columns")
+  outside:close()
+  check(row_tools:count_not_between_columns("score", "score",
+    "score") == 0, "unexpected count_not_between_columns")
+  check(row_tools:has_not_between_columns("score", "score",
+    "score") == false, "unexpected has_not_between_columns")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

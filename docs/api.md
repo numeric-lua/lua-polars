@@ -9043,6 +9043,51 @@ local middle = df:filter_between_columns("score", "min_score", "max_score")
 Non-string or unknown columns, non-numeric range operands, incompatible
 comparison types, and closed frames are errors.
 
+### `df:count_between_columns(column, lower, upper) -> integer`
+
+Counts rows where a numeric column is within the inclusive range between two
+numeric columns.
+
+```lua
+local count = df:count_between_columns("score", "score", "score")
+```
+
+### `df:has_between_columns(column, lower, upper) -> boolean`
+
+Reports whether any row has a numeric column within the inclusive range between
+two numeric columns.
+
+```lua
+local present = df:has_between_columns("score", "score", "score")
+```
+
+### `df:filter_not_between_columns(column, lower, upper) -> DataFrame`
+
+Keeps rows where a numeric column is outside the inclusive range between two
+numeric columns.
+
+```lua
+local outside = df:filter_not_between_columns("score", "score", "score")
+```
+
+### `df:count_not_between_columns(column, lower, upper) -> integer`
+
+Counts rows where a numeric column is outside the inclusive range between two
+numeric columns.
+
+```lua
+local count = df:count_not_between_columns("score", "score", "score")
+```
+
+### `df:has_not_between_columns(column, lower, upper) -> boolean`
+
+Reports whether any row has a numeric column outside the inclusive range between
+two numeric columns.
+
+```lua
+local present = df:has_not_between_columns("score", "score", "score")
+```
+
 ### `df:contains(column, needle [, name]) -> DataFrame`
 
 Appends a Boolean marker named `name` (default `"contains"`) that is true when
