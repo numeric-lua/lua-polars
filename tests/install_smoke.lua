@@ -2939,6 +2939,22 @@ do
     "unexpected has_not_regex_all")
 end
 do
+  check(row_tools:count_not_regex_any_ignore_case("name",
+    { "^A", "^B" }) == 3,
+    "unexpected count_not_regex_any_ignore_case")
+  check(row_tools:has_not_regex_any_ignore_case("name",
+    { "^A", "^B" }) == true,
+    "unexpected has_not_regex_any_ignore_case")
+  check(row_tools:count_not_regex_all_ignore_case("name",
+    { "^A", "^B" }) == 5,
+    "unexpected count_not_regex_all_ignore_case")
+  check(row_tools:has_not_regex_all_ignore_case("name",
+    { "^A", "^B" }) == true,
+    "unexpected has_not_regex_all_ignore_case")
+  check(row_tools:count_not_like_any("name", { "a%", "b%" }) == 3,
+    "unexpected count_not_like_any")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

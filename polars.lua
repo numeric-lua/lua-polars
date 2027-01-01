@@ -4626,6 +4626,14 @@ function DataFrame:has_not_like_any(column, values)
   return present
 end
 
+-- Counts strings matching no listed LIKE pattern.
+function DataFrame:count_not_like_any(column, values)
+  local filtered = self:filter_not_like_any(column, values)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
 -- Reports whether any string matches a non-empty SQL LIKE pattern, ignoring case.
 function DataFrame:has_like_ignore_case(column, pattern)
   return self:count_like_ignore_case(column, pattern) > 0
@@ -6857,6 +6865,23 @@ function DataFrame:has_regex_any_ignore_case(column, patterns)
   return self:count_regex_any_ignore_case(column, patterns) > 0
 end
 
+-- Counts rows matching none of the listed regex, ignoring ASCII case.
+function DataFrame:count_not_regex_any_ignore_case(column, patterns)
+  local filtered = self:filter_not_regex_any_ignore_case(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row matches none of the listed regex, ignoring ASCII
+-- case.
+function DataFrame:has_not_regex_any_ignore_case(column, patterns)
+  local filtered = self:filter_not_regex_any_ignore_case(column, patterns)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- True when a string matches every listed regular expression.
 function DataFrame:regex_all(column, patterns, name)
   local source = string_marker_column(self, column, "regex_all")
@@ -7003,6 +7028,23 @@ end
 -- Reports whether any row matches every listed regex, ignoring ASCII case.
 function DataFrame:has_regex_all_ignore_case(column, patterns)
   return self:count_regex_all_ignore_case(column, patterns) > 0
+end
+
+-- Counts rows missing at least one listed regex, ignoring ASCII case.
+function DataFrame:count_not_regex_all_ignore_case(column, patterns)
+  local filtered = self:filter_not_regex_all_ignore_case(column, patterns)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row misses at least one listed regex, ignoring ASCII
+-- case.
+function DataFrame:has_not_regex_all_ignore_case(column, patterns)
+  local filtered = self:filter_not_regex_all_ignore_case(column, patterns)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
 end
 
 -- Reports whether any row contains any listed literal.

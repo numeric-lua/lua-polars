@@ -481,6 +481,18 @@
 - `./scripts/test.sh` passes 787 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five negative regex ignore-case and LIKE-any count helpers:
+  - `df:count_not_regex_any_ignore_case(column, patterns)` and
+    `df:has_not_regex_any_ignore_case(column, patterns)`;
+  - `df:count_not_regex_all_ignore_case(column, patterns)` and
+    `df:has_not_regex_all_ignore_case(column, patterns)`;
+  - `df:count_not_like_any(column, values)`;
+- these additions reuse string filter/count validation and case-folded
+  `REGEXP_LIKE`/`LIKE`, add no C ABI symbols, and preserve every earlier default;
+- validation covers non-string columns, empty pattern lists, and closed frames;
+- `./scripts/test.sh` passes 789 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

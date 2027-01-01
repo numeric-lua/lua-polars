@@ -19613,6 +19613,34 @@ test("negative regex helpers reject arguments", function()
   df:close()
 end)
 
+test("negative regex ignore-case and like-any count helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:count_not_regex_any_ignore_case("name", { "^A", "^B" }), 3)
+  eq(df:has_not_regex_any_ignore_case("name", { "^A", "^B" }), true)
+  eq(df:count_not_regex_all_ignore_case("name", { "^A", "^B" }), 5)
+  eq(df:has_not_regex_all_ignore_case("name", { "^A", "^B" }), true)
+  eq(df:count_not_like_any("name", { "a%", "b%" }), 3)
+  df:close()
+end)
+
+test("negative regex ignore-case and like-any count helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "count_not_regex_any_ignore_case",
+      "has_not_regex_any_ignore_case",
+      "count_not_regex_all_ignore_case",
+      "has_not_regex_all_ignore_case", "count_not_like_any" }) do
+    local ok, err = pcall(function() df[method](df, "score", { "1" }) end)
+    eq(ok, false, method .. " accepted a numeric column")
+    truthy(tostring(err):find("str dtype", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", {}) end)
+    eq(ok, false, method .. " accepted an empty list")
+    truthy(tostring(err):find("non-empty", 1, true),
+      method .. " list error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

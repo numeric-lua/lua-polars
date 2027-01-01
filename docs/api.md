@@ -8200,6 +8200,14 @@ Reports whether any row fails every listed SQL `LIKE` pattern.
 local present = df:has_not_like_any("name", { "a%", "b%" })
 ```
 
+### `df:count_not_like_any(column, patterns) -> integer`
+
+Counts rows failing every listed SQL `LIKE` pattern.
+
+```lua
+local count = df:count_not_like_any("name", { "a%", "b%" })
+```
+
 ### `df:has_contains_any_ignore_case(column, values) -> boolean`
 
 Reports whether any row contains any listed literal, ignoring ASCII case.
@@ -9153,6 +9161,22 @@ Reports whether any row matches any listed regex, ignoring ASCII case.
 local present = df:has_regex_any_ignore_case("name", { "^A" })
 ```
 
+### `df:count_not_regex_any_ignore_case(column, patterns) -> integer`
+
+Counts rows matching none of the listed regex, ignoring ASCII case.
+
+```lua
+local count = df:count_not_regex_any_ignore_case("name", { "^A", "^B" })
+```
+
+### `df:has_not_regex_any_ignore_case(column, patterns) -> boolean`
+
+Reports whether any row matches none of the listed regex, ignoring ASCII case.
+
+```lua
+local present = df:has_not_regex_any_ignore_case("name", { "^A", "^B" })
+```
+
 ### `df:regex_all_ignore_case(column, patterns [, name]) -> DataFrame`
 
 Appends a Boolean marker true when the string matches every listed regex,
@@ -9192,6 +9216,22 @@ Reports whether any row matches every listed regex, ignoring ASCII case.
 
 ```lua
 local present = df:has_regex_all_ignore_case("name", { "^A", "A$" })
+```
+
+### `df:count_not_regex_all_ignore_case(column, patterns) -> integer`
+
+Counts rows missing at least one listed regex, ignoring ASCII case.
+
+```lua
+local count = df:count_not_regex_all_ignore_case("name", { "^A", "^B" })
+```
+
+### `df:has_not_regex_all_ignore_case(column, patterns) -> boolean`
+
+Reports whether any row misses at least one listed regex, ignoring ASCII case.
+
+```lua
+local present = df:has_not_regex_all_ignore_case("name", { "^A", "^B" })
 ```
 
 ### `df:contains_any(column, values [, name]) -> DataFrame`
