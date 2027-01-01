@@ -6148,6 +6148,14 @@ function DataFrame:count_eq_column_ignore_case(left, right)
   return count
 end
 
+-- Reports whether any row has two equal string columns ignoring ASCII case.
+function DataFrame:has_eq_column_ignore_case(left, right)
+  local filtered = self:filter_eq_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Counts rows where two string columns differ, ignoring ASCII case.
 function DataFrame:count_ne_column_ignore_case(left, right)
   local filtered = self:filter_ne_column_ignore_case(left, right)
@@ -6235,6 +6243,38 @@ end
 -- Reports whether any row has left <= right, ignoring ASCII case.
 function DataFrame:has_less_equal_column_ignore_case(left, right)
   local filtered = self:filter_less_equal_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Counts rows where left > right, ignoring ASCII case.
+function DataFrame:count_greater_column_ignore_case(left, right)
+  local filtered = self:filter_greater_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left > right, ignoring ASCII case.
+function DataFrame:has_greater_column_ignore_case(left, right)
+  local filtered = self:filter_greater_column_ignore_case(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
+-- Counts rows where left >= right, ignoring ASCII case.
+function DataFrame:count_greater_equal_column_ignore_case(left, right)
+  local filtered = self:filter_greater_equal_column_ignore_case(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left >= right, ignoring ASCII case.
+function DataFrame:has_greater_equal_column_ignore_case(left, right)
+  local filtered = self:filter_greater_equal_column_ignore_case(left, right)
   local present = filtered:shape() > 0
   filtered:close()
   return present

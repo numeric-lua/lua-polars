@@ -8959,6 +8959,14 @@ Keeps rows where `left >= right` as strings, ignoring ASCII case.
 local matching = df:filter_greater_equal_column_ignore_case("name", "team")
 ```
 
+### `df:has_eq_column_ignore_case(left, right) -> boolean`
+
+Reports whether any row has two equal string columns ignoring ASCII case.
+
+```lua
+local present = df:has_eq_column_ignore_case("name", "team")
+```
+
 ### `df:count_less_column_ignore_case(left, right) -> integer`
 
 Counts rows where `left < right` as strings, ignoring ASCII case.
@@ -8989,6 +8997,38 @@ Reports whether any row has `left <= right` as strings, ignoring ASCII case.
 
 ```lua
 local present = df:has_less_equal_column_ignore_case("name", "team")
+```
+
+### `df:count_greater_column_ignore_case(left, right) -> integer`
+
+Counts rows where `left > right` as strings, ignoring ASCII case.
+
+```lua
+local count = df:count_greater_column_ignore_case("name", "team")
+```
+
+### `df:has_greater_column_ignore_case(left, right) -> boolean`
+
+Reports whether any row has `left > right` as strings, ignoring ASCII case.
+
+```lua
+local present = df:has_greater_column_ignore_case("name", "team")
+```
+
+### `df:count_greater_equal_column_ignore_case(left, right) -> integer`
+
+Counts rows where `left >= right` as strings, ignoring ASCII case.
+
+```lua
+local count = df:count_greater_equal_column_ignore_case("name", "team")
+```
+
+### `df:has_greater_equal_column_ignore_case(left, right) -> boolean`
+
+Reports whether any row has `left >= right` as strings, ignoring ASCII case.
+
+```lua
+local present = df:has_greater_equal_column_ignore_case("name", "team")
 ```
 
 ### `df:filter_between_columns(column, lower, upper) -> DataFrame`

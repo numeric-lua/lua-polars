@@ -3006,6 +3006,18 @@ do
     "unexpected has_less_equal_column_ignore_case")
 end
 do
+  check(row_tools:has_eq_column_ignore_case("name", "name") == true,
+    "unexpected has_eq_column_ignore_case")
+  check(row_tools:count_greater_column_ignore_case("name", "name") == 0,
+    "unexpected count_greater_column_ignore_case")
+  check(row_tools:has_greater_column_ignore_case("name", "name") == false,
+    "unexpected has_greater_column_ignore_case")
+  check(row_tools:count_greater_equal_column_ignore_case("name", "name") == 5,
+    "unexpected count_greater_equal_column_ignore_case")
+  check(row_tools:has_greater_equal_column_ignore_case("name", "name") == true,
+    "unexpected has_greater_equal_column_ignore_case")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()
