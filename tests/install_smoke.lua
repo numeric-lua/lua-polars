@@ -2979,6 +2979,18 @@ do
     "unexpected count_less_equal_column")
 end
 do
+  check(row_tools:has_less_equal_column("name", "name") == true,
+    "unexpected has_less_equal_column")
+  check(row_tools:count_greater_column("name", "name") == 0,
+    "unexpected count_greater_column")
+  check(row_tools:has_greater_column("name", "name") == false,
+    "unexpected has_greater_column")
+  check(row_tools:count_greater_equal_column("name", "name") == 5,
+    "unexpected count_greater_equal_column")
+  check(row_tools:has_greater_equal_column("name", "name") == true,
+    "unexpected has_greater_equal_column")
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

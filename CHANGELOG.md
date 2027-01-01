@@ -517,6 +517,19 @@
 - `./scripts/test.sh` passes 793 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five final column comparison helpers:
+  - `df:has_less_equal_column(left, right)`;
+  - `df:count_greater_column(left, right)` and
+    `df:has_greater_column(left, right)`;
+  - `df:count_greater_equal_column(left, right)` and
+    `df:has_greater_equal_column(left, right)`;
+- these additions reuse column-comparison filters, add no C ABI symbols, and
+  preserve every earlier default;
+- validation covers unknown/empty columns, incompatible types, and closed
+  frames;
+- `./scripts/test.sh` passes 795 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

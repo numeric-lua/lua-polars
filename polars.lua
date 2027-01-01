@@ -6066,16 +6066,56 @@ function DataFrame:count_less_equal_column(left, right)
   return count
 end
 
+-- Reports whether any row has left <= right.
+function DataFrame:has_less_equal_column(left, right)
+  local filtered = self:filter_less_equal_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Keeps rows where left > right.
 function DataFrame:filter_greater_column(left, right)
   return filter_column_comparison(self, left, right, ">",
     "filter_greater_column")
 end
 
+-- Counts rows where left > right.
+function DataFrame:count_greater_column(left, right)
+  local filtered = self:filter_greater_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left > right.
+function DataFrame:has_greater_column(left, right)
+  local filtered = self:filter_greater_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
+end
+
 -- Keeps rows where left >= right.
 function DataFrame:filter_greater_equal_column(left, right)
   return filter_column_comparison(self, left, right, ">=",
     "filter_greater_equal_column")
+end
+
+-- Counts rows where left >= right.
+function DataFrame:count_greater_equal_column(left, right)
+  local filtered = self:filter_greater_equal_column(left, right)
+  local count = filtered:shape()
+  filtered:close()
+  return count
+end
+
+-- Reports whether any row has left >= right.
+function DataFrame:has_greater_equal_column(left, right)
+  local filtered = self:filter_greater_equal_column(left, right)
+  local present = filtered:shape() > 0
+  filtered:close()
+  return present
 end
 
 -- Keeps rows where two string columns are equal, ignoring ASCII case.

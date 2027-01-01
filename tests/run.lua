@@ -19706,6 +19706,33 @@ test("remaining column comparison helpers reject arguments", function()
   df:close()
 end)
 
+test("final column comparison helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_less_equal_column("name", "name"), true)
+  eq(df:count_greater_column("name", "name"), 0)
+  eq(df:has_greater_column("name", "name"), false)
+  eq(df:count_greater_equal_column("name", "name"), 5)
+  eq(df:has_greater_equal_column("name", "name"), true)
+  df:close()
+end)
+
+test("final column comparison helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_less_equal_column",
+      "count_greater_column", "has_greater_column",
+      "count_greater_equal_column", "has_greater_equal_column" }) do
+    local ok, err = pcall(function() df[method](df, "missing", "name") end)
+    eq(ok, false, method .. " accepted an unknown column")
+    truthy(tostring(err):find("not a column", 1, true),
+      method .. " column error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "name", "") end)
+    eq(ok, false, method .. " accepted an empty right column")
+    truthy(tostring(err):find("non-empty string", 1, true),
+      method .. " name error: " .. tostring(err))
+  end
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

@@ -8831,6 +8831,14 @@ Counts rows where `left <= right`.
 local count = df:count_less_equal_column("score", "bonus")
 ```
 
+### `df:has_less_equal_column(left, right) -> boolean`
+
+Reports whether any row has `left <= right`.
+
+```lua
+local present = df:has_less_equal_column("score", "bonus")
+```
+
 ### `df:filter_greater_column(left, right) -> DataFrame`
 
 Keeps rows where `left > right`.
@@ -8839,12 +8847,44 @@ Keeps rows where `left > right`.
 local higher = df:filter_greater_column("score", "bonus")
 ```
 
+### `df:count_greater_column(left, right) -> integer`
+
+Counts rows where `left > right`.
+
+```lua
+local count = df:count_greater_column("score", "bonus")
+```
+
+### `df:has_greater_column(left, right) -> boolean`
+
+Reports whether any row has `left > right`.
+
+```lua
+local present = df:has_greater_column("score", "bonus")
+```
+
 ### `df:filter_greater_equal_column(left, right) -> DataFrame`
 
 Keeps rows where `left >= right`.
 
 ```lua
 local higher_or_equal = df:filter_greater_equal_column("score", "bonus")
+```
+
+### `df:count_greater_equal_column(left, right) -> integer`
+
+Counts rows where `left >= right`.
+
+```lua
+local count = df:count_greater_equal_column("score", "bonus")
+```
+
+### `df:has_greater_equal_column(left, right) -> boolean`
+
+Reports whether any row has `left >= right`.
+
+```lua
+local present = df:has_greater_equal_column("score", "bonus")
 ```
 
 ### `df:filter_eq_column_ignore_case(left, right) -> DataFrame`
