@@ -566,6 +566,19 @@
 - `./scripts/test.sh` passes 801 tests; `./scripts/smoke.sh` and
   `./scripts/rockspec.sh` validate the installed layouts without a version or
   rockspec change.
+- five remaining scalar between helpers:
+  - `df:has_between(column, lower, upper)`;
+  - `df:filter_not_between(column, lower, upper)`;
+  - `df:count_not_between(column, lower, upper)` and
+    `df:has_not_between(column, lower, upper)`;
+  - `df:not_between(column, lower, upper [, name])`;
+- these additions reuse scalar range validation and SQL `BETWEEN`, add no C ABI
+  symbols, and preserve every earlier default;
+- validation covers non-numeric columns, inverted bounds, colliding output names,
+  and closed frames;
+- `./scripts/test.sh` passes 803 tests; `./scripts/smoke.sh` and
+  `./scripts/rockspec.sh` validate the installed layouts without a version or
+  rockspec change.
 
 ## [0.29.0] — 2026-12-26
 

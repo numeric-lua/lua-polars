@@ -3032,6 +3032,22 @@ do
     "score") == false, "unexpected has_not_between_columns")
 end
 do
+  check(row_tools:has_between("score", 7, 10) == true,
+    "unexpected has_between")
+  local outside = row_tools:filter_not_between("score", 7, 10)
+  check(outside:shape() == 2, "unexpected filter_not_between")
+  outside:close()
+  check(row_tools:count_not_between("score", 7, 10) == 2,
+    "unexpected count_not_between")
+  check(row_tools:has_not_between("score", 7, 10) == true,
+    "unexpected has_not_between")
+  local marked = row_tools:not_between("score", 7, 10)
+  local rows = marked:to_table()
+  check(rows[1].not_between == false, "unexpected not_between")
+  check(rows[3].not_between == true, "unexpected not_between")
+  marked:close()
+end
+do
   local negated = row_tools:negate("score")
   check(negated:to_table()[1].negate == -10, "unexpected negate")
   negated:close()

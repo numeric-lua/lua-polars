@@ -4984,6 +4984,30 @@ Returns the count of numeric values within the inclusive finite range.
 local count = df:count_between("score", 7, 10)
 ```
 
+### `df:has_between(column, lower, upper) -> boolean`
+
+Reports whether any numeric value falls within the inclusive finite range.
+
+```lua
+local present = df:has_between("score", 7, 10)
+```
+
+### `df:count_not_between(column, lower, upper) -> integer`
+
+Returns the count of numeric values outside the inclusive finite range.
+
+```lua
+local count = df:count_not_between("score", 7, 10)
+```
+
+### `df:has_not_between(column, lower, upper) -> boolean`
+
+Reports whether any numeric value falls outside the inclusive finite range.
+
+```lua
+local present = df:has_not_between("score", 7, 10)
+```
+
 Non-numeric columns, non-integer parity inputs, non-finite thresholds, inverted
 ranges, and closed frames are errors.
 
@@ -7399,6 +7423,15 @@ range. Bounds must be finite and `lower <= upper`.
 local middle = df:filter_between("score", 7, 10)
 ```
 
+### `df:filter_not_between(column, lower, upper) -> DataFrame`
+
+Keeps rows where a numeric column is outside the inclusive `[lower, upper]`
+range.
+
+```lua
+local outside = df:filter_not_between("score", 7, 10)
+```
+
 Non-Boolean columns for `filter_true`/`filter_false`, non-numeric ranges,
 inverted bounds, unknown columns, and closed frames are errors.
 
@@ -9625,6 +9658,15 @@ must be finite numbers and `lower <= upper`; null source values produce false.
 
 ```lua
 local marked = df:between("score", 7, 10)
+```
+
+### `df:not_between(column, lower, upper [, name]) -> DataFrame`
+
+Appends a Boolean marker named `name` (default `"not_between"`) that is true
+when a numeric column falls outside the inclusive `[lower, upper]` range.
+
+```lua
+local marked = df:not_between("score", 7, 10)
 ```
 
 Non-string or wrong-dtype source columns, empty match literals, malformed or

@@ -19824,6 +19824,44 @@ test("between-columns count and presence helpers reject arguments", function()
   df:close()
 end)
 
+test("remaining scalar between helpers", function()
+  local df = polars.read_csv(fixture)
+  eq(df:has_between("score", 7, 10), true)
+  local outside = df:filter_not_between("score", 7, 10)
+  eq(outside:shape(), 2)
+  outside:close()
+  eq(df:count_not_between("score", 7, 10), 2)
+  eq(df:has_not_between("score", 7, 10), true)
+  local marked = df:not_between("score", 7, 10)
+  local rows = marked:to_table()
+  eq(rows[1].not_between, false)
+  eq(rows[3].not_between, true)
+  marked:close()
+  df:close()
+end)
+
+test("remaining scalar between helpers reject arguments", function()
+  local df = polars.read_csv(fixture)
+  for _, method in ipairs({ "has_between", "count_not_between",
+      "has_not_between", "filter_not_between", "not_between" }) do
+    local ok, err = pcall(function() df[method](df, "name", 1, 2) end)
+    eq(ok, false, method .. " accepted a string column")
+    truthy(tostring(err):find("numeric", 1, true),
+      method .. " dtype error: " .. tostring(err))
+    ok, err = pcall(function() df[method](df, "score", 2, 1) end)
+    eq(ok, false, method .. " accepted inverted bounds")
+    truthy(tostring(err):find("must not", 1, true),
+      method .. " bounds error: " .. tostring(err))
+  end
+  local ok, err = pcall(function()
+    df:not_between("score", 1, 2, "score")
+  end)
+  eq(ok, false, "not_between accepted a colliding output")
+  truthy(tostring(err):find("already exists", 1, true),
+    "not_between collision error: " .. tostring(err))
+  df:close()
+end)
+
 cleanup_temp_files()
 
 test("drop_nulls and fill_null work on CSV nulls", function()

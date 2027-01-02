@@ -3447,6 +3447,24 @@ function DataFrame:count_between(column, lower, upper)
   end, "count_between")
 end
 
+-- Reports whether any value falls within an inclusive finite range.
+function DataFrame:has_between(column, lower, upper)
+  return self:count_between(column, lower, upper) > 0
+end
+
+-- Scalar count of values outside an inclusive finite range.
+function DataFrame:count_not_between(column, lower, upper)
+  local low, high = threshold_range(lower, upper, "count_not_between")
+  return conditional_aggregate(self, column, "COUNT", function(quoted)
+    return quoted .. " NOT BETWEEN " .. low .. " AND " .. high
+  end, "count_not_between")
+end
+
+-- Reports whether any value falls outside an inclusive finite range.
+function DataFrame:has_not_between(column, lower, upper)
+  return self:count_not_between(column, lower, upper) > 0
+end
+
 -- Scalar minimum of values strictly above a finite threshold.
 function DataFrame:min_above(column, threshold)
   local bound = sql_scalar_literal(threshold, "min_above threshold")
@@ -4942,6 +4960,23 @@ function DataFrame:filter_between(column, lower, upper)
   end
   return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
     " BETWEEN " .. string.format("%.17g", lower) .. " AND " ..
+    string.format("%.17g", upper))
+end
+
+-- Keeps numeric rows outside an inclusive range.
+function DataFrame:filter_not_between(column, lower, upper)
+  local source = numeric_column_name(self, column, "filter_not_between")
+  for label, value in pairs({ lower = lower, upper = upper }) do
+    if type(value) ~= "number" or value ~= value or value == math.huge or
+        value == -math.huge then
+      error("filter_not_between " .. label .. " must be a finite number", 2)
+    end
+  end
+  if lower > upper then
+    error("filter_not_between lower must not be greater than upper", 2)
+  end
+  return self:sql("SELECT * FROM df WHERE " .. quote_identifier(source) ..
+    " NOT BETWEEN " .. string.format("%.17g", lower) .. " AND " ..
     string.format("%.17g", upper))
 end
 
@@ -7556,6 +7591,30 @@ function DataFrame:between(column, lower, upper, name)
   local condition = quote_identifier(source) .. " BETWEEN " ..
     string.format("%.17g", lower) .. " AND " .. string.format("%.17g", upper)
   return marker_frame(self, name, condition, "between")
+end
+
+-- True when a numeric column falls outside an inclusive range.
+function DataFrame:not_between(column, lower, upper, name)
+  if type(column) ~= "string" or column == "" then
+    error("not_between column must be a non-empty string", 2)
+  end
+  local source = subset_columns(self, column, "not_between")[1]
+  local dtype = self:schema()[source]
+  if type(dtype) ~= "string" or not dtype:match("^[iuf]%d+$") then
+    error("not_between column must be numeric", 2)
+  end
+  for label, value in pairs({ lower = lower, upper = upper }) do
+    if type(value) ~= "number" or value ~= value or value == math.huge or
+        value == -math.huge then
+      error("not_between " .. label .. " must be a finite number", 2)
+    end
+  end
+  if lower > upper then
+    error("not_between lower must not be greater than upper", 2)
+  end
+  local condition = quote_identifier(source) .. " NOT BETWEEN " ..
+    string.format("%.17g", lower) .. " AND " .. string.format("%.17g", upper)
+  return marker_frame(self, name, condition, "not_between")
 end
 
 -- True when a column value is null.
